@@ -1,3 +1,2 @@
 @echo off
-node --watch "%~dp0serve.cjs"
-pause
+call "%~dp0Start Veloura.cmd"

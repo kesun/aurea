@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="320" height="400" viewBox="0 0 320 400">
+ <defs>
+  <path id="leaf" d="M0 0Q-7-10 2-22Q10-9 0 0ZM0 0Q3-8 2-17"/>
+  <path id="bud" d="M0 0C-13-16 13-16 0 0ZM0 0Q-13 0-10-7Q-4-8 0 0Q4-8 10-7Q13 0 0 0Z"/>
+  <!-- Each loop spans 30 degrees of the lace rosette. -->
+  <g id="loop">
+   <path d="M-5.18-19.32Q-8-31 0-34Q8-31 5.18-19.32M0-20Q-7-26 0-31Q7-26 0-20ZM-7.76-28.98C-9-37-4-38 0-36C4-38 9-37 7.76-28.98"/>
+   <circle cy="-38.5" r="1.7"/>
+  </g>
+  <g id="quarter"><use xlink:href="#loop"/><use xlink:href="#loop" transform="rotate(30)"/><use xlink:href="#loop" transform="rotate(60)"/></g>
+  <g id="half">
+   <path d="M0-100C21-52 91-62 86-20C83 9 44-2 55-20C62-30 78-23 72-14Q67-8 64-14M0 100C19 54 81 69 86 21Q89-4 109-5Q125-5 119 7Q112 17 106 8Q104 4 110 3"/>
+   <path d="M0-88C24-44 73-56 78-29M0 89C24 50 73 59 79 27M0-64C21-30 42-49 46-25Q49-11 39-9M0 66C13 40 46 51 48 24Q49 15 39 12"/>
+   <!-- Scalloped edging and tiny embroidered dots -->
+   <path d="M0-100Q14-103 16-87Q30-92 36-76Q49-82 57-68Q74-75 80-58Q96-62 98-45Q114-44 113-28Q129-30 133-16Q153-19 160 0"/>
+   <path d="M0 100Q15 102 18 88Q34 90 38 78Q52 83 59 69Q75 75 80 60Q96 64 98 47Q114 45 114 30Q131 32 134 17Q153 18 160 0"/>
+   <path stroke-dasharray=".3 4" stroke-width="1.35" d="M7-94C42-54 91-74 103-33Q111-13 149-6M8 95C39 60 95 78 103 36Q112 12 149 6"/>
+   <use xlink:href="#leaf" transform="translate(28 -66) rotate(-57)"/>
+   <use xlink:href="#leaf" transform="translate(52 -45) rotate(-93) scale(.8)"/>
+   <use xlink:href="#leaf" transform="translate(84 -32) rotate(33)"/>
+   <use xlink:href="#leaf" transform="translate(85 26) rotate(130)"/>
+   <use xlink:href="#leaf" transform="translate(37 62) rotate(45)"/>
+   <use xlink:href="#bud" transform="translate(18 74) rotate(-46)"/>
+   <use xlink:href="#bud" transform="translate(58 12) rotate(150)"/>
+   <path d="M0-100C15-134 57-132 62-111C67-90 37-87 36-103Q36-115 48-110Q55-105 48-102M0-111Q20-141 52-128M62-111Q71-89 88-92"/>
+   <use xlink:href="#bud" transform="translate(79 -93) rotate(42)"/>
+   <circle cx="136" r="2"/><circle cx="144" r="1"/>
+  </g>
+  <g id="lace" fill="none" stroke="#a26858" stroke-width=".78" stroke-linecap="round" stroke-linejoin="round">
+   <use xlink:href="#half"/><use xlink:href="#half" transform="scale(-1 1)"/>
+   <use xlink:href="#quarter"/><use xlink:href="#quarter" transform="rotate(90)"/>
+   <use xlink:href="#quarter" transform="rotate(180)"/><use xlink:href="#quarter" transform="rotate(270)"/>
+   <circle r="20"/><circle r="17" stroke-dasharray=".3 3" stroke-width="1.2"/>
+   <path d="M3-13A12 13 0 1 0 9 10Q-12 10 3-13ZM7-7Q7 0 12 0Q7 0 7 7Q7 0 2 0Q7 0 7-7ZM0 45Q-11 63 0 63Q11 63 0 45Z"/>
+   <use xlink:href="#bud" y="-48"/>
+  </g>
+ </defs>
+ <g opacity=".115">
+  <use xlink:href="#lace" x="160" y="200"/>
+  <use xlink:href="#lace"/><use xlink:href="#lace" x="320"/>
+  <use xlink:href="#lace" y="400"/><use xlink:href="#lace" x="320" y="400"/>
+ </g>
+</svg>

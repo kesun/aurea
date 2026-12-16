@@ -1,6 +1,18 @@
-﻿<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Petal • Makeup library</title>
+﻿<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Auréa &middot; Makeup &amp; Fragrance Library</title>
+<meta name="apple-mobile-web-app-title" content="Auréa">
+<meta name="application-name" content="Auréa">
+<link id=siteIcon rel="icon" href="aurea.png">
+<link rel="apple-touch-icon" href="aurea.png">
+<link rel="preload" href="ImperialScript-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#fcf9f6;color:#36272b;font:15px system-ui}main,header{width:min(1160px,92%);margin:auto}header,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{padding:21px 0;border-bottom:1px solid #e8ddd7}strong,h1,h2,h3{font:normal 32px Georgia;margin:0}strong{letter-spacing:-1px}strong span{color:#99455d}nav{margin-left:5%}button,input,select,.file{font:inherit;color:inherit;border:1px solid #dfd5d0;border-radius:12px;padding:11px 14px;background:white;min-width:0;max-width:100%}button,.file{cursor:pointer}button:hover,.file:hover{border-color:#903b54}.primary,.active{background:#77334a;color:white;border-color:transparent}nav button{background:none;border:none;border-radius:30px}.right{margin-left:auto}h1{font-size:clamp(38px,5vw,58px);letter-spacing:-2px;margin:38px 0 6px}p,small{color:#77656b}p{line-height:1.55;margin:7px 0 18px}.panel{background:white;border:1px solid #eadfd8;border-radius:20px;padding:18px;margin:23px 0}.panel input[type=search]{flex:1;min-width:180px}#tones{margin-top:16px;gap:10px}.dot{border-radius:50%;width:32px;height:32px;padding:0;background:var(--c);border:1px solid #0001}.chosen{outline:2px solid #78344b;outline-offset:3px}input[type=color]{width:48px;padding:3px;height:40px}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:22px;margin:16px 0 60px}#grid.shades{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}.card{text-align:left;padding:0;overflow:hidden;border-radius:19px;border-color:#ebdfd9;display:flex;flex-direction:column}.card:hover{transform:translateY(-2px);box-shadow:0 9px 25px #64344912}.info{padding:17px;width:100%;overflow-wrap:any}.brand{font:bold 11px system-ui;letter-spacing:1.6px;text-transform:uppercase;color:#8b5263}h3{font-size:23px;margin:5px 0 8px}.art{width:100%;height:188px;background:linear-gradient(135deg,#fff6ed00,#86544115),var(--bg,#f2e6dd);display:grid;place-items:center;position:relative}.art img{width:100%;height:100%;object-fit:contain;position:absolute}.case{display:grid;gap:6px;padding:10px;background:#37262b;border-radius:10px;box-shadow:0 12px 14px #54271c40,inset 1px 1px 2px #fff8;transform:rotate(-8deg)}.pan{background:var(--c);box-shadow:inset 1px 2px 4px #0004,0 0 0 1px #fff3;border-radius:4px}.shine{background:linear-gradient(120deg,transparent,#fff5,transparent),radial-gradient(#fff6 .6px,transparent .9px) 0 0/3px 3px,var(--c)}.blush{border:9px solid #ce9984;border-radius:50%;width:133px;height:133px;box-shadow:inset 0 0 0 5px #fff9,inset 2px 5px 9px #0005,0 12px 14px #54271c40}.lip{width:51px;height:78px;background:linear-gradient(90deg,#281d22,#604b54,#1e1719);transform:translateY(39px) rotate(22deg);box-shadow:0 8px 10px #0003;border-radius:3px}.lip:before,.lip:after{content:"";position:absolute;left:6px;top:-36px;width:39px;height:39px;background:linear-gradient(90deg,#985d3b,#fff1c9,#b07546,#ffe7b7)}.lip:after{top:-84px;left:10px;width:31px;height:48px;border-radius:80% 20% 0 0;background:linear-gradient(90deg,#0003,#fff3,#0002),var(--c)}
+@font-face{font-family:"Imperial Script";src:url("ImperialScript-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+:root{--script:"Imperial Script",Georgia,serif}
+h1,dialog h2,.shadeHeading h2,#tones small,.panNumber{word-spacing:.09em}
+*{box-sizing:border-box}body{margin:0;background:#fcf9f6;color:#36272b;font:15px system-ui}main,header{width:min(1160px,92%);margin:auto}header,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{padding:21px 0;border-bottom:1px solid #e8ddd7}strong,h1,h2,h3{font:normal 32px Georgia;margin:0}strong{letter-spacing:-1px}strong span{color:#99455d}nav{margin-left:5%}button,input,select,.file{font:inherit;color:inherit;border:1px solid #dfd5d0;border-radius:12px;padding:11px 14px;background:white;min-width:0;max-width:100%}button,.file{cursor:pointer}button:hover,.file:hover{border-color:#903b54}.primary,.active{background:#77334a;color:white;border-color:transparent}nav button{background:none;border:none;border-radius:30px}.right{margin-left:auto}h1{font-size:clamp(38px,5vw,58px);letter-spacing:-2px;margin:38px 0 6px}p,small{color:#77656b}p{line-height:1.55;margin:7px 0 18px}.panel{background:white;border:1px solid #eadfd8;border-radius:20px;padding:18px;margin:23px 0}.panel input[type=search]{flex:1;min-width:180px}#tones{margin-top:16px;gap:10px}.dot{border-radius:50%;width:32px;height:32px;padding:0;background:var(--c);border:1px solid #0001}.chosen{outline:2px solid #78344b;outline-offset:3px}input[type=color]{width:48px;padding:3px;height:40px}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:22px;margin:16px 0 60px}#grid.shades{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}.card{text-align:left;padding:0;overflow:hidden;border-radius:19px;border-color:#ebdfd9;display:flex;flex-direction:column}.card:hover{transform:translateY(-2px);box-shadow:0 9px 25px #64344912}.info{padding:17px;width:100%;overflow-wrap:any}.brand{font:bold 11px system-ui;letter-spacing:1.6px;text-transform:uppercase;color:#8b5263}h3{font-size:23px;margin:5px 0 8px}.art{width:100%;height:188px;background:linear-gradient(135deg,#fff6ed00,#86544115),var(--bg,#f2e6dd);display:grid;place-items:center;position:relative}.art img{width:100%;height:100%;object-fit:cover;object-position:center;position:absolute;inset:0}
+.art:has(>img){container-type:size}
+@container (min-aspect-ratio: 11/10){
+ .art img.portrait{inset:auto;left:50%;top:50%;width:100cqh;height:100cqw;max-width:none;transform:translate(-50%,-50%) rotate(90deg)}
+}.case{display:grid;gap:6px;padding:10px;background:#37262b;border-radius:10px;box-shadow:0 12px 14px #54271c40,inset 1px 1px 2px #fff8;transform:rotate(-8deg)}.pan{background:var(--c);box-shadow:inset 1px 2px 4px #0004,0 0 0 1px #fff3;border-radius:4px}.shine{background:linear-gradient(120deg,transparent,#fff5,transparent),radial-gradient(#fff6 .6px,transparent .9px) 0 0/3px 3px,var(--c)}.blush{border:9px solid #ce9984;border-radius:50%;width:133px;height:133px;box-shadow:inset 0 0 0 5px #fff9,inset 2px 5px 9px #0005,0 12px 14px #54271c40}.lip{width:51px;height:78px;background:linear-gradient(90deg,#281d22,#604b54,#1e1719);transform:translateY(39px) rotate(22deg);box-shadow:0 8px 10px #0003;border-radius:3px}.lip:before,.lip:after{content:"";position:absolute;left:6px;top:-36px;width:39px;height:39px;background:linear-gradient(90deg,#985d3b,#fff1c9,#b07546,#ffe7b7)}.lip:after{top:-84px;left:10px;width:31px;height:48px;border-radius:80% 20% 0 0;background:linear-gradient(90deg,#0003,#fff3,#0002),var(--c)}
 dialog{width:min(620px,96%);border:none;border-radius:20px;padding:24px;color:inherit;max-height:92dvh}dialog::backdrop{background:#25151c80}label{display:grid;gap:5px;font-size:14px;flex:1}dialog .row{margin:12px 0}canvas{width:100%;cursor:crosshair}#preview img{max-width:100%;max-height:230px}.entry{display:grid;grid-template-columns:48px 1fr 115px 38px;gap:5px;margin-bottom:7px}.entry>*{padding:7px}.entry input[type=color]{padding:2px}.tag{font-size:13px;background:#f5e8ea;border-radius:9px;padding:6px 10px;color:#803c51}footer{margin:24px 0}#grid>p{grid-column:1/-1}
 @media(max-width:650px){nav{order:3;margin:0;width:100%}nav button{flex:1}header{gap:6px}button,select,.file{padding:10px;font-size:14px}#grid,#grid.shades{grid-template-columns:repeat(2,1fr);gap:10px}.art{height:150px}.case,.blush,.lip{scale:.72}.info{padding:11px}h3{font-size:19px}.panel,dialog{padding:13px}.entry{grid-template-columns:40px 1fr 89px 30px;font-size:13px}.entry>*{padding:3px}.entry input[type=color]{width:40px}.row{gap:7px}input{font-size:16px}}
 
@@ -11,15 +23,15 @@ dialog{width:min(620px,96%);border:none;border-radius:20px;padding:24px;color:in
 #picker .row{margin:7px 0}
 
 #add{position:fixed;z-index:5;right:calc(22px + env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));width:62px;height:62px;border-radius:50%;padding:0;display:grid;place-items:center;box-shadow:0 5px 17px #48213844;transition:background .16s,transform .16s}
-#add:hover{background:#932f54;transform:translateY(-2px)}
+#add:hover{transform:translateY(-2px);filter:brightness(1.08)}
 #add:focus-visible{outline:3px solid #b65076;outline-offset:4px}
 #grid{padding-bottom:calc(50px + env(safe-area-inset-bottom,0px))}
 .panel select{max-width:min(100%,190px)}
 @media(max-width:800px){.panel input[type=search]{flex-basis:100%}.panel select{flex:1 1 45%;max-width:calc(50% - 6px)}}
-:root{--wine:#663c40;--copper:#ab7261;--line:#ddc3b2;--cream:#fffaf3;--rose:#93525a}
+:root{--wine:#62233f;--copper:#ae7734;--line:#dcc19f;--cream:#fffaf6;--rose:#994b69}
 body{background:radial-gradient(ellipse at 85% 0,#efd6ca85,transparent 60%),linear-gradient(115deg,#f4e8dc,#fffaf3 36%,#f7eee6 66%,#f5e6de);background-attachment:fixed;color:#482f2c;font:15px "Segoe UI",system-ui,sans-serif;min-height:100vh}
 header{padding:16px 0;border-bottom:3px double #cda992}
-strong{display:flex;align-items:center;gap:9px;color:var(--wine);font:italic 42px Georgia;letter-spacing:-2px}
+strong{display:flex;align-items:center;gap:9px;color:var(--wine);font:52px/1 var(--script);letter-spacing:normal}
 .emblem{width:45px;height:49px;filter:drop-shadow(0 1px white)}
 button,input,select,.file{border-radius:9px;border-color:var(--line);background:#fffcf8;color:#553836}
 button:hover,.file:hover{border-color:#a56c59}
@@ -39,14 +51,21 @@ h1,h2,h3{color:#573236}
 #start,.tag{font-size:12px;padding:5px 9px}
 .panel,dialog,.card{background:#fffbf5;border:1px solid #d9baa5;box-shadow:inset 0 0 0 4px #fffdf7,0 5px 18px #5e332710}
 .panel{padding:21px 24px;border-radius:9px 9px 20px 20px;margin:0 0 24px}
-.searchLine{display:contents}#reset{grid-column:6;grid-row:1}.panel>.row:first-child{display:grid;grid-template-columns:minmax(210px,2fr) repeat(4,minmax(0,1fr)) auto;gap:9px}
+.searchLine{display:contents}#reset{grid-column:7;grid-row:1}.panel>.row:first-child{display:grid;grid-template-columns:minmax(185px,1.7fr) repeat(4,minmax(0,1fr)) 220px auto;gap:9px}
 .panel select{width:100%;max-width:none;padding-inline:10px;font-size:14px}
 #query{padding-left:39px;background:#fffdf9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19' viewBox='0 0 20 20' fill='none' stroke='%23885744' stroke-width='1.5'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m12 12 6 6'/%3E%3C/svg%3E") no-repeat 12px center}
 #tones{border-top:1px solid #ebd7c9;padding-top:16px;gap:12px}
-#tones small{font:italic 19px Georgia;color:#653b39}
+#tones small{font:28px/1.15 var(--script);color:#653b39}
 #tones small{margin-right:6px}
 .dot{width:30px;height:30px;border:2px solid #fff7ee;box-shadow:0 0 0 1px #bd9480,0 2px 4px #65332326}
-.dot:hover{transform:translateY(-2px)}
+@media (prefers-reduced-motion:no-preference){
+ #tones .family .dot,#tones #custom{transition:transform .2s ease-out,filter .2s ease-out}
+ #tones .family:enabled:is(:hover,:focus-visible) .dot,
+ #tones label:is(:hover,:focus-within) #custom{
+  transform:translateY(-2px) scale(1.1);
+  filter:drop-shadow(0 3px 4px #9c526749)
+ }
+}
 .dot.chosen,.chosen{outline-color:var(--rose)}
 #tones label{margin-left:auto}
 #custom{width:39px;height:34px}
@@ -61,12 +80,12 @@ h1,h2,h3{color:#573236}
 #state{color:#77574f;font-size:12px}
 .connection{padding-bottom:28px}
 dialog{background:linear-gradient(160deg,#f9e9dd,#fffaf3 29%);padding:26px}
-dialog h2{font-style:italic}
+dialog h2{font:40px/1.1 var(--script)}
 dialog::backdrop{background:#38201c77;backdrop-filter:blur(4px)}
 .primary,#add{background:linear-gradient(140deg,#9a5b5e,#713842);color:#fff9ee;border:1px solid #834c4b}
 #add{box-shadow:inset 0 0 0 3px #824345,inset 0 0 0 4px #f2c9a9,0 6px 18px #4f251f4d}
-#add:hover{background:#803b46}
-@media(max-width:950px){
+
+@media(max-width:1200px){
 .panel>.row:first-child{grid-template-columns:repeat(4,minmax(0,1fr))}
 .searchLine{display:flex;grid-column:1/-1;gap:8px}.panel #query{min-width:0;width:0;flex:1}#reset{flex:none}
 }
@@ -94,18 +113,26 @@ nav button,nav button.active{font-size:17px;padding:7px}
 #add{width:56px;height:56px}
 }
 
-body{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22120%22%20height%3D%22120%22%20viewBox%3D%220%200%20120%20120%22%3E%3Cg%20stroke%3D%22%23b77663%22%20fill%3D%22none%22%20opacity%3D%22.115%22%3E%3Cpath%20d%3D%22M0%2060Q60%2060%2060%200Q60%2060%20120%2060Q60%2060%2060%20120Q60%2060%200%2060Z%22%2F%3E%3Cg%20id%3D%22f%22%3E%3Cpath%20d%3D%22M60%2060C44%2037%2076%2037%2060%2060C83%2044%2083%2076%2060%2060C76%2083%2044%2083%2060%2060C37%2076%2037%2044%2060%2060Z%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%223%22%20fill%3D%22%23bd7763%22%2F%3E%3C%2Fg%3E%3Cuse%20href%3D%22%23f%22%20x%3D%22-60%22%20y%3D%22-60%22%2F%3E%3Cuse%20href%3D%22%23f%22%20x%3D%2260%22%20y%3D%22-60%22%2F%3E%3Cuse%20href%3D%22%23f%22%20x%3D%22-60%22%20y%3D%2260%22%2F%3E%3Cuse%20href%3D%22%23f%22%20x%3D%2260%22%20y%3D%2260%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),radial-gradient(ellipse at 50% 20%,#fffaf2 5%,#f8ede5 62%,#f1dbd4);background-attachment:fixed}
+/* Celestial opal */
+body{
+ background:
+
+ radial-gradient(ellipse at 85% 4%,#ede4faad,transparent 46%),
+ radial-gradient(ellipse at 5% 25%,#fad6dfaa,transparent 48%),
+ linear-gradient(150deg,#fff6ef,#fffcf7 48%,#fae6ed);
+ background-attachment:fixed
+}
 header{position:relative;border:0;padding:11px 0 18px}
 header:before,header:after{content:"";position:absolute;bottom:4px;width:calc(50% - 50px);height:5px;border-top:1px solid #bc8c79;background:radial-gradient(circle at 50% 100%,#cb9d83 1px,transparent 1.5px) 0 0/8px 5px}
 header:before{left:0}header:after{right:0}
-.bow{width:100px;height:49px;position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 2px 1px #80463722)}
+.diadem{width:100px;height:49px;position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 2px 1px #80463722)}
 nav{margin-left:3%}
 .hero{margin:19px 0 16px}
 .caption,#summary{display:flex;align-items:center;justify-content:center}
 .caption{gap:18px}
-.twig{width:clamp(80px,15vw,176px);color:#b4765e;filter:drop-shadow(0 1px white)}
-.twig:last-child{transform:scaleX(-1)}
-h1{font:italic 44px/1.1 Georgia;letter-spacing:-1.7px;margin:0;text-shadow:0 2px #fff}
+.filigree{width:clamp(140px,17vw,192px);aspect-ratio:210/68;filter:drop-shadow(0 1px 0 #fff9);pointer-events:none}
+
+h1{font:58px/1.04 var(--script);margin:0;text-shadow:0 2px #fff}
 #summary{color:#82534a;font-size:13px;letter-spacing:1px;margin-top:4px}
 .panel,dialog,.card{border:1px solid #c69b82;outline:1px solid #e6caba;outline-offset:-5px;box-shadow:0 4px 12px #693b3410,inset 0 0 16px #edd5bf4d}
 .panel{border-radius:22px;background:linear-gradient(120deg,#fff8ef,#fffdf8 45%,#fff5eb)}
@@ -113,19 +140,19 @@ h1{font:italic 44px/1.1 Georgia;letter-spacing:-1.7px;margin:0;text-shadow:0 2px
 .card{border-radius:22px 22px 14px 14px}
 .art{border-radius:17px 17px 8px 8px}
 .info{position:relative;padding-top:20px}
-.info:before{content:"\2726";position:absolute;left:50%;top:-10px;transform:translateX(-50%);line-height:19px;text-align:center;width:28px;height:19px;background:radial-gradient(ellipse at 45% 30%,white,#ffecdf 60%,#d5a288);border-radius:50%;border:1px solid #c59680;color:#ab6959;font-size:13px}
+.cardDivider{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);width:76px;height:34px;filter:drop-shadow(0 1px 1px #62233f24);pointer-events:none}
 #grid:not(.shades) .info{padding-top:19px}
 @media(max-width:850px){
 nav{margin-left:0}
 header{padding-bottom:26px}
-.bow{width:80px;bottom:-16px}
+.diadem{width:80px;bottom:-16px;}
 header:before,header:after{width:calc(50% - 40px)}
 }
 @media(max-width:650px){
 .hero{margin:17px 0 12px}
 .caption{gap:8px}
-.twig{width:18%;flex-shrink:1}
-h1{font-size:clamp(27px,7.7vw,34px);white-space:nowrap;letter-spacing:-1px}
+.filigree{width:21%;min-width:0;height:clamp(28px,7.6vw,40px);flex-shrink:1;overflow:hidden;mask-image:linear-gradient(to right,transparent,#000 16%)}.filigree:last-child{mask-image:linear-gradient(to left,transparent,#000 16%)}
+h1{font-size:clamp(34px,9.6vw,44px);white-space:nowrap}
 #summary{font-size:12px;letter-spacing:.5px}
 .panel{padding:15px}
 .card{padding:6px}
@@ -199,12 +226,12 @@ h1{font-size:clamp(27px,7.7vw,34px);white-space:nowrap;letter-spacing:-1px}
 #entries.picking .entry{grid-template-columns:24px 52px auto minmax(0,1fr) 40px}
 #entries .entry input[type=color]{width:100%;height:42px;padding:3px;cursor:pointer}
 #entries .entry select{width:100%;height:42px}
-#entries .entry .panNumber{font:italic 17px Georgia;color:var(--wine);padding:0;white-space:nowrap;min-width:52px}
+#entries .entry .panNumber{font:25px/1.1 var(--script);color:var(--wine);padding:0;white-space:nowrap;min-width:52px}
 #entries .entry button{height:40px;font-size:18px}
 @media(max-width:650px){
 #entries .entry{grid-template-columns:42px auto minmax(0,1fr) 32px;gap:6px;padding:4px}
 #entries.picking .entry{grid-template-columns:22px 42px auto minmax(0,1fr) 32px}
-#entries .entry .panNumber{font-size:15px;min-width:42px}
+#entries .entry .panNumber{font-size:21px;min-width:42px}
 }
 
 .historyField{flex:1;min-width:0;font-size:14px}
@@ -220,7 +247,7 @@ h1{font-size:clamp(27px,7.7vw,34px);white-space:nowrap;letter-spacing:-1px}
 #grid.shades{display:block}
 .shadeGroup{margin:0 0 25px;scroll-margin-top:14px}
 .shadeHeading{display:flex;align-items:center;gap:10px;margin:0 0 12px}
-.shadeHeading h2{font:italic 25px Georgia}
+.shadeHeading h2{font:38px/1.15 var(--script)}
 .shadeHeading b{font:13px system-ui;color:#75473f}
 .shadeHeading:after{content:"";flex:1;border-top:1px solid #cfab98}
 .shadeHeading a{order:1;font-size:13px;color:#794940;text-decoration:none;padding:7px}
@@ -242,7 +269,7 @@ h1{font-size:clamp(27px,7.7vw,34px);white-space:nowrap;letter-spacing:-1px}
 .shadeText{padding:6px 3px;gap:3px}
 .shadeText span{font-size:13px}
 .shadeText small,.shadeText b{font-size:11px}
-.shadeHeading h2{font-size:22px}
+.shadeHeading h2{font-size:32px}
 #grid.shades{margin-top:9px}
 }
 
@@ -258,12 +285,12 @@ h1{font-size:clamp(27px,7.7vw,34px);white-space:nowrap;letter-spacing:-1px}
 #collectionStats span{white-space:nowrap;padding:0 16px;border-left:1px solid #d7b4a2}
 #collectionStats span:first-child{border:0}
 #collectionStats span:last-child{padding-right:0}
-#collectionStats b{font:italic 22px Georgia;color:var(--wine);margin-right:5px}
+#collectionStats b{font:30px/1 var(--script);color:var(--wine);margin-right:5px}
 #summary:empty{display:none}
 @media(max-width:700px){
  #collectionStats{font-size:11px;text-align:center}
  #collectionStats span{padding:0 7px}
- #collectionStats b{display:block;font-size:18px;margin:0}
+ #collectionStats b{display:block;font-size:25px;margin:0}
  #collectionStats span:first-child{display:none}
  #filterToggle{gap:6px;padding:9px 10px;font-size:13px}
  #clearFilters{order:3}
@@ -279,7 +306,7 @@ h1{font-size:clamp(27px,7.7vw,34px);white-space:nowrap;letter-spacing:-1px}
 
 #editor{padding:0;overflow:hidden;--inset:26px}
 #product{display:flex;flex-direction:column;max-height:calc(92dvh - 2px)}
-#editorBody{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--inset);scroll-padding-block:12px}
+#editorBody{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px var(--inset) var(--inset);scroll-padding-block:12px}
 #editorBody>.row:first-child{margin-top:0}
 #product footer{flex:none;margin:0;flex-wrap:nowrap;padding:14px var(--inset);border-top:1px solid var(--line);background:#fff8f0;box-shadow:0 -4px 14px #70443a0a}
 @media(max-width:650px){
@@ -293,9 +320,9 @@ h1{font-size:clamp(27px,7.7vw,34px);white-space:nowrap;letter-spacing:-1px}
 #scentFields label{min-width:0}
 #scentFields input{width:100%}
 #tones[hidden],#insideAdd[hidden],#finish[hidden],#scentFilter[hidden]{display:none}
-.bottle{position:relative;width:94px;height:106px;border:5px double #fff9e8;border-radius:27px 27px 18px 18px;background:linear-gradient(110deg,#fff8,transparent 40%,#8d3d341f 75%,#fff9),linear-gradient(#fff6df70 20%,#eac6a2 21%,#c58370);box-shadow:inset 0 0 0 3px #ac79577a,0 9px 15px #6c362938;display:grid;place-items:center;color:#915442;font:italic 27px Georgia;margin-top:26px}
+.bottle{position:relative;width:94px;height:106px;border:5px double #fff9e8;border-radius:27px 27px 18px 18px;background:linear-gradient(110deg,#fff8,transparent 40%,#8d3d341f 75%,#fff9),linear-gradient(#fff6df70 20%,#eac6a2 21%,#c58370);box-shadow:inset 0 0 0 3px #ac79577a,0 9px 15px #6c362938;display:grid;place-items:center;color:#915442;font:36px var(--script);margin-top:26px}
 .bottle:before{content:"";position:absolute;width:40px;height:23px;top:-39px;border-radius:6px;background:linear-gradient(95deg,#986338,#fff4ce,#b7794d,#f7d99c);box-shadow:0 15px 0 -5px #b8814d}
-.bottle:after{content:"P";padding:6px 14px;background:#fff7e8;border:1px solid #bd8d69;border-radius:50%}
+.bottle:after{content:"";width:38px;height:38px;background:#fff7f3 url("aurea.png") center/90% no-repeat;border:1px solid #bd8d69;border-radius:50%}
 
 @media (any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference){
  #grid .card{position:relative;isolation:isolate}
@@ -312,7 +339,7 @@ h1{font-size:clamp(27px,7.7vw,34px);white-space:nowrap;letter-spacing:-1px}
  #grid .card.lit{box-shadow:0 7px 23px #a85f5624,0 0 16px #ffc8a954}
 }
 
-#grid:not(.shades) .info{padding:14px 9px 8px}
+#grid:not(.shades) .info{padding:16px 9px 8px}
 .cardLabel .brand{font:600 12px/1.3 "Segoe UI",system-ui,sans-serif;letter-spacing:.1px;text-transform:none}
 .cardLabel h3{display:flex;align-items:center;gap:6px;margin:3px 0 0;font:16px/1.22 Georgia;color:#603f39}
 .cardLabel .brand,.cardLabel h3 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -321,7 +348,7 @@ h1{font-size:clamp(27px,7.7vw,34px);white-space:nowrap;letter-spacing:-1px}
 .info .matches b{width:auto;font-size:11px}
 .info>small{display:block;margin-top:5px;font-size:12px;line-height:1.35}
 @media(max-width:650px){
- #grid:not(.shades) .info{padding:13px 5px 6px}
+ #grid:not(.shades) .info{padding:16px 5px 6px}
  .cardLabel .brand{font-size:11px}
  .cardLabel h3{font-size:15px;gap:4px}
  .cardLabel .productCode{font-size:11px;padding:2px 4px}
@@ -351,29 +378,273 @@ h1{font-size:clamp(27px,7.7vw,34px);white-space:nowrap;letter-spacing:-1px}
 @media(max-width:850px){header nav{order:3;width:100%;justify-content:center}header nav button{flex:1}}
 @media(max-width:480px){.actions{gap:9px}#hubbyMode{font-size:12px;gap:5px}#data{padding:8px 10px;font-size:13px}#data:before{display:none}}
 @media(max-width:365px){header strong{font-size:30px;gap:3px}header .emblem{width:27px}.actions{gap:6px}#data{padding:8px 6px}}
+
+header strong{gap:8px;font-size:54px}
+header img.emblem{object-fit:contain;flex-shrink:0}header .emblem{width:54px;height:54px}
+@media(max-width:850px){header strong{font-size:46px}header .emblem{width:42px;height:43px}}
+@media(max-width:430px){header strong{font-size:40px;gap:6px}header .emblem{width:36px;height:39px}}
+@media(max-width:365px){header strong{font-size:34px}header .emblem{width:29px}.actions{gap:5px}#hubbyMode span{width:32px}#hubbyMode[aria-checked=true] span:after{transform:translateX(11px)}}
+@media(max-width:430px){#wordmark.playful{font-size:min(8vw,34px)}}
+:root{
+ --nacre:linear-gradient(115deg,#fff3f6,#fffdf9 41%,#faf4ff 78%,#fff1e3);
+ --gilt:linear-gradient(125deg,#c48a47,#ffdfa4 23%,#b97a36 49%,#f5ce8d 77%,#bd864c);
+ --rose-gold:linear-gradient(175deg,#642039 12%,#9b4149 35%,#cd8166 46%,#842e40 54%,#692138 66%,#af5751 85%);
+ --enamel:linear-gradient(135deg,#a35674,#752843 65%,#59203c)
+}
+#wordmark:not(.playful),h1,h2,.shadeHeading,nav button.active{color:var(--wine)}
+header:before,header:after{border:0;background:var(--gilt) top/100% 1px no-repeat,radial-gradient(circle,#cf9e56 1px,transparent 1.4px) bottom/10px 3px repeat-x}
+nav button.active{box-shadow:0 1px #b88039,0 4px #fff8ee,0 5px #eac996}
+#filterToggle,#data,#reset,#start,.panel,dialog,.shadeTile,.card{
+ background:var(--nacre) padding-box,var(--gilt) border-box;
+ border:1px solid transparent;color:var(--wine)
+}
+.panel,dialog,.card{outline-color:#edd5b3;box-shadow:inset 0 0 0 3px #fffcf8aa,0 5px 16px #71284310}
+.card:hover,.shadeTile:hover,#filterToggle:hover,#data:hover{border-color:#b77b36;box-shadow:0 5px 17px #78315324}
+#tones{border-color:#dec09b}
+.family:hover,.family[aria-pressed=true]{background:#f6e2ec}
+.shadeHeading:after{border:0;height:1px;background:var(--gilt)}
+.primary,#add{background:var(--enamel) padding-box,var(--gilt) border-box;border:1px solid transparent;color:#fff9ed}
+#add{background:linear-gradient(165deg,#84394a,#ab605c 42%,#904250 73%,#9e5353) padding-box,var(--gilt) border-box;box-shadow:inset 0 0 0 3px #73213e44,inset 0 0 0 4px #ffdbbf,0 6px 17px #67234247}
+#add svg{filter:drop-shadow(0 1px 2px #50122a)}
+#hubbyMode span:after{background:radial-gradient(circle at 35% 28%,white,#ffeced 42%,#e5bedc 72%,#bf899f)}
+dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px)}
+.art .case{
+ background:linear-gradient(145deg,#86465d,#421b35 65%,#71344e);
+ box-shadow:inset 0 0 0 1px #ffeda8,inset 0 0 0 4px #6c3347,inset 0 0 0 5px #dfb26e,0 0 0 2px #b47b42,0 10px 16px #55213c45
+}
+.art .case .pan{box-shadow:inset 1px 2px 4px #3f19284d,0 0 0 1px #e2bc89}
+.art .lip{background:linear-gradient(90deg,#471c34,#9a5469,#58213e 70%,#371326);box-shadow:inset 0 3px #f0c889,inset 0 -3px #bc8546,0 7px 13px #54213942}
+.art .lip:before{content:"";background:linear-gradient(90deg,#ad6c30,#ffedb4,#bf813f,#ffe7b7)}
+.art .shadeDisc,.art .blush{box-shadow:0 0 0 2px #c18742,0 0 0 5px #fff1df,0 0 0 7px #d7a15f,0 10px 18px #5f263e44}
+/* Rose gold on Imperial Script, with solid ink in high contrast mode. */
+@supports (background-clip:text) or (-webkit-background-clip:text){
+ @media screen and (forced-colors:none){
+  #wordmark,h1,dialog h2,.shadeHeading h2,#tones small,#collectionStats b,#entries .entry .panNumber{
+   background-image:var(--rose-gold);
+   -webkit-background-clip:text;
+   background-clip:text;
+   -webkit-text-fill-color:transparent;
+   text-shadow:none;
+   -webkit-text-stroke:.25px #80293980;
+  }
+  #wordmark,h1,dialog h2,.shadeHeading h2{
+   padding-inline:.14em;margin-inline:-.14em;
+   -webkit-text-stroke:.4px #822d4080;
+  }
+ }
+}
+#galleryToggle{width:40px;height:40px;padding:0;border-radius:50%;color:var(--wine);background:var(--nacre);line-height:0}
+#galleryToggle[aria-pressed=true]{background:var(--enamel);color:#fff4d8;border-color:#b88039}
+#grid.gallery{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:1px}
+#grid.gallery .card{
+ position:relative;min-width:0;padding:0;border:0;border-radius:0;outline:none;
+ background:none;box-shadow:none;transform:none
+}
+#grid.gallery .card:focus-visible{outline:3px solid var(--wine);outline-offset:-3px;z-index:1}
+#grid.gallery .card .art{height:auto;aspect-ratio:1;border-radius:0;container-type:size;grid-template:100% / 100%}
+#grid.gallery .art img.portrait{inset:0;width:100%;height:100%;transform:none}
+#grid.gallery .card::before,#grid.gallery .art::before{display:none}
+/* Keep product details accessible to screen readers. */
+#grid.gallery .card .info,#grid.compact .shadeText{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
+@container (max-width:205px){.gallery .art>:not(img){scale:.72}}
+@container (max-width:150px){.gallery .art>:not(img){scale:.54}}
+@container (max-width:110px){.gallery .art>:not(img){scale:.4}}
+@media(max-width:650px){
+ #grid.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #galleryToggle{width:36px;height:36px}
+}
+.sortLabel{flex:none;display:flex;align-items:center;gap:8px;grid-column:6;grid-row:1;white-space:nowrap;color:var(--wine);font-size:13px}
+#sortOrder{min-width:0;flex:1;padding-inline:8px}
+@media(max-width:1200px){
+ .sortLabel{width:224px}
+}
+@media(max-width:650px){
+ .searchLine{flex-wrap:wrap}
+ .sortLabel{width:100%}
+}
+#grid.compact .shadeGroup{margin-bottom:14px}
+#grid.compact .shadeHeading{margin-bottom:5px}
+#grid.compact .shadeTiles{grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:1px}
+#grid.compact .shadeTile{position:relative;padding:0;min-width:0;border:0;border-radius:0;box-shadow:none;background:none}
+#grid.compact .shadePaint{width:100%;aspect-ratio:1;height:auto;border-radius:0;box-shadow:none}
+#grid.compact .shadeTile:is(:hover,:focus-visible){outline:2px solid white;outline-offset:-4px;box-shadow:inset 0 0 0 2px var(--wine)}
+@media(max-width:650px){
+ #grid.compact .shadeTiles{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
+}
+/* Keep each instruction with its controls, including in read-only mode. */
+#product .editorHeader{flex:none;flex-wrap:nowrap;margin:0;padding:12px var(--inset);border-bottom:1px solid var(--line);background:#fff8f0}
+#productPhotos,#wb,#photoTools,#editor.locked #panMatches:not(:empty),
+#editor:not(.locked) #photo:not([hidden]) ~ #shadeEdits,
+#editor:not(.locked) #tip:not(:empty):has(+ #photo[hidden]){
+ border-top:1px solid var(--line);margin-top:18px;padding-top:14px
+}
+#editor.locked #productPhotos:has(#preview:empty){display:none}
+#editor.locked #productPhotos:has(#preview:empty) + #makeupTools #tiers:not(:empty){border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+#productPhotos>.row,#wb>.row,#photoTools>.row,#categoryHelp{margin-top:0}
+#productPhotos>.row:has(#caseAdd[hidden] + #insideAdd[hidden]),#categoryHelp[hidden],#tip:empty{display:none}
+#wbInfo{margin:8px 0 0}
+#editor.locked #shadeEdits{display:none}
+#shadeEdits #bulkFinish{margin-top:0}
+#ambience{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+#ambience::after{content:"";position:absolute;inset:0;background:url("royal-damask.svg") center top / 272px 340px repeat}
+#opalGlow{display:none}
+@media (any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference){
+ #opalGlow{
+  display:block;position:absolute;width:520px;height:520px;left:-260px;top:-260px;
+  opacity:0;transition:opacity .32s ease,transform .14s ease-out;
+  background:radial-gradient(circle,#f5cbd670 0%,#dfa1b452 22%,#cf91a832 40%,#bc8da514 56%,transparent 70%)
+ }
+ #opalGlow.visible{opacity:1}
+ #opalGlow:not(.visible){transition-property:opacity}
+}
+/* Playground */
+@media(max-width:1020px){header nav{order:3;width:100%;justify-content:center;margin:0}}
+@media(max-width:650px){header nav{gap:0}header nav button,header nav button.active{font-size:clamp(13px,3.85vw,17px);padding:8px 2px;white-space:nowrap}}
+#studio{color:var(--wine);margin-bottom:64px}
+.lookBar,#lookDetails,.shadeSource{border-radius:18px;border:1px solid transparent;background:var(--nacre) padding-box,var(--gilt) border-box;padding:16px;box-shadow:0 5px 16px #71284310}
+.lookBar{position:sticky;top:6px;z-index:3;margin-bottom:16px;padding:10px 14px 14px}
+.lookActions,.lookSearch,#lookKinds,.lookPans,.lookPick{display:flex;align-items:center;gap:8px}
+.lookActions{margin-bottom:9px}
+.lookActions b,#lookDetails summary{font:21px Georgia;color:var(--wine)}
+.lookActions b{margin-right:auto}
+#studio button{color:var(--wine)}
+.lookActions button,#lookKinds button{font-size:14px;border-radius:30px;padding:8px 13px}
+#studio button:disabled{opacity:.5;cursor:default}
+#lookStrip{display:grid;gap:8px}
+.lookRow{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:10px}
+.lookRow>span{font:17px Georgia;color:var(--wine)}
+.lookTrack{display:flex;gap:10px;overflow-x:auto;scrollbar-width:thin}
+.lookColours{min-height:42px}
+@media(max-height:580px){#studio .lookBar,#studio #lookDetails{position:static;max-height:none}}
+.lookGroup{display:flex;flex-direction:column;gap:5px;min-width:max-content}
+.lookGroup b{font:15px Georgia;white-space:nowrap}
+.lookColours{display:flex;flex:1;border-radius:9px;overflow:hidden}
+#lookStrip p{margin:auto;text-align:center;padding:12px;font-size:14px}
+#lookStrip button{flex:1;min-width:44px;border:0;border-radius:0;padding:0;background:var(--paint)}
+#lookStrip button:is(:hover,:focus-visible){outline:2px solid white;outline-offset:-4px}
+.workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,30%);gap:16px;align-items:start}
+#lookDetails{grid-column:2;grid-row:1;position:sticky;top:var(--look-offset,177px);max-height:calc(100dvh - var(--look-offset,177px) - 17px);overflow:auto}
+#lookDetails summary{cursor:pointer}
+.shadeSource{grid-column:1;grid-row:1;min-width:0}
+#lookKinds,.lookPans{flex-wrap:wrap}
+#lookKinds button[aria-pressed=true]{background:var(--enamel);color:white}
+#lookKinds small{color:inherit;opacity:.9;margin-left:5px}
+.lookSearch{margin:16px 0 6px}
+.lookSearch input{flex:1;width:0;min-width:0}
+.lookSearch select{max-width:42%}
+.lookProduct,#lookList h3{border-top:1px solid var(--line);margin:14px 0 0;padding-top:13px}
+#studio h3{font:18px/1.25 Georgia;overflow-wrap:anywhere;margin-bottom:8px}
+.lookPans button{padding:3px;width:68px;font-size:12px;display:grid;gap:3px;justify-items:center}
+.lookPans i,.lookPick i{display:block;background:var(--paint);border-radius:6px;box-shadow:inset 0 0 0 1px #3918261c}
+.lookPans i{width:100%;height:46px}
+.lookPans button[aria-pressed=true]{outline:2px solid var(--wine);outline-offset:1px}
+.lookPans button[aria-pressed=true] i:after{content:"✓";display:block;margin:4px 4px 0 auto;width:19px;border-radius:50%;background:white;line-height:19px}
+.lookPick{margin:8px 0;font-size:14px}
+.lookPick span{flex:1;overflow-wrap:anywhere}
+.lookPick small{display:block;color:#805764}
+.lookPick i{flex:none;width:38px;height:42px}
+.lookPick button{padding:6px 10px;border-radius:50%}
+@media(max-width:760px){
+ .workbench{display:block}
+ #lookDetails{position:static;max-height:none;margin-bottom:10px}
+ #lookDetails,.shadeSource{padding:12px}
+ .lookBar{top:3px;margin-bottom:10px;padding:8px}
+ .lookActions b,#lookDetails summary{font-size:17px}
+ .lookActions button,#lookKinds button{font-size:13px;padding:8px}
+ #lookStrip,.lookTrack{gap:6px}
+ .lookRow{grid-template-columns:38px minmax(0,1fr);gap:5px}
+ .lookRow>span{font-size:14px}
+ .lookGroup{gap:3px}
+ .lookColours{min-height:36px}
+ .lookGroup b{font-size:13px}
+ .lookPans{gap:7px}
+ .lookPans button{width:calc((100% - 21px)/4)}
+ .lookSearch input,.lookSearch select{padding-inline:7px;font-size:16px}
+}
+#lookStrip button,.lookPans i,.lookPick i{position:relative}
+#studio .finishIcon{position:absolute;right:3px;bottom:3px;pointer-events:none;font:14px/1 "Apple Color Emoji","Segoe UI Emoji",sans-serif;filter:drop-shadow(0 1px 1px #52263588)}
 </style>
-<header><strong><svg class="emblem" viewBox="-25 -26 50 52" aria-hidden="true"><defs><linearGradient id="gold" x2=".7" y2="1"><stop stop-color="#844639"/><stop offset=".42" stop-color="#e7b78e"/><stop offset="1" stop-color="#914b46"/></linearGradient></defs><g stroke="url(#gold)" stroke-width="1.4" fill="#f6d7c7"><circle r="22" fill="none"/><path transform="rotate(0)" d="M0 -4Q-11 -14 0 -20Q11 -14 0 -4Z M0 -5V-15"/><path transform="rotate(45)" d="M0 -4Q-11 -14 0 -20Q11 -14 0 -4Z M0 -5V-15"/><path transform="rotate(90)" d="M0 -4Q-11 -14 0 -20Q11 -14 0 -4Z M0 -5V-15"/><path transform="rotate(135)" d="M0 -4Q-11 -14 0 -20Q11 -14 0 -4Z M0 -5V-15"/><path transform="rotate(180)" d="M0 -4Q-11 -14 0 -20Q11 -14 0 -4Z M0 -5V-15"/><path transform="rotate(225)" d="M0 -4Q-11 -14 0 -20Q11 -14 0 -4Z M0 -5V-15"/><path transform="rotate(270)" d="M0 -4Q-11 -14 0 -20Q11 -14 0 -4Z M0 -5V-15"/><path transform="rotate(315)" d="M0 -4Q-11 -14 0 -20Q11 -14 0 -4Z M0 -5V-15"/><circle r="5" fill="#fff7e9"/></g><circle r="2.6" fill="#b36f63"/></svg>Petal</strong><nav><button id=collection>Collection</button><button id=library>Shade library</button></nav><div class="right actions"><button id=hubbyMode type=button role=switch aria-checked=false title="View only on this device"><span aria-hidden=true></span>Hubby mode</button><button id=data>Backups</button></div><button class=primary id=add aria-label="Add product" title="Add product"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 4V26M4 15H26" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button><svg class="bow" viewBox="-54 -21 108 53" aria-hidden="true"><defs>
-<linearGradient id="silk"><stop stop-color="#ae6a69"/><stop offset=".33" stop-color="#f5c8ba"/><stop offset=".6" stop-color="#ffebdb"/><stop offset="1" stop-color="#b87370"/></linearGradient>
-<radialGradient id="pearl" cx=".35" cy=".3" r=".7"><stop stop-color="white"/><stop offset=".55" stop-color="#fff5e7"/><stop offset="1" stop-color="#c48c78"/></radialGradient></defs>
-<g fill="url(#silk)" stroke="#a66656" stroke-width=".9" stroke-linejoin="round">
-<g id="loop"><path d="M-2 1Q-10 24 -32 24L-25 18L-36 15Q-14 16 -5 -3Z"/><path d="M-1 0C-25 -24 -35 -19 -33 -9C-32 1 -41 15 -23 9Q-11 5 -1 0Z"/><path fill="#a55f60" d="M-32 9Q-27 -1 -5 1Q-27 13 -32 9"/><path fill="none" d="M-18 -6Q-9 -4 -3 0M-18 17Q-9 13 -3 3"/>
-<circle cx="-42" r="3.1" fill="url(#pearl)"/><circle cx="-50" r="2" fill="url(#pearl)"/></g><use href="#loop" transform="scale(-1 1)"/>
-<circle r="6" fill="url(#pearl)"/><path d="M0 6V13" fill="none"/><path d="M0 10Q-9 22 0 23Q9 22 0 10" fill="url(#pearl)"/></g></svg></header>
+<div id=ambience aria-hidden="true"><div id=opalGlow></div></div><header><strong id=wordmark><img class="emblem" src="aurea.png" alt="">Auréa</strong><nav><button id=collection>Collection</button><button id=library>Shade library</button><button id=playground>Playground</button></nav><div class="right actions"><button id=hubbyMode type=button role=switch aria-checked=false title="View only on this device"><span aria-hidden=true></span>Hubby mode</button><button id=data>Backups</button></div><button class=primary id=add aria-label="Add product" title="Add product"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 4V26M4 15H26" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button><svg class="diadem" viewBox="-54 -24 108 48" aria-hidden="true">
+<defs>
+<linearGradient id="gold" x2=".25" y2="1"><stop stop-color="#97541d"/><stop offset=".4" stop-color="#f8cd79"/><stop offset=".65" stop-color="#b67124"/><stop offset="1" stop-color="#e0ac55"/></linearGradient>
+<radialGradient id="opal" cx=".3" cy=".23" r=".84"><stop stop-color="white"/><stop offset=".31" stop-color="#fae2f1"/><stop offset=".56" stop-color="#e6c4ea"/><stop offset=".8" stop-color="#ffbaa9"/><stop offset="1" stop-color="#b5778d"/></radialGradient>
+<path id="spark" d="M0-13 2-3 9 0 2 2 0 13-2 2-9 0-2-3Z" fill="url(#gold)" stroke="#b67930" stroke-width=".55"/>
+</defs>
+<g id="diamondDivider"><g stroke="#bf843a" fill="url(#opal)">
+<path d="M-54 0Q-29-2 0 8Q29-2 54 0" fill="none"/>
+<circle cx="-36" r="3"/><circle cx="36" r="3"/><circle cx="-21" cy="3" r="2"/><circle cx="21" cy="3" r="2"/>
+<path d="M0-17Q6-5 16 0Q6 5 0 17Q-6 5-16 0Q-6-5 0-17Z" stroke="url(#gold)" stroke-width="2"/>
+</g><use href="#spark" transform="scale(.64)"/><use href="#spark" transform="translate(-47 0) scale(.43)"/><use href="#spark" transform="translate(47 0) scale(.43)"/>
+</g></svg></header>
 <main>
 
-<section class=hero><div class=caption><svg class="twig" viewBox="0 0 176 52" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-<path d="M2 28C52 29 55 16 94 26S150 38 162 23M61 22C89 16 87 37 72 35C60 33 68 24 72 29M104 28C116 17 100 5 96 13C93 19 101 20 101 16M116 31C142 31 145 9 128 9C112 9 114 24 123 25C132 26 133 15 127 16Q123 17 125 20"/>
-<path fill="#edcaba" d="M39 26Q48 14 59 18Q49 25 39 26M43 28Q58 27 61 34Q51 35 43 28M85 24Q96 24 91 12Q85 15 85 24M99 28Q107 43 122 42Q118 35 99 28M132 31Q147 28 152 37Q141 39 132 31M141 26Q141 12 153 11Q153 20 141 26"/>
-<path d="M77 22Q80 9 67 7Q73 17 77 22M114 31Q109 24 115 18M147 30Q156 33 162 30"/>
-<g fill="currentColor" stroke="none"><path d="M165 14Q166 24 175 25Q166 26 165 36Q164 26 155 25Q164 24 165 14"/><circle cx="30" cy="27" r="2.2"/><circle cx="19" cy="28" r="1.5"/><circle cx="138" cy="7" r="1.6"/></g>
-<circle cx="111" cy="10" r="3" fill="#fffef7"/><circle cx="128" cy="41" r="2" fill="#fffef7"/></svg><h1 id=title></h1><svg class="twig" viewBox="0 0 176 52" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-<path d="M2 28C52 29 55 16 94 26S150 38 162 23M61 22C89 16 87 37 72 35C60 33 68 24 72 29M104 28C116 17 100 5 96 13C93 19 101 20 101 16M116 31C142 31 145 9 128 9C112 9 114 24 123 25C132 26 133 15 127 16Q123 17 125 20"/>
-<path fill="#edcaba" d="M39 26Q48 14 59 18Q49 25 39 26M43 28Q58 27 61 34Q51 35 43 28M85 24Q96 24 91 12Q85 15 85 24M99 28Q107 43 122 42Q118 35 99 28M132 31Q147 28 152 37Q141 39 132 31M141 26Q141 12 153 11Q153 20 141 26"/>
-<path d="M77 22Q80 9 67 7Q73 17 77 22M114 31Q109 24 115 18M147 30Q156 33 162 30"/>
-<g fill="currentColor" stroke="none"><path d="M165 14Q166 24 175 25Q166 26 165 36Q164 26 155 25Q164 24 165 14"/><circle cx="30" cy="27" r="2.2"/><circle cx="19" cy="28" r="1.5"/><circle cx="138" cy="7" r="1.6"/></g>
-<circle cx="111" cy="10" r="3" fill="#fffef7"/><circle cx="128" cy="41" r="2" fill="#fffef7"/></svg></div><div class=row id=summary aria-live=polite></div></section><div class=searchBar><button id=filterToggle type=button aria-controls=filterPanel aria-expanded=true><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12 12L18 18"/></svg>Search &amp; filters<span id=activeFilters></span><svg width="13" height="8" aria-hidden="true"><path d="M1 1L6.5 6.5L12 1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><button id=clearFilters type=button hidden>Clear all</button><div id=collectionStats aria-label="Collection totals"></div></div><section class=panel id=filterPanel><div class=row><div class=searchLine><input type=search id=query placeholder="Search your collection…" aria-label=Search><button id=reset>Reset</button></div><select id=brandFilter aria-label="Brand"></select><select id=seriesFilter aria-label="Series"></select><select id=category aria-label=Category></select><select id=finish aria-label=Finish></select><select id=scentFilter aria-label="Scent family" hidden></select></div><div id=tones class=row></div></section>
-<section id=grid></section><div class="row connection" style="margin-top:16px"><small id=state role=status>Connecting to computer…</small><button hidden id=legacy>Copy earlier browser products</button></div></main>
-<dialog id=editor><form id=product><div id=editorBody><div class=row><h2 id=heading></h2><button type=button class=right onclick="this.closest('dialog').close()">Close</button></div>
+<section class=hero><div class=caption><svg class="filigree" preserveAspectRatio="xMaxYMid slice" viewBox="0 0 210 68" aria-hidden="true">
+<defs>
+ <path id="leaf" d="M0 0Q4-12 23-10C15-7 15 2 0 0L14-7Z" fill="url(#gold)" stroke="#bb8039" stroke-width=".55"/>
+ <g id="pearlCluster" fill="url(#opal)" stroke="#bc8136" stroke-width=".9">
+  <circle r="4.6"/><circle cx="-8" cy="2" r="2.3"/><circle cx="7" cy="-3" r="1.7"/>
+ </g>
+ <path id="pendant" d="M0 0C-2 5-8 9-5 14A5.6 5.6 0 0 0 5 14C8 9 2 5 0 0Z" fill="url(#opal)" stroke="#b5762d" stroke-width="1.35"/>
+ <g id="vine">
+  <g fill="none" stroke="url(#gold)" stroke-linecap="round">
+   <path stroke-width="2.2" d="M6 43C54 59 66 9 111 27S161 58 192 29M68 30C110 6 126 53 99 48C86 45 93 32 101 38M132 36C164 53 186 14 164 11C147 9 145 29 158 26Q165 23 160 19"/>
+   <path stroke-width="1.2" d="M22 46C54 45 54 21 37 26C26 30 36 39 39 34M47 41C89 21 88 64 126 44M72 28Q94 8 118 24T151 32M113 28Q143 49 144 18M157 43Q181 52 204 27"/>
+  </g>
+  <use href="#leaf" transform="translate(50 40) rotate(-28)"/>
+  <use href="#leaf" transform="translate(62 34) rotate(164) scale(.76)"/>
+  <use href="#leaf" transform="translate(80 24) rotate(-78) scale(.75)"/>
+  <use href="#leaf" transform="translate(87 23) rotate(-14) scale(.83)"/>
+  <use href="#leaf" transform="translate(112 27) rotate(210) scale(.67)"/>
+  <use href="#leaf" transform="translate(129 33) rotate(-58)"/>
+  <use href="#leaf" transform="translate(141 41) rotate(171) scale(.86)"/>
+  <use href="#leaf" transform="translate(157 44) rotate(61) scale(.82)"/>
+  <use href="#leaf" transform="translate(174 39) rotate(-28) scale(.85)"/>
+  <use href="#pearlCluster" x="69" y="30"/>
+  <use href="#pearlCluster" x="151" y="40"/>
+  <use href="#spark" transform="translate(18 43) scale(.58)"/>
+  <use href="#spark" transform="translate(116 24) scale(.55)"/>
+  <circle cx="159" cy="20" r="3.6" fill="url(#opal)" stroke="#c28c42"/>
+ </g>
+</defs>
+<use href="#vine"/>
+<path d="M24 48Q50 68 69 31Q83 62 111 53" fill="none" stroke="#c39153" stroke-width="2.4" stroke-dasharray=".2 5" stroke-linecap="round"/>
+<use href="#pendant" x="101" y="49"/>
+<use href="#spark" transform="translate(58 14) scale(.72)"/>
+<use href="#spark" transform="translate(46 18) scale(.32)"/>
+<path d="M202 9C177 8 174 41 204 38C188 34 187 16 202 9Z" fill="url(#gold)" stroke="#b67b2c"/>
+<use href="#spark" transform="translate(203 21) scale(.6)"/>
+<use href="#spark" transform="translate(182 52) scale(.44)"/>
+</svg><h1 id=title></h1><svg class="filigree" preserveAspectRatio="xMinYMid slice" viewBox="0 0 210 68" aria-hidden="true">
+<g transform="translate(210 0) scale(-1 1)">
+ <use href="#vine" transform="rotate(4 105 34)"/>
+ <path d="M48 37Q83 79 134 40Q162 70 196 36" fill="none" stroke="#c39153" stroke-width="2.6" stroke-dasharray=".2 5" stroke-linecap="round"/>
+ <use href="#pendant" x="151" y="45"/>
+ <use href="#spark" transform="translate(194 26) scale(1.35)"/>
+ <use href="#spark" transform="translate(204 40) scale(.52)"/>
+ <use href="#spark" transform="translate(135 9) scale(.52)"/>
+ <use href="#spark" transform="translate(66 51) scale(.66)"/>
+ <use href="#pearlCluster" x="93" y="56"/>
+</g>
+</svg></div><div class=row id=summary aria-live=polite></div></section><div id=browse><div class=searchBar><button id=filterToggle type=button aria-controls=filterPanel aria-expanded=true><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12 12L18 18"/></svg>Search &amp; filters<span id=activeFilters></span><svg width="13" height="8" aria-hidden="true"><path d="M1 1L6.5 6.5L12 1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><button id=clearFilters type=button hidden>Clear all</button><div id=collectionStats aria-label="Collection totals"></div><button type="button" id=galleryToggle aria-label="Photo grid" aria-controls="grid" aria-pressed="false" title="Show photos only">
+ <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+  <path d="M0 0h5v5H0zM6.5 0h5v5h-5zM13 0h5v5h-5zM0 6.5h5v5H0zM6.5 6.5h5v5h-5zM13 6.5h5v5h-5zM0 13h5v5H0zM6.5 13h5v5h-5zM13 13h5v5h-5z"/>
+ </svg>
+</button></div><section class=panel id=filterPanel><div class=row><div class=searchLine><input type=search id=query placeholder="Search products…" aria-label=Search><button id=reset>Reset</button><label class=sortLabel>Sort by <select id=sortOrder></select></label></div><select id=brandFilter aria-label="Brand"></select><select id=seriesFilter aria-label="Series"></select><select id=category aria-label=Category></select><select id=finish aria-label=Finish></select><select id=scentFilter aria-label="Scent family" hidden></select></div><div id=tones class=row></div></section>
+<section id=grid></section></div><section id=studio hidden>
+ <div class=lookBar>
+  <div class=lookActions><b id=lookCount aria-live=polite></b><button id=undoLook>Undo</button><button id=clearLook>Clear look</button></div>
+  <div id=lookStrip></div>
+ </div>
+ <div class=workbench>
+  <details id=lookDetails open><summary>My picks</summary><div id=lookList></div></details>
+  <section class=shadeSource>
+   <div id=lookKinds role=group aria-label="Makeup categories"></div>
+   <div class=lookSearch><input type=search id=lookQuery placeholder="Search shades…" aria-label="Search playground shades"><select id=lookFamily aria-label="Colour family"></select></div>
+   <div id=lookChoices></div>
+  </section>
+ </div>
+</section><div class="row connection" style="margin-top:16px"><small id=state role=status>Connecting to computer…</small><button hidden id=legacy>Copy earlier browser products</button></div></main>
+<dialog id=editor><form id=product><div class="row editorHeader"><h2 id=heading></h2><button type=button class=right onclick="this.closest('dialog').close()">Close</button></div><div id=editorBody>
 <div class=row><div class="historyField"><label for="brand">Brand</label><div class="historyBox"><input id=brand autocomplete=off role=combobox aria-expanded=false aria-autocomplete=list aria-controls=brandList><button type=button tabindex="-1" aria-label="Show saved Brand" aria-controls=brandList><svg width="13" height="8" aria-hidden="true"><path d="M1 1L6.5 6.5L12 1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div id=brandList role=listbox aria-label="Saved Brand" hidden></div></div></div><div class="historyField"><label for="series">Series</label><div class="historyBox"><input id=series autocomplete=off role=combobox aria-expanded=false aria-autocomplete=list aria-controls=seriesList><button type=button tabindex="-1" aria-label="Show saved Series" aria-controls=seriesList><svg width="13" height="8" aria-hidden="true"><path d="M1 1L6.5 6.5L12 1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div id=seriesList role=listbox aria-label="Saved Series" hidden></div></div></div></div><div class=row><div class="historyField"><label for="name">Product name (optional)</label><div class="historyBox"><input id=name placeholder="Defaults to category" autocomplete=off role=combobox aria-expanded=false aria-autocomplete=list aria-controls=nameList><button type=button tabindex="-1" aria-label="Show saved Product name" aria-controls=nameList><svg width="13" height="8" aria-hidden="true"><path d="M1 1L6.5 6.5L12 1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div id=nameList role=listbox aria-label="Saved Product name" hidden></div></div></div></div>
 
 <div class="historyField" id=colourField><label for="colourLabel">Colour name or code (optional)</label><div class="historyBox"><input id=colourLabel placeholder="e.g. 012 Rosewood" autocomplete=off role=combobox aria-expanded=false aria-autocomplete=list aria-controls=colourLabelList><button type=button tabindex="-1" aria-label="Show saved Colour name or code (optional)" aria-controls=colourLabelList><svg width="13" height="8" aria-hidden="true"><path d="M1 1L6.5 6.5L12 1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div id=colourLabelList role=listbox aria-label="Saved Colour name or code (optional)" hidden></div></div></div>
@@ -386,9 +657,9 @@ h1{font-size:clamp(27px,7.7vw,34px);white-space:nowrap;letter-spacing:-1px}
 <label>Heart notes<input id=heartNotes placeholder="Jasmine, rose"></label>
 <label>Base notes<input id=baseNotes placeholder="Sandalwood, vanilla"></label>
 </fieldset>
-<small id=categoryHelp></small>
-<div class=row><label class=file id=caseAdd><span id=coverText>+ Closed case</span><input hidden type=file accept="image/*" id=outside></label><label class=file id=insideAdd><span id=interiorText>+ Open product</span><input hidden type=file accept="image/*" id=inside></label></div>
-<div id=preview></div><div id=makeupTools><div id=tiers aria-label="Interior photos"></div><section id=wb hidden>
+<div id=productPhotos><small id=categoryHelp></small>
+<div class=row><label class=file id=caseAdd><span id=coverText>+ Exterior photo</span><input hidden type=file accept="image/*" capture="environment" id=outside></label><label class=file id=insideAdd><span id=interiorText>+ Interior photo</span><input hidden type=file accept="image/*" capture="environment" id=inside></label></div>
+<div id=preview></div></div><div id=makeupTools><div id=tiers aria-label="Product photos"></div><section id=wb hidden>
 <div class=row><button type=button id=lumina>Find Lumina card</button><button type=button id=wbStart>Manual balance</button><button type=button id=wbClear hidden>Reset balance</button><button type=button id=compare hidden>Show original</button><button type=button class=primary id=wbApply hidden>Apply balance</button><button type=button id=wbCancel hidden>Cancel</button></div>
 <p id=wbInfo role=status></p></section><div id=photoTools hidden><div class=row><button type=button class=primary id=autoPans>Auto-detect pans</button><button type=button id=gridPans>Grid</button><button type=button id=sampleAgain>Resample</button><button type=button id=newPan>Add from photo</button></div></div>
 <p id=tip role=status></p><canvas hidden id=photo></canvas><div class=matches id=panMatches></div><section hidden id=picker>
@@ -396,11 +667,11 @@ h1{font-size:clamp(27px,7.7vw,34px);white-space:nowrap;letter-spacing:-1px}
 <div class=row><button type=button id=balanced><i></i>Balanced</button><button type=button id=direct><i></i>At tap</button></div>
 <small id=quality role=status></small></section>
 
-<details id=bulkFinish hidden><summary>Bulk apply finish</summary>
-<div class=row><label>Apply to<select id=bulkScope><option value=all>All shades</option><option value=selected>Selected shades</option><option id=tierScope value=tier>Current tier</option><option value=unknown>Unknown only</option></select></label>
+<div id=shadeEdits><details id=bulkFinish hidden><summary>Bulk apply finish</summary>
+<div class=row><label>Apply to<select id=bulkScope><option value=all>All shades</option><option value=selected>Selected shades</option><option id=tierScope value=tier>Current photo</option><option value=unknown>Unknown only</option></select></label>
 <label>Finish<select id=bulkType></select></label><button type=button class=primary id=bulkApply>Apply</button></div>
 <small role=status id=bulkNote></small></details>
-<div id=entries></div><button type=button id=more>＋ Add shade</button></div></div><footer class=row><button type=button id=remove>Delete product</button><button class="primary right" id=save>Save product</button></footer></form></dialog>
+<div id=entries></div><button type=button id=more>＋ Add shade</button></div></div></div><footer class=row><button type=button id=remove>Delete product</button><button class="primary right" id=save>Save product</button></footer></form></dialog>
 <dialog id=review aria-label="Review pans">
 <div class=row><h2>Review pans</h2><button type=button class=right id=cancelScan>Cancel</button></div>
 <div class=row><button type=button id=retryScan>Auto-detect</button><button type=button id=retryGrid>Set grid</button>
@@ -410,9 +681,9 @@ h1{font-size:clamp(27px,7.7vw,34px);white-space:nowrap;letter-spacing:-1px}
 <canvas id=reviewPhoto></canvas>
 <div id=panSizes hidden><div class=row><label>Sample radius<input type=range min=1 id=panSize></label><button type=button id=dropPan>Remove</button></div></div>
 <label id=scanFinishLabel>Finish for new shades<select id=scanFinish></select></label><div id=scanChips></div>
-<small>Check marks indicate saved positions on this tier. Review the numbered pans before adding. Save the product to keep them.</small>
+<small>Check marks indicate saved positions in this photo. Review the numbered pans before adding. Save the product to keep them.</small>
 </dialog>
-<dialog id=back><div class=row><h2>Backups</h2><button class=right onclick="this.closest('dialog').close()">Close</button></div><div id=localHelp><p>Products and photos live in this browser on this device. Clearing site data or moving the app can make them unavailable. Export regularly and before switching devices.</p><p>Open Petal on the other device and import your latest file. Import replaces the whole collection. Keep one device as your main copy to avoid conflicting changes.</p></div><p id=sharedHelp hidden>Your computer stores the shared collection. Export a separate copy for safekeeping. Import replaces the collection for both devices.</p><div class=row><button class=primary id=download>Export collection</button><label class=file id=importBackup>Import backup<input hidden id=upload type=file accept=".json"></label></div></dialog>
+<dialog id=back><div class=row><h2>Backups</h2><button class=right onclick="this.closest('dialog').close()">Close</button></div><div id=localHelp><p>Products and photos live in this browser on this device. Clearing site data or moving the app can make them unavailable. Export regularly and before switching devices.</p><p>Open Auréa on the other device and import your latest file. Import replaces the whole collection. Keep one device as your main copy to avoid conflicting changes.</p></div><p id=sharedHelp hidden>Your computer stores the shared collection. Export a separate copy for safekeeping. Import replaces the collection for both devices.</p><div class=row><button class=primary id=download>Export collection</button><label class=file id=importBackup>Import backup<input hidden id=upload type=file accept=".json"></label></div></dialog>
 <script>
 'use strict'
 const $=id=>document.getElementById(id), finishes=['Matte','Shimmer','Satin','Gloss','Metallic','Glitter','Unknown']
@@ -425,6 +696,7 @@ const specs={
  Contour:{forms:['Pressed powder','Palette','Cream','Stick','Liquid'],detail:'Undertone',values:['Cool','Neutral','Warm','Olive']},
  Eyebrow:{forms:['Pencil','Pen','Powder','Palette','Pomade','Gel','Wax','Brow mascara'],detail:'Hold',values:['None','Light','Medium','Strong']},
  Eyeliner:{forms:['Pencil','Kohl','Gel pot','Liquid','Felt tip','Brush tip','Retractable pencil'],detail:'Wear',values:['Regular','Water-resistant','Waterproof','Smudge-proof']},
+ Foundation:{forms:['Liquid','Cream','Stick','Cushion','Loose powder','Pressed powder','Serum','Skin tint','Mousse'],detail:'Coverage',values:['Sheer','Light','Medium','Full']},
  Fragrances:{forms:['Extrait de Parfum','Parfum','Eau de Parfum','Eau de Toilette','Eau de Cologne','Eau Fraiche','Perfume oil','Body mist','Solid perfume'],detail:'Scent family',values:['Floral','Fruity','Citrus','Fresh','Aquatic','Green','Aromatic','Woody','Amber','Spicy','Gourmand','Musky','Leather','Chypre','Other']},
  Other:{forms:['Palette','Powder','Cream','Liquid','Stick','Pencil','Other'],detail:'Coverage',values:['Sheer','Medium','Full']}
 }
@@ -445,9 +717,52 @@ function browPans(kind,format){
  return kind==='Eyebrow'&&(!format||format==='Powder'||format==='Palette')
 }
 function editingBrowPans(){return browPans($('kind').value,$('format').value)}
+const originalBrand=$('wordmark').innerHTML, originalIcon=$('siteIcon').href, originalTitle=document.title||'Auréa'
+const eggplantLogo=`<svg class="emblem" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="eggGold" x1="0" y1="0" x2=".42" y2="1">
+ <stop stop-color="#9a510f"/><stop offset=".22" stop-color="#fff4a8"/><stop offset=".36" stop-color="#ce781c"/><stop offset=".56" stop-color="#ffdf78"/><stop offset=".7" stop-color="#fff6c4"/><stop offset=".86" stop-color="#b35a11"/><stop offset="1" stop-color="#ffce61"/>
+</linearGradient>
+<radialGradient id="berry" cx=".47" cy=".59" r=".58">
+ <stop stop-color="#f5caff"/><stop offset=".46" stop-color="#ca85f8"/><stop offset=".78" stop-color="#8435bc"/><stop offset="1" stop-color="#391064"/>
+</radialGradient>
+<linearGradient id="peridot" x2=".3" y2="1"><stop stop-color="#fffeb6"/><stop offset=".48" stop-color="#a8e073"/><stop offset="1" stop-color="#137052"/></linearGradient>
+<path id="eggStone" d="M40 11C23 10 31 23 14 28C-6 34 4 65 28 60Q53 55 53 24Q53 13 40 11Z"/>
+<path id="eggLeaves" d="M42 12Q46 1 54 3Q59 5 54 9Q51 9 49 14Q61 16 59 29L48 23L43 31L38 20L26 21Q29 10 42 12Z"/>
+<clipPath id="eggCut"><use href="#eggStone"/></clipPath>
+<path id="eggGlint" fill="#fffef0" d="M0-6 1-1 5 0 1 1 0 6-1 1-5 0-1-1Z"/>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<use href="#eggStone" fill="url(#berry)" stroke="#87420e" stroke-width="3.5"/>
+<g clip-path="url(#eggCut)">
+ <path fill="#531288" d="M1 42 13 48 10 59ZM10 59 22 53 31 61ZM31 61 39 49 51 45ZM45 35 54 21 54 45ZM14 28 29 31 35 12Z"/>
+ <path fill="#d897ff" d="M1 42 14 28 13 37ZM10 59 13 48 22 53ZM31 61 28 54 39 49ZM39 49 45 35 51 45ZM29 31 39 15 40 30Z"/>
+ <path fill="#fcdeff" d="M5 36 19 26 25 30 14 33ZM17 57 22 53 29 54ZM42 45 49 39 45 35Z"/>
+ <path fill="#7825ab" d="M2 39 13 37 13 48ZM22 53 28 54 31 61ZM45 35 40 30 53 23Z"/>
+ <path fill="#fff" opacity=".22" d="M12 38 24 30 40 30 45 35 33 34 21 35Z"/>
+</g>
+<use href="#eggStone" fill="none" stroke="url(#eggGold)" stroke-width="2.25"/>
+<use href="#eggLeaves" fill="url(#peridot)" stroke="#884510" stroke-width="3.3"/>
+<path fill="#247350" d="M27 21 43 15 38 20ZM43 30 43 15 48 23ZM49 14 53 9 56 6 47 10ZM43 15 58 28 48 23Z"/>
+<path fill="#edffac" d="M29 18 38 12 43 15ZM43 15 53 16 58 24Z"/>
+<use href="#eggLeaves" fill="none" stroke="url(#eggGold)" stroke-width="2"/>
+<circle cx="43" cy="15" r="2.5" fill="#fff2ce" stroke="#ca8428"/>
+<path fill="none" stroke="white" stroke-width="2.6" d="M10 40Q11 36 16 34"/>
+<use href="#eggGlint" x="19" y="32"/><use href="#eggGlint" transform="translate(46 38) scale(.66)"/>
+<g transform="rotate(12 28 43)" stroke="#30113f">
+ <path stroke="#ff89af" stroke-width="4.6" d="M15 46h3m21 0h3"/>
+ <path stroke-width="4.3" d="M20 40v2m17-2v2"/>
+ <path fill="none" stroke-width="2.5" d="M25 44q3.5 6 7 0"/>
+ <path stroke="white" stroke-width="1.3" d="M19.5 39.7h.2m16.8 0h.2"/>
+</g></g></svg>`
 let hubbyMode=false
 function setHubbyMode(enabled){
  hubbyMode=enabled
+ $('wordmark').innerHTML=enabled?eggplantLogo+'Zaloupeau':originalBrand
+ $('wordmark').classList.toggle('playful',enabled)
+ document.title=enabled?originalTitle.replace('Auréa','Zaloupeau'):originalTitle
+ $('siteIcon').href=enabled?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(eggplantLogo):originalIcon
+ for(const meta of document.querySelectorAll('meta[name="application-name"],meta[name="apple-mobile-web-app-title"]'))meta.content=enabled?'Zaloupeau':'Auréa'
  $('hubbyMode').setAttribute('aria-checked',String(enabled))
  $('editor').classList.toggle('locked',enabled)
  $('legacy').classList.toggle('locked',enabled)
@@ -462,7 +777,7 @@ function usesPans(kind,format){
  return ['Palette','Pressed single','Pressed powder'].includes(format)
 }
 function editorPans(){return usesPans($('kind').value,$('format').value)}
-function photoTerm(){return editorPans()?'Tier':'Photo'}
+
 function unitLabel(i,count,pans){
  return pans?'Pan '+(i+1):count===1?'Shade':'Shade '+(i+1)
 }
@@ -493,8 +808,8 @@ function syncFormat(){
  $('colourField').hidden=$('makeupTools').hidden=$('insideAdd').hidden=$('categoryHelp').hidden=scent
  $('formatName').textContent=scent?'Concentration / type':'Product format'
  $('autoPans').hidden=$('gridPans').hidden=!pans
- $('coverText').textContent=scent?'+ Bottle photo':pans?'+ Closed case':'+ Packaging'
- $('interiorText').textContent=pans?'+ Open product':'+ Swatch photo'
+ $('coverText').textContent=scent?'+ Bottle photo':'+ Exterior photo'
+ $('interiorText').textContent='+ Interior photo'
  $('categoryHelp').textContent=editingBrowPans()?'Tap each brow colour to add it, or use Auto-detect pans or Grid.':pans?'Scan the open palette or tap individual pans.':'Photograph the product or a swatch to sample its colour, or add a shade manually.'
 }
 function refreshFormat(){
@@ -565,6 +880,13 @@ function matchList(shades,showCount){
  const count=showCount?'<b>'+shades.length+(shades.length===1?' match':' matches')+'</b>':''
  return count+shades.map(s=>'<i role="img" aria-label="'+esc(s.n).replaceAll('"','&quot;')+'" style="--swatch:'+s.c+'"></i>').join('')
 }
+// Rotate only tall photos in wide cards. A near-square frame needs little cropping.
+if(typeof window!=='undefined'){
+ $('grid').addEventListener('load',event=>{
+  const img=event.target
+  if(img.matches('.art > img'))img.classList.toggle('portrait',img.naturalHeight>img.naturalWidth*1.1)
+ },true)
+}
 function art(p,j,matches){
  if(p.kind==='Fragrances'&&!p.cover)return '<div class=bottle aria-hidden="true"></div>'
 let s=p.shades[j],a=p.shades.slice(0,12),cols=Math.min(4,a.length),w=Math.min(37,Math.floor(134/Math.ceil(a.length/cols))-6)
@@ -603,6 +925,51 @@ function cardDetails(p,matches){
  const swatches=indices.map(id=>({c:p.shades[id].c,n:displayShade(p,p.shades[id],id)}))
  return '<div class=matches>'+matchList(swatches,matches.length>0)+'</div>'
 }
+const sortChoices={brand:'Brand',kind:'Category',name:'Product name A–Z',reverse:'Product name Z–A',series:'Series'}
+const sortViews=[
+ {...sortChoices,most:'Most shades',fewest:'Fewest shades'},
+ {...sortChoices,dark:'Dark to light',light:'Light to dark',finish:'Finish'}
+]
+const sortKeys=['','']
+for(const [i,choices] of sortViews.entries()){
+ try{
+  const key=localStorage.getItem('aurea-sort-'+i)
+  if(Object.hasOwn(choices,key))sortKeys[i]=key
+ }catch{}
+}
+function currentSort(){
+ const i=Number(mode),select=$('sortOrder'),choices=sortViews[i]
+ const label=target?'Closest match':mode?'Light to dark':'Last added first'
+ const options='<option value="">'+label+'</option>'+Object.entries(choices)
+  .filter(([,name])=>name!==label).sort((a,b)=>byName(a[1],b[1]))
+  .map(([key,name])=>'<option value="'+key+'">'+name+'</option>').join('')
+ if(select.innerHTML!==options)select.innerHTML=options
+ const key=sortKeys[i]
+ select.value=choices[key]===label?'':key
+ return key
+}
+$('sortOrder').onchange=()=>{
+ const i=Number(mode)
+ sortKeys[i]=$('sortOrder').value
+ try{localStorage.setItem('aurea-sort-'+i,sortKeys[i])}catch{}
+ render()
+}
+function sortResults(rows,key){
+ if(!key)return rows.sort((a,b)=>a.d-b.d)
+ if(key==='light'||key==='dark'){
+  for(const row of rows)row.lightness=lab(row.s.c)[0]
+  return rows.sort((a,b)=>(a.lightness-b.lightness)*(key==='light'?-1:1))
+ }
+ rows.sort((a,b)=>{
+  const name=byName(productTitle(a.p),productTitle(b.p))
+  if(key==='reverse')return -name
+  if(key==='name')return name
+  if(key==='most'||key==='fewest')return (a.p.shades.length-b.p.shades.length)*(key==='most'?-1:1)||name
+  const value=row=>(key==='finish'?row.s.f:row.p[key])?.trim()||''
+  const x=value(a),y=value(b)
+  return Number(!x)-Number(!y)||byName(x,y)||name
+ })
+}
 function shadeLibrary(rows){
  // Keep each tile's original result index so a sorted tile opens the right pan.
  const groups=new Map()
@@ -615,11 +982,11 @@ function shadeLibrary(rows){
  let html=''
  for(const [name,tiles] of groups){
   if(!tiles.length)continue
-  if(!target)tiles.sort((a,b)=>b.lightness-a.lightness)
+  if(!target&&!sortKeys[1])tiles.sort((a,b)=>b.lightness-a.lightness)
   const cards=tiles.map(({index})=>{
    const {s,p}=rows[index]
    const label=[productTitle(p),p.colourLabel].filter(Boolean).join(' \u00b7 ')
-   const details=[usesPans(p.kind,p.format)||p.shades.length>1?displayShade(p,s,rows[index].j):p.format||(p.name?.trim()?p.kind:''),p.extraPhotos?.length&&s.point?(usesPans(p.kind,p.format)?'Tier ':'Photo ')+((s.tier??0)+1):'',s.f==='Unknown'?'':s.f].filter(Boolean).join(' \u00b7 ')
+   const details=[usesPans(p.kind,p.format)||p.shades.length>1?displayShade(p,s,rows[index].j):p.format||(p.name?.trim()?p.kind:''),p.extraPhotos?.length&&s.point?'Photo '+((s.tier??0)+1):'',s.f==='Unknown'?'':s.f].filter(Boolean).join(' \u00b7 ')
    return '<button class="shadeTile" data-row="'+index+'"><span class=shadePaint style="--paint:'+s.c+'"></span><span class=shadeText><b>'+esc([p.brand||(p.name?.trim()?p.kind:''),p.series].filter(Boolean).join(' \u00b7 '))+'</b><span>'+esc(label)+'</span><small>'+esc(details)+'</small></span></button>'
   }).join('')
   const heading=family?'':'<div class=shadeHeading><h2>'+name+'</h2>'+(tiles.length===rows.length?'':'<b>'+tiles.length+'</b>')+(html?'<a href="#tones">Colour filters &#8593;</a>':'')+'</div>'
@@ -636,7 +1003,165 @@ function setSearchOpen(open){
 try{setSearchOpen(localStorage.getItem('petal-search-open')!=='false')}catch{}
 $('filterToggle').onclick=()=>setSearchOpen($('filterPanel').hidden)
 $('clearFilters').onclick=reset
+const galleryKeys=['aurea-gallery','aurea-shade-gallery']
+const galleryViews=galleryKeys.map(key=>{
+ try{return localStorage.getItem(key)==='true'}catch{return false}
+})
+function syncGallery(){
+ const toggle=$('galleryToggle'),compact=galleryViews[Number(mode)]
+ toggle.setAttribute('aria-label',mode?'Compact shade grid':'Photo grid')
+ toggle.setAttribute('aria-pressed',String(compact))
+ toggle.title=mode?(compact?'Show shade details':'Show swatches only'):(compact?'Show product details':'Show photos only')
+ $('grid').className=mode?(compact?'shades compact':'shades'):(compact?'gallery':'')
+}
+$('galleryToggle').onclick=()=>{
+ const i=Number(mode)
+ galleryViews[i]=!galleryViews[i]
+ syncGallery()
+ try{localStorage.setItem(galleryKeys[i],String(galleryViews[i]))}catch{}
+}
+let playing=false,playKind='Eyeshadow',playRows=[],look=[],previousLook=null
+const playKinds=kinds.filter(k=>k!=='Fragrances')
+const lookKey='aurea-playground'
+try{
+ const saved=JSON.parse(sessionStorage.getItem(lookKey))
+ if(Array.isArray(saved))look=saved.filter(x=>x&&playKinds.includes(x.kind)&&typeof x.name==='string'&&typeof x.detail==='string'&&/^#[0-9a-f]{6}$/i.test(x.c))
+}catch{}
+$('lookFamily').innerHTML='<option value="">All colours</option>'+opts(alphabetical(Object.keys(families)))
+$('lookDetails').open=typeof matchMedia!=='function'||!matchMedia('(max-width:760px)').matches
+const attrText=value=>esc(value).replaceAll('"','&quot;')
+function playSources(list){
+ const seen=new Map()
+ return list.filter(p=>playKinds.includes(p.kind)&&p.shades?.length).map(p=>{
+  const name=[p.brand,p.series,productTitle(p),p.colourLabel].filter(Boolean).join(' · ')
+  const base=JSON.stringify([p.kind,name,p.format,p.place])
+  const copy=(seen.get(base)||0)+1
+  seen.set(base,copy)
+  return {kind:p.kind,name,shades:p.shades.map((s,j)=>{
+   const label=usesPans(p.kind,p.format)||p.shades.length>1?displayShade(p,s,j):''
+   const finish=s.f==='Unknown'?'':s.f
+   const detail=[label,finish,p.extraPhotos?.length&&s.point?'Photo '+((s.tier??0)+1):'',p.place].filter(Boolean).join(' · ')
+   return {key:JSON.stringify([base,copy,j,s.c]),kind:p.kind,name,detail,label,finish,c:s.c}
+  })}
+ })
+}
+function renderPlayground(){
+ $('title').textContent='Playground'
+ $('summary').textContent=samples?'Sample collection':''
+ playRows=playSources(samples?demo:items)
+ const counts=new Map(playKinds.map(k=>[k,0]))
+ for(const p of playRows)counts.set(p.kind,counts.get(p.kind)+p.shades.length)
+ if(!counts.get(playKind))playKind=playRows[0]?.kind||'Eyeshadow'
+ $('lookKinds').innerHTML=playKinds.map((k,i)=>'<button data-kind="'+i+'" aria-pressed="'+(playKind===k)+'" '+(counts.get(k)?'':'disabled')+'>'+k+'<small>'+counts.get(k)+'</small></button>').join('')
+ drawLook()
+ drawChoices()
+}
+let pickOptions=[]
+function finishIcon(finish){
+ const icon=finish==='Shimmer'?'✨':finish==='Glitter'||finish==='Metallic'?'🌟':''
+ return icon?'<span class="finishIcon" aria-hidden="true">'+icon+'</span>':''
+}
+function drawChoices(){
+ const q=$('lookQuery').value.trim().toLowerCase(),colour=$('lookFamily').value
+ pickOptions=[]
+ const chosen=new Set(look.map(x=>x.key))
+ let html=''
+ for(const p of playRows){
+  if(p.kind!==playKind)continue
+  let pans=''
+  for(const x of p.shades){
+   const familyName=colourFamily(x.c)
+   if(colour&&familyName!==colour||![x.name,x.detail,x.c,familyName].join(' ').toLowerCase().includes(q))continue
+   const i=pickOptions.push(x)-1
+   const title=attrText([x.name,x.detail,x.c].filter(Boolean).join(' · '))
+   pans+='<button data-pick="'+i+'" aria-label="'+title+'" title="'+title+'" aria-pressed="'+chosen.has(x.key)+'"><i style="--paint:'+x.c+'">'+finishIcon(x.finish)+'</i>'+esc(x.label||familyName)+(x.finish?'<small>'+esc(x.finish)+'</small>':'')+'</button>'
+  }
+  if(pans)html+='<div class=lookProduct><h3>'+esc(p.name)+'</h3><div class=lookPans>'+pans+'</div></div>'
+ }
+ $('lookChoices').innerHTML=html||(playRows.length?'<p>No matching shades. Try another colour or search.</p>':'<p>Add a makeup product with shades in Collection to start a look.</p>')
+}
+const lookAreas={
+ Eyes:['Eyeshadow','Eyeliner','Eyebrow'],
+ Face:['Foundation','Blush','Contour','Highlighter/Illuminator'],
+ Lips:['Lip'],
+ Other:['Other']
+}
+if(typeof ResizeObserver==='function'){
+ const bar=$('lookStrip').parentElement
+ new ResizeObserver(()=>{
+  $('studio').style.setProperty('--look-offset',(bar.offsetHeight+22)+'px')
+ }).observe(bar)
+}
+function drawLook(){
+ $('lookCount').textContent=look.length?'My look · '+look.length:'My look'
+ $('undoLook').disabled=!previousLook
+ $('clearLook').disabled=!look.length
+ const removeLabel=x=>attrText('Remove '+x.name+' '+x.detail)
+ let strip=''
+ for(const [area,categories] of Object.entries(lookAreas)){
+  let groups=''
+  for(const kind of categories){
+   const picks=look.map((x,i)=>x.kind===kind?'<button data-drop="'+i+'" style="--paint:'+x.c+'" title="'+removeLabel(x)+'" aria-label="'+removeLabel(x)+'">'+finishIcon(x.finish)+'</button>':'').filter(Boolean)
+   if(!picks.length)continue
+   const label=categories.length>1?'<b>'+(kind==='Highlighter/Illuminator'?'Highlighter':kind)+'</b>':''
+   groups+='<div class=lookGroup role=group aria-label="'+kind+'" style="flex:'+picks.length+'">'+label+'<div class=lookColours>'+picks.join('')+'</div></div>'
+  }
+  if(groups)strip+='<div class=lookRow><span>'+area+'</span><div class=lookTrack>'+groups+'</div></div>'
+ }
+ $('lookStrip').innerHTML=strip||'<p>Pick shades below to see them side by side.</p>'
+ let html=''
+ for(const k of playKinds){
+  const rows=look.map((x,i)=>x.kind!==k?'':'<div class=lookPick><i style="--paint:'+x.c+'">'+finishIcon(x.finish)+'</i><span>'+esc(x.name)+'<small>'+esc(x.detail)+'</small></span><button data-drop="'+i+'" aria-label="'+removeLabel(x)+'">×</button></div>').join('')
+  if(rows)html+='<h3>'+k+'</h3>'+rows
+ }
+ $('lookList').innerHTML=html||'<p>Your products and shade details will appear here.</p>'
+}
+function changeLook(next,undo=false){
+ previousLook=undo?null:look
+ look=next
+ try{sessionStorage.setItem(lookKey,JSON.stringify(look))}catch{}
+ drawLook()
+ const chosen=new Set(look.map(x=>x.key))
+ for(const b of document.querySelectorAll('#lookChoices [data-pick]'))b.setAttribute('aria-pressed',String(chosen.has(pickOptions[b.dataset.pick].key)))
+}
+$('studio').onclick=e=>{
+ const button=e.target.closest('button')
+ if(!button)return
+ const {kind,pick,drop}=button.dataset
+ if(kind!==undefined){
+  playKind=playKinds[kind]
+  for(const b of document.querySelectorAll('#lookKinds button'))b.setAttribute('aria-pressed',String(b===button))
+  drawChoices()
+ }else if(pick!==undefined){
+  const x=pickOptions[pick]
+  const adding=!look.some(a=>a.key===x.key)
+  changeLook(adding?[...look,x]:look.filter(a=>a.key!==x.key))
+  if(adding){
+   const strip=$('lookStrip')
+   const added=strip.querySelector?.('[data-drop="'+(look.length-1)+'"]')
+   if(added){
+    const track=added.closest('.lookTrack')
+    const box=track.getBoundingClientRect(),swatch=added.getBoundingClientRect()
+    if(swatch.left<box.left)track.scrollLeft+=swatch.left-box.left
+    else if(swatch.right>box.right)track.scrollLeft+=swatch.right-box.right
+   }
+  }
+ }else if(drop!==undefined)changeLook(look.filter((_,i)=>i!==Number(drop)))
+ else if(button.id==='clearLook')changeLook([])
+ else if(button.id==='undoLook'&&previousLook)changeLook(previousLook,true)
+}
+$('lookQuery').oninput=$('lookFamily').onchange=drawChoices
+$('playground').onclick=()=>{playing=true;render()}
+
 function render(){
+ $('browse').hidden=playing
+ $('studio').hidden=!playing
+ $('playground').className=playing?'active':''
+ if(playing){
+  $('collection').className=$('library').className=''
+  renderPlayground()
+  return
+ }
 const reference=target?lab(target):null
 const totals=new Map()
 let list=samples?demo:items,rows=[],q=$('query').value.trim().toLowerCase()
@@ -674,7 +1199,7 @@ const matches=family||target||$('finish').selectedIndex||(q&&hits.length<p.shade
 if(mode)rows.push(...hits.map(hit=>({...hit,matches})))
 else rows.push({...hits[0],matches})
 })
-rows.sort((a,b)=>a.d-b.d)
+sortResults(rows,currentSort())
 const brandCount=new Set(list.map(p=>filterKey(p.brand)).filter(Boolean)).size
 const totalShades=list.reduce((n,p)=>n+p.shades.length,0)
 $('collectionStats').innerHTML=[[brandCount,'brand'],[list.length,'product'],[totalShades,'shade']].map(([n,label])=>'<span><b>'+n+'</b>'+label+(n===1?'':'s')+'</span>').join('')
@@ -685,8 +1210,8 @@ const shades=shadeCount+(shadeCount===1?' shade':' shades')
 $('summary').innerHTML=(samples?'<span class=tag>Sample collection</span>':'')+(activeCount?'<span id=count></span>':'')+(samples?' <button id=start>Start empty</button>':'')
 if(activeCount)$('count').textContent=(mode?shades+' across '+products:!shadeCount?products:products+' \u00b7 '+shades)+(target?' near '+target:'')
 if(samples)$('start').onclick=()=>{samples=false;reset()}
-$('grid').className=mode?'shades':''
-$('grid').innerHTML=mode&&rows.length?shadeLibrary(rows):rows.map(({p,i,s,j,matches},r)=>'<button class=card data-row="'+r+'"><div class="art '+(mode&&['Shimmer','Metallic','Glitter'].includes(s.f)?'shine':'')+'" style="--c:'+(s?.c||'transparent')+';--bg:'+(mode?s.c:['#f2ddd8','#f6e6d8','#eadcde','#ede9d9'][i%4])+'">'+(mode?'':art(p,j,matches))+'</div><div class=info>'+cardHeading(p)+cardDetails(p,matches)+'</div></button>').join('')||'<p>'+(list.length&&family?'No '+family.toLowerCase()+' shades found with these filters.':list.length&&target?'No close shades found. Try another colour.':list.length?'No matches. Try changing your filters.':'Add your first product to start your library.')+'</p>'
+syncGallery()
+$('grid').innerHTML=mode&&rows.length?shadeLibrary(rows):rows.map(({p,i,s,j,matches},r)=>'<button class=card data-row="'+r+'"><div class="art '+(mode&&['Shimmer','Metallic','Glitter'].includes(s.f)?'shine':'')+'" style="--c:'+(s?.c||'transparent')+';--bg:'+(mode?s.c:['#f6dee6','#fae7dc','#ece1ef','#f4e8de'][i%4])+'">'+(mode?'':art(p,j,matches))+'</div><div class=info><svg class="cardDivider" viewBox="-54 -24 108 48" aria-hidden="true"><use href="#diamondDivider"/></svg>'+cardHeading(p)+cardDetails(p,matches)+'</div></button>').join('')||'<p>'+(list.length&&family?'No '+family.toLowerCase()+' shades found with these filters.':list.length&&target?'No close shades found. Try another colour.':list.length?'No matches. Try changing your filters.':'Add your first product to start your library.')+'</p>'
 $('grid').onclick=e=>{
  const b=e.target.closest('button')
  if(b){const {p,j,matches}=rows[b.dataset.row];edit(p,j,matches);return}
@@ -707,6 +1232,16 @@ document.querySelectorAll('.family').forEach(b=>{
 // One delegated listener also covers cards replaced by filters or live updates.
 if(typeof matchMedia==='function'){
  const glowMedia=matchMedia('(any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference)')
+ const glow=$('opalGlow')
+ const dimGlow=()=>glow.classList.remove('visible')
+ window.addEventListener('pointermove',e=>{
+  if(!glowMedia.matches||e.pointerType!=='mouse'||e.target.closest('dialog'))return dimGlow()
+  glow.style.transform='translate3d('+e.clientX+'px,'+e.clientY+'px,0)'
+  glow.classList.add('visible')
+ })
+ window.addEventListener('pointerout',e=>{if(!e.relatedTarget)dimGlow()})
+ window.addEventListener('blur',dimGlow)
+ glowMedia.addEventListener('change',dimGlow)
  const grid=$('grid')
  let litCard=null
  function dimCard(){
@@ -742,7 +1277,7 @@ $('tones').onclick=e=>{
  render()
 }
 $('custom').oninput=e=>{family='';target=e.target.value;render()}
-$('collection').onclick=()=>{mode=false;render()};$('library').onclick=()=>{mode=true;render()}
+$('collection').onclick=()=>{playing=false;mode=false;render()};$('library').onclick=()=>{playing=false;mode=true;render()}
 for(let id of ['query','finish','category','scentFilter'])$(id).oninput=render
 $('reset').onclick=reset
 </script>
@@ -770,7 +1305,7 @@ function updateBulk(message=''){
  const rows=Array.from($('entries').children)
  $('bulkFinish').hidden=rows.length<2
  $('tierScope').hidden=tiers.length<2
- $('tierScope').textContent=photoTerm()+' '+(activeTier+1)
+ $('tierScope').textContent='Photo '+(activeTier+1)
  if(tiers.length<2&&$('bulkScope').value==='tier')$('bulkScope').value='all'
  const scope=$('bulkScope').value
  $('entries').classList.toggle('picking',$('bulkFinish').open&&scope==='selected')
@@ -1011,7 +1546,7 @@ function updateBalance(message=''){
  comparing=false;$('compare').textContent='Show original';$('compare').hidden=!pendingRef
  $('wbApply').hidden=!pendingRef
  $('wbClear').hidden=choosing||!whiteRef
- $('wbInfo').textContent=message||(choosing?(pendingRef?'Preview only. Apply to update photo shades, or tap another reference.':'Tap a matte grey or white patch in the same light as your makeup. Avoid glare and shadows.'):whiteRef?'White balance on · Manually chosen colours stay unchanged.':'Petal looks for the Lumina card in new photos. Keep the QR marker, colour patches and grey square visible.')
+ $('wbInfo').textContent=message||(choosing?(pendingRef?'Preview only. Apply to update photo shades, or tap another reference.':'Tap a matte grey or white patch in the same light as your makeup. Avoid glare and shadows.'):whiteRef?'White balance on · Manually chosen colours stay unchanged.':'Auréa looks for the Lumina card in new photos. Keep the QR marker, colour patches and grey square visible.')
  if(ref){
   const image=original.getContext('2d').getImageData(0,0,canvas.width,canvas.height)
   const [r,g,b]=whiteTables(ref),d=image.data
@@ -1068,7 +1603,7 @@ function showMatches(){
   button.setAttribute('aria-pressed',String(i===focusIndex))
   const swatch=document.createElement('i')
   swatch.style.setProperty('--swatch',row.children[0].value)
-  const tier=tiers.length>1&&row.point?photoTerm()+' '+(row.tier+1):''
+  const tier=tiers.length>1&&row.point?'Photo '+(row.tier+1):''
   if(hubbyMode){
    const text=document.createElement('span'),meta=document.createElement('small')
    text.textContent=label
@@ -1158,10 +1693,10 @@ function showTiers(){
   const box=document.createElement('div'),button=document.createElement('button'),img=new Image()
   box.className='tier';button.type='button';button.setAttribute('aria-pressed',String(i===activeTier))
   img.src=t.src;img.alt=''
-  button.append(img,photoTerm()+' '+(i+1))
+  button.append(img,'Photo '+(i+1))
   button.onclick=()=>{if(i!==activeTier)switchTier(i)}
-  box.append(button,photoX('Remove '+photoTerm().toLowerCase()+' '+(i+1),()=>{
-   if(!confirm('Remove '+photoTerm().toLowerCase()+' '+(i+1)+' photo? Its shades will stay, without photo positions.'))return
+  box.append(button,photoX('Remove photo '+(i+1),()=>{
+   if(!confirm('Remove photo '+(i+1)+'? Its shades will stay, without photo positions.'))return
    tiers.splice(i,1)
    for(const row of $('entries').children){
     if(row.tier===i){row.point=undefined;row.tier=0}
@@ -1540,7 +2075,7 @@ if(!scent&&!shades.length)return alert('Sample the photo or add a shade first.')
 let p={shades,cover,format:$('format').value,detail:$('detail').value,openPhoto:tiers[0]?.src||'',whiteRef:tiers[0]?.whiteRef??null,extraPhotos:tiers.slice(1)};for(let k of ['brand','name','place','kind','colourLabel','series'])p[k]=$(k).value.trim()
 
 if(scent){
- if(current>=0&&items[current].kind!=='Fragrances'&&!confirm('Changing to Fragrances removes the saved makeup shades and interior photos. Continue?'))return
+ if(current>=0&&items[current].kind!=='Fragrances'&&!confirm('Changing to Fragrances removes the saved makeup shades and product photos. Continue?'))return
  Object.assign(p,{shades:[],openPhoto:'',whiteRef:null,extraPhotos:[],colourLabel:''})
  for(const key of scentKeys)p[key]=$(key).value.trim()
 }else if(current>=0&&items[current].kind==='Fragrances'&&!confirm('Changing category removes the saved fragrance details. Continue?'))return
@@ -1551,12 +2086,12 @@ $('data').onclick=()=>$('back').showModal()
 $('download').onclick=()=>{
 if(!items.length)return alert('Add your own products before exporting.')
 if(shared){location.href='/export';return}
-let a=document.createElement('a');a.download='Petal-'+new Date().toISOString().slice(0,10)+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({petal:1,items})],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+let a=document.createElement('a');a.download='Auréa-'+new Date().toISOString().slice(0,10)+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({petal:1,items})],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 $('upload').onchange=async e=>{
 try{let {petal,items:next}=JSON.parse(await e.target.files[0].text())
 if(petal!==1||!Array.isArray(next)||!next.length||!next.every(p=>[p.brand,p.name??'',p.place,p.colourLabel??'',p.series??'',p.format??'',p.detail??''].every(v=>typeof v==='string')&&kinds.includes(p.kind)&&Array.isArray(p.extraPhotos??[])&&[p.cover,p.openPhoto,...(p.extraPhotos??[]).map(t=>t.src)].every(v=>typeof v==='string'&&(!v||/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(v)))&&Array.isArray(p.shades)&&(p.kind==='Fragrances'?p.shades.length===0&&scentKeys.every(key=>typeof (p[key]??'')==='string'):p.shades.length>0)&&p.shades.every(s=>typeof s.n==='string'&&typeof s.c==='string'&&/^#[a-f0-9]{6}$/i.test(s.c)&&finishes.includes(s.f)&&(!s.point||Array.isArray(s.point)&&s.point.length===2&&s.point.every(Number.isFinite)))))throw Error()
 if(confirm('Replace all '+items.length+' saved products with '+next.length+' from this backup?'))store(next)
-}catch{alert('Choose a valid Petal backup.')}finally{e.target.value=''}
+}catch{alert('Choose a valid Auréa backup.')}finally{e.target.value=''}
 }
 function localLibrary(){
 let req=indexedDB.open('petal',1)
@@ -1589,7 +2124,7 @@ function reloadIfChanged(response){
  if(!version||version===loadedBuild||busy||document.hidden||document.querySelector('dialog[open]'))return false
  try{
   const filters=Object.fromEntries(['query','brandFilter','seriesFilter','category','finish','scentFilter','custom'].map(id=>[id,$(id).value]))
-  sessionStorage.setItem(viewKey,JSON.stringify({mode,family,target,filters,y:window.scrollY}))
+  sessionStorage.setItem(viewKey,JSON.stringify({mode,playing,family,target,filters,y:window.scrollY}))
  }catch{}
  location.reload()
  return true
@@ -1601,7 +2136,7 @@ function restoreView(){
   sessionStorage.removeItem(viewKey)
  }catch{return}
  if(!view?.filters)return
- mode=!!view.mode
+ mode=!!view.mode;playing=!!view.playing
  family=Object.hasOwn(families,view.family)?view.family:''
  target=/^#[a-f0-9]{6}$/i.test(view.target)?view.target:''
  for(const id of ['query','category','finish','scentFilter','custom'])$(id).value=view.filters[id]
@@ -1631,7 +2166,7 @@ async function refresh(){
   if(!r.ok)throw Error()
   const data=await r.json()
   if(!busy&&revision===old&&!$('editor').open&&!$('back').open)applyLibrary(data)
- }catch{statusText('Offline · Check home Wi-Fi and Start Petal on your computer')}
+ }catch{statusText('Offline · Check home Wi-Fi and Start Veloura on your computer')}
  finally{reading=false}
 }
 async function writeShared(next){
@@ -1677,7 +2212,7 @@ if(shared){
   }
  }
 }else{
- statusText('Browser-only copy ? Run Start Petal.cmd for shared storage. Export old products here to import on the computer.')
+ statusText('Browser-only copy ? Run Start Veloura.cmd for shared storage. Export old products here to import on the computer.')
  localLibrary()
 }
 render()

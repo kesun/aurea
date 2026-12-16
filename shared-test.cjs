@@ -22,6 +22,7 @@ async function test(){
  items[0].extraPhotos=[{src:'data:image/jpeg;base64,/9gA/9k=',whiteRef:'#aaaaaa'}]
  items[0].shades[0].tier=1
  items[7].name=''
+ Object.assign(items[8],{kind:'Foundation',format:'Cushion',detail:'Medium'})
  Object.assign(items[6],{kind:'Fragrances',format:'Eau de Parfum',detail:'Floral',heartNotes:'Jasmine',volume:'30',remaining:'0',cover:jpeg,openPhoto:'',shades:[]})
  const categories=[['Highlighter/Illuminator','Liquid','Radiant'],['Contour','Stick','Cool'],['Eyebrow','Gel','Strong'],['Eyeliner','Pencil','Waterproof'],['Lip','Lipstick','Full']]
  categories.forEach(([kind,format,detail],i)=>Object.assign(items[i+1],{kind,format,detail}))
@@ -43,6 +44,7 @@ async function test(){
  assert.deepEqual(exported.items.slice(1,6).map(p=>[p.kind,p.format,p.detail]),categories)
  assert.equal(fs.readdirSync(root+'/Backups').length,1)
  assert.deepEqual(exported.items[6],items[6])
+ assert.deepEqual(exported.items[8],items[8])
  assert.equal((await pc('/library',{rev:2,items:exported.items})).status,200)
  await stop()
  await start()

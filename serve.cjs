@@ -1,4 +1,4 @@
-﻿const http=require('node:http'),os=require('node:os'),fs=require('node:fs'),path=require('node:path')
+const http=require('node:http'),os=require('node:os'),fs=require('node:fs'),path=require('node:path')
 const {DatabaseSync}=require('node:sqlite')
 const {randomBytes,createHash}=require('node:crypto')
 const root=process.env.PETAL_TEST_DIR||__dirname
@@ -30,7 +30,7 @@ function save(items){
  try{
   const used=new Set()
   for(const p of items){
-   if(![p.brand,p.name??'',p.place,p.format??'',p.detail??''].every(v=>typeof v==='string')||!['Eyeshadow','Blush','Lip','Highlighter/Illuminator','Contour','Eyebrow','Eyeliner','Fragrances','Other'].includes(p.kind)||!Array.isArray(p.shades)||(p.kind==='Fragrances'?p.shades.length!==0:!p.shades.length))throw Error()
+   if(![p.brand,p.name??'',p.place,p.format??'',p.detail??''].every(v=>typeof v==='string')||!['Eyeshadow','Blush','Lip','Highlighter/Illuminator','Contour','Eyebrow','Eyeliner','Foundation','Fragrances','Other'].includes(p.kind)||!Array.isArray(p.shades)||(p.kind==='Fragrances'?p.shades.length!==0:!p.shades.length))throw Error()
    if(p.kind==='Fragrances'){
     for(const field of ['topNotes','heartNotes','baseNotes','volume','remaining'])if(typeof (p[field]??'')!=='string')throw Error()
     if(p.volume&&!(Number.isFinite(+p.volume)&&+p.volume>0))throw Error()
@@ -89,6 +89,9 @@ async function handle(req,res){
  }
 
  try{
+  if(req.method==='GET'&&url==='/ImperialScript-Regular.ttf')return send(200,fs.readFileSync(path.join(__dirname,'ImperialScript-Regular.ttf')),'font/ttf')
+  if(req.method==='GET'&&url==='/royal-damask.svg')return send(200,fs.readFileSync(path.join(__dirname,'royal-damask.svg')),'image/svg+xml')
+  if(req.method==='GET'&&url==='/aurea.png')return send(200,fs.readFileSync(path.join(__dirname,'aurea.png')),'image/png')
   if(req.method==='GET'&&url.startsWith('/photo/')){
    const bytes=photo(url.slice(7))
    return bytes?send(200,bytes,'image/jpeg'):send(404)
@@ -96,7 +99,7 @@ async function handle(req,res){
   if(req.method==='GET'&&url==='/export'){
    const items=JSON.parse(read().body)
    for(const p of items)for(const [owner,k] of photoFields(p))if(owner[k])owner[k]='data:image/jpeg;base64,'+Buffer.from(photo(owner[k].slice(7))).toString('base64')
-   res.setHeader('Content-Disposition','attachment; filename="Petal-'+new Date().toISOString().slice(0,10)+'.json"')
+   res.setHeader('Content-Disposition','attachment; filename="Aurea-'+new Date().toISOString().slice(0,10)+'.json"')
    return send(200,JSON.stringify({petal:1,items}),'application/json')
   }
   if(url!=='/library')return send(404)
@@ -113,7 +116,7 @@ async function handle(req,res){
   send(200,JSON.stringify({rev,items:JSON.parse(body)}),'application/json')
  }catch(e){console.error(e.message);send(400)}
 }
-console.log('Anyone who can reach Petal on your network can view and edit your collection.')
+console.log('Anyone who can reach Auréa on your network can view and edit your collection.')
 console.log('Use only on trusted home Wi-Fi. Keep this window open. Close to stop.')
 for(const addr of new Set(addresses)){
  const server=http.createServer(handle)
