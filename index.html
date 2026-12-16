@@ -215,6 +215,8 @@ h1{font-size:clamp(34px,9.6vw,44px);white-space:nowrap}
 #bulkFinish summary{cursor:pointer;font:18px Georgia;color:var(--wine)}
 #bulkFinish .row{align-items:end}
 #bulkFinish label{min-width:110px}
+#shadeEdits.productFinish .entry select{display:none}
+#shadeEdits.productFinish .entry button{grid-column:4}
 #bulkFinish[hidden],.entry .mark{display:none}
 #entries.picking .entry{grid-template-columns:26px 48px minmax(0,1fr) 115px 38px}
 #entries.picking .mark{display:block;grid-column:1;grid-row:1;width:21px;height:21px;align-self:center;margin:0;accent-color:var(--wine)}
@@ -558,8 +560,10 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px)}
  .lookPans button{width:calc((100% - 21px)/4)}
  .lookSearch input,.lookSearch select{padding-inline:7px;font-size:16px}
 }
-#lookStrip button,.lookPans i,.lookPick i{position:relative}
-#studio .finishIcon{position:absolute;right:3px;bottom:3px;pointer-events:none;font:14px/1 "Apple Color Emoji","Segoe UI Emoji",sans-serif;filter:drop-shadow(0 1px 1px #52263588)}
+#lookStrip button,.lookPans i,.lookPick i,.shadePaint{position:relative}
+.finishIcon{display:block;position:absolute;right:3px;bottom:3px;width:17px;height:17px;pointer-events:none;filter:drop-shadow(0 1px 1px #42132066)}
+.shadePaint .finishIcon{width:21px;height:21px;right:5px;bottom:5px}
+#grid.compact .finishIcon{width:16px;height:16px;right:3px;bottom:3px}
 .lookColours>button:first-child{border-radius:9px 0 0 9px!important}
 .lookColours>button:last-of-type{border-top-right-radius:9px!important;border-bottom-right-radius:9px!important}
 .lookGrip{position:relative;flex:none;width:22px;margin-inline:-11px;z-index:1;touch-action:none;user-select:none;cursor:ew-resize}
@@ -625,32 +629,75 @@ header{display:grid;grid-template-columns:1fr auto 1fr;padding-bottom:26px}
  .worlds{grid-column:1/-1;grid-row:2}
  .worlds button{padding:8px 15px;font-size:17px}
 }
-@media(max-width:650px){
- #beautyNav{gap:4px;margin-top:10px}
- #beautyNav button{font-size:clamp(13px,3.85vw,17px);padding:8px 2px;white-space:nowrap}
+.hero:has(#beautyNav:not([hidden])){
+ --side:clamp(44px,9vw,72px);display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--side);
+ align-items:center;max-width:850px;margin-inline:auto
 }
+#beautyNav{grid-area:1/1/2/-1;display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--side);grid-template-rows:1fr;gap:0;margin:0;width:100%;touch-action:pan-y pinch-zoom}
+#beautyNav button{grid-row:1;display:grid;place-items:center;padding:0;min-height:46px;color:#975550;box-shadow:none}
+#beautyNav button.active{grid-column:2}
+#beautyNav button[data-side="prev"]{grid-column:1}
+#beautyNav button[data-side="next"]{grid-column:3}
+#beautyNav button.active svg{position:absolute;width:0}
+#beautyNav span,#beautyNav button.active::before,#beautyNav button.active::after{display:none}
+#beautyNav button::after{bottom:-2px}
+#beautyNav svg,.viewIcon{width:clamp(30px,7vw,41px);height:auto;filter:drop-shadow(0 1px 0 white)}
+.viewIcon{color:#892d44;filter:drop-shadow(0 0 5px #e894a480);flex:none}
+#beautyNav[hidden]+.caption .viewIcon{display:none}
+#beautyNav:not([hidden])+.caption{grid-area:1/2;pointer-events:none;gap:clamp(3px,1vw,13px);min-width:0;z-index:1}
+#beautyNav:has(.active:focus-visible)+.caption{outline:2px solid var(--wine);outline-offset:3px;border-radius:16px}
+#beautyNav:not([hidden])+.caption h1{white-space:nowrap;font-size:clamp(25px,8.25vw,58px);margin-right:.07em}
+#beautyNav:not([hidden])+.caption .filigree{min-width:0;flex:1;--vine-height:clamp(25px,7vw,64px);height:var(--vine-height);max-width:calc(3 * var(--vine-height));mask-image:linear-gradient(to right,transparent,#000 16%)}
+#beautyNav:not([hidden])+.caption .filigree:last-child{mask-image:linear-gradient(to left,transparent,#000 16%)}
+#summary{grid-column:1/-1}
 #studio #surprise{background:var(--enamel);color:#fff8ec;border:1px solid #bb8853}
+#studio #surprise[aria-expanded=true]{
+ background:linear-gradient(135deg,#fff5dd,#f6c8c3 55%,#ffebcf);color:#70203e;
+ border-color:#af6953;box-shadow:inset 0 0 0 2px #fff7e6aa,0 2px 9px #a3567438
+}
+#surprise span{display:inline-block}
+#surprise[aria-expanded=true] span{color:#913653;transform:rotate(1turn)}
+@media(prefers-reduced-motion:no-preference){
+ #surprise span{transition:transform .55s cubic-bezier(.22,.7,.24,1)}
+}
 #styleChoices:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:10px 0}
 #styleChoices button{
  padding:14px 2px;display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;border-radius:13px;
- color:var(--inkTone,#54263b);
+ position:relative;isolation:isolate;overflow:hidden;color:var(--inkTone,#54263b);
  background:radial-gradient(ellipse at 72% 18%,var(--gleam),transparent 53%),
  radial-gradient(ellipse at 24% 90%,var(--bloom),transparent 56%),
  linear-gradient(125deg,var(--start),var(--end));
  background-size:145% 145%,145% 145%,100% 100%;background-position:90% 25%,20% 90%,center
 }
-#styleChoices [data-style="0"]{--start:#271e36;--end:#643249;--gleam:#80506d;--bloom:#472241;--inkTone:#fff2f7}
-#styleChoices [data-style="1"]{--start:#c2deff;--end:#e6c7ff;--gleam:#fdf7ff;--bloom:#bbbaff;--inkTone:#39335f}
-#styleChoices [data-style="2"]{--start:#ffc594;--end:#f289bc;--gleam:#ffdda6;--bloom:#ff99a5;--inkTone:#531636}
-#styleChoices [data-style="3"]{--start:#ecdfc4;--end:#c7d6bc;--gleam:#fff8dc;--bloom:#ebc6a9;--inkTone:#47382b}
-#styleChoices [data-style="4"]{--start:#e6bda6;--end:#d4a5aa;--gleam:#fff0ce;--bloom:#dfad95;--inkTone:#512e2b}
-#styleChoices [data-style="5"]{--start:#ffc9dc;--end:#f5bed9;--gleam:#fff6ee;--bloom:#f4a8c1}
+#styleChoices [data-style="0"]{--accent:#922452;--start:#271e36;--end:#643249;--gleam:#80506d;--bloom:#472241;--inkTone:#fff2f7}
+#styleChoices [data-style="1"]{--accent:#8bcfff;--start:#c2deff;--end:#e6c7ff;--gleam:#fdf7ff;--bloom:#bbbaff;--inkTone:#39335f}
+#styleChoices [data-style="2"]{--accent:#ff638a;--start:#ffc594;--end:#f289bc;--gleam:#ffdda6;--bloom:#ff99a5;--inkTone:#531636}
+#styleChoices [data-style="3"]{--accent:#9ace97;--start:#ecdfc4;--end:#c7d6bc;--gleam:#fff8dc;--bloom:#ebc6a9;--inkTone:#47382b}
+#styleChoices [data-style="4"]{--accent:#c88296;--start:#e6bda6;--end:#d4a5aa;--gleam:#fff0ce;--bloom:#dfad95;--inkTone:#512e2b}
+#styleChoices [data-style="5"]{--accent:#ff83b3;--start:#ffc9dc;--end:#f5bed9;--gleam:#fff6ee;--bloom:#f4a8c1}
 #styleChoices button :is(b,small){color:inherit}
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- #styleChoices button{transition:background-position 1.2s ease-in-out,box-shadow .3s,border-color .3s}
- #styleChoices button:is(:hover,:focus-visible){background-position:10% 85%,95% 10%,center}
+#styleChoices button::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1
 }
-#styleChoices button:is(:hover,:focus-visible){border-color:var(--copper);box-shadow:0 3px 12px #73324525}
+#styleChoices button::before{
+ opacity:var(--lit,0);
+ background:radial-gradient(ellipse at 20% 15%,var(--gleam),transparent 57%),
+ radial-gradient(ellipse at 90% 75%,var(--accent),transparent 68%),
+ linear-gradient(115deg,var(--end),var(--bloom) 48%,var(--start))
+}
+@media(hover:hover) and (pointer:fine){
+ #styleChoices button:hover{--lit:1}
+}
+#styleChoices button:is(:focus-visible,:active){--lit:1}
+#styleChoices button:is(:hover,:focus-visible,:active){border-color:var(--copper);box-shadow:0 4px 14px #7332453d}
+@media(prefers-reduced-motion:no-preference){
+ #styleChoices button{transition:background-position .65s,box-shadow .25s,border-color .25s}
+ #styleChoices button::before{transition:opacity .35s ease-out}
+ #styleChoices button:active::before{transition-duration:0s}
+ @media(hover:hover) and (pointer:fine){
+  #styleChoices button:hover{background-position:0 100%,100% 0,center}
+ }
+}
 #styleChoices :is(b,small){padding-inline:10px}
 @media(min-width:601px) and (max-width:989px){#styleChoices:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}}
 #styleChoices b,#lookGuide summary{font:19px Georgia}
@@ -670,9 +717,43 @@ header{display:grid;grid-template-columns:1fr auto 1fr;padding-bottom:26px}
  #styleChoices:not([hidden]){grid-template-columns:1fr 1fr}
  #styleChoices small{font-size:12px}
 }
+/* Keep the page locked until the last modal (including pan review) closes. */
+html{scrollbar-gutter:stable}
+html:has(dialog[open]){overflow:hidden;overscroll-behavior:none}
+dialog[open]{overscroll-behavior:contain}
+dialog::backdrop{touch-action:none}
+@keyframes eggplantWiggle{
+ 0%,32%,36%,82%,85%,100%{transform:none}
+ 33%,83%{transform:rotate(-4deg)}
+ 34%{transform:rotate(3deg)}
+ 35%{transform:rotate(-1.5deg)}
+ 84%{transform:rotate(2deg)}
+}
+@keyframes aureaSpin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:no-preference){
+ #wordmark img.emblem{animation:aureaSpin 60s linear infinite}
+ #wordmark svg.emblem{transform-origin:50% 70%;animation:eggplantWiggle 19s ease-in-out infinite}
+}
 </style>
 <div id=ambience aria-hidden="true"><div id=opalGlow></div></div><header><strong id=wordmark><img class="emblem" src="aurea.png" alt="">Auréa</strong><div class=worlds role=group aria-label="Collections"><button id=beautyTab aria-pressed=true>Beauty</button><button id=fashionTab aria-pressed=false>Fashion</button></div><div class="right actions"><button id=hubbyMode type=button role=switch aria-checked=false title="View only on this device"><span aria-hidden=true></span>Hubby mode</button><button id=data>Backups</button></div><button class=primary id=add aria-label="Add product" title="Add product"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 4V26M4 15H26" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button><svg class="diadem" viewBox="-54 -24 108 48" aria-hidden="true">
 <defs>
+<linearGradient id="finishMetal" x1="0" y1="0" x2="1" y2=".35">
+ <stop stop-color="#ffe0be"/><stop offset=".23" stop-color="#ae6c57"/><stop offset=".44" stop-color="#fffdf4"/><stop offset=".54" stop-color="#fffdf4"/><stop offset=".75" stop-color="#ad664c"/><stop offset="1" stop-color="#ffe8cd"/>
+</linearGradient>
+<symbol id="finishShimmer" viewBox="0 0 24 24">
+ <path d="M10 2Q11 12 19 13Q11 14 10 23Q9 14 1 13Q9 12 10 2Z" fill="#fff9e6"/>
+ <path d="M19 1L20.3 4.7 23 6 20.3 7.3 19 11 17.7 7.3 15 6 17.7 4.7Z" fill="#ffda9d"/>
+</symbol>
+<symbol id="finishMetallic" viewBox="0 0 24 24">
+ <path d="M1 16L6 6 22 4 17 14Z" fill="url(#finishMetal)"/>
+ <path d="M1 16L17 14 22 4V10L17 20 1 22Z" fill="#e4a079"/>
+ <path d="M17 14V20" fill="none"/><path d="M3 18L15 16.5" stroke="#fff1df"/>
+</symbol>
+<symbol id="finishGlitter" viewBox="0 0 24 24">
+ <path d="M3 6L7 3 11 6 10 11 4 11Z M14 14L19 12 23 16 21 21 15 21Z" fill="#fff4dc"/>
+ <path d="M14 5L17 1 20 5 17 9Z M2 18L6 14 10 18 6 23Z" fill="#ffcc83"/>
+ <circle cx="12.5" cy="12" r="1.6" fill="white"/>
+</symbol>
 <linearGradient id="gold" x2=".25" y2="1"><stop stop-color="#97541d"/><stop offset=".4" stop-color="#f8cd79"/><stop offset=".65" stop-color="#b67124"/><stop offset="1" stop-color="#e0ac55"/></linearGradient>
 <radialGradient id="opal" cx=".3" cy=".23" r=".84"><stop stop-color="white"/><stop offset=".31" stop-color="#fae2f1"/><stop offset=".56" stop-color="#e6c4ea"/><stop offset=".8" stop-color="#ffbaa9"/><stop offset="1" stop-color="#b5778d"/></radialGradient>
 <path id="spark" d="M0-13 2-3 9 0 2 2 0 13-2 2-9 0-2-3Z" fill="url(#gold)" stroke="#b67930" stroke-width=".55"/>
@@ -684,9 +765,13 @@ header{display:grid;grid-template-columns:1fr auto 1fr;padding-bottom:26px}
 </g><use href="#spark" transform="scale(.64)"/><use href="#spark" transform="translate(-47 0) scale(.43)"/><use href="#spark" transform="translate(47 0) scale(.43)"/>
 </g></svg></header>
 <main>
-<nav id=beautyNav aria-label="Beauty"><button id=collection>Collection</button><button id=library>Shade library</button><button id=playground>Playground</button></nav>
-
-<section class=hero><div class=caption><svg class="filigree" preserveAspectRatio="xMaxYMid slice" viewBox="0 0 210 68" aria-hidden="true">
+<section class=hero>
+<nav id=beautyNav aria-label="Beauty">
+<button id=collection aria-label="Collection" title="Collection"><svg id="collectionIcon" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><path d="M13 15V12C13 4 27 4 27 12V15M16 14V12C16 8 24 8 24 12V14"/><rect x="4" y="14" width="32" height="21" rx="5" fill="#fff2e6"/><path d="M4 21Q20 27 36 21M10 15V34M30 15V34M7 33V35M33 33V35"/><path d="M20 19L24 24 20 29 16 24Z" fill="#ebafac"/></svg><span>Collection</span></button>
+<button id=library aria-label="Shade library" title="Shade library"><svg id="libraryIcon" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(68 11 30)"><rect x="6" y="4" width="10" height="31" rx="3" fill="#ffe3c4"/><path d="M7 12H15M7 19H15"/></g><g transform="rotate(34 11 30)"><rect x="6" y="4" width="10" height="31" rx="3" fill="#efb7bf"/><path d="M7 12H15M7 19H15"/></g><rect x="6" y="4" width="10" height="31" rx="3" fill="#fff4e8"/><path d="M7 12H15M7 19H15M7 26H15"/><circle cx="11" cy="30" r="1.3" fill="currentColor"/></svg><span>Shade library</span></button>
+<button id=playground aria-label="Playground" title="Playground"><svg id="playgroundIcon" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"><path d="M5 32L23 14 26 17 8 35Q4 36 5 32Z" fill="#efb7bf"/><path d="M19 18L22 21M27 3Q28 11 36 12Q28 13 27 21Q26 13 18 12Q26 11 27 3Z" fill="#ffe3bc"/><path d="M10 8V16M6 12H14M29 25V33M25 29H33"/></svg><span>Playground</span></button>
+</nav>
+<div class=caption><svg class="filigree" preserveAspectRatio="xMaxYMid slice" viewBox="0 0 210 68" aria-hidden="true">
 <defs>
  <path id="leaf" d="M0 0Q4-12 23-10C15-7 15 2 0 0L14-7Z" fill="url(#gold)" stroke="#bb8039" stroke-width=".55"/>
  <g id="pearlCluster" fill="url(#opal)" stroke="#bc8136" stroke-width=".9">
@@ -716,13 +801,13 @@ header{display:grid;grid-template-columns:1fr auto 1fr;padding-bottom:26px}
 </defs>
 <use href="#vine"/>
 <path d="M24 48Q50 68 69 31Q83 62 111 53" fill="none" stroke="#c39153" stroke-width="2.4" stroke-dasharray=".2 5" stroke-linecap="round"/>
-<use href="#pendant" x="101" y="49"/>
+<use href="#pendant" x="101" y="47"/>
 <use href="#spark" transform="translate(58 14) scale(.72)"/>
 <use href="#spark" transform="translate(46 18) scale(.32)"/>
 <path d="M202 9C177 8 174 41 204 38C188 34 187 16 202 9Z" fill="url(#gold)" stroke="#b67b2c"/>
 <use href="#spark" transform="translate(203 21) scale(.6)"/>
 <use href="#spark" transform="translate(182 52) scale(.44)"/>
-</svg><h1 id=title></h1><svg class="filigree" preserveAspectRatio="xMinYMid slice" viewBox="0 0 210 68" aria-hidden="true">
+</svg><svg class="viewIcon" viewBox="0 0 40 40" aria-hidden="true"><use id=viewGlyph></use></svg><h1 id=title aria-live="polite"></h1><svg class="filigree" preserveAspectRatio="xMinYMid slice" viewBox="0 0 210 68" aria-hidden="true">
 <g transform="translate(210 0) scale(-1 1)">
  <use href="#vine" transform="rotate(4 105 34)"/>
  <path d="M48 37Q83 79 134 40Q162 70 196 36" fill="none" stroke="#c39153" stroke-width="2.6" stroke-dasharray=".2 5" stroke-linecap="round"/>
@@ -740,7 +825,7 @@ header{display:grid;grid-template-columns:1fr auto 1fr;padding-bottom:26px}
 </button></div><section class=panel id=filterPanel><div class=row><div class=searchLine><input type=search id=query placeholder="Search products…" aria-label=Search><button id=reset>Reset</button><label class=sortLabel>Sort by <select id=sortOrder></select></label></div><select id=brandFilter aria-label="Brand"></select><select id=seriesFilter aria-label="Series"></select><select id=category aria-label=Category></select><select id=finish aria-label=Finish></select><select id=seasonFilter aria-label="Season" hidden></select><select id=scentFilter aria-label="Scent family" hidden></select></div><div id=tones class=row></div></section>
 <section id=grid></section></div><section id=studio hidden>
  <div class=lookBar>
-  <div class=lookActions><b id=lookCount aria-live=polite></b><button id=surprise aria-expanded=false aria-controls=styleChoices>✦ Surprise me</button><button id=evenLook hidden title="Give shades equal widths" aria-label="Give shades equal widths">Even</button><button id=undoLook>Undo</button><button id=clearLook>Clear look</button></div>
+  <div class=lookActions><b id=lookCount aria-live=polite></b><button id=surprise aria-expanded=false aria-controls=styleChoices><span aria-hidden="true">&#10022;</span> Surprise me</button><button id=evenLook hidden title="Give shades equal widths" aria-label="Give shades equal widths">Even</button><button id=undoLook>Undo</button><button id=clearLook>Clear look</button></div>
   <div id=styleChoices hidden></div><div id=lookStrip></div>
  </div>
  <details id=lookGuide hidden></details><div class=workbench>
@@ -797,15 +882,27 @@ header{display:grid;grid-template-columns:1fr auto 1fr;padding-bottom:26px}
 'use strict'
 const $=id=>document.getElementById(id), finishes=['Matte','Shimmer','Satin','Gloss','Metallic','Glitter','Unknown']
 const opts=a=>a.map(x=>'<option>'+x+'</option>').join('')
+const settingKind='Setting & Finishing'
+const browDefinition=['Pen','Pencil','Pomade','Powder','Powder palette']
+const browStyling=['Brow mascara','Clear gel','Tinted gel','Wax']
+const stylingBrow=p=>p.kind==='Eyebrow'&&(browStyling.includes(p.format)||p.format==='Gel')
+const lashBase='Lash primer / mascara base',lashCurl='Curl-holding base',lashTop='Mascara top coat',lashMulti='3-in-1 curl holder'
+function lashRole(format){
+ return format===lashBase||format===lashCurl?'lashBase':format===lashTop?'lashTop':'lashes'
+}
+const optionalShade=(kind,format)=>kind==='Mascara'||kind===settingKind||kind==='Eyebrow'&&['Clear gel','Wax'].includes(format)
 const specs={
  Eyeshadow:{forms:['Palette','Pressed single','Loose powder','Cream','Liquid','Shadow stick'],detail:'Colour payoff',values:['Sheer','Buildable','Intense']},
  Blush:{forms:['Pressed powder','Palette','Loose powder','Cream','Liquid','Stick','Tint'],detail:'Colour payoff',values:['Sheer','Buildable','Intense']},
  Lip:{forms:['Lipstick','Liquid lipstick','Lip tint','Lip gloss','Lip liner','Lip balm','Lip oil','Lip crayon'],detail:'Coverage',values:['Sheer','Medium','Full']},
  'Highlighter/Illuminator':{forms:['Pressed powder','Palette','Loose powder','Cream','Liquid','Stick','Drops'],detail:'Glow intensity',values:['Subtle','Radiant','Intense']},
  Contour:{forms:['Pressed powder','Palette','Cream','Stick','Liquid'],detail:'Undertone',values:['Cool','Neutral','Warm','Olive']},
- Eyebrow:{forms:['Pencil','Pen','Powder','Palette','Pomade','Gel','Wax','Brow mascara'],detail:'Hold',values:['None','Light','Medium','Strong']},
+ Eyebrow:{forms:[...browDefinition,...browStyling],detail:'Hold',values:['None','Light','Medium','Strong']},
+ Mascara:{forms:[lashBase,lashCurl,'Regular mascara','Tubing mascara','Waterproof mascara','Clear mascara',lashTop,lashMulti],detail:'Effect',values:['Curling','Defining','Lengthening','Lifting','Separating','Volumising']},
  Eyeliner:{forms:['Pencil','Kohl','Gel pot','Liquid','Felt tip','Brush tip','Retractable pencil'],detail:'Wear',values:['Regular','Water-resistant','Waterproof','Smudge-proof']},
+ Concealer:{forms:['Liquid','Cream','Stick','Pot','Pencil','Pen','Serum','Palette'],detail:'Coverage',values:['Sheer','Light','Medium','Full']},
  Foundation:{forms:['Liquid','Cream','Stick','Cushion','Loose powder','Pressed powder','Serum','Skin tint','Mousse'],detail:'Coverage',values:['Sheer','Light','Medium','Full']},
+ [settingKind]:{forms:['Loose powder','Pressed powder','Setting powder','Finishing powder','Setting spray','Fixing spray','Blotting powder'],detail:'Finish',values:['Dewy','Matte','Natural','Radiant','Satin','Soft-focus']},
  Fragrances:{forms:['Extrait de Parfum','Parfum','Eau de Parfum','Eau de Toilette','Eau de Cologne','Eau Fraiche','Perfume oil','Body mist','Solid perfume'],detail:'Scent family',values:['Floral','Fruity','Citrus','Fresh','Aquatic','Green','Aromatic','Woody','Amber','Spicy','Gourmand','Musky','Leather','Chypre','Other']},
  Other:{forms:['Palette','Powder','Cream','Liquid','Stick','Pencil','Other'],detail:'Coverage',values:['Sheer','Medium','Full']}
 }
@@ -854,7 +951,7 @@ for(const spec of Object.values(specs)){
 const scentKeys=['volume','remaining','topNotes','heartNotes','baseNotes']
 $('scentFilter').innerHTML=opts(['All scent families',...specs.Fragrances.values])
 function browPans(kind,format){
- return kind==='Eyebrow'&&(!format||format==='Powder'||format==='Palette')
+ return kind==='Eyebrow'&&(!format||format==='Powder'||format==='Palette'||format==='Powder palette')
 }
 function editingBrowPans(){return browPans($('kind').value,$('format').value)}
 const originalBrand=$('wordmark').innerHTML, originalIcon=$('siteIcon').href, originalTitle=document.title||'Auréa'
@@ -912,6 +1009,7 @@ function setHubbyMode(enabled){
 try{setHubbyMode(localStorage.getItem('petal-hubby-mode')==='true')}catch{}
 $('hubbyMode').onclick=()=>setHubbyMode(!hubbyMode)
 function usesPans(kind,format){
+ if(kind===settingKind)return false
  if(browPans(kind,format))return true
  if(!format)return kind==='Eyeshadow'
  return ['Palette','Pressed single','Pressed powder'].includes(format)
@@ -928,6 +1026,10 @@ function displayShade(p,s,j){
  return 'Shade '+(j+1)
 }
 function propertyFor(kind,format){
+ if(kind==='Mascara'){
+  if(format===lashTop)return {detail:'Top coat effect',values:['Curl hold','Gloss','Shimmer','Smudge protection','Waterproofing']}
+  if(lashRole(format)==='lashBase')return {detail:'Primer effect',values:['Conditioning','Curl hold','Lengthening','Volumising']}
+ }
  if(Object.hasOwn(fashionTypes,kind))return {detail:'Season',values:seasons}
  if(browPans(kind,format)||kind==='Eyebrow'&&['Pencil','Pen','Pomade'].includes(format))return specs.Contour
  return specs[kind]||specs.Other
@@ -936,7 +1038,10 @@ function syncDetails(p){
  const spec=fashion?{forms:alphabetical(fashionTypes[$('kind').value])}:specs[$('kind').value]||specs.Other
  const optionList=values=>'<option value="">Not specified</option>'+opts(values)
  $('format').innerHTML=optionList(spec.forms)
- $('format').value=p?.format||''
+ if($('kind').value==='Eyebrow'){
+  $('format').innerHTML=optionList([])+'<optgroup label="Definition">'+opts(browDefinition)+'</optgroup><optgroup label="Styling">'+opts(browStyling)+'</optgroup>'
+  $('format').value=p?.format==='Gel'?'Tinted gel':p?.format==='Palette'||p?.format==='Powder'&&p?.shades?.length>1?'Powder palette':p?.format||''
+ }else $('format').value=p?.format||''
  const property=propertyFor($('kind').value,$('format').value)
  $('detailName').textContent=property.detail
  $('detail').innerHTML=optionList(property.values)
@@ -947,13 +1052,19 @@ function syncFormat(){
  const pans=editorPans(),scent=$('kind').value==='Fragrances'
  $('scentFields').hidden=$('scentFields').disabled=!scent
  $('fashionFields').hidden=!fashion
- $('colourField').hidden=scent
- $('makeupTools').hidden=$('insideAdd').hidden=$('categoryHelp').hidden=scent||fashion
+ const clearBrow=$('kind').value==='Eyebrow'&&$('format').value==='Clear gel'
+ $('colourField').hidden=scent||clearBrow
+ $('makeupTools').hidden=$('insideAdd').hidden=scent||fashion||clearBrow
+ $('categoryHelp').hidden=scent||fashion
  $('formatName').textContent=fashion?'Item type':scent?'Concentration / type':'Product format'
  $('autoPans').hidden=$('gridPans').hidden=!pans
  $('coverText').textContent=fashion?'+ Item photo':scent?'+ Bottle photo':'+ Exterior photo'
  $('interiorText').textContent='+ Interior photo'
- $('categoryHelp').textContent=editingBrowPans()?'Tap each brow colour to add it, or use Auto-detect pans or Grid.':pans?'Scan the open palette or tap individual pans.':'Photograph the product or a swatch to sample its colour, or add a shade manually.'
+ const setting=$('kind').value===settingKind
+ $('shadeEdits').classList.toggle('productFinish',setting)
+ if(setting)$('bulkFinish').open=false
+ $('categoryHelp').textContent=$('kind').value==='Mascara'?'Choose the type and effect. Leave clear products without a shade. Add a swatch for coloured mascara.':clearBrow?'Clear gel needs no colour. Choose its hold and add a product photo.':
+  $('kind').value==='Eyebrow'&&$('format').value==='Wax'?'Add a shade only for tinted wax. Leave clear wax without a shade.':setting?'Shades are optional. Skip sampling for clear sprays and translucent powders. For tinted powder, sample the product or add a shade manually.':editingBrowPans()?'Tap each brow colour to add it, or use Auto-detect pans or Grid.':pans?'Scan the open palette or tap individual pans.':'Photograph the product or a swatch to sample its colour, or add a shade manually.'
 }
 function refreshFormat(){
  photoAction=editingBrowPans()||!$('entries').children.length?'add':'select'
@@ -969,7 +1080,8 @@ $('format').onchange=()=>{
 
 configureCollection()
 $('seasonFilter').innerHTML=opts(['All seasons',...seasons])
-$('finish').innerHTML=opts(['All finishes',...finishes])
+const allFinishes=alphabetical(new Set([...finishes,...specs[settingKind].values]))
+$('finish').innerHTML=opts(['All finishes',...allFinishes])
 const demo=[
 ['Muse','Rosewood',0,'f3cfb2 d99085 a66560 723a49 c08d76 eab3a3 97555a 542d39'],
 ['Petite','Peach Veil',1,'e58571'],
@@ -1049,6 +1161,8 @@ function art(p,j,matches){
 let s=p.shades[j],a=p.shades.slice(0,12),cols=Math.min(4,a.length),w=Math.min(37,Math.floor(134/Math.ceil(a.length/cols))-6)
 if(p.cover||p.openPhoto)return '<img class=photoPending loading=lazy decoding=async alt="Product" src="'+(p.cover||p.openPhoto)+'"><span class=photoSheen aria-hidden="true"></span>'
 if(isFashion(p))return wardrobeCard(p.kind)
+if((p.kind==='Eyebrow'||p.kind==='Mascara')&&!s)return '<div class=bottle aria-hidden="true"></div>'
+if(p.kind===settingKind&&!s)return /spray/i.test(p.format)?'<div class=bottle aria-hidden="true"></div>':'<div class="pan blush" style="--c:var(--nacre)"></div>'
 if(!usesPans(p.kind,p.format)&&!(p.kind==='Lip'&&(!p.format||p.format==='Lipstick')))return '<div class=shadeDisc style="--c:'+s.c+'"></div>'
 if(a.length===1||p.kind==='Lip')return '<div class="pan '+(p.kind==='Lip'?'lip':'blush')+'" style="--c:'+s.c+'"></div>'
 return '<div class=case style="grid-template-columns:repeat('+cols+','+w+'px)">'+a.map((x,i)=>'<div class="pan '+(x.f==='Shimmer'?'shine ':'')+'" style="height:'+w+'px;--c:'+x.c+(matches.includes(i)?';outline:2px solid white':'')+'"></div>').join('')+'</div>'
@@ -1080,9 +1194,11 @@ function cardDetails(p,matches){
   const info=[p.format||'Fragrance',p.detail,p.volume&&p.volume+' ml',p.remaining!==''&&p.remaining!=null?p.remaining+'% left':'']
   return '<small>'+esc(info.filter(Boolean).join(' / '))+'</small>'
  }
+ if(optionalShade(p.kind,p.format)&&!p.shades.length)return '<small>'+esc([p.format,p.detail].filter(Boolean).join(' / '))+'</small>'
+ const formatLabel=p.kind==='Mascara'?'<small>'+esc([p.format,p.detail].filter(Boolean).join(' / '))+'</small>':p.kind==='Eyebrow'&&p.format?'<small>'+esc(p.format==='Palette'?'Powder palette':p.format==='Gel'?'Tinted gel':p.format)+'</small>':''
  const indices=matches.length?matches:p.shades.map((_,i)=>i)
  const swatches=indices.map(id=>({c:p.shades[id].c,n:displayShade(p,p.shades[id],id)}))
- return '<div class=matches>'+matchList(swatches,matches.length>0)+'</div>'
+ return formatLabel+'<div class=matches>'+matchList(swatches,matches.length>0)+'</div>'
 }
 const sortChoices={brand:'Brand',kind:'Category',name:'Product name A–Z',reverse:'Product name Z–A',series:'Series'}
 const sortViews=[
@@ -1200,7 +1316,7 @@ function shadeLibrary(rows){
    const {s,p}=rows[index]
    const label=[productTitle(p),p.colourLabel].filter(Boolean).join(' \u00b7 ')
    const details=[usesPans(p.kind,p.format)||p.shades.length>1?displayShade(p,s,rows[index].j):p.format||(p.name?.trim()?p.kind:''),p.extraPhotos?.length&&s.point?'Photo '+((s.tier??0)+1):'',s.f==='Unknown'?'':s.f].filter(Boolean).join(' \u00b7 ')
-   return '<button class="shadeTile" data-row="'+index+'"><span class=shadePaint style="--paint:'+s.c+'"></span><span class=shadeText><b>'+esc([p.brand||(p.name?.trim()?p.kind:''),p.series].filter(Boolean).join(' \u00b7 '))+'</b><span>'+esc(label)+'</span><small>'+esc(details)+'</small></span></button>'
+   return '<button class="shadeTile" data-row="'+index+'"><span class=shadePaint style="--paint:'+s.c+'">'+finishIcon(s.f)+'</span><span class=shadeText><b>'+esc([p.brand||(p.name?.trim()?p.kind:''),p.series].filter(Boolean).join(' \u00b7 '))+'</b><span>'+esc(label)+'</span><small>'+esc(details)+'</small></span></button>'
   }).join('')
   const heading=family?'':'<div class=shadeHeading><h2>'+name+'</h2>'+(tiles.length===rows.length?'':'<b>'+tiles.length+'</b>')+(html?'<a href="#tones">Colour filters &#8593;</a>':'')+'</div>'
   html+='<section class=shadeGroup>'+heading+'<div class=shadeTiles>'+cards+'</div></section>'
@@ -1238,22 +1354,28 @@ const playKinds=kinds.filter(k=>k!=='Fragrances')
 const lookKey='aurea-playground'
 try{
  const saved=JSON.parse(sessionStorage.getItem(lookKey))
- if(Array.isArray(saved))look=saved.filter(x=>x&&playKinds.includes(x.kind)&&typeof x.name==='string'&&typeof x.detail==='string'&&/^#[0-9a-f]{6}$/i.test(x.c))
+ if(Array.isArray(saved))look=saved.filter(x=>x&&playKinds.includes(x.kind)&&typeof x.name==='string'&&typeof x.detail==='string'&&(/^#[0-9a-f]{6}$/i.test(x.c)||x.kind==='Mascara'&&x.c===null))
 }catch{}
 $('lookFamily').innerHTML='<option value="">All colours</option>'+opts(alphabetical(Object.keys(families)))
 $('lookDetails').open=typeof matchMedia!=='function'||!matchMedia('(max-width:760px)').matches
 const attrText=value=>esc(value).replaceAll('"','&quot;')
 function playSources(list){
  const seen=new Map()
- return list.filter(p=>playKinds.includes(p.kind)&&p.shades?.length).map(p=>{
+ return list.filter(p=>playKinds.includes(p.kind)&&(p.shades?.length||optionalShade(p.kind,p.format))).map(p=>{
   const name=[p.brand,p.series,productTitle(p),p.colourLabel].filter(Boolean).join(' · ')
   const base=JSON.stringify([p.kind,name,p.format,p.place])
   const copy=(seen.get(base)||0)+1
   seen.set(base,copy)
-  return {kind:p.kind,name,shades:p.shades.map((s,j)=>{
+  return {kind:p.kind,name,format:p.format,finish:p.detail,place:p.place,key:JSON.stringify([base,copy]),shades:(p.kind==='Mascara'&&!p.shades.length?[{c:null}]:p.shades).map((s,j)=>{
+   if(p.kind==='Mascara'){
+    const format=p.format||'Regular mascara',role=lashRole(format)
+    const detail=[format,p.detail,p.place].filter(Boolean).join(' · ')
+    return {key:JSON.stringify([base,copy,j,s.c]),kind:p.kind,name,format,role,detail,productKey:JSON.stringify([base,copy]),effect:p.detail,c:s.c,
+     label:role==='lashBase'?'Base':role==='lashTop'?'Top coat':'Mascara',finish:s.f==='Unknown'?'':s.f}
+   }
    const label=usesPans(p.kind,p.format)||p.shades.length>1?displayShade(p,s,j):''
    const finish=s.f==='Unknown'?'':s.f
-   const detail=[label,finish,p.extraPhotos?.length&&s.point?'Photo '+((s.tier??0)+1):'',p.place].filter(Boolean).join(' · ')
+   const detail=[p.kind==='Eyebrow'&&p.format,stylingBrow(p)&&p.detail&&p.detail+' hold',label,finish,p.extraPhotos?.length&&s.point?'Photo '+((s.tier??0)+1):'',p.place].filter(Boolean).join(' · ')
    return {key:JSON.stringify([base,copy,j,s.c]),kind:p.kind,name,detail,label,finish,format:p.format,c:s.c}
   })}
  })
@@ -1261,27 +1383,27 @@ function playSources(list){
 
 // Style profiles describe placement, finish and relative contrast. Colours come from the inventory.
 const aesthetics=[
- {name:'Goth',eyes:[3,4],layers:{tail:0.42,pop:0.18,hollow:0.32},
+ {name:'Goth',eyes:[3,6],layers:{tail:0.42,pop:0.18,hollow:0.32},
   tail:'Sharpen the arch and taper the tail to a point.',pop:'Keep the flush muted and close to the outer cheek.',hollow:'Deepen only the hollow nearest the ear for an angular shadow.',
   mood:'Smoked edges and sharp definition',weights:[34,22,30,4],face:[64,22,9,5],lipTip:'a deep, opaque lip',
   wash:'Build a smoky wash from the lashes up, fading at the crease.',depth:'Pack the deepest shade against the upper lashes. Extend the outer edge into a pointed wing.',blush:'Diffuse just a trace below the outer cheekbone.',Lip:'Define the edges, then fill in for a strong, even lip.'},
- {name:'Y2K',eyes:[1,3],layers:{tail:0.2,pop:0.27,hollow:0},
+ {name:'Y2K',eyes:[1,5],layers:{tail:0.2,pop:0.27,hollow:0},
   tail:'Keep the tail fine and elongated.',pop:'Tap the brighter colour over the apples and fade into the sheer base.',
   mood:'Frosted lids and glossy highlights',weights:[55,13,6,17],face:[62,7,15,16],lipTip:'a high-shine gloss',
   wash:'Press the colour onto the lid in a broad sweep up to the crease.',gleam:'Layer a bright flash over the inner half of the lid, fading into the centre.',blush:'Pat a sheer flush on the apples of the cheeks.',Lip:'Concentrate shine in the middle of the lips.'},
- {name:'Bold',eyes:[2,4],layers:{tail:0.35,pop:0.32,hollow:0.25},
+ {name:'Bold',eyes:[2,7],layers:{tail:0.35,pop:0.32,hollow:0.25},
   tail:'Define the arch with a clean, angled tail.',pop:'Sweep a narrow band toward the temple, leaving the centre soft.',hollow:'Add a short angled shadow at the outer cheek and blend upward.',
   mood:'Vivid colour and graphic contrast',weights:[51,16,17,6],face:[67,12,15,6],lipTip:'a soft lip tint to keep the eyes in focus',
   wash:'Press on the colour in layers for a saturated lid. Keep the upper edge clean.',depth:'Draw an angled wedge at the outer corner and sharpen the edge.',blush:'Sweep a light layer high along the cheekbones.'},
- {name:'Natural',eyes:[1,2],layers:{tail:0.14,pop:0.16,hollow:0},
+ {name:'Natural',eyes:[1,3],layers:{tail:0.14,pop:0.16,hollow:0},
   tail:'Fill only gaps in the tail with fine strokes.',pop:'Tap a tiny amount into the centre of the flush and diffuse thoroughly.',
   mood:'Sheer layers and soft definition',weights:[69,22,0,0],face:[72,8,17,3],lipTip:'a lightly tinted balm',
   wash:'Sheer a little colour across the lid with a fluffy brush.',crease:'Blend softly into the outer crease, leaving no visible edge.',blush:'Blend a thin layer into the centre of the cheeks, fading outward.'},
- {name:'Soft glam',eyes:[2,4],layers:{tail:0.28,pop:0.34,hollow:0.2},
+ {name:'Soft glam',eyes:[2,6],layers:{tail:0.28,pop:0.34,hollow:0.2},
   tail:'Feather through the outer third and brush through to soften.',pop:'Blend the deeper tone up the outer cheek into the lighter wash.',hollow:'Blend a little beneath the outer cheekbone, keeping the edge hazy.',
   mood:'Blended depth with a satin spotlight',weights:[45,24,12,10],face:[65,14,14,7],lipTip:'a satin lipstick',
   crease:'Blend in small circles through the socket for a seamless gradient.',gleam:'Press a halo of light over the centre of the lid.',blush:'Blend up and back toward the temples, just above the contour.'},
- {name:'Coquette',eyes:[2,3],layers:{tail:0.2,pop:0.42,hollow:0},
+ {name:'Coquette',eyes:[2,5],layers:{tail:0.2,pop:0.42,hollow:0},
   tail:'Keep the tail soft and gently rounded.',pop:'Press a round pop of colour onto the apples inside the lighter halo.',
   mood:'Doll-like eyes and a flushed cheek',weights:[59,14,5,13],face:[60,5,26,9],lipTip:'a soft stain with a glossy centre',
   wash:'Sweep a soft wash over the lid, keeping the shape rounded.',depth:'Keep the accent close to the outer lashes for a delicate flick.',blush:'Build a rounded flush on the apples, then soften its edges.',Lip:'Tap colour at the centre and blur it toward the edges.'}
@@ -1289,6 +1411,7 @@ const aesthetics=[
 
 const steps={
  Foundation:['Base','Check the shade at your jawline. If it blends in, smooth a thin layer from the centre outward.'],
+ Concealer:['Conceal','Check the shade against your skin. Tap a small amount where needed and blend the edges.'],
  Contour:['Sculpt','Only if slightly deeper than your skin, softly shade under the cheekbones and blend upward.'],
  hollow:['Contour depth',''],
  Blush:['Blush',''],
@@ -1296,33 +1419,72 @@ const steps={
  'Highlighter/Illuminator':['Highlight','Tap a little along the tops of the cheekbones, above the blush.'],
  Eyebrow:['Brows','Check against your brow hair. Use short, light strokes only where sparse.'],
  tail:['Brow tail',''],
+ browStyle:['Brow styling','Brush a little through the hairs in their natural direction. Keep the front light.'],
  wash:['Lid wash','Blend a thin layer across the mobile lid, softening the upper edge.'],
  contrast:['Colour block','Press the contrasting shade onto the outer third of the lid. Keep the two colours distinct.'],
+ transition:['Soft edge','With a fluffy brush, skim this lighter matte just above the crease to blur the upper boundary.'],
  crease:['Crease','Sweep through the crease, concentrating on the outer third. Blend into the lid wash.'],
  depth:['Depth','Press into the outer corner and soften inward.'],
  gleam:['Light','Tap a small accent at the centre of the lid.'],
+ lower:['Lower lash accent','Sweep a thin veil beneath the outer third of the lower lashes and connect it to the outer corner.'],
+ inner:['Inner corner','Tap a tiny point of light at the inner corner and blend onto the inner lid.'],
  Eyeliner:['Liner','Trace a fine line along the upper lashes, tapering at the outer corner.'],
+ lashBase:['Lash base','Comb on a thin layer before mascara. Follow the base instructions for drying time.'],
+ lashes:['Mascara','Brush from roots to tips and separate the lashes.'],
+ lashTop:['Lash top coat','Finish with a light coat over mascara, following the product directions.'],
  lipEdge:['Lip liner','Trace the outer edge lightly and feather the line inward before adding lip colour.'],
- Lip:['Lips','Apply a single layer, then blot to keep the eyes in focus.']
+ Lip:['Lips','Apply a single layer, then blot to keep the eyes in focus.'],
+ setting:['Set','Press a light layer onto areas that need shine control.']
 }
 function createCombo(sources,style,prior=[],random=Math.random){
  const theme=aesthetics[style],name=theme.name,result=[]
- const pool=sources.flatMap(p=>p.shades).map(x=>({...x,...oklch(x.c),shine:['Shimmer','Metallic','Glitter'].includes(x.finish)}))
+ const products=sources.map(p=>p.shades.map(x=>({...x,...(x.c?oklch(x.c):{}),shine:['Shimmer','Metallic','Glitter'].includes(x.finish)})))
+ const pool=products.flat()
+ const owner=new Map()
+ products.forEach((shades,i)=>shades.forEach(x=>owner.set(x.key,i)))
+ sources.forEach((p,i)=>owner.set(p.key,i))
+ const previousProducts=new Set(prior.map(x=>owner.get(x.productKey||x.key)))
+ for(const item of prior)if(item.clearFinish)previousProducts.add(owner.get(item.clearFinish.key))
  const used=new Set(prior.map(x=>x.key))
  const available=kind=>pool.filter(x=>x.kind===kind)
  // Hue is unreliable for nearly neutral shades. Compare the chromatic component only.
  const tint=(a,b)=>a&&b?Math.sqrt(Math.max(0,shadeGap(a,b)-(a.lightness-b.lightness)**2)):0
- function choose(kind,role,weight,score,test=()=>true,stable=false){
+ // Weight each product by its best compatible candidate, then choose within it.
+ // A large palette should not win just because it has more pans or pairs.
+ function drawWeighted(rows){
+  if(rows.length===1)return rows[0]
+  const sorted=rows.sort((a,b)=>a.weight-b.weight)
+  let ticket=random()*sorted.reduce((sum,r)=>sum+r.weight,0)
+  for(const row of sorted)if((ticket-=row.weight)<0)return row
+  return sorted.at(-1)
+ }
+ function sample(candidates,role,width=.055){
+  if(!candidates.length)return
+  const best=candidates.reduce((v,r)=>Math.min(v,r.cost),Infinity)
+  const groups=new Map(),last=prior.find(x=>x.role===role)
+  for(const row of candidates){
+   const gap=(row.cost-best)/width
+   if(gap>3.5)continue
+   const id=owner.get(row.x.key)
+   if(!groups.has(id))groups.set(id,{rows:[],weight:0})
+   const group=groups.get(id)
+   const fit=Math.exp(-gap)
+   group.weight=Math.max(group.weight,fit)
+   const repeat=used.has(row.x.key)||last?.c===row.x.c
+   group.rows.push({...row,weight:fit*(repeat?.12:1)})
+  }
+  const groupsList=Array.from(groups,([id,group])=>{
+   if(previousProducts.has(id))group.weight*=role==='Eyebrow'?.035:.16
+   return group
+  })
+  return drawWeighted(drawWeighted(groupsList).rows)
+ }
+ function choose(kind,role,weight,score,test=()=>true){
   if(!weight)return
-  const ranked=available(kind).filter(test).map(x=>({x,cost:score(x)})).sort((a,b)=>a.cost-b.cost)
-  if(!ranked.length)return
-  // Sample from close contenders, giving previously unused shades first choice.
-  const shortlist=ranked.filter(r=>r.cost<=ranked[0].cost+.085).slice(0,12)
-  const fresh=shortlist.filter(r=>!used.has(r.x.key))
-  const previous=prior.find(x=>x.role===role)
-  const alternatives=shortlist.filter(r=>r.x.c!==previous?.c)
-  const options=fresh.length?fresh:alternatives.length?alternatives:shortlist
-  const x=stable?ranked[0].x:options[Math.floor(random()*options.length)].x
+  const candidates=available(kind).filter(test).map(x=>({x,cost:score(x)}))
+  const pick=sample(candidates,role)
+  if(!pick)return
+  const {x}=pick
   result.push({...x,role,style:name,weight})
   return result[result.length-1]
  }
@@ -1352,7 +1514,7 @@ function createCombo(sources,style,prior=[],random=Math.random){
   const frost=['Y2K','Coquette'].includes(name)||(name==='Soft glam'&&random()<.5)
   if(frost)addLight()
   const step=name==='Natural'? .085:name==='Goth'? .09:.14
-  if(name==='Bold'&&random()<.6){
+  if(name==='Bold'&&(limit>=5||random()<.6)){
    choose('Eyeshadow','contrast',20,x=>-tint(lid,x)-x.chroma,
     x=>distinct(x)&&x.chroma>.075&&tint(lid,x)>.12&&x.finish!=='Glitter')
   }
@@ -1364,13 +1526,41 @@ function createCombo(sources,style,prior=[],random=Math.random){
   choose('Eyeshadow','depth',depth,x=>Math.abs(x.lightness-edge)+tint(lid,x)*1.2+(x.shine? .2:0),
    x=>distinct(x)&&x.lightness<(mid||lid).lightness-.045&&!['Glitter','Metallic'].includes(x.finish))
   if(!frost)addLight()
-  // Keep the total eye area stable when a role is omitted.
+  // Spend any remaining slots on small accents suited to the look.
+  const creaseTone=result.find(x=>x.role==='crease')||lid
+  const transition=()=>choose('Eyeshadow','transition',10,
+   x=>Math.abs(x.lightness-creaseTone.lightness-.12)+tint(creaseTone,x)+x.chroma,
+   x=>distinct(x)&&!x.shine&&x.lightness>creaseTone.lightness+.035&&x.chroma<.115&&tint(creaseTone,x)<.14)
+  const lowerTone=result.find(x=>x.role==='contrast')||lid
+  const lower=()=>choose('Eyeshadow','lower',name==='Goth'?9:5,
+   x=>Math.abs(x.lightness-lowerTone.lightness)+tint(lowerTone,x),
+   x=>distinct(x)&&x.finish!=='Glitter'&&tint(lowerTone,x)<.14&&Math.abs(x.lightness-lowerTone.lightness)<.22)
+  const inner=()=>choose('Eyeshadow','inner',4,
+   x=>tint(lid,x)*.5-x.lightness+(x.shine?0:.1),
+   x=>distinct(x)&&x.finish!=='Glitter'&&x.lightness>=Math.max(.72,lid.lightness-.02)&&x.chroma<.13)
+  const accents={
+   Goth:[lower,transition,inner],Y2K:[inner,lower],Bold:[lower,inner,transition],
+   Natural:[transition],'Soft glam':[transition,inner,lower],Coquette:[inner,transition]
+  }
+  for(const add of accents[name]){
+   if(result.length>=limit)break
+   add()
+  }
+  // Keep the total eye area stable as the number of colours changes.
   const scale=theme.weights.reduce((a,b)=>a+b,0)/result.reduce((a,x)=>a+x.weight,0)
   for(const x of result)x.weight*=scale
  }
  const [baseSize,sculpt,flush,glow]=theme.face
  const match=available('Foundation').find(x=>used.has(x.key))||available('Foundation')[0]
- if(match)choose('Foundation','Foundation',baseSize,x=>x.key===match.key?0:1,()=>true,true)
+ // Keep skin matches stable across rerolls and preserve a manually chosen shade.
+ const concealers=available('Concealer')
+ const selected=concealers.find(x=>prior.some(y=>y.key===x.key&&!y.style))
+ const closest=match&&concealers.filter(x=>shadeGap(x,match)<=.12**2)
+  .sort((a,b)=>shadeGap(a,match)-shadeGap(b,match))[0]
+ const concealer=selected||closest||(!match&&(concealers.find(x=>used.has(x.key))||concealers[0]))
+ const concealSize=name==='Natural'?3:5
+ if(match)result.push({...match,role:'Foundation',style:name,weight:baseSize-(concealer?concealSize:0)})
+ if(concealer)result.push({...concealer,role:'Concealer',style:name,weight:concealSize})
  // Split the original area only when a compatible partner exists.
  function layer(base,role,fraction,maxGap,maxTint,allowShine=false){
   if(!base||!fraction)return
@@ -1381,10 +1571,10 @@ function createCombo(sources,style,prior=[],random=Math.random){
     base.lightness-x.lightness>=.035&&base.lightness-x.lightness<=maxGap&&tint(base,x)<=maxTint&&
     (role!=='hollow'||!match||match.lightness-x.lightness<=.25)&&
     (role!=='lipEdge'||x.format==='Lip liner'))
-  // When the roll picked the accent first, look for a lighter blush underneath it.
-  if(!partner&&role==='pop'&&base.finish!=='Glitter'){
+  // When the roll picked the accent first, look for a lighter base underneath it.
+  if(!partner&&(role==='pop'||role==='hollow'&&(!match||match.lightness-base.lightness<=.25))&&base.finish!=='Glitter'){
    partner=choose(base.kind,role,share,x=>tint(base,x)+Math.abs(x.lightness-base.lightness-.1),
-    x=>x.finish!=='Glitter'&&x.lightness-base.lightness>=.035&&x.lightness-base.lightness<=maxGap&&tint(base,x)<=maxTint)
+    x=>x.finish!=='Glitter'&&(allowShine||!x.shine)&&(!match||role!=='hollow'||x.lightness<match.lightness)&&x.lightness-base.lightness>=.035&&x.lightness-base.lightness<=maxGap&&tint(base,x)<=maxTint)
    if(partner){
     const original={...base}
     Object.assign(base,partner,{role:original.role,weight:original.weight})
@@ -1394,20 +1584,123 @@ function createCombo(sources,style,prior=[],random=Math.random){
   if(partner)base.weight-=share
  }
  const target=match?match.lightness-.105:.59
- const contour=choose('Contour','Contour',sculpt,x=>Math.abs(x.lightness-target)+x.chroma+(x.shine? .3:0),x=>!match||x.lightness<match.lightness,true)
+ const contour=choose('Contour','Contour',sculpt,x=>Math.abs(x.lightness-target)+x.chroma+(x.shine? .3:0),x=>!match||x.lightness<match.lightness)
  if(!contour?.shine)layer(contour,'hollow',theme.layers.hollow,.14,.045)
  const cheek=choose('Blush','Blush',flush,x=>tint(lid,x)+(name==='Coquette'?-x.chroma*.5:x.chroma*.45)+(x.shine? .06:0)-.38*x.lightness)
  layer(cheek,'pop',theme.layers.pop,.21,.105,true)
  choose('Highlighter/Illuminator','Highlighter/Illuminator',glow,x=>tint(cheek||lid,x)-x.lightness*.5+(x.shine===(name==='Natural'||name==='Goth')? .14:0))
- const brow=choose('Eyebrow','Eyebrow',name==='Goth'?7:5,x=>x.chroma+Math.abs(x.lightness-.56)*.6+(x.shine? .4:0)-(prior.some(y=>y.key===x.key&&y.role!=='tail')?1:0),()=>true,true)
- if(!brow?.shine)layer(brow,'tail',theme.layers.tail,name==='Goth'?.21:.15,.05)
+ // Evaluate both brow shades together, keeping each physical palette separate.
+ const [frontLevel,contrast]={
+  Goth:[.43,.17],Y2K:[.61,.09],Bold:[.49,.15],
+  Natural:[.58,.065],'Soft glam':[.54,.11],Coquette:[.63,.075]
+ }[name]
+ const targetFront=frontLevel+((lid?.lightness??.55)-.55)*.18
+ // Echo the lid and cheek undertones without copying saturated pigments.
+ const browTint=x=>[lid,cheek].reduce((sum,tone)=>tone?
+  sum+tint(x,{...tone,chroma:Math.min(.045,tone.chroma)}):sum,0)
+ const browCost=(x,level)=>Math.abs(x.lightness-level)+browTint(x)*.65+x.chroma*.35+(x.shine?.5:0)
+ const browOptions=[]
+ for(const shades of products){
+  if(shades[0]?.kind!=='Eyebrow'||stylingBrow(shades[0]))continue
+  const colours=new Set(shades.map(x=>x.c.toLowerCase()))
+  for(const front of shades){
+   const tails=colours.size>1?shades.filter(x=>x.lightness<=front.lightness&&x.c.toLowerCase()!==front.c.toLowerCase()):[null]
+   for(const tail of tails){
+    const gap=tail?front.lightness-tail.lightness:0
+    const cost=tail?(browCost(front,targetFront)+browCost(tail,targetFront-contrast))/2+
+     Math.abs(gap-contrast)*.55+tint(front,tail)*.35:browCost(front,targetFront-contrast*.4)
+    const powder=browPans(front.kind,front.format)
+    const preferred=name==='Y2K'?['Pencil','Pen'].includes(front.format):
+     name==='Goth'?!!tail||front.format==='Pencil':name==='Bold'||name==='Natural'||powder
+    browOptions.push({x:front,front,tail,cost:cost+(preferred?0:.09)})
+   }
+  }
+ }
+ // Styling is optional. Compare tinted products to the selected brow, not the eye shadow.
+ let bestBrow=sample(browOptions,'Eyebrow',.09)
+ const stylers=sources.filter(stylingBrow)
+ const soft=['Natural','Coquette','Y2K'].includes(name)
+ const strong=['Goth','Bold'].includes(name)
+ const gelOnly=name==='Natural'&&stylers.some(p=>p.shades.length)&&random()<.15
+ const shouldStyle=!bestBrow||gelOnly||stylers.length&&random()<(strong?.85:soft?.6:.75)
+ const stylingOptions=shouldStyle?stylers.flatMap(p=>{
+  const desired=strong?'Strong':soft?'Light':'Medium'
+  const holdCost=p.finish===desired?0:p.finish==='Medium'||!p.finish?.03:.065
+  if(!p.shades.length)return [{x:p,cost:holdCost+(strong?.08:.015)}]
+  const front=bestBrow?.front,tail=bestBrow?.tail||front
+  return products[owner.get(p.key)].flatMap(x=>{
+   if(x.shine)return []
+   if(gelOnly&&(Math.abs(x.lightness-targetFront)>.17||x.chroma>.13))return []
+   if(!front||gelOnly)return [{x,cost:holdCost+browCost(x,targetFront)}]
+   const tintGap=Math.min(tint(front,x),tint(tail,x))
+   const depth=strong?tail.lightness:(front.lightness+tail.lightness)/2
+   if(tintGap>.075||x.lightness<tail.lightness-(soft?.035:.075)||
+     x.lightness>front.lightness+.09||soft&&front.lightness-x.lightness>.13)return []
+   return [{x,cost:holdCost+tintGap+Math.abs(depth-x.lightness)*.6}]
+  })
+ }):[]
+ const styler=sample(gelOnly?stylingOptions.filter(r=>r.x.c):stylingOptions,'browStyle')?.x
+ if(gelOnly&&styler)bestBrow=null
+ if(bestBrow){
+  const {front,tail}=bestBrow,total=name==='Goth'?7:5
+  const styleShare=styler?.c?Math.max(1,total*(tail?.15:.2)):0
+  const accent=tail?Math.max(1,(total-styleShare)*theme.layers.tail):0
+  result.push({...front,role:'Eyebrow',style:name,weight:total-styleShare-accent})
+  if(tail)result.push({...tail,role:'tail',style:name,weight:accent})
+  if(styleShare)result.push({...styler,role:'browStyle',style:name,weight:styleShare})
+ }else if(styler?.c)result.push({...styler,role:'browStyle',style:name,weight:4})
  choose('Eyeliner','Eyeliner',name==='Goth'?9:4,x=>x.lightness+tint(lid,x)*.5)
+ // A primer or seal alone is not a substitute for a main coat.
+ const mascara=available('Mascara')
+ const effects={Goth:['Volumising','Lifting'],Bold:['Volumising','Lengthening'],
+  Y2K:['Separating','Lengthening'],Natural:['Defining','Separating'],
+  'Soft glam':['Lifting','Lengthening'],Coquette:['Curling','Lengthening']}[name]
+ const lashPick=(xs,role,score)=>sample(xs.map(x=>({x,cost:score(x)})),role)?.x
+ const main=lashPick(mascara.filter(x=>x.role==='lashes'),'lashes',x=>{
+  const effect=effects.includes(x.effect)?0:.065
+  if(!x.c)return effect+(name==='Natural'?.015:.15)
+  const colour=name==='Bold'?tint(x,lid)*.45-x.chroma*.4:Math.abs(x.lightness-(strong?.24:soft?.44:.35))*.42+tint(x,lid)*.38
+  return effect+colour
+ })
+ if(main){
+  const other=mascara.filter(x=>owner.get(x.key)!==owner.get(main.key))
+  const base=lashPick(other.filter(x=>x.role==='lashBase'||x.format===lashMulti),'lashBase',x=>{
+   if(x.format===lashCurl||x.format===lashMulti||x.effect==='Curl hold')return 0
+   return effects.includes(x.effect)?.015:.065
+  })
+  const top=lashPick(other.filter(x=>(x.role==='lashTop'||x.format===lashMulti)&&owner.get(x.key)!==owner.get(base?.key)
+   &&main.format!=='Tubing mascara'&&!(main.format==='Waterproof mascara'&&x.effect==='Waterproofing')
+   &&(!x.c||main.c&&tint(x,main)<.1&&Math.abs(x.lightness-main.lightness)<.23)),
+   'lashTop',x=>x.effect==='Shimmer'&&!['Bold','Y2K'].includes(name)?.16:0)
+  if(base&&main.format!=='Clear mascara'&&(name!=='Natural'||random()<.35))result.push({...base,key:base.format===lashMulti?base.key+'-base':base.key,role:'lashBase',style:name,weight:1})
+  result.push({...main,role:'lashes',style:name,weight:strong?6:soft?3:4})
+  if(top&&main.format!=='Clear mascara'&&name!=='Natural')result.push({...top,key:top.format===lashMulti?top.key+'-top':top.key,role:'lashTop',style:name,weight:1})
+ }
  const lip=choose('Lip','Lip',100,x=>{
   const gloss=x.finish==='Gloss'||x.format==='Lip gloss'
   const emphasis=name==='Goth'?x.lightness*1.6:name==='Y2K'?(gloss?-.4:0):tint(cheek||lid,x)
-  return emphasis+(x.format==='Lip liner'? .4:0)
+  const subtle=name==='Natural'||name==='Bold'
+  return emphasis+(subtle?x.chroma*.55+(x.format==='Lip balm'?-.07:0):0)+(x.format==='Lip liner'? .4:0)
  })
  if(lip&&lip.format!=='Lip liner'&&['Goth','Y2K','Soft glam'].includes(name))layer(lip,'lipEdge',name==='Y2K'?.22:.14,.24,.11)
+ // Include clear sprays and colourless powders in the guide only.
+ const preferred={Goth:['Matte','Soft-focus'],Bold:['Matte','Satin'],Natural:['Natural','Satin'],
+  Y2K:['Dewy','Radiant'],Coquette:['Radiant','Dewy'],'Soft glam':['Soft-focus','Satin']}[name]
+ const finishesForLook=sources.filter(p=>p.kind===settingKind).flatMap(p=>{
+  const finishCost=preferred.includes(p.finish)?0:!p.finish?.12:p.finish==='Matte'&&preferred.includes('Dewy')?.16:.09
+  if(!p.shades.length)return [{x:p,cost:finishCost}]
+  return p.shades.map(x=>({x,cost:finishCost+(match?Math.sqrt(shadeGap(oklch(x.c),match))*.45:0)}))
+ })
+ if(styler&&!styler.c&&result.length){
+  const anchor=result.find(x=>x.role==='Eyebrow')||result[0]
+  anchor.clearBrow={name:styler.name,detail:[styler.format,styler.finish&&styler.finish+' hold',styler.place].filter(Boolean).join(' · '),role:'browStyle',style:name}
+ }
+ const finalStep=sample(finishesForLook,'setting')
+ if(finalStep){
+  const x=finalStep.x
+  if(x.c)result.push({...x,role:'setting',style:name,weight:3})
+  else if(result.length)result[0].clearFinish={key:x.key,name:x.name,format:x.format,finish:x.finish,place:x.place}
+ }
  return result
 }
 
@@ -1419,19 +1712,29 @@ function drawGuide(){
  if(!theme){guide.innerHTML='';return}
  const has=k=>look.some(x=>x.kind===k)
  const lineWith=look.filter(x=>['wash','crease','depth'].includes(x.role)&&!x.shine).sort((a,b)=>a.lightness-b.lightness)[0]
- const ordered=Object.keys(steps).map(role=>look.find(x=>x.role===role&&x.style===style)).filter(Boolean)
+ const guideItems=look.flatMap(x=>x.clearBrow?[x,x.clearBrow]:[x])
+ const ordered=Object.keys(steps).map(role=>guideItems.find(x=>x.role===role&&x.style===style)).filter(Boolean)
  const cards=ordered.map(x=>{
   const [title,direction]=steps[x.role]
   let text=x.role==='Blush'?theme.blush:theme[x.role]||direction
   if(x.role==='Eyebrow'&&look.some(y=>y.role==='tail'))text='Check against your brow hair. Feather the lighter shade from the front to the arch.'
+  if(x.role==='browStyle'&&x.format==='Wax')text='Use a spoolie to smooth a small amount of wax through the brows and shape the hairs.'
+  if(x.role==='Eyebrow'&&!look.some(y=>y.role==='tail')&&browPans(x.kind,x.format))text='Use an angled brush to fill sparse areas with light strokes of powder.'
   if(x.role==='Contour'&&look.some(y=>y.role==='hollow'))text='Check both colours against your skin. Blend this softer shadow under the cheekbone first.'
+  if(x.role==='lower'&&style==='Goth')text='Smudge beneath the lower lashes, keeping the deepest smoke at the outer corner.'
+  if(x.role==='lower'&&style==='Bold')text='Draw a narrow stripe under the outer lashes to echo the colour on the lid.'
   if(x.role==='crease'&&x.lightness>look.find(y=>y.role==='wash')?.lightness)text='Feather this lighter shade along the upper edge of the lid colour to soften the transition.'
   if(x===lineWith&&!has('Eyeliner'))text+=theme.name==='Goth'?' Extend the outer upper lashes with a dark, sharply angled flick of shadow.':' Smudge a little along the outer upper lashes for soft definition.'
   if(x.role==='Lip'&&x.format==='Lip liner')text='Trace the lip edge and feather inward.'
+  if(x.role==='lashBase'&&(x.format===lashCurl||x.effect==='Curl hold'))text='After curling, comb a light layer from the roots upwards to hold the lift before mascara.'
+  if(x.role==='lashes')text=theme.name==='Coquette'?'Lift the centre lashes upwards for a rounded, fluttery shape.':theme.name==='Natural'?'Use one light coat and separate the lashes.':theme.name==='Goth'||theme.name==='Bold'?'Concentrate colour at the roots and fan the outer lashes outward.':direction
+  if(x.role==='setting'&&/spray/i.test(x.format))text='Mist lightly to finish, following the product directions.'
   const detail=[x.name,x.detail].filter(Boolean).join(' · ')
-  return '<li><i style="background:'+x.c+'"></i><div><b>'+title+'</b> · '+esc(detail)+'<p>'+text+'</p></div></li>'
+  return '<li><i style="background:'+(x.c||'transparent')+'"></i><div><b>'+title+'</b> · '+esc(detail)+'<p>'+text+'</p></div></li>'
  }).join('')
  const notes=[]
+ const clear=look.find(x=>x.clearFinish)?.clearFinish
+ if(clear)notes.push('Finish with '+esc([clear.name,clear.format,clear.finish,clear.place].filter(Boolean).join(' / '))+'.')
  if(has('Foundation'))notes.push('To use a different base, pick your match under Foundation before generating again.')
  if(!has('Foundation'))notes.push('Start with bare skin or your usual matched base.')
  if(!has('Lip'))notes.push((playRows.some(p=>p.kind==='Lip')?'Optional lip pairing':'No lip products saved. Optional pairing')+' — '+theme.lipTip+'.')
@@ -1455,18 +1758,18 @@ function renderPlayground(){
  $('title').textContent='Playground'
  $('summary').textContent=samples?'Sample collection':''
  playRows=playSources(samples?demo:items.filter(p=>!isFashion(p)))
- $('surprise').disabled=!playRows.some(p=>p.kind!=='Other')
+ $('surprise').disabled=!playRows.some(p=>p.kind==='Mascara'?p.shades.some(s=>s.role==='lashes'):p.shades.length&&p.kind!=='Other')
  const counts=new Map(playKinds.map(k=>[k,0]))
  for(const p of playRows)counts.set(p.kind,counts.get(p.kind)+p.shades.length)
- if(!counts.get(playKind))playKind=playRows[0]?.kind||'Eyeshadow'
+ if(!counts.get(playKind))playKind=playRows.find(p=>p.shades.length)?.kind||'Eyeshadow'
  $('lookKinds').innerHTML=playKinds.map((k,i)=>'<button data-kind="'+i+'" aria-pressed="'+(playKind===k)+'" '+(counts.get(k)?'':'disabled')+'>'+k+'<small>'+counts.get(k)+'</small></button>').join('')
  drawLook()
  drawChoices()
 }
 let pickOptions=[]
 function finishIcon(finish){
- const icon=finish==='Shimmer'?'✨':finish==='Glitter'||finish==='Metallic'?'🌟':''
- return icon?'<span class="finishIcon" aria-hidden="true">'+icon+'</span>':''
+ if(!['Shimmer','Metallic','Glitter'].includes(finish))return ''
+ return '<svg class="finishIcon" aria-hidden="true" viewBox="0 0 24 24" stroke="#744333" stroke-width="1.25" stroke-linejoin="round"><use href="#finish'+finish+'"/></svg>'
 }
 function drawChoices(){
  const q=$('lookQuery').value.trim().toLowerCase(),colour=$('lookFamily').value
@@ -1474,22 +1777,26 @@ function drawChoices(){
  const chosen=new Set(look.map(x=>x.key))
  let html=''
  for(const p of playRows){
-  if(p.kind!==playKind)continue
+  if(p.kind!==playKind||!p.shades.length)continue
   let pans=''
-  for(const x of p.shades){
-   const familyName=colourFamily(x.c)
+  const choices=p.kind==='Mascara'&&p.format===lashMulti?p.shades.flatMap(x=>[
+   {...x,role:'lashBase',label:'Base',key:x.key+'-base'},x,
+   {...x,role:'lashTop',label:'Top coat',key:x.key+'-top'}
+  ]):p.shades
+  for(const x of choices){
+   const familyName=x.c?colourFamily(x.c):'Clear'
    if(colour&&familyName!==colour||![x.name,x.detail,x.c,familyName].join(' ').toLowerCase().includes(q))continue
    const i=pickOptions.push(x)-1
-   const title=attrText([x.name,x.detail,x.c].filter(Boolean).join(' · '))
-   pans+='<button data-pick="'+i+'" aria-label="'+title+'" title="'+title+'" aria-pressed="'+chosen.has(x.key)+'"><i style="--paint:'+x.c+'">'+finishIcon(x.finish)+'</i>'+esc(x.label||familyName)+(x.finish?'<small>'+esc(x.finish)+'</small>':'')+'</button>'
+   const title=attrText([x.name,x.label,x.detail,x.c].filter(Boolean).join(' · '))
+   pans+='<button data-pick="'+i+'" aria-label="'+title+'" title="'+title+'" aria-pressed="'+chosen.has(x.key)+'"><i style="--paint:'+(x.c||'transparent')+'">'+finishIcon(x.finish)+'</i>'+esc(x.label||familyName)+(x.finish?'<small>'+esc(x.finish)+'</small>':'')+'</button>'
   }
-  if(pans)html+='<div class=lookProduct><h3>'+esc(p.name)+'</h3><div class=lookPans>'+pans+'</div></div>'
+  if(pans)html+='<div class=lookProduct><h3>'+esc(p.kind==='Mascara'?[p.name,p.format,p.finish].filter(Boolean).join(' · '):p.name)+'</h3><div class=lookPans>'+pans+'</div></div>'
  }
  $('lookChoices').innerHTML=html||(playRows.length?'<p>No matching shades. Try another colour or search.</p>':'<p>Add a makeup product with shades in Collection to start a look.</p>')
 }
 const lookAreas={
- Eyes:['Eyeshadow','Eyeliner','Eyebrow'],
- Face:['Foundation','Blush','Contour','Highlighter/Illuminator'],
+ Eyes:['Eyeshadow','Eyeliner','Mascara','Eyebrow'],
+ Face:['Foundation','Concealer','Blush','Contour','Highlighter/Illuminator',settingKind],
  Lips:['Lip'],
  Other:['Other']
 }
@@ -1580,7 +1887,7 @@ function drawLook(){
  let strip='',canResize=false
  const adjustable=new Set()
  for(const [area,categories] of Object.entries(lookAreas)){
-  const row=categories.flatMap(k=>look.flatMap((x,i)=>x.kind===k?[i]:[]))
+  const row=categories.flatMap(k=>look.flatMap((x,i)=>x.kind===k&&x.c?[i]:[]))
   if(!row.length)continue
   if(row.length>1){
    canResize=true
@@ -1605,13 +1912,25 @@ function drawLook(){
  $('evenLook').disabled=!look.some(x=>amount(x)!==30)
  const slider=(x,i)=>adjustable.has(i)?'<input type="range" min="1" max="100" step="any" value="'+amount(x)+'" data-weight="'+i+'" aria-label="Relative amount of '+attrText(x.name+' '+x.detail)+'">':''
 
- $('lookStrip').innerHTML=strip||'<p>Pick shades below to see them side by side.</p>'
+ $('lookStrip').innerHTML=strip||(look.length?'<p>Clear lash products are listed in My picks.</p>':'<p>Pick shades below to see them side by side.</p>')
  let html=''
  for(const k of playKinds){
-  const rows=look.map((x,i)=>x.kind!==k?'':'<div class=lookPick><i style="--paint:'+x.c+'">'+finishIcon(x.finish)+'</i><span>'+esc(x.name)+'<small>'+esc(x.detail)+'</small>'+slider(x,i)+'</span><button data-drop="'+i+'" aria-label="'+removeLabel(x)+'">×</button></div>').join('')
-  if(rows)html+='<h3>'+k+'</h3>'+rows
+  const rows=look.map((x,i)=>x.kind!==k?'':'<div class=lookPick><i style="--paint:'+(x.c||'transparent')+'">'+finishIcon(x.finish)+'</i><span>'+esc(x.kind==='Mascara'?(steps[x.role]?.[0]||'Mascara')+' · '+x.name:x.name)+'<small>'+esc(x.detail)+'</small>'+slider(x,i)+'</span><button data-drop="'+i+'" aria-label="'+removeLabel(x)+'">×</button></div>').join('')
+  if(rows){
+   html+='<h3>'+k+'</h3>'+rows
+   if(k==='Mascara'&&!look.some(x=>x.role==='lashes'))html+='<small>Add a main mascara between primer and top coat.</small>'
+  }
  }
  $('lookList').innerHTML=html||'<p>Your products and shade details will appear here.</p>'
+}
+function addLash(items,x){
+ // Replace the same step and display the routine in application order.
+ const rest=items.filter(y=>y.kind!=='Mascara')
+ const lashes=items.filter(y=>y.kind==='Mascara'&&y.role!==x.role&&y.productKey!==x.productKey)
+ const order=['lashBase','lashes','lashTop']
+ const style=items.find(y=>y.style)?.style
+ lashes.push({...x,style,weight:x.role==='lashes'?4:1})
+ return rest.concat(lashes.sort((a,b)=>order.indexOf(a.role)-order.indexOf(b.role)))
 }
 function changeLook(next,undo=false){
  previousLook=undo?null:look
@@ -1632,10 +1951,10 @@ $('studio').onclick=e=>{
  }else if(pick!==undefined){
   const x=pickOptions[pick]
   const adding=!look.some(a=>a.key===x.key)
-  changeLook(adding?[...look,x]:look.filter(a=>a.key!==x.key))
+  changeLook(adding?(x.kind==='Mascara'?addLash(look,x):[...look,x]):look.filter(a=>a.key!==x.key))
   if(adding){
    const strip=$('lookStrip')
-   const added=strip.querySelector?.('[data-drop="'+(look.length-1)+'"]')
+   const added=strip.querySelector?.('[data-drop="'+look.findIndex(y=>y.key===x.key)+'"]')
    if(added){
     const track=added.closest('.lookTrack')
     const box=track.getBoundingClientRect(),swatch=added.getBoundingClientRect()
@@ -1651,17 +1970,59 @@ $('studio').onclick=e=>{
 $('lookQuery').oninput=$('lookFamily').onchange=drawChoices
 $('playground').onclick=()=>navigate(false,false,true)
 
+function moveView(direction){
+ const button=$('beautyNav').querySelector('[data-side="'+direction+'"]')
+ button.click()
+ button.focus({preventScroll:true})
+}
+$('beautyNav').onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+ e.preventDefault()
+ moveView(e.key==='ArrowLeft'?'prev':'next')
+}
+let swipeOrigin
+$('beautyNav').ontouchstart=e=>{swipeOrigin=e.touches.length===1?e.touches[0]:null}
+$('beautyNav').ontouchcancel=()=>{swipeOrigin=null}
+$('beautyNav').ontouchend=e=>{
+ if(!swipeOrigin)return
+ const end=e.changedTouches[0],dx=end.clientX-swipeOrigin.clientX,dy=end.clientY-swipeOrigin.clientY
+ swipeOrigin=null
+ if(Math.abs(dx)>38&&Math.abs(dx)>Math.abs(dy)*1.5){
+  if(e.cancelable)e.preventDefault()
+  moveView(dx<0?'next':'prev')
+ }
+}
 function navigate(wardrobe,shades=false,play=false){
  const switching=fashion!==wardrobe
+ const nav=$('beautyNav')
+ const targetView=play?'playground':shades?'library':'collection'
+ const slide=!switching&&!wardrobe&&targetView!==beautyView&&nav.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+ const side=slide&&$(targetView).getAttribute('data-side')==='next'?1:-1
  if(!wardrobe)beautyView=play?'playground':shades?'library':'collection'
  fashion=wardrobe;mode=shades;playing=play
  if(switching){configureCollection();reset()}
  else render()
+ if(slide){
+  const ease={duration:320,easing:'cubic-bezier(.2,.7,.25,1)'}
+  const offset=side*nav.clientWidth*.38
+  const enter=(el,x)=>el.animate([{transform:'translateX('+x+'px) scale(.8)',opacity:0},{transform:'none',opacity:1}],ease)
+  enter(nav.nextElementSibling.querySelector('.viewIcon'),offset)
+  enter($('title'),offset*.25)
+  enter(nav.querySelector(side===1?'[data-side="prev"]':'[data-side="next"]'),offset)
+  enter(nav.querySelector(side===1?'[data-side="next"]':'[data-side="prev"]'),side*12)
+ }
 }
 function render(){
  $('beautyTab').setAttribute('aria-pressed',String(!fashion))
  $('fashionTab').setAttribute('aria-pressed',String(fashion))
  $('beautyNav').hidden=fashion
+ const currentView=playing?'playground':mode?'library':'collection'
+ const views=['collection','library','playground']
+ views.forEach((id,i)=>{
+  $(id).setAttribute('aria-current',!fashion&&id===currentView?'page':'false')
+  $(id).setAttribute('data-side',['centre','next','prev'][(i-views.indexOf(currentView)+3)%3])
+ })
+ $('viewGlyph').setAttribute('href','#'+currentView+'Icon')
  $('browse').hidden=playing
  $('studio').hidden=!playing
  $('playground').className=playing?'active':''
@@ -1697,6 +2058,11 @@ if(fashion){
  if($('seasonFilter').selectedIndex&&p.detail!==$('seasonFilter').value)return
  const terms=[p.kind,p.name,p.brand,p.series,p.place,p.format,p.detail,p.colourLabel,p.size,p.material]
  if(terms.join(' ').toLowerCase().includes(q))rows.push({p,i,j:-1,d:0,matches:[]})
+ return
+}
+if(optionalShade(p.kind,p.format)&&!p.shades.length){
+ if(mode||family||target||($('finish').selectedIndex&&(p.detail||'Unknown')!==$('finish').value))return
+ if([p.kind,p.name,p.brand,p.series,p.place,p.format,p.detail,p.colourLabel].join(' ').toLowerCase().includes(q))rows.push({p,i,j:-1,d:0,matches:[]})
  return
 }
 if(p.kind==='Fragrances'){
@@ -1824,7 +2190,7 @@ function finishTargets(rows,scope){
 }
 function updateBulk(message=''){
  const rows=Array.from($('entries').children)
- $('bulkFinish').hidden=rows.length<2
+ $('bulkFinish').hidden=rows.length<2||$('kind').value===settingKind
  $('tierScope').hidden=tiers.length<2
  $('tierScope').textContent='Photo '+(activeTier+1)
  if(tiers.length<2&&$('bulkScope').value==='tier')$('bulkScope').value='all'
@@ -1863,7 +2229,7 @@ $('sampleAgain').onclick=()=>{photoAction=photoAction==='move'?'select':'move';s
 $('newPan').onclick=()=>{photoAction=photoAction==='add'?'select':'add';shadeControls()}
 function entry(s={c:'#bc7772',f:'Unknown'},highlight=false){
 let row=document.createElement('div');row.className='entry';row.point=s.point;row.tier=s.tier??0
-row.innerHTML='<input aria-label="Shade colour" type=color value="'+s.c+'"><span class=panNumber></span><select aria-label="Finish">'+opts(finishes)+'</select><input type=checkbox class=mark aria-label="Select shade for bulk finish"><button type=button aria-label="Remove shade">×</button>'
+row.innerHTML='<input aria-label="Shade colour" type=color value="'+s.c+'"><span class=panNumber></span><select aria-label="Finish">'+opts(allFinishes)+'</select><input type=checkbox class=mark aria-label="Select shade for bulk finish"><button type=button aria-label="Remove shade">×</button>'
 row.children[2].value=s.f
 
 row.children[2].onchange=row.children[3].onchange=()=>updateBulk()
@@ -1929,6 +2295,7 @@ function locateLumina(source){
  const pixels=source.getImageData(0,0,w,h).data
  const light=new Uint8Array(w*h)
  for(let i=0;i<light.length;i++)light[i]=(pixels[4*i]+2*pixels[4*i+1]+pixels[4*i+2])>>2
+ let detected=null
  // Match the three nested squares of a QR marker without reading its payload.
  for(const threshold of [135,95,175]){
   const hits=[]
@@ -1984,18 +2351,21 @@ function locateLumina(source){
      const [x,y]=pos(-1.25,t)
      if(x<radius||x>=w-radius||y<radius||y>=h-radius)continue
      const patch=samplePan(source,x,y,radius)
-     if(!patch.mixed&&validReference(patch.balanced))return {x,y,radius,ref:patch.balanced,contains(px,py){
+     const card={x,y,radius,ref:null,contains(px,py){
       const det=ux*vy-uy*vx
       const a=((px-o.x)*vy-(py-o.y)*vx)/det,b=((py-o.y)*ux-(px-o.x)*uy)/det
       return a>-2.38&&a<1.95&&b>-.55&&b<5.95
      }}
+     if(!patch.mixed&&validReference(patch.balanced))return {...card,ref:patch.balanced}
+     // A confirmed card still needs masking even if its grey patch is unusable.
+     if(score===checks.length)detected??=card
     }
    }
   }
  }
- return null
+ return detected
 }
-function detectPans(source,card){
+function detectPans(source,card,wide=false){
  const {width:W,height:H}=source.canvas
  const pixels=source.getImageData(0,0,W,H).data
  const step=Math.max(1,Math.round(Math.max(W,H)/350))
@@ -2014,6 +2384,8 @@ function detectPans(source,card){
   values[3*k+1]=(r-g)/count
   values[3*k+2]=(b-g)/count
  }
+ // A stricter edge threshold separates embossed pans from reflective rims.
+ const threshold=wide?7:12,minArea=wide?.008:.0018,maxAspect=wide?3:2
  const queue=new Int32Array(n),regions=[]
  for(let k=0;k<n;k++){
   if(seen[k])continue
@@ -2026,13 +2398,14 @@ function detectPans(source,card){
     if(q<0||q>=n||seen[q]||Math.abs(q%w-x)>1)continue
     const a=3*p,b=3*q
     const diff=((values[a]-values[b])*.45)**2+(values[a+1]-values[b+1])**2+(values[a+2]-values[b+2])**2
-    if(diff<12**2){queue[count++]=q;seen[q]=1}
+    if(diff<threshold**2){queue[count++]=q;seen[q]=1}
    }
   }
   const dx=right-left+1,dy=bottom-top+1
-  if(count<n*.0018||count>n*.24||!left||!top||right===w-1||bottom===h-1||Math.max(dx,dy)>2*Math.min(dx,dy)||count/(dx*dy)<.34)continue
+  if(count<n*minArea||count>n*.24||!left||!top||right===w-1||bottom===h-1||Math.max(dx,dy)>maxAspect*Math.min(dx,dy)||count/(dx*dy)<.34)continue
   regions.push({x:Math.round((sx/count+.5)*step),y:Math.round((sy/count+.5)*step),radius:Math.max(2,Math.round(.26*step*Math.min(dx,dy)))})
  }
+ if(!regions.length&&card&&!wide)return detectPans(source,card,true)
  return regions
 }
 
@@ -2245,6 +2618,10 @@ function findCard(){
  const found=locateLumina(original.getContext('2d'))
  if(!found){
   $('wbInfo').textContent='Lumina card not detected. Use Manual balance and tap the large grey square.'
+  return
+ }
+ if(!found.ref){
+  $('wbInfo').textContent='Lumina card found, but the grey patch is unreliable. Colours unchanged. Try even lighting or use Manual balance.'
   return
  }
  choosing=true;pendingRef=found.ref
@@ -2597,13 +2974,18 @@ $('product').onsubmit=e=>{
 e.preventDefault()
 if(hubbyMode)return
 const scent=$('kind').value==='Fragrances'
-if(!fashion&&!scent&&choosing)return alert('Apply or cancel white balance before saving.')
+const clearBrow=$('kind').value==='Eyebrow'&&$('format').value==='Clear gel'
+if(!fashion&&!scent&&!clearBrow&&choosing)return alert('Apply or cancel white balance before saving.')
 let shades=Array.from($('entries').children,({children:a,point,raw,manual,tier,area},i)=>({tier,area,raw,manual,c:a[0].value,n:unitLabel(i,$('entries').children.length,editorPans()),f:a[2].value,point}))
-if(!fashion&&!scent&&!shades.length)return alert('Sample the photo or add a shade first.')
+if($('kind').value===settingKind)for(const shade of shades)shade.f=$('detail').value||'Unknown'
+if(!fashion&&!scent&&!optionalShade($('kind').value,$('format').value)&&!shades.length)return alert('Sample the photo or add a shade first.')
 let p={shades,cover,format:$('format').value,detail:$('detail').value,openPhoto:tiers[0]?.src||'',whiteRef:tiers[0]?.whiteRef??null,extraPhotos:tiers.slice(1)};for(let k of ['brand','name','place','kind','colourLabel','series'])p[k]=$(k).value.trim()
 
 if(fashion){
  Object.assign(p,{collection:'fashion',size:$('itemSize').value.trim(),material:$('material').value.trim(),shades:[],openPhoto:'',extraPhotos:[]})
+}else if(clearBrow){
+ if((shades.length||tiers.length)&&!confirm('Clear gel has no colour. Remove the shades and interior photos from this entry?'))return
+ Object.assign(p,{shades:[],openPhoto:'',whiteRef:null,extraPhotos:[],colourLabel:''})
 }else if(scent){
  if(current>=0&&items[current].kind!=='Fragrances'&&!confirm('Changing to Fragrances removes the saved makeup shades and product photos. Continue?'))return
  Object.assign(p,{shades:[],openPhoto:'',whiteRef:null,extraPhotos:[],colourLabel:''})
@@ -2619,7 +3001,7 @@ if(shared){location.href='/export';return}
 let a=document.createElement('a');a.download='Auréa-'+new Date().toISOString().slice(0,10)+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({petal:1,items})],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 $('upload').onchange=async e=>{
 try{let {petal,items:next}=JSON.parse(await e.target.files[0].text())
-if(petal!==1||!Array.isArray(next)||!next.length||!next.every(p=>[p.brand,p.name??'',p.place,p.colourLabel??'',p.series??'',p.format??'',p.detail??''].every(v=>typeof v==='string')&&(isFashion(p)?p.collection==='fashion'&&[p.size,p.material].every(v=>typeof v==='string'):kinds.includes(p.kind)&&!p.collection)&&Array.isArray(p.extraPhotos??[])&&[p.cover,p.openPhoto,...(p.extraPhotos??[]).map(t=>t.src)].every(v=>typeof v==='string'&&(!v||/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(v)))&&Array.isArray(p.shades)&&(isFashion(p)?p.shades.length===0:p.kind==='Fragrances'?p.shades.length===0&&scentKeys.every(key=>typeof (p[key]??'')==='string'):p.shades.length>0)&&p.shades.every(s=>typeof s.n==='string'&&typeof s.c==='string'&&/^#[a-f0-9]{6}$/i.test(s.c)&&finishes.includes(s.f)&&(!s.point||Array.isArray(s.point)&&s.point.length===2&&s.point.every(Number.isFinite)))))throw Error()
+if(petal!==1||!Array.isArray(next)||!next.length||!next.every(p=>[p.brand,p.name??'',p.place,p.colourLabel??'',p.series??'',p.format??'',p.detail??''].every(v=>typeof v==='string')&&(isFashion(p)?p.collection==='fashion'&&[p.size,p.material].every(v=>typeof v==='string'):kinds.includes(p.kind)&&!p.collection)&&Array.isArray(p.extraPhotos??[])&&[p.cover,p.openPhoto,...(p.extraPhotos??[]).map(t=>t.src)].every(v=>typeof v==='string'&&(!v||/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(v)))&&Array.isArray(p.shades)&&(isFashion(p)?p.shades.length===0:p.kind==='Fragrances'?p.shades.length===0&&scentKeys.every(key=>typeof (p[key]??'')==='string'):p.kind==='Eyebrow'&&p.format==='Clear gel'?p.shades.length===0:optionalShade(p.kind,p.format)||p.shades.length>0)&&p.shades.every(s=>typeof s.n==='string'&&typeof s.c==='string'&&/^#[a-f0-9]{6}$/i.test(s.c)&&allFinishes.includes(s.f)&&(!s.point||Array.isArray(s.point)&&s.point.length===2&&s.point.every(Number.isFinite)))))throw Error()
 const clothingCount=next.filter(isFashion).length
 if(confirm('Replace both collections with '+(next.length-clothingCount)+' Beauty and '+clothingCount+' Fashion items?'+(!clothingCount&&items.some(isFashion)?' This clears your wardrobe.':'')))store(next)
 }catch{alert('Choose a valid Auréa backup.')}finally{e.target.value=''}

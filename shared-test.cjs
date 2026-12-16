@@ -51,11 +51,16 @@ async function test(){
  const mixed=await (await pc('/export')).json()
  assert.deepEqual(mixed.items.at(-1),dress)
  assert.deepEqual(mixed.items.slice(0,-1),exported.items)
- assert.equal((await pc('/library',{rev:4,items:mixed.items})).status,200)
+ const spray={kind:'Setting & Finishing',brand:'Mist',cover:'',openPhoto:'',place:'Shelf',format:'Setting spray',detail:'Dewy',shades:[]}
+ const powder={...spray,format:'Pressed powder',detail:'Natural',shades:[{n:'Shade',c:'#d0baa0',f:'Natural'}]}
+ const concealer={...powder,kind:'Concealer',format:'Cream',detail:'Full',shades:[{n:'Shade',c:'#d6b095',f:'Satin'}]}
+ const clearGel={...spray,kind:'Eyebrow',format:'Clear gel',detail:'Light'}
+ const primer={...spray,kind:'Mascara',format:'Curl-holding base',detail:'Curl hold'}
+ assert.equal((await pc('/library',{rev:4,items:[...mixed.items,spray,powder,concealer,clearGel,primer]})).status,200)
  await stop()
  await start()
  const again=client()
- assert.deepEqual((await (await again('/export')).json()).items.at(-1),dress)
+ assert.deepEqual((await (await again('/export')).json()).items.slice(-6),[dress,spray,powder,concealer,clearGel,primer])
  assert.equal((await (await again()).json()).items[7].name,'')
  assert.equal((await (await again()).json()).items[6].heartNotes,'Jasmine')
  assert.equal((await (await again()).json()).items[0].name,'Changed')
