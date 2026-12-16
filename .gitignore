@@ -1,0 +1,5 @@
+/Data/
+/Backups/
+*.sqlite*
+/Petal-*.json
+/check.html
