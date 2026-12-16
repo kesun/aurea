@@ -30,7 +30,11 @@ function save(items){
  try{
   const used=new Set()
   for(const p of items){
-   if(![p.brand,p.name??'',p.place,p.format??'',p.detail??''].every(v=>typeof v==='string')||!['Eyeshadow','Blush','Lip','Highlighter/Illuminator','Contour','Eyebrow','Eyeliner','Foundation','Fragrances','Other'].includes(p.kind)||!Array.isArray(p.shades)||(p.kind==='Fragrances'?p.shades.length!==0:!p.shades.length))throw Error()
+   const fashion=p.collection==='fashion'
+   if(![p.brand,p.name??'',p.place,p.format??'',p.detail??'',p.series??'',p.colourLabel??''].every(v=>typeof v==='string')||!Array.isArray(p.shades))throw Error()
+   if(fashion){
+    if(!['Clothing','Shoes','Accessories','Bags','Jewellery'].includes(p.kind)||p.shades.length||![p.material,p.size].every(v=>typeof v==='string'))throw Error()
+   }else if(p.collection||!['Eyeshadow','Blush','Lip','Highlighter/Illuminator','Contour','Eyebrow','Eyeliner','Foundation','Fragrances','Other'].includes(p.kind)||(p.kind==='Fragrances'?p.shades.length!==0:!p.shades.length))throw Error()
    if(p.kind==='Fragrances'){
     for(const field of ['topNotes','heartNotes','baseNotes','volume','remaining'])if(typeof (p[field]??'')!=='string')throw Error()
     if(p.volume&&!(Number.isFinite(+p.volume)&&+p.volume>0))throw Error()

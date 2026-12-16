@@ -387,3 +387,128 @@ vm.runInContext("target='#ff0000';render()",env)
 assert.equal(els.sortOrder.value,'')
 assert.match(els.grid.innerHTML,/Closest matches.*Pan 1/)
 console.log('Passed gradient bounds, shade retention and closest match override')
+
+playgroundRun("look=playSources(demo)[0].shades.slice(0,3);drawLook()")
+assert.match(els.lookStrip.innerHTML,/data-left="0" data-right="1"/)
+const handle={setPointerCapture(){},dataset:{left:'0',right:'1'}}
+els.lookStrip.querySelector=()=>({getBoundingClientRect:()=>({width:100})})
+const press={target:{closest:()=>handle},pointerId:1,button:0,isPrimary:true,clientX:100}
+els.lookStrip.onpointerdown(press)
+els.lookStrip.onpointermove({...press,clientX:150})
+els.lookStrip.onpointerup(press)
+const amounts=()=>playgroundRun("look.map(amount).join(',')")
+assert.equal(amounts(),'45,15,30')
+playClick({},'evenLook')
+assert.equal(amounts(),'30,30,30')
+playClick({},'undoLook')
+assert.equal(amounts(),'45,15,30')
+els.lookStrip.onpointerdown(press)
+els.lookStrip.onpointermove({...press,clientX:25})
+els.lookStrip.onpointercancel(press)
+assert.equal(amounts(),'45,15,30')
+console.log('Passed shade resizing, equal widths, undo and cancelled drag')
+
+vm.runInContext(`
+items=[demo[0],{collection:'fashion',kind:'Shoes',name:'Slingbacks',brand:'Atelier',format:'Heels',detail:'Spring',size:'38',material:'Leather',shades:[],cover:'',openPhoto:''}]
+samples=false;reset();$('fashionTab').onclick()
+`,env)
+assert.match(els.grid.innerHTML,/Slingbacks/)
+assert.doesNotMatch(els.grid.innerHTML,/Rosewood/)
+assert.equal(els.tones.hidden,true)
+assert.equal(els.seasonFilter.hidden,false)
+assert.doesNotMatch(els.sortOrder.innerHTML,/Most shades/)
+els.seasonFilter.selectedIndex=2
+els.seasonFilter.value='Winter'
+els.seasonFilter.oninput()
+assert.doesNotMatch(els.grid.innerHTML,/Slingbacks/)
+els.seasonFilter.value='Spring'
+els.query.value='leather'
+els.query.oninput()
+assert.match(els.grid.innerHTML,/Slingbacks/)
+els.collection.onclick()
+assert.match(els.grid.innerHTML,/Rosewood/)
+assert.doesNotMatch(els.grid.innerHTML,/Slingbacks/)
+assert.equal(els.seasonFilter.hidden,true)
+els.library.onclick()
+assert.doesNotMatch(els.grid.innerHTML,/Slingbacks/)
+console.log('Passed Fashion separation, category controls, season filter and material search')
+
+for(const feature of ['collection','library','playground']){
+ els[feature].onclick()
+ const draft=vm.runInContext('JSON.stringify(look)',env)
+ els.fashionTab.onclick()
+ assert.equal(els.beautyNav.hidden,true)
+ assert.equal(els.studio.hidden,true)
+ assert.equal(els.title.textContent,'My wardrobe')
+ els.beautyTab.onclick()
+ assert.equal(els.beautyNav.hidden,false)
+ assert.equal(els[feature].className,'active')
+ assert.equal(vm.runInContext('JSON.stringify(look)',env),draft)
+}
+console.log('Passed top-level switching, Beauty view restoration and draft retention')
+
+const combos=playgroundRun(`
+(()=>{
+ const sources=playSources([...demo,{...demo[0],kind:'Fragrances',shades:[]},
+  ...['Contour','Highlighter/Illuminator','Eyebrow','Foundation','Eyeliner'].map(kind=>({...demo[1],kind,shades:[{c:kind==='Foundation'?'#edcbaa':'#805f48',f:'Matte'}]}))])
+ return aesthetics.map((_,i)=>createCombo(sources,i,[],()=>.5))
+})()`)
+for(const combo of combos){
+ assert.equal(new Set(combo.map(x=>x.key)).size,combo.length)
+ for(const k of ['Foundation','Contour','Highlighter/Illuminator','Eyebrow','Eyeliner','Lip'])assert.equal(combo.filter(x=>x.kind===k).length,1)
+ assert([1,2].includes(combo.filter(x=>x.kind==='Blush').length))
+ assert(!combo.some(x=>x.kind==='Fragrances'))
+ assert(combo.filter(x=>x.kind==='Eyeshadow'&&x.role!=='wash').every(x=>x.weight<combo.find(y=>y.role==='wash').weight))
+}
+playgroundRun("playRows=playSources([demo[0],demo[1]]);changeLook(createCombo(playRows,0,[],()=>.5))")
+assert.match(els.lookGuide.innerHTML,/No lip products saved/)
+assert.match(els.lookGuide.innerHTML,/outer upper lashes/)
+assert(!els.lookStrip.innerHTML.includes('Lips'))
+const firstCombo=playgroundRun('JSON.stringify(look)')
+playgroundRun('changeLook(createCombo(playRows,2,look,()=>.5))')
+playClick({},'undoLook')
+assert.equal(playgroundRun('JSON.stringify(look)'),firstCombo)
+assert.equal(playgroundRun('createCombo([],0).length'),0)
+assert.equal(playgroundRun('createCombo(playSources([{...demo[0],shades:demo[0].shades.slice(0,1)}]),0).length'),1)
+assert.deepEqual(Array.from(combos,x=>x[0].style),['Goth','Y2K','Bold','Natural','Soft glam','Coquette'])
+const lids=combos.map(xs=>xs.find(x=>x.role==='wash'))
+assert(lids[0].lightness<lids[1].lightness)
+assert(lids[1].shine)
+assert(lids[2].chroma>lids[3].chroma)
+assert.equal(combos[3].filter(x=>x.kind==='Eyeshadow').length,2)
+const reroll=playgroundRun("createCombo(playSources(demo),0,[],()=>.5)")
+env.firstRoll=reroll
+assert.notEqual(playgroundRun("createCombo(playSources(demo),0,firstRoll,()=>.5)[0].key"),reroll[0].key)
+console.log('Passed six styles, category counts, missing products, guide, weights, undo and sparse inventory')
+
+const layered=playgroundRun(`(()=>{
+ const sources=playSources(Object.entries({
+  Eyebrow:['#806d60','#665348'],Contour:['#947967','#785e50'],
+  Blush:['#f4a8ac','#cf8388'],Eyeshadow:['#e1ceb5','#b5957e','#806059','#563633','#342324']
+ }).map(([kind,colours])=>({...demo[0],kind,shades:colours.map(c=>({c,f:'Matte'}))})))
+ return aesthetics.map((theme,i)=>[0,.99].map(r=>createCombo(sources,i,[],()=>r)))
+})()`)
+for(const [i,rolls] of layered.entries()){
+ for(const combo of rolls){
+  assert.equal(new Set(combo.map(x=>x.key)).size,combo.length)
+  assert(combo.every(x=>x.weight>=1))
+  for(const [kind,role] of [['Eyebrow','tail'],['Contour','hollow'],['Blush','pop']]){
+   const xs=combo.filter(x=>x.kind===kind)
+   if(kind==='Contour'&&[1,3,5].includes(i)){assert.equal(xs.length,1);continue}
+   assert.equal(xs.length,2,kind+' '+i)
+   assert.equal(xs[1].role,role)
+   assert(xs[0].lightness>xs[1].lightness)
+   assert(xs[0].weight>xs[1].weight)
+  }
+  const shadows=combo.filter(x=>x.kind==='Eyeshadow')
+  assert(shadows.length>=1&&shadows.length<=[4,3,4,2,4,3][i])
+  assert(Math.abs(shadows.reduce((n,x)=>n+x.weight,0)-[90,91,90,91,91,91][i])<.001)
+ }
+}
+assert.deepEqual(Array.from(layered[3],xs=>xs.filter(x=>x.kind==='Eyeshadow').length),[1,2])
+env.layeredLook=layered[4][1]
+playgroundRun('changeLook(layeredLook)')
+assert.match(els.lookGuide.innerHTML,/Brow tail/)
+assert.match(els.lookGuide.innerHTML,/Contour depth/)
+assert.match(els.lookGuide.innerHTML,/Blush accent/)
+console.log('Passed layered looks, placement, coverage and variable shadow counts')

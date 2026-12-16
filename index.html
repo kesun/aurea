@@ -1,4 +1,4 @@
-﻿<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Auréa &middot; Makeup &amp; Fragrance Library</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Auréa &middot; Beauty &amp; Fashion</title>
 <meta name="apple-mobile-web-app-title" content="Auréa">
 <meta name="application-name" content="Auréa">
 <link id=siteIcon rel="icon" href="aurea.png">
@@ -37,7 +37,7 @@ button,input,select,.file{border-radius:9px;border-color:var(--line);background:
 button:hover,.file:hover{border-color:#a56c59}
 :focus-visible{outline:2px solid #934958;outline-offset:3px}
 nav button,nav button.active{background:transparent;color:#704841;font:18px Georgia;padding:11px 14px;border-radius:0}
-nav button.active{color:#823943;box-shadow:0 1px #aa705b,0 4px #fff5ec,0 5px #d1a585}
+
 #data,#start,#reset{border-radius:30px;background:#fff9f177;padding:9px 17px}
 #data:before{content:"◇";margin-right:7px;color:#8f5144}
 
@@ -375,7 +375,6 @@ h1{font-size:clamp(34px,9.6vw,44px);white-space:nowrap}
 #editor.locked #panMatches small{font-size:12px;line-height:1.35}
 #editor.locked input[type=color]{cursor:default}
 #editor.locked #photo{cursor:pointer}
-@media(max-width:850px){header nav{order:3;width:100%;justify-content:center}header nav button{flex:1}}
 @media(max-width:480px){.actions{gap:9px}#hubbyMode{font-size:12px;gap:5px}#data{padding:8px 10px;font-size:13px}#data:before{display:none}}
 @media(max-width:365px){header strong{font-size:30px;gap:3px}header .emblem{width:27px}.actions{gap:6px}#data{padding:8px 6px}}
 
@@ -393,7 +392,7 @@ header img.emblem{object-fit:contain;flex-shrink:0}header .emblem{width:54px;hei
 }
 #wordmark:not(.playful),h1,h2,.shadeHeading,nav button.active{color:var(--wine)}
 header:before,header:after{border:0;background:var(--gilt) top/100% 1px no-repeat,radial-gradient(circle,#cf9e56 1px,transparent 1.4px) bottom/10px 3px repeat-x}
-nav button.active{box-shadow:0 1px #b88039,0 4px #fff8ee,0 5px #eac996}
+
 #filterToggle,#data,#reset,#start,.panel,dialog,.shadeTile,.card{
  background:var(--nacre) padding-box,var(--gilt) border-box;
  border:1px solid transparent;color:var(--wine)
@@ -446,9 +445,9 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px)}
 #grid.gallery .card::before,#grid.gallery .art::before{display:none}
 /* Keep product details accessible to screen readers. */
 #grid.gallery .card .info,#grid.compact .shadeText{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
-@container (max-width:205px){.gallery .art>:not(img){scale:.72}}
-@container (max-width:150px){.gallery .art>:not(img){scale:.54}}
-@container (max-width:110px){.gallery .art>:not(img){scale:.4}}
+@container (max-width:205px){.gallery .art>:is(.case,.blush,.lip,.shadeDisc,.bottle){scale:.72}}
+@container (max-width:150px){.gallery .art>:is(.case,.blush,.lip,.shadeDisc,.bottle){scale:.54}}
+@container (max-width:110px){.gallery .art>:is(.case,.blush,.lip,.shadeDisc,.bottle){scale:.4}}
 @media(max-width:650px){
  #grid.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
  #galleryToggle{width:36px;height:36px}
@@ -498,8 +497,6 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px)}
  #opalGlow:not(.visible){transition-property:opacity}
 }
 /* Playground */
-@media(max-width:1020px){header nav{order:3;width:100%;justify-content:center;margin:0}}
-@media(max-width:650px){header nav{gap:0}header nav button,header nav button.active{font-size:clamp(13px,3.85vw,17px);padding:8px 2px;white-space:nowrap}}
 #studio{color:var(--wine);margin-bottom:64px}
 .lookBar,#lookDetails,.shadeSource{border-radius:18px;border:1px solid transparent;background:var(--nacre) padding-box,var(--gilt) border-box;padding:16px;box-shadow:0 5px 16px #71284310}
 .lookBar{position:sticky;top:6px;z-index:3;margin-bottom:16px;padding:10px 14px 14px}
@@ -517,10 +514,10 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px)}
 .lookColours{min-height:42px}
 @media(max-height:580px){#studio .lookBar,#studio #lookDetails{position:static;max-height:none}}
 .lookGroup{display:flex;flex-direction:column;gap:5px;min-width:max-content}
-.lookGroup b{font:15px Georgia;white-space:nowrap}
-.lookColours{display:flex;flex:1;border-radius:9px;overflow:hidden}
+.lookGroup b{font:15px Georgia;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.lookColours{display:flex;flex:1}
 #lookStrip p{margin:auto;text-align:center;padding:12px;font-size:14px}
-#lookStrip button{flex:1;min-width:44px;border:0;border-radius:0;padding:0;background:var(--paint)}
+#lookStrip button{flex:1;min-width:26px;border:0;border-radius:0;padding:0;background:var(--paint)}
 #lookStrip button:is(:hover,:focus-visible){outline:2px solid white;outline-offset:-4px}
 .workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,30%);gap:16px;align-items:start}
 #lookDetails{grid-column:2;grid-row:1;position:sticky;top:var(--look-offset,177px);max-height:calc(100dvh - var(--look-offset,177px) - 17px);overflow:auto}
@@ -563,8 +560,118 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px)}
 }
 #lookStrip button,.lookPans i,.lookPick i{position:relative}
 #studio .finishIcon{position:absolute;right:3px;bottom:3px;pointer-events:none;font:14px/1 "Apple Color Emoji","Segoe UI Emoji",sans-serif;filter:drop-shadow(0 1px 1px #52263588)}
+.lookColours>button:first-child{border-radius:9px 0 0 9px!important}
+.lookColours>button:last-of-type{border-top-right-radius:9px!important;border-bottom-right-radius:9px!important}
+.lookGrip{position:relative;flex:none;width:22px;margin-inline:-11px;z-index:1;touch-action:none;user-select:none;cursor:ew-resize}
+.lookGrip:after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+
+.lookGrip:after{width:2px;height:14px;border-radius:4px;background:#fffaf3;opacity:.16;transition:opacity .15s}
+@media(hover:hover){.lookGrip:hover:after{opacity:.38}}
+.lookGrip:active:after{opacity:.48}
+.lookGrip:last-child{left:5px}
+#lookList input[type=range]{display:block;box-sizing:border-box;padding:0;margin:2px 0 0;width:100%;min-width:0;height:26px;accent-color:var(--wine);cursor:ew-resize}
+#lookList .lookPick>span{min-width:0}
+@media(max-width:760px){.lookGrip:last-child{left:3px}}
+@media(max-width:390px){.lookActions{gap:4px}.lookActions button{padding:7px 5px}}
+/* Let quick loads paint immediately and keep delayed photos softly lit. */
+.art > .photoPending{opacity:0}
+.art > .photoMissing{font-size:13px;color:var(--wine)}
+@media (prefers-reduced-motion:no-preference){
+ .art > img{transition:opacity .28s ease-out}
+ .art > .photoPending + .photoSheen{
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 18%,#fff4ee44 36%,#fffefa98 50%,#fff7fc44 64%,transparent 82%);
+  transform:translateX(-100%);animation:photoSheen 2.3s ease-in-out .15s infinite
+ }
+ @keyframes photoSheen{to{transform:translateX(100%)}}
+}
+#fashionFields[hidden],#seasonFilter[hidden],#makeupTools[hidden]{display:none}
+#fashionFields label{min-width:0}
+#fashionFields input{width:100%;min-width:0}
+#grid .wardrobeStart{grid-column:1/-1;text-align:center;padding:30px 16px}
+.wardrobeStart h2{font:36px var(--script);color:var(--wine)}
+.wardrobeStart svg{width:90px;height:90px}
+header{display:grid;grid-template-columns:1fr auto 1fr;padding-bottom:26px}
+.worlds{display:flex;justify-self:center;gap:3px;padding:3px;border-radius:32px;background:var(--nacre) padding-box,var(--gilt) border-box;border:1px solid transparent}
+.worlds button{min-width:112px;border:0;border-radius:24px;padding:9px 18px;font:19px Georgia;color:var(--wine);background:transparent}
+.worlds button:hover{background:#f7e2e6}
+.worlds button[aria-pressed=true]{color:#fffaf2;background:var(--enamel);box-shadow:inset 0 0 0 1px #a65b60,0 2px 4px #6c253129}
+#beautyNav{justify-content:center;margin:14px 0 0;gap:16px}
+#beautyNav[hidden]{display:none}
+#beautyNav button{position:relative;padding:7px 12px;font-size:17px;isolation:isolate}
+#beautyNav button::before,#beautyNav button::after{position:absolute;pointer-events:none;opacity:0}
+#beautyNav button::before{
+ content:"";inset:-3px -5px;z-index:-1;
+ background:radial-gradient(ellipse,#fffaf1 6%,#efbcc891 44%,transparent 72%)
+}
+#beautyNav button::after{
+ content:"✦";bottom:-6px;left:9%;width:82%;line-height:12px;font-size:13px;color:#bd7c36;
+ background:linear-gradient(90deg,transparent,#ca914e 34%,transparent 45% 55%,#ca914e 66%,transparent) center/100% 1px no-repeat;
+ text-shadow:0 0 4px #fff5d9;transform:scaleX(.55)
+}
+@media(hover:hover) and (pointer:fine){
+ #beautyNav button:hover{color:#862d50;box-shadow:none}
+ #beautyNav button:hover::before{opacity:1}
+ #beautyNav button:hover::after{opacity:1;transform:scaleX(1)}
+}
+#beautyNav button:is(.active,:focus-visible){color:#862d50}
+#beautyNav button:is(.active,:focus-visible)::before{opacity:1}
+#beautyNav button:is(.active,:focus-visible)::after{opacity:1;transform:scaleX(1)}
+@media(prefers-reduced-motion:no-preference){
+ #beautyNav button::before,#beautyNav button::after{transition:opacity .2s ease,transform .25s ease-out}
+}
+@media(max-width:940px){
+ header{grid-template-columns:1fr auto;row-gap:9px}
+ .worlds{grid-column:1/-1;grid-row:2}
+ .worlds button{padding:8px 15px;font-size:17px}
+}
+@media(max-width:650px){
+ #beautyNav{gap:4px;margin-top:10px}
+ #beautyNav button{font-size:clamp(13px,3.85vw,17px);padding:8px 2px;white-space:nowrap}
+}
+#studio #surprise{background:var(--enamel);color:#fff8ec;border:1px solid #bb8853}
+#styleChoices:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:10px 0}
+#styleChoices button{
+ padding:14px 2px;display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;border-radius:13px;
+ color:var(--inkTone,#54263b);
+ background:radial-gradient(ellipse at 72% 18%,var(--gleam),transparent 53%),
+ radial-gradient(ellipse at 24% 90%,var(--bloom),transparent 56%),
+ linear-gradient(125deg,var(--start),var(--end));
+ background-size:145% 145%,145% 145%,100% 100%;background-position:90% 25%,20% 90%,center
+}
+#styleChoices [data-style="0"]{--start:#271e36;--end:#643249;--gleam:#80506d;--bloom:#472241;--inkTone:#fff2f7}
+#styleChoices [data-style="1"]{--start:#c2deff;--end:#e6c7ff;--gleam:#fdf7ff;--bloom:#bbbaff;--inkTone:#39335f}
+#styleChoices [data-style="2"]{--start:#ffc594;--end:#f289bc;--gleam:#ffdda6;--bloom:#ff99a5;--inkTone:#531636}
+#styleChoices [data-style="3"]{--start:#ecdfc4;--end:#c7d6bc;--gleam:#fff8dc;--bloom:#ebc6a9;--inkTone:#47382b}
+#styleChoices [data-style="4"]{--start:#e6bda6;--end:#d4a5aa;--gleam:#fff0ce;--bloom:#dfad95;--inkTone:#512e2b}
+#styleChoices [data-style="5"]{--start:#ffc9dc;--end:#f5bed9;--gleam:#fff6ee;--bloom:#f4a8c1}
+#styleChoices button :is(b,small){color:inherit}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ #styleChoices button{transition:background-position 1.2s ease-in-out,box-shadow .3s,border-color .3s}
+ #styleChoices button:is(:hover,:focus-visible){background-position:10% 85%,95% 10%,center}
+}
+#styleChoices button:is(:hover,:focus-visible){border-color:var(--copper);box-shadow:0 3px 12px #73324525}
+#styleChoices :is(b,small){padding-inline:10px}
+@media(min-width:601px) and (max-width:989px){#styleChoices:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}}
+#styleChoices b,#lookGuide summary{font:19px Georgia}
+#styleChoices small{line-height:1.35}
+#lookGuide{font-size:14px;line-height:1.45;background:var(--nacre);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+#lookGuide summary{cursor:pointer}
+#lookGuide ol{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px 20px;padding:0;counter-reset:step}
+#lookGuide li{display:flex;gap:9px;overflow-wrap:anywhere;counter-increment:step}
+#lookGuide li b:before{content:counter(step) ". "}
+#lookGuide li i{width:34px;height:38px;border-radius:8px;flex:none;box-shadow:inset 0 0 0 1px #0001}
+#lookGuide li p{margin:3px 0;color:#58383f}
+#studio:has(#styleChoices:not([hidden])) .lookBar{position:static}
+@media(max-width:600px){
+ .lookActions{flex-wrap:wrap;gap:5px}
+ .lookActions b{font-size:16px}
+ .lookActions button{font-size:12px;padding:8px 6px}
+ #styleChoices:not([hidden]){grid-template-columns:1fr 1fr}
+ #styleChoices small{font-size:12px}
+}
 </style>
-<div id=ambience aria-hidden="true"><div id=opalGlow></div></div><header><strong id=wordmark><img class="emblem" src="aurea.png" alt="">Auréa</strong><nav><button id=collection>Collection</button><button id=library>Shade library</button><button id=playground>Playground</button></nav><div class="right actions"><button id=hubbyMode type=button role=switch aria-checked=false title="View only on this device"><span aria-hidden=true></span>Hubby mode</button><button id=data>Backups</button></div><button class=primary id=add aria-label="Add product" title="Add product"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 4V26M4 15H26" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button><svg class="diadem" viewBox="-54 -24 108 48" aria-hidden="true">
+<div id=ambience aria-hidden="true"><div id=opalGlow></div></div><header><strong id=wordmark><img class="emblem" src="aurea.png" alt="">Auréa</strong><div class=worlds role=group aria-label="Collections"><button id=beautyTab aria-pressed=true>Beauty</button><button id=fashionTab aria-pressed=false>Fashion</button></div><div class="right actions"><button id=hubbyMode type=button role=switch aria-checked=false title="View only on this device"><span aria-hidden=true></span>Hubby mode</button><button id=data>Backups</button></div><button class=primary id=add aria-label="Add product" title="Add product"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 4V26M4 15H26" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button><svg class="diadem" viewBox="-54 -24 108 48" aria-hidden="true">
 <defs>
 <linearGradient id="gold" x2=".25" y2="1"><stop stop-color="#97541d"/><stop offset=".4" stop-color="#f8cd79"/><stop offset=".65" stop-color="#b67124"/><stop offset="1" stop-color="#e0ac55"/></linearGradient>
 <radialGradient id="opal" cx=".3" cy=".23" r=".84"><stop stop-color="white"/><stop offset=".31" stop-color="#fae2f1"/><stop offset=".56" stop-color="#e6c4ea"/><stop offset=".8" stop-color="#ffbaa9"/><stop offset="1" stop-color="#b5778d"/></radialGradient>
@@ -577,6 +684,7 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px)}
 </g><use href="#spark" transform="scale(.64)"/><use href="#spark" transform="translate(-47 0) scale(.43)"/><use href="#spark" transform="translate(47 0) scale(.43)"/>
 </g></svg></header>
 <main>
+<nav id=beautyNav aria-label="Beauty"><button id=collection>Collection</button><button id=library>Shade library</button><button id=playground>Playground</button></nav>
 
 <section class=hero><div class=caption><svg class="filigree" preserveAspectRatio="xMaxYMid slice" viewBox="0 0 210 68" aria-hidden="true">
 <defs>
@@ -629,13 +737,13 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px)}
  <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
   <path d="M0 0h5v5H0zM6.5 0h5v5h-5zM13 0h5v5h-5zM0 6.5h5v5H0zM6.5 6.5h5v5h-5zM13 6.5h5v5h-5zM0 13h5v5H0zM6.5 13h5v5h-5zM13 13h5v5h-5z"/>
  </svg>
-</button></div><section class=panel id=filterPanel><div class=row><div class=searchLine><input type=search id=query placeholder="Search products…" aria-label=Search><button id=reset>Reset</button><label class=sortLabel>Sort by <select id=sortOrder></select></label></div><select id=brandFilter aria-label="Brand"></select><select id=seriesFilter aria-label="Series"></select><select id=category aria-label=Category></select><select id=finish aria-label=Finish></select><select id=scentFilter aria-label="Scent family" hidden></select></div><div id=tones class=row></div></section>
+</button></div><section class=panel id=filterPanel><div class=row><div class=searchLine><input type=search id=query placeholder="Search products…" aria-label=Search><button id=reset>Reset</button><label class=sortLabel>Sort by <select id=sortOrder></select></label></div><select id=brandFilter aria-label="Brand"></select><select id=seriesFilter aria-label="Series"></select><select id=category aria-label=Category></select><select id=finish aria-label=Finish></select><select id=seasonFilter aria-label="Season" hidden></select><select id=scentFilter aria-label="Scent family" hidden></select></div><div id=tones class=row></div></section>
 <section id=grid></section></div><section id=studio hidden>
  <div class=lookBar>
-  <div class=lookActions><b id=lookCount aria-live=polite></b><button id=undoLook>Undo</button><button id=clearLook>Clear look</button></div>
-  <div id=lookStrip></div>
+  <div class=lookActions><b id=lookCount aria-live=polite></b><button id=surprise aria-expanded=false aria-controls=styleChoices>✦ Surprise me</button><button id=evenLook hidden title="Give shades equal widths" aria-label="Give shades equal widths">Even</button><button id=undoLook>Undo</button><button id=clearLook>Clear look</button></div>
+  <div id=styleChoices hidden></div><div id=lookStrip></div>
  </div>
- <div class=workbench>
+ <details id=lookGuide hidden></details><div class=workbench>
   <details id=lookDetails open><summary>My picks</summary><div id=lookList></div></details>
   <section class=shadeSource>
    <div id=lookKinds role=group aria-label="Makeup categories"></div>
@@ -645,11 +753,12 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px)}
  </div>
 </section><div class="row connection" style="margin-top:16px"><small id=state role=status>Connecting to computer…</small><button hidden id=legacy>Copy earlier browser products</button></div></main>
 <dialog id=editor><form id=product><div class="row editorHeader"><h2 id=heading></h2><button type=button class=right onclick="this.closest('dialog').close()">Close</button></div><div id=editorBody>
-<div class=row><div class="historyField"><label for="brand">Brand</label><div class="historyBox"><input id=brand autocomplete=off role=combobox aria-expanded=false aria-autocomplete=list aria-controls=brandList><button type=button tabindex="-1" aria-label="Show saved Brand" aria-controls=brandList><svg width="13" height="8" aria-hidden="true"><path d="M1 1L6.5 6.5L12 1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div id=brandList role=listbox aria-label="Saved Brand" hidden></div></div></div><div class="historyField"><label for="series">Series</label><div class="historyBox"><input id=series autocomplete=off role=combobox aria-expanded=false aria-autocomplete=list aria-controls=seriesList><button type=button tabindex="-1" aria-label="Show saved Series" aria-controls=seriesList><svg width="13" height="8" aria-hidden="true"><path d="M1 1L6.5 6.5L12 1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div id=seriesList role=listbox aria-label="Saved Series" hidden></div></div></div></div><div class=row><div class="historyField"><label for="name">Product name (optional)</label><div class="historyBox"><input id=name placeholder="Defaults to category" autocomplete=off role=combobox aria-expanded=false aria-autocomplete=list aria-controls=nameList><button type=button tabindex="-1" aria-label="Show saved Product name" aria-controls=nameList><svg width="13" height="8" aria-hidden="true"><path d="M1 1L6.5 6.5L12 1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div id=nameList role=listbox aria-label="Saved Product name" hidden></div></div></div></div>
+<div class=row><div class="historyField"><label for="brand">Brand</label><div class="historyBox"><input id=brand autocomplete=off role=combobox aria-expanded=false aria-autocomplete=list aria-controls=brandList><button type=button tabindex="-1" aria-label="Show saved Brand" aria-controls=brandList><svg width="13" height="8" aria-hidden="true"><path d="M1 1L6.5 6.5L12 1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div id=brandList role=listbox aria-label="Saved Brand" hidden></div></div></div><div class="historyField"><label for="series">Series</label><div class="historyBox"><input id=series autocomplete=off role=combobox aria-expanded=false aria-autocomplete=list aria-controls=seriesList><button type=button tabindex="-1" aria-label="Show saved Series" aria-controls=seriesList><svg width="13" height="8" aria-hidden="true"><path d="M1 1L6.5 6.5L12 1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div id=seriesList role=listbox aria-label="Saved Series" hidden></div></div></div></div><div class=row><div class="historyField"><label id=itemNameLabel for="name">Product name (optional)</label><div class="historyBox"><input id=name placeholder="Defaults to category" autocomplete=off role=combobox aria-expanded=false aria-autocomplete=list aria-controls=nameList><button type=button tabindex="-1" aria-label="Show saved Product name" aria-controls=nameList><svg width="13" height="8" aria-hidden="true"><path d="M1 1L6.5 6.5L12 1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div id=nameList role=listbox aria-label="Saved Product name" hidden></div></div></div></div>
 
 <div class="historyField" id=colourField><label for="colourLabel">Colour name or code (optional)</label><div class="historyBox"><input id=colourLabel placeholder="e.g. 012 Rosewood" autocomplete=off role=combobox aria-expanded=false aria-autocomplete=list aria-controls=colourLabelList><button type=button tabindex="-1" aria-label="Show saved Colour name or code (optional)" aria-controls=colourLabelList><svg width="13" height="8" aria-hidden="true"><path d="M1 1L6.5 6.5L12 1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div id=colourLabelList role=listbox aria-label="Saved Colour name or code (optional)" hidden></div></div></div>
 <div class=row><label>Category<select id=kind></select></label><div class="historyField"><label for="place">Where it's stored</label><div class="historyBox"><input id=place placeholder="Top drawer" autocomplete=off role=combobox aria-expanded=false aria-autocomplete=list aria-controls=placeList><button type=button tabindex="-1" aria-label="Show saved Where it's stored" aria-controls=placeList><svg width="13" height="8" aria-hidden="true"><path d="M1 1L6.5 6.5L12 1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div id=placeList role=listbox aria-label="Saved Where it's stored" hidden></div></div></div></div>
 <div class=row id=detailsRow><label><span id=formatName>Product format</span><select id=format></select></label><label><span id=detailName>Colour payoff</span><select id=detail></select></label></div>
+<div class=row id=fashionFields hidden><label>Size<input id=itemSize placeholder="S, EU 38, one size"></label><label>Material<input id=material placeholder="Silk, leather…"></label></div>
 <fieldset id=scentFields hidden disabled>
 <div class=row><label>Bottle size (ml)<input id=volume type=number inputmode=decimal min=0.01 step=any placeholder="50"></label>
 <label>Remaining (%)<input id=remaining type=number inputmode=numeric min=0 max=100 placeholder="75"></label></div>
@@ -683,7 +792,7 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px)}
 <label id=scanFinishLabel>Finish for new shades<select id=scanFinish></select></label><div id=scanChips></div>
 <small>Check marks indicate saved positions in this photo. Review the numbered pans before adding. Save the product to keep them.</small>
 </dialog>
-<dialog id=back><div class=row><h2>Backups</h2><button class=right onclick="this.closest('dialog').close()">Close</button></div><div id=localHelp><p>Products and photos live in this browser on this device. Clearing site data or moving the app can make them unavailable. Export regularly and before switching devices.</p><p>Open Auréa on the other device and import your latest file. Import replaces the whole collection. Keep one device as your main copy to avoid conflicting changes.</p></div><p id=sharedHelp hidden>Your computer stores the shared collection. Export a separate copy for safekeeping. Import replaces the collection for both devices.</p><div class=row><button class=primary id=download>Export collection</button><label class=file id=importBackup>Import backup<input hidden id=upload type=file accept=".json"></label></div></dialog>
+<dialog id=back><div class=row><h2>Backups</h2><button class=right onclick="this.closest('dialog').close()">Close</button></div><div id=localHelp><p>Products and photos live in this browser on this device. Clearing site data or moving the app can make them unavailable. Export regularly and before switching devices.</p><p>Open Auréa on the other device and import your latest file. Import replaces both Beauty and Fashion. Keep one device as your main copy to avoid conflicting changes.</p></div><p id=sharedHelp hidden>One backup includes Beauty and Fashion. Import replaces both collections on all devices. A Beauty-only backup will clear Fashion.</p><div class=row><button class=primary id=download>Export both collections</button><label class=file id=importBackup>Import backup<input hidden id=upload type=file accept=".json"></label></div></dialog>
 <script>
 'use strict'
 const $=id=>document.getElementById(id), finishes=['Matte','Shimmer','Satin','Gloss','Metallic','Glitter','Unknown']
@@ -706,6 +815,37 @@ function alphabetical(values){
  return [...values].sort((a,b)=>Number(a==='Other')-Number(b==='Other')||byName(a,b))
 }
 const categoryOptions=alphabetical(kinds)
+const fashionTypes={
+ Clothing:['Blouse','Coat','Dress','Jacket','Jeans','Jumpsuit','Knitwear','Lingerie','Loungewear','Shirt','Shorts','Skirt','Suit','Swimwear','Top','Trousers','T-shirt','Other'],
+ Shoes:['Boots','Flats','Heels','Loafers','Sandals','Slippers','Sneakers','Other'],
+ Bags:['Backpack','Clutch','Crossbody','Handbag','Shoulder bag','Tote','Wallet','Other'],
+ Jewellery:['Anklet','Bracelet','Brooch','Earrings','Necklace','Ring','Watch','Other'],
+ Accessories:['Belt','Glasses','Gloves','Hair accessory','Hat','Scarf','Socks','Sunglasses','Tie','Other']
+}
+const fashionKinds=alphabetical(Object.keys(fashionTypes))
+const seasons=['All year','Spring','Summer','Autumn','Winter']
+const isFashion=p=>Object.hasOwn(fashionTypes,p.kind)
+let fashion=false,beautyView='collection'
+function configureCollection(){
+ $('itemNameLabel').textContent=fashion?'Item name (optional)':'Product name (optional)'
+ $('colourLabel').placeholder=fashion?'e.g. Dusty rose':'e.g. 012 Rosewood'
+ const choices=fashion?fashionKinds:categoryOptions
+ $('category').innerHTML=opts([fashion?'All categories':'All products',...choices])
+ $('kind').innerHTML=opts(choices)
+ $('query').placeholder=fashion?'Search wardrobe…':'Search products…'
+ $('add').title=fashion?'Add fashion item':'Add product'
+ $('add').setAttribute('aria-label',$('add').title)
+}
+function wardrobeCard(kind){
+ const shapes={
+  Clothing:'M27 14L12 23 4 42 18 49 23 38 21 77H69L67 38 72 49 86 42 78 23 63 14Q45 42 27 14ZM27 14Q45 23 63 14',
+  Shoes:'M12 27Q25 34 37 45T59 56L77 54Q86 55 86 65Q51 78 38 62L21 44 18 70H13Q15 49 7 40Z',
+  Bags:'M16 32H74L82 74H8ZM31 36V22A14 14 0 0 1 59 22V36M15 39Q45 62 75 39M41 48H49V57H41Z',
+  Jewellery:'M8 15Q45 89 82 15M45 52L55 66 45 79 35 66ZM35 66H55',
+  Accessories:'M10 28L19 39M80 28L71 39M37 44Q45 39 53 44M6 38Q20 31 37 39Q38 65 18 59Q6 57 6 38ZM84 38Q70 31 53 39Q52 65 72 59Q84 57 84 38Z'
+ }
+ return '<svg aria-hidden="true" width="55%" height="55%" viewBox="0 0 90 90" fill="#fff8ef99" stroke="#aa7159" stroke-width="2.2" stroke-linejoin="round"><path d="'+shapes[kind]+'"/></svg>'
+}
 finishes.sort(byName)
 for(const spec of Object.values(specs)){
  spec.forms=alphabetical(spec.forms)
@@ -788,11 +928,12 @@ function displayShade(p,s,j){
  return 'Shade '+(j+1)
 }
 function propertyFor(kind,format){
+ if(Object.hasOwn(fashionTypes,kind))return {detail:'Season',values:seasons}
  if(browPans(kind,format)||kind==='Eyebrow'&&['Pencil','Pen','Pomade'].includes(format))return specs.Contour
  return specs[kind]||specs.Other
 }
 function syncDetails(p){
- const spec=specs[$('kind').value]||specs.Other
+ const spec=fashion?{forms:alphabetical(fashionTypes[$('kind').value])}:specs[$('kind').value]||specs.Other
  const optionList=values=>'<option value="">Not specified</option>'+opts(values)
  $('format').innerHTML=optionList(spec.forms)
  $('format').value=p?.format||''
@@ -805,10 +946,12 @@ function syncDetails(p){
 function syncFormat(){
  const pans=editorPans(),scent=$('kind').value==='Fragrances'
  $('scentFields').hidden=$('scentFields').disabled=!scent
- $('colourField').hidden=$('makeupTools').hidden=$('insideAdd').hidden=$('categoryHelp').hidden=scent
- $('formatName').textContent=scent?'Concentration / type':'Product format'
+ $('fashionFields').hidden=!fashion
+ $('colourField').hidden=scent
+ $('makeupTools').hidden=$('insideAdd').hidden=$('categoryHelp').hidden=scent||fashion
+ $('formatName').textContent=fashion?'Item type':scent?'Concentration / type':'Product format'
  $('autoPans').hidden=$('gridPans').hidden=!pans
- $('coverText').textContent=scent?'+ Bottle photo':'+ Exterior photo'
+ $('coverText').textContent=fashion?'+ Item photo':scent?'+ Bottle photo':'+ Exterior photo'
  $('interiorText').textContent='+ Interior photo'
  $('categoryHelp').textContent=editingBrowPans()?'Tap each brow colour to add it, or use Auto-detect pans or Grid.':pans?'Scan the open palette or tap individual pans.':'Photograph the product or a swatch to sample its colour, or add a shade manually.'
 }
@@ -824,7 +967,9 @@ $('format').onchange=()=>{
  refreshFormat()
 }
 
-$('category').innerHTML=opts(['All products',...categoryOptions]);$('kind').innerHTML=opts(categoryOptions);$('finish').innerHTML=opts(['All finishes',...finishes])
+configureCollection()
+$('seasonFilter').innerHTML=opts(['All seasons',...seasons])
+$('finish').innerHTML=opts(['All finishes',...finishes])
 const demo=[
 ['Muse','Rosewood',0,'f3cfb2 d99085 a66560 723a49 c08d76 eab3a3 97555a 542d39'],
 ['Petite','Peach Veil',1,'e58571'],
@@ -885,13 +1030,25 @@ function matchList(shades,showCount){
 if(typeof window!=='undefined'){
  $('grid').addEventListener('load',event=>{
   const img=event.target
-  if(img.matches('.art > img'))img.classList.toggle('portrait',img.naturalHeight>img.naturalWidth*1.1)
+  if(!img.matches('.art > img'))return
+  img.classList.toggle('portrait',img.naturalHeight>img.naturalWidth*1.1)
+  img.classList.remove('photoPending')
+  img.nextElementSibling?.remove()
+ },true)
+ $('grid').addEventListener('error',event=>{
+  const img=event.target
+  if(!img.matches('.art > img'))return
+  const message=document.createElement('span')
+  message.className='photoMissing'
+  message.textContent='Photo unavailable'
+  img.parentElement.replaceChildren(message)
  },true)
 }
 function art(p,j,matches){
  if(p.kind==='Fragrances'&&!p.cover)return '<div class=bottle aria-hidden="true"></div>'
 let s=p.shades[j],a=p.shades.slice(0,12),cols=Math.min(4,a.length),w=Math.min(37,Math.floor(134/Math.ceil(a.length/cols))-6)
-if(p.cover||p.openPhoto)return '<img loading=lazy alt="Product" src="'+(p.cover||p.openPhoto)+'">'
+if(p.cover||p.openPhoto)return '<img class=photoPending loading=lazy decoding=async alt="Product" src="'+(p.cover||p.openPhoto)+'"><span class=photoSheen aria-hidden="true"></span>'
+if(isFashion(p))return wardrobeCard(p.kind)
 if(!usesPans(p.kind,p.format)&&!(p.kind==='Lip'&&(!p.format||p.format==='Lipstick')))return '<div class=shadeDisc style="--c:'+s.c+'"></div>'
 if(a.length===1||p.kind==='Lip')return '<div class="pan '+(p.kind==='Lip'?'lip':'blush')+'" style="--c:'+s.c+'"></div>'
 return '<div class=case style="grid-template-columns:repeat('+cols+','+w+'px)">'+a.map((x,i)=>'<div class="pan '+(x.f==='Shimmer'?'shine ':'')+'" style="height:'+w+'px;--c:'+x.c+(matches.includes(i)?';outline:2px solid white':'')+'"></div>').join('')+'</div>'
@@ -910,7 +1067,7 @@ function filterOptions(id,label,values){
  return select.value
 }
 $('brandFilter').onchange=$('seriesFilter').onchange=()=>render()
-function productTitle(p){return p.name?.trim()||p.kind}
+function productTitle(p){return p.name?.trim()||(isFashion(p)&&p.format)||p.kind}
 function cardHeading(p){
  const line=[p.brand||(p.name?.trim()?p.kind:''),p.series].filter(Boolean).join(' \u00b7 ')
  const code=p.colourLabel?'<span class=productCode>'+esc(p.colourLabel)+'</span>':''
@@ -918,6 +1075,7 @@ function cardHeading(p){
  return '<div class=cardLabel title="'+title+'"><div class=brand>'+esc(line)+'</div><h3><span>'+esc(productTitle(p))+'</span>'+code+'</h3></div>'
 }
 function cardDetails(p,matches){
+ if(isFashion(p))return '<small>'+esc([p.name?.trim()?p.format||p.kind:p.kind,p.size,p.material,p.detail].filter(Boolean).join(' · '))+'</small>'
  if(p.kind==='Fragrances'){
   const info=[p.format||'Fragrance',p.detail,p.volume&&p.volume+' ml',p.remaining!==''&&p.remaining!=null?p.remaining+'% left':'']
   return '<small>'+esc(info.filter(Boolean).join(' / '))+'</small>'
@@ -929,9 +1087,10 @@ function cardDetails(p,matches){
 const sortChoices={brand:'Brand',kind:'Category',name:'Product name A–Z',reverse:'Product name Z–A',series:'Series'}
 const sortViews=[
  {...sortChoices,most:'Most shades',fewest:'Fewest shades'},
- {...sortChoices,dark:'Dark to light',light:'Light to dark',finish:'Finish',similar:'Similarity'}
+ {...sortChoices,dark:'Dark to light',light:'Light to dark',finish:'Finish',similar:'Similarity'},
+ {...sortChoices,format:'Item type',detail:'Season',size:'Size',material:'Material'}
 ]
-const sortKeys=['','']
+const sortKeys=['','','']
 for(const [i,choices] of sortViews.entries()){
  try{
   const key=localStorage.getItem('aurea-sort-'+i)
@@ -939,7 +1098,7 @@ for(const [i,choices] of sortViews.entries()){
  }catch{}
 }
 function currentSort(){
- const i=Number(mode),select=$('sortOrder'),choices=sortViews[i]
+ const i=fashion?2:Number(mode),select=$('sortOrder'),choices=sortViews[i]
  const label=target?'Closest match':mode?'Similarity + lightness':'Last added first'
  const options='<option value="">'+label+'</option>'+Object.entries(choices)
   .filter(([key,name])=>name!==label&&!(target&&key==='similar')).sort((a,b)=>byName(a[1],b[1]))
@@ -950,7 +1109,7 @@ function currentSort(){
  return key
 }
 $('sortOrder').onchange=()=>{
- const i=Number(mode)
+ const i=fashion?2:Number(mode)
  sortKeys[i]=$('sortOrder').value
  try{localStorage.setItem('aurea-sort-'+i,sortKeys[i])}catch{}
  render()
@@ -1057,19 +1216,19 @@ function setSearchOpen(open){
 try{setSearchOpen(localStorage.getItem('petal-search-open')!=='false')}catch{}
 $('filterToggle').onclick=()=>setSearchOpen($('filterPanel').hidden)
 $('clearFilters').onclick=reset
-const galleryKeys=['aurea-gallery','aurea-shade-gallery']
+const galleryKeys=['aurea-gallery','aurea-shade-gallery','aurea-fashion-gallery']
 const galleryViews=galleryKeys.map(key=>{
  try{return localStorage.getItem(key)==='true'}catch{return false}
 })
 function syncGallery(){
- const toggle=$('galleryToggle'),compact=galleryViews[Number(mode)]
+ const toggle=$('galleryToggle'),compact=galleryViews[fashion?2:Number(mode)]
  toggle.setAttribute('aria-label',mode?'Compact shade grid':'Photo grid')
  toggle.setAttribute('aria-pressed',String(compact))
  toggle.title=mode?(compact?'Show shade details':'Show swatches only'):(compact?'Show product details':'Show photos only')
  $('grid').className=mode?(compact?'shades compact':'shades'):(compact?'gallery':'')
 }
 $('galleryToggle').onclick=()=>{
- const i=Number(mode)
+ const i=fashion?2:Number(mode)
  galleryViews[i]=!galleryViews[i]
  syncGallery()
  try{localStorage.setItem(galleryKeys[i],String(galleryViews[i]))}catch{}
@@ -1095,14 +1254,208 @@ function playSources(list){
    const label=usesPans(p.kind,p.format)||p.shades.length>1?displayShade(p,s,j):''
    const finish=s.f==='Unknown'?'':s.f
    const detail=[label,finish,p.extraPhotos?.length&&s.point?'Photo '+((s.tier??0)+1):'',p.place].filter(Boolean).join(' · ')
-   return {key:JSON.stringify([base,copy,j,s.c]),kind:p.kind,name,detail,label,finish,c:s.c}
+   return {key:JSON.stringify([base,copy,j,s.c]),kind:p.kind,name,detail,label,finish,format:p.format,c:s.c}
   })}
  })
+}
+
+// Style profiles describe placement, finish and relative contrast. Colours come from the inventory.
+const aesthetics=[
+ {name:'Goth',eyes:[3,4],layers:{tail:0.42,pop:0.18,hollow:0.32},
+  tail:'Sharpen the arch and taper the tail to a point.',pop:'Keep the flush muted and close to the outer cheek.',hollow:'Deepen only the hollow nearest the ear for an angular shadow.',
+  mood:'Smoked edges and sharp definition',weights:[34,22,30,4],face:[64,22,9,5],lipTip:'a deep, opaque lip',
+  wash:'Build a smoky wash from the lashes up, fading at the crease.',depth:'Pack the deepest shade against the upper lashes. Extend the outer edge into a pointed wing.',blush:'Diffuse just a trace below the outer cheekbone.',Lip:'Define the edges, then fill in for a strong, even lip.'},
+ {name:'Y2K',eyes:[1,3],layers:{tail:0.2,pop:0.27,hollow:0},
+  tail:'Keep the tail fine and elongated.',pop:'Tap the brighter colour over the apples and fade into the sheer base.',
+  mood:'Frosted lids and glossy highlights',weights:[55,13,6,17],face:[62,7,15,16],lipTip:'a high-shine gloss',
+  wash:'Press the colour onto the lid in a broad sweep up to the crease.',gleam:'Layer a bright flash over the inner half of the lid, fading into the centre.',blush:'Pat a sheer flush on the apples of the cheeks.',Lip:'Concentrate shine in the middle of the lips.'},
+ {name:'Bold',eyes:[2,4],layers:{tail:0.35,pop:0.32,hollow:0.25},
+  tail:'Define the arch with a clean, angled tail.',pop:'Sweep a narrow band toward the temple, leaving the centre soft.',hollow:'Add a short angled shadow at the outer cheek and blend upward.',
+  mood:'Vivid colour and graphic contrast',weights:[51,16,17,6],face:[67,12,15,6],lipTip:'a soft lip tint to keep the eyes in focus',
+  wash:'Press on the colour in layers for a saturated lid. Keep the upper edge clean.',depth:'Draw an angled wedge at the outer corner and sharpen the edge.',blush:'Sweep a light layer high along the cheekbones.'},
+ {name:'Natural',eyes:[1,2],layers:{tail:0.14,pop:0.16,hollow:0},
+  tail:'Fill only gaps in the tail with fine strokes.',pop:'Tap a tiny amount into the centre of the flush and diffuse thoroughly.',
+  mood:'Sheer layers and soft definition',weights:[69,22,0,0],face:[72,8,17,3],lipTip:'a lightly tinted balm',
+  wash:'Sheer a little colour across the lid with a fluffy brush.',crease:'Blend softly into the outer crease, leaving no visible edge.',blush:'Blend a thin layer into the centre of the cheeks, fading outward.'},
+ {name:'Soft glam',eyes:[2,4],layers:{tail:0.28,pop:0.34,hollow:0.2},
+  tail:'Feather through the outer third and brush through to soften.',pop:'Blend the deeper tone up the outer cheek into the lighter wash.',hollow:'Blend a little beneath the outer cheekbone, keeping the edge hazy.',
+  mood:'Blended depth with a satin spotlight',weights:[45,24,12,10],face:[65,14,14,7],lipTip:'a satin lipstick',
+  crease:'Blend in small circles through the socket for a seamless gradient.',gleam:'Press a halo of light over the centre of the lid.',blush:'Blend up and back toward the temples, just above the contour.'},
+ {name:'Coquette',eyes:[2,3],layers:{tail:0.2,pop:0.42,hollow:0},
+  tail:'Keep the tail soft and gently rounded.',pop:'Press a round pop of colour onto the apples inside the lighter halo.',
+  mood:'Doll-like eyes and a flushed cheek',weights:[59,14,5,13],face:[60,5,26,9],lipTip:'a soft stain with a glossy centre',
+  wash:'Sweep a soft wash over the lid, keeping the shape rounded.',depth:'Keep the accent close to the outer lashes for a delicate flick.',blush:'Build a rounded flush on the apples, then soften its edges.',Lip:'Tap colour at the centre and blur it toward the edges.'}
+]
+
+const steps={
+ Foundation:['Base','Check the shade at your jawline. If it blends in, smooth a thin layer from the centre outward.'],
+ Contour:['Sculpt','Only if slightly deeper than your skin, softly shade under the cheekbones and blend upward.'],
+ hollow:['Contour depth',''],
+ Blush:['Blush',''],
+ pop:['Blush accent',''],
+ 'Highlighter/Illuminator':['Highlight','Tap a little along the tops of the cheekbones, above the blush.'],
+ Eyebrow:['Brows','Check against your brow hair. Use short, light strokes only where sparse.'],
+ tail:['Brow tail',''],
+ wash:['Lid wash','Blend a thin layer across the mobile lid, softening the upper edge.'],
+ contrast:['Colour block','Press the contrasting shade onto the outer third of the lid. Keep the two colours distinct.'],
+ crease:['Crease','Sweep through the crease, concentrating on the outer third. Blend into the lid wash.'],
+ depth:['Depth','Press into the outer corner and soften inward.'],
+ gleam:['Light','Tap a small accent at the centre of the lid.'],
+ Eyeliner:['Liner','Trace a fine line along the upper lashes, tapering at the outer corner.'],
+ lipEdge:['Lip liner','Trace the outer edge lightly and feather the line inward before adding lip colour.'],
+ Lip:['Lips','Apply a single layer, then blot to keep the eyes in focus.']
+}
+function createCombo(sources,style,prior=[],random=Math.random){
+ const theme=aesthetics[style],name=theme.name,result=[]
+ const pool=sources.flatMap(p=>p.shades).map(x=>({...x,...oklch(x.c),shine:['Shimmer','Metallic','Glitter'].includes(x.finish)}))
+ const used=new Set(prior.map(x=>x.key))
+ const available=kind=>pool.filter(x=>x.kind===kind)
+ // Hue is unreliable for nearly neutral shades. Compare the chromatic component only.
+ const tint=(a,b)=>a&&b?Math.sqrt(Math.max(0,shadeGap(a,b)-(a.lightness-b.lightness)**2)):0
+ function choose(kind,role,weight,score,test=()=>true,stable=false){
+  if(!weight)return
+  const ranked=available(kind).filter(test).map(x=>({x,cost:score(x)})).sort((a,b)=>a.cost-b.cost)
+  if(!ranked.length)return
+  // Sample from close contenders, giving previously unused shades first choice.
+  const shortlist=ranked.filter(r=>r.cost<=ranked[0].cost+.085).slice(0,12)
+  const fresh=shortlist.filter(r=>!used.has(r.x.key))
+  const previous=prior.find(x=>x.role===role)
+  const alternatives=shortlist.filter(r=>r.x.c!==previous?.c)
+  const options=fresh.length?fresh:alternatives.length?alternatives:shortlist
+  const x=stable?ranked[0].x:options[Math.floor(random()*options.length)].x
+  result.push({...x,role,style:name,weight})
+  return result[result.length-1]
+ }
+ const [low,high]=theme.eyes
+ const limit=low+Math.floor(random()*(high-low+1))
+ const [wash,crease,depth,gleam]=theme.weights
+ const shadows=available('Eyeshadow')
+ const lights=shadows.map(x=>x.lightness).sort((a,b)=>a-b)
+ const level=q=>lights[Math.floor(q*(lights.length-1))]
+ const lid=choose('Eyeshadow','wash',wash,x=>{
+  const l=x.lightness,c=x.chroma
+  const matte=x.shine? .21:0
+  const glitter=x.finish==='Glitter'? .4:0
+  switch(name){
+   case 'Goth':return Math.abs(l-level(.19))+matte+c*.45+glitter
+   case 'Y2K':return Math.abs(l-level(.8))+(x.shine?0:.32)+glitter-c*.3
+   case 'Bold':return -2*c+glitter
+   case 'Natural':return Math.abs(l-level(.68))+2.4*c+matte
+   case 'Coquette':return Math.abs(l-level(.83))+matte+glitter
+   default:return Math.abs(l-level(.65))+c*.7+matte
+  }
+ })
+ if(lid){
+  const distinct=x=>result.length<limit&&result.every(y=>y.key!==x.key&&shadeGap(x,y)>.0012)
+  const addLight=()=>choose('Eyeshadow','gleam',gleam,x=>tint(lid,x)*1.5-x.lightness*.6+(x.finish==='Glitter'&&name!=='Y2K'? .1:0),
+   x=>distinct(x)&&x.shine&&x.lightness>=lid.lightness-.04)
+  const frost=['Y2K','Coquette'].includes(name)||(name==='Soft glam'&&random()<.5)
+  if(frost)addLight()
+  const step=name==='Natural'? .085:name==='Goth'? .09:.14
+  if(name==='Bold'&&random()<.6){
+   choose('Eyeshadow','contrast',20,x=>-tint(lid,x)-x.chroma,
+    x=>distinct(x)&&x.chroma>.075&&tint(lid,x)>.12&&x.finish!=='Glitter')
+  }
+  const mid=choose('Eyeshadow','crease',crease,x=>Math.abs(lid.lightness-step-x.lightness)+tint(lid,x)*.85+(x.shine? .22:0),
+   x=>distinct(x)&&x.lightness<lid.lightness-.035&&x.finish!=='Glitter')
+  if(!mid)choose('Eyeshadow','crease',crease,x=>Math.abs(x.lightness-lid.lightness-.13)+tint(lid,x)+(x.shine? .22:0),
+   x=>distinct(x)&&x.lightness>lid.lightness+.035&&x.finish!=='Glitter')
+  const edge=name==='Goth'?level(0):name==='Bold'?level(.07):level(.22)
+  choose('Eyeshadow','depth',depth,x=>Math.abs(x.lightness-edge)+tint(lid,x)*1.2+(x.shine? .2:0),
+   x=>distinct(x)&&x.lightness<(mid||lid).lightness-.045&&!['Glitter','Metallic'].includes(x.finish))
+  if(!frost)addLight()
+  // Keep the total eye area stable when a role is omitted.
+  const scale=theme.weights.reduce((a,b)=>a+b,0)/result.reduce((a,x)=>a+x.weight,0)
+  for(const x of result)x.weight*=scale
+ }
+ const [baseSize,sculpt,flush,glow]=theme.face
+ const match=available('Foundation').find(x=>used.has(x.key))||available('Foundation')[0]
+ if(match)choose('Foundation','Foundation',baseSize,x=>x.key===match.key?0:1,()=>true,true)
+ // Split the original area only when a compatible partner exists.
+ function layer(base,role,fraction,maxGap,maxTint,allowShine=false){
+  if(!base||!fraction)return
+  const share=Math.max(1,base.weight*fraction)
+  let partner=choose(base.kind,role,share,
+   x=>tint(base,x)+Math.abs(base.lightness-x.lightness-maxGap*.55),
+   x=>x.key!==base.key&&(allowShine||!x.shine)&&x.finish!=='Glitter'&&
+    base.lightness-x.lightness>=.035&&base.lightness-x.lightness<=maxGap&&tint(base,x)<=maxTint&&
+    (role!=='hollow'||!match||match.lightness-x.lightness<=.25)&&
+    (role!=='lipEdge'||x.format==='Lip liner'))
+  // When the roll picked the accent first, look for a lighter blush underneath it.
+  if(!partner&&role==='pop'&&base.finish!=='Glitter'){
+   partner=choose(base.kind,role,share,x=>tint(base,x)+Math.abs(x.lightness-base.lightness-.1),
+    x=>x.finish!=='Glitter'&&x.lightness-base.lightness>=.035&&x.lightness-base.lightness<=maxGap&&tint(base,x)<=maxTint)
+   if(partner){
+    const original={...base}
+    Object.assign(base,partner,{role:original.role,weight:original.weight})
+    Object.assign(partner,original,{role,weight:share})
+   }
+  }
+  if(partner)base.weight-=share
+ }
+ const target=match?match.lightness-.105:.59
+ const contour=choose('Contour','Contour',sculpt,x=>Math.abs(x.lightness-target)+x.chroma+(x.shine? .3:0),x=>!match||x.lightness<match.lightness,true)
+ if(!contour?.shine)layer(contour,'hollow',theme.layers.hollow,.14,.045)
+ const cheek=choose('Blush','Blush',flush,x=>tint(lid,x)+(name==='Coquette'?-x.chroma*.5:x.chroma*.45)+(x.shine? .06:0)-.38*x.lightness)
+ layer(cheek,'pop',theme.layers.pop,.21,.105,true)
+ choose('Highlighter/Illuminator','Highlighter/Illuminator',glow,x=>tint(cheek||lid,x)-x.lightness*.5+(x.shine===(name==='Natural'||name==='Goth')? .14:0))
+ const brow=choose('Eyebrow','Eyebrow',name==='Goth'?7:5,x=>x.chroma+Math.abs(x.lightness-.56)*.6+(x.shine? .4:0)-(prior.some(y=>y.key===x.key&&y.role!=='tail')?1:0),()=>true,true)
+ if(!brow?.shine)layer(brow,'tail',theme.layers.tail,name==='Goth'?.21:.15,.05)
+ choose('Eyeliner','Eyeliner',name==='Goth'?9:4,x=>x.lightness+tint(lid,x)*.5)
+ const lip=choose('Lip','Lip',100,x=>{
+  const gloss=x.finish==='Gloss'||x.format==='Lip gloss'
+  const emphasis=name==='Goth'?x.lightness*1.6:name==='Y2K'?(gloss?-.4:0):tint(cheek||lid,x)
+  return emphasis+(x.format==='Lip liner'? .4:0)
+ })
+ if(lip&&lip.format!=='Lip liner'&&['Goth','Y2K','Soft glam'].includes(name))layer(lip,'lipEdge',name==='Y2K'?.22:.14,.24,.11)
+ return result
+}
+
+function drawGuide(){
+ const guide=$('lookGuide')
+ const style=look.find(x=>typeof x.style==='string')?.style
+ const theme=aesthetics.find(a=>a.name===style)
+ guide.hidden=!theme
+ if(!theme){guide.innerHTML='';return}
+ const has=k=>look.some(x=>x.kind===k)
+ const lineWith=look.filter(x=>['wash','crease','depth'].includes(x.role)&&!x.shine).sort((a,b)=>a.lightness-b.lightness)[0]
+ const ordered=Object.keys(steps).map(role=>look.find(x=>x.role===role&&x.style===style)).filter(Boolean)
+ const cards=ordered.map(x=>{
+  const [title,direction]=steps[x.role]
+  let text=x.role==='Blush'?theme.blush:theme[x.role]||direction
+  if(x.role==='Eyebrow'&&look.some(y=>y.role==='tail'))text='Check against your brow hair. Feather the lighter shade from the front to the arch.'
+  if(x.role==='Contour'&&look.some(y=>y.role==='hollow'))text='Check both colours against your skin. Blend this softer shadow under the cheekbone first.'
+  if(x.role==='crease'&&x.lightness>look.find(y=>y.role==='wash')?.lightness)text='Feather this lighter shade along the upper edge of the lid colour to soften the transition.'
+  if(x===lineWith&&!has('Eyeliner'))text+=theme.name==='Goth'?' Extend the outer upper lashes with a dark, sharply angled flick of shadow.':' Smudge a little along the outer upper lashes for soft definition.'
+  if(x.role==='Lip'&&x.format==='Lip liner')text='Trace the lip edge and feather inward.'
+  const detail=[x.name,x.detail].filter(Boolean).join(' · ')
+  return '<li><i style="background:'+x.c+'"></i><div><b>'+title+'</b> · '+esc(detail)+'<p>'+text+'</p></div></li>'
+ }).join('')
+ const notes=[]
+ if(has('Foundation'))notes.push('To use a different base, pick your match under Foundation before generating again.')
+ if(!has('Foundation'))notes.push('Start with bare skin or your usual matched base.')
+ if(!has('Lip'))notes.push((playRows.some(p=>p.kind==='Lip')?'Optional lip pairing':'No lip products saved. Optional pairing')+' — '+theme.lipTip+'.')
+ guide.innerHTML='<summary>'+theme.name+' · How to apply</summary><p>'+theme.mood+'. '+notes.join(' ')+'</p><ol>'+cards+'</ol><small>Widths show relative emphasis within each row. Drag the dividers to adjust.</small>'
+}
+$('styleChoices').innerHTML=aesthetics.map((a,i)=>'<button data-style="'+i+'"><b>'+a.name+'</b><small>'+a.mood+'</small></button>').join('')
+function showStyles(open){
+ $('styleChoices').hidden=!open
+ $('surprise').setAttribute('aria-expanded',String(open))
+}
+$('surprise').onclick=()=>showStyles($('styleChoices').hidden)
+$('styleChoices').onclick=e=>{
+ const b=e.target.closest('[data-style]')
+ if(!b)return
+ const next=createCombo(playRows,Number(b.dataset.style),look)
+ if(!next.length)return
+ changeLook(next)
+ $('lookGuide').open=true
 }
 function renderPlayground(){
  $('title').textContent='Playground'
  $('summary').textContent=samples?'Sample collection':''
- playRows=playSources(samples?demo:items)
+ playRows=playSources(samples?demo:items.filter(p=>!isFashion(p)))
+ $('surprise').disabled=!playRows.some(p=>p.kind!=='Other')
  const counts=new Map(playKinds.map(k=>[k,0]))
  for(const p of playRows)counts.set(p.kind,counts.get(p.kind)+p.shades.length)
  if(!counts.get(playKind))playKind=playRows[0]?.kind||'Eyeshadow'
@@ -1146,26 +1499,116 @@ if(typeof ResizeObserver==='function'){
   $('studio').style.setProperty('--look-offset',(bar.offsetHeight+22)+'px')
  }).observe(bar)
 }
+// Weights describe relative coverage within one area, never product data.
+const amount=x=>Number.isFinite(x.weight)?Math.min(100,Math.max(1,x.weight)):30
+function weightedLook(original,index,value,other=-1){
+ const total=other<0?0:amount(original[index])+amount(original[other])
+ const weight=Math.max(1,total-100,Math.min(100,other<0?100:total-1,value))
+ const next=original.slice()
+ next[index]={...original[index],weight}
+ if(other>=0)next[other]={...original[other],weight:total-weight}
+ return next
+}
+function saveLook(){
+ try{sessionStorage.setItem(lookKey,JSON.stringify(look))}catch{}
+}
+function previewWeights(next){
+ for(const group of document.querySelectorAll('#lookStrip .lookGroup')){
+  let sum=0
+  for(const btn of group.querySelectorAll('[data-drop]')){
+   const weight=amount(next[btn.dataset.drop])
+   btn.style.flexGrow=weight
+   sum+=weight
+  }
+  group.style.flexGrow=sum
+ }
+ for(const slider of document.querySelectorAll('#lookList [data-weight]')){
+  slider.value=amount(next[slider.dataset.weight])
+ }
+}
+function commitWeights(next){
+ previousLook=look
+ look=next
+ $('undoLook').disabled=false
+ $('evenLook').disabled=false
+ saveLook()
+}
+const ribbon=$('lookStrip')
+let sizing=null
+ribbon.onpointerdown=e=>{
+ const handle=e.target.closest('.lookGrip')
+ if(!handle||!e.isPrimary||e.button!==0)return
+ const a=Number(handle.dataset.left),b=Number(handle.dataset.right)
+ const width=i=>ribbon.querySelector('[data-drop="'+i+'"]').getBoundingClientRect().width
+ const left=width(a),right=width(b)
+ handle.setPointerCapture(e.pointerId)
+ sizing={a,b,id:e.pointerId,x:e.clientX,left,right,original:look}
+}
+ribbon.onpointermove=e=>{
+ if(!sizing||sizing.id!==e.pointerId||sizing.original!==look)return
+ const {a,b,x,left,right}=sizing
+ const delta=Math.max(26-left,Math.min(right-26,e.clientX-x))
+ const value=amount(look[a])+delta*(amount(look[a])+amount(look[b]))/(left+right)
+ sizing.next=weightedLook(look,a,value,b)
+ previewWeights(sizing.next)
+}
+ribbon.onpointerup=e=>{
+ if(sizing?.id!==e.pointerId)return
+ if(sizing.original===look&&sizing.next)commitWeights(sizing.next)
+ sizing=null
+}
+ribbon.onlostpointercapture=ribbon.onpointercancel=e=>{
+ if(sizing?.id!==e.pointerId)return
+ sizing=null
+ previewWeights(look)
+}
+$('lookList').oninput=e=>{
+ const i=e.target.dataset.weight
+ if(i!==undefined)previewWeights(weightedLook(look,i,e.target.valueAsNumber))
+}
+$('lookList').onchange=e=>{
+ const i=e.target.dataset.weight
+ if(i!==undefined)commitWeights(weightedLook(look,i,e.target.valueAsNumber))
+}
+
 function drawLook(){
+ drawGuide()
  $('lookCount').textContent=look.length?'My look · '+look.length:'My look'
  $('undoLook').disabled=!previousLook
  $('clearLook').disabled=!look.length
  const removeLabel=x=>attrText('Remove '+x.name+' '+x.detail)
- let strip=''
+ let strip='',canResize=false
+ const adjustable=new Set()
  for(const [area,categories] of Object.entries(lookAreas)){
+  const row=categories.flatMap(k=>look.flatMap((x,i)=>x.kind===k?[i]:[]))
+  if(!row.length)continue
+  if(row.length>1){
+   canResize=true
+   for(const i of row)adjustable.add(i)
+  }
   let groups=''
   for(const kind of categories){
-   const picks=look.map((x,i)=>x.kind===kind?'<button data-drop="'+i+'" style="--paint:'+x.c+'" title="'+removeLabel(x)+'" aria-label="'+removeLabel(x)+'">'+finishIcon(x.finish)+'</button>':'').filter(Boolean)
-   if(!picks.length)continue
-   const label=categories.length>1?'<b>'+(kind==='Highlighter/Illuminator'?'Highlighter':kind)+'</b>':''
-   groups+='<div class=lookGroup role=group aria-label="'+kind+'" style="flex:'+picks.length+'">'+label+'<div class=lookColours>'+picks.join('')+'</div></div>'
+   const ids=row.filter(i=>look[i].kind===kind)
+   if(!ids.length)continue
+   const label=categories.length>1?'<b title="'+kind+'">'+(kind==='Highlighter/Illuminator'?'Highlighter':kind)+'</b>':''
+   const sum=ids.reduce((n,i)=>n+amount(look[i]),0)
+   const picks=ids.map(i=>{
+    const x=look[i],next=row[row.indexOf(i)+1]
+    const grip=next===undefined?'':'<span class="lookGrip" aria-hidden="true" data-left="'+i+'" data-right="'+next+'" title="Drag to resize"></span>'
+    return '<button data-drop="'+i+'" style="--paint:'+x.c+';flex-grow:'+amount(x)+'" title="'+removeLabel(x)+'" aria-label="'+removeLabel(x)+'">'+finishIcon(x.finish)+'</button>'+grip
+   })
+   groups+='<div class=lookGroup role=group aria-label="'+kind+'" style="flex:'+sum+';min-width:'+Math.max(ids.length*26,56)+'px">'+label+'<div class=lookColours>'+picks.join('')+'</div></div>'
   }
-  if(groups)strip+='<div class=lookRow><span>'+area+'</span><div class=lookTrack>'+groups+'</div></div>'
+  strip+='<div class=lookRow><span>'+area+'</span><div class=lookTrack>'+groups+'</div></div>'
  }
+ $('evenLook').hidden=!canResize
+ $('evenLook').disabled=!look.some(x=>amount(x)!==30)
+ const slider=(x,i)=>adjustable.has(i)?'<input type="range" min="1" max="100" step="any" value="'+amount(x)+'" data-weight="'+i+'" aria-label="Relative amount of '+attrText(x.name+' '+x.detail)+'">':''
+
  $('lookStrip').innerHTML=strip||'<p>Pick shades below to see them side by side.</p>'
  let html=''
  for(const k of playKinds){
-  const rows=look.map((x,i)=>x.kind!==k?'':'<div class=lookPick><i style="--paint:'+x.c+'">'+finishIcon(x.finish)+'</i><span>'+esc(x.name)+'<small>'+esc(x.detail)+'</small></span><button data-drop="'+i+'" aria-label="'+removeLabel(x)+'">×</button></div>').join('')
+  const rows=look.map((x,i)=>x.kind!==k?'':'<div class=lookPick><i style="--paint:'+x.c+'">'+finishIcon(x.finish)+'</i><span>'+esc(x.name)+'<small>'+esc(x.detail)+'</small>'+slider(x,i)+'</span><button data-drop="'+i+'" aria-label="'+removeLabel(x)+'">×</button></div>').join('')
   if(rows)html+='<h3>'+k+'</h3>'+rows
  }
  $('lookList').innerHTML=html||'<p>Your products and shade details will appear here.</p>'
@@ -1173,7 +1616,7 @@ function drawLook(){
 function changeLook(next,undo=false){
  previousLook=undo?null:look
  look=next
- try{sessionStorage.setItem(lookKey,JSON.stringify(look))}catch{}
+ saveLook()
  drawLook()
  const chosen=new Set(look.map(x=>x.key))
  for(const b of document.querySelectorAll('#lookChoices [data-pick]'))b.setAttribute('aria-pressed',String(chosen.has(pickOptions[b.dataset.pick].key)))
@@ -1201,13 +1644,24 @@ $('studio').onclick=e=>{
    }
   }
  }else if(drop!==undefined)changeLook(look.filter((_,i)=>i!==Number(drop)))
+ else if(button.id==='evenLook')changeLook(look.map(x=>({...x,weight:30})))
  else if(button.id==='clearLook')changeLook([])
  else if(button.id==='undoLook'&&previousLook)changeLook(previousLook,true)
 }
 $('lookQuery').oninput=$('lookFamily').onchange=drawChoices
-$('playground').onclick=()=>{playing=true;render()}
+$('playground').onclick=()=>navigate(false,false,true)
 
+function navigate(wardrobe,shades=false,play=false){
+ const switching=fashion!==wardrobe
+ if(!wardrobe)beautyView=play?'playground':shades?'library':'collection'
+ fashion=wardrobe;mode=shades;playing=play
+ if(switching){configureCollection();reset()}
+ else render()
+}
 function render(){
+ $('beautyTab').setAttribute('aria-pressed',String(!fashion))
+ $('fashionTab').setAttribute('aria-pressed',String(fashion))
+ $('beautyNav').hidden=fashion
  $('browse').hidden=playing
  $('studio').hidden=!playing
  $('playground').className=playing?'active':''
@@ -1218,26 +1672,33 @@ function render(){
  }
 const reference=target?lab(target):null
 const totals=new Map()
-let list=samples?demo:items,rows=[],q=$('query').value.trim().toLowerCase()
+let list=(samples?demo:items).filter(p=>isFashion(p)===fashion),rows=[],q=$('query').value.trim().toLowerCase()
 const brand=filterOptions('brandFilter','All brands',suggestions('brand','',list))
 const series=filterOptions('seriesFilter','All series',suggestions('series',brand,list))
 const scentOnly=!mode&&$('category').value==='Fragrances'
  if(mode&&$('category').value==='Fragrances')$('category').selectedIndex=0
  const scentOption=Array.from($('category').options||[]).find(o=>o.value==='Fragrances')
  if(scentOption)scentOption.hidden=mode
- $('finish').hidden=$('tones').hidden=scentOnly
+ $('seasonFilter').hidden=!fashion
+ $('finish').hidden=$('tones').hidden=scentOnly||fashion
  $('scentFilter').hidden=!scentOnly
  if(scentOnly){family='';target='';$('finish').selectedIndex=0}
  else $('scentFilter').selectedIndex=0
- const activeCount=[q,brand,series,$('scentFilter').selectedIndex,$('category').selectedIndex,$('finish').selectedIndex,family||target].filter(Boolean).length
+ const activeCount=[q,brand,series,fashion&&$('seasonFilter').selectedIndex,$('scentFilter').selectedIndex,$('category').selectedIndex,$('finish').selectedIndex,family||target].filter(Boolean).length
 $('activeFilters').textContent=family||target?(family||'Custom')+(activeCount>1?' +'+(activeCount-1):''):activeCount?activeCount+' active':''
 $('clearFilters').hidden=!$('filterPanel').hidden||!activeCount
-$('collection').className=mode?'':'active';$('library').className=mode?'active':''
-$('title').textContent=mode?'Shade library':'My collection'
+$('collection').className=mode||fashion?'':'active';$('library').className=mode?'active':''
+$('title').textContent=fashion?'My wardrobe':mode?'Shade library':'My collection'
 
 list.forEach((p,i)=>{
 if(brand&&filterKey(p.brand)!==brand||series&&filterKey(p.series)!==series)return
 if($('category').selectedIndex&&p.kind!==$('category').value)return
+if(fashion){
+ if($('seasonFilter').selectedIndex&&p.detail!==$('seasonFilter').value)return
+ const terms=[p.kind,p.name,p.brand,p.series,p.place,p.format,p.detail,p.colourLabel,p.size,p.material]
+ if(terms.join(' ').toLowerCase().includes(q))rows.push({p,i,j:-1,d:0,matches:[]})
+ return
+}
 if(p.kind==='Fragrances'){
  if(mode||family||target||$('finish').selectedIndex)return
  if(scentOnly&&$('scentFilter').selectedIndex&&p.detail!==$('scentFilter').value)return
@@ -1256,16 +1717,19 @@ else rows.push({...hits[0],matches})
 sortResults(rows,currentSort())
 const brandCount=new Set(list.map(p=>filterKey(p.brand)).filter(Boolean)).size
 const totalShades=list.reduce((n,p)=>n+p.shades.length,0)
-$('collectionStats').innerHTML=[[brandCount,'brand'],[list.length,'product'],[totalShades,'shade']].map(([n,label])=>'<span><b>'+n+'</b>'+label+(n===1?'':'s')+'</span>').join('')
+$('collectionStats').innerHTML=[[brandCount,'brand'],[list.length,fashion?'item':'product'],fashion?[new Set(list.map(p=>p.kind)).size,'category']:[totalShades,'shade']].map(([n,label])=>'<span><b>'+n+'</b>'+(label==='category'&&n!==1?'categories':label+(n===1?'':'s'))+'</span>').join('')
 const productCount=mode?new Set(rows.map(row=>row.i)).size:rows.length
 const shadeCount=mode?rows.length:rows.reduce((n,row)=>n+(row.matches.length||row.p.shades.length),0)
-const products=productCount+(productCount===1?' product':' products')
+const products=productCount+(fashion?' item':' product')+(productCount===1?'':'s')
 const shades=shadeCount+(shadeCount===1?' shade':' shades')
-$('summary').innerHTML=(samples?'<span class=tag>Sample collection</span>':'')+(activeCount?'<span id=count></span>':'')+(samples?' <button id=start>Start empty</button>':'')
+$('summary').innerHTML=(samples&&!fashion?'<span class=tag>Sample collection</span>':'')+(activeCount?'<span id=count></span>':'')+(samples&&!fashion?' <button id=start>Start empty</button>':'')
 if(activeCount)$('count').textContent=(mode?shades+' across '+products:!shadeCount?products:products+' \u00b7 '+shades)+(target?' near '+target:'')
-if(samples)$('start').onclick=()=>{samples=false;reset()}
+if(samples&&!fashion)$('start').onclick=()=>{samples=false;reset()}
 syncGallery()
 $('grid').innerHTML=mode&&rows.length?shadeLibrary(rows):rows.map(({p,i,s,j,matches},r)=>'<button class=card data-row="'+r+'"><div class="art '+(mode&&['Shimmer','Metallic','Glitter'].includes(s.f)?'shine':'')+'" style="--c:'+(s?.c||'transparent')+';--bg:'+(mode?s.c:['#f6dee6','#fae7dc','#ece1ef','#f4e8de'][i%4])+'">'+(mode?'':art(p,j,matches))+'</div><div class=info><svg class="cardDivider" viewBox="-54 -24 108 48" aria-hidden="true"><use href="#diamondDivider"/></svg>'+cardHeading(p)+cardDetails(p,matches)+'</div></button>').join('')||'<p>'+(list.length&&family?'No '+family.toLowerCase()+' shades found with these filters.':list.length&&target?'No close shades found. Try another colour.':list.length?'No matches. Try changing your filters.':'Add your first product to start your library.')+'</p>'
+if(fashion&&!list.length&&(!shared||revision>=0)){
+ $('grid').innerHTML='<div class=wardrobeStart>'+wardrobeCard('Clothing')+'<h2>Your wardrobe is empty</h2><p>'+(hubbyMode?'No fashion items yet.':'Tap + to add clothing, shoes, bags, jewellery or accessories.')+'</p></div>'
+}
 $('grid').onclick=e=>{
  const b=e.target.closest('button')
  if(b){const {p,j,matches}=rows[b.dataset.row];edit(p,j,matches);return}
@@ -1320,7 +1784,7 @@ if(typeof matchMedia==='function'){
  window.addEventListener('blur',dimCard)
  glowMedia.addEventListener('change',dimCard)
 }
-function reset(){family='';$('brandFilter').value=$('seriesFilter').value='';target='';$('query').value='';$('category').selectedIndex=$('finish').selectedIndex=$('scentFilter').selectedIndex=0;render()}
+function reset(){$('seasonFilter').selectedIndex=0;family='';$('brandFilter').value=$('seriesFilter').value='';target='';$('query').value='';$('category').selectedIndex=$('finish').selectedIndex=$('scentFilter').selectedIndex=0;render()}
 $('tones').innerHTML='<small>Find a shade</small><div id=families>'+Object.entries(families).map(([name,c])=>'<button class=family data-family="'+name+'" aria-pressed="false"><span class=dot style="--c:'+c+'"></span>'+name+'<span class=total></span></button>').join('')+'</div><label style="display:flex;align-items:center;flex:none">Custom <input type=color id=custom value="#ac5272"></label>'
 $('tones').onclick=e=>{
  const button=e.target.closest('[data-family]')
@@ -1331,8 +1795,11 @@ $('tones').onclick=e=>{
  render()
 }
 $('custom').oninput=e=>{family='';target=e.target.value;render()}
-$('collection').onclick=()=>{playing=false;mode=false;render()};$('library').onclick=()=>{playing=false;mode=true;render()}
-for(let id of ['query','finish','category','scentFilter'])$(id).oninput=render
+$('collection').onclick=()=>navigate(false)
+$('library').onclick=()=>navigate(false,true)
+$('beautyTab').onclick=()=>{if(fashion)navigate(false,beautyView==='library',beautyView==='playground')}
+$('fashionTab').onclick=()=>{if(!fashion)navigate(true)}
+for(let id of ['query','finish','category','scentFilter','seasonFilter'])$(id).oninput=render
 $('reset').onclick=reset
 </script>
 <script>
@@ -1738,8 +2205,8 @@ function showCover(){
  $('caseAdd').hidden=!!cover
  $('preview').replaceChildren()
  if(!cover)return
- const img=new Image();img.src=cover;img.alt='Product packaging'
- $('preview').append(img,photoX('Remove packaging photo',()=>{cover='';showCover()}))
+ const img=new Image();img.src=cover;img.alt=fashion?'Fashion item':'Product packaging'
+ $('preview').append(img,photoX(fashion?'Remove item photo':'Remove packaging photo',()=>{cover='';showCover()}))
 }
 function showTiers(){
  $('tiers').replaceChildren()
@@ -1795,7 +2262,7 @@ let img=new Image();img.src=openPhoto;try{await img.decode()}catch{if(load===loa
 original.width=canvas.width=img.width;original.height=canvas.height=img.height
 original.getContext('2d').drawImage(img,0,0);canvas.hidden=false;$('wb').hidden=false;updateBalance();if(scan)findCard()
 }
-function suggestions(field,brand='',source=items){
+function suggestions(field,brand='',source=items.filter(p=>isFashion(p)===fashion)){
  const names=new Map()
  for(const p of source){
   if(brand&&p.brand.trim().toLowerCase()!==brand)continue
@@ -1807,9 +2274,9 @@ function suggestions(field,brand='',source=items){
 function historyValues(field,query=''){
  const brand=filterKey($('brand').value),series=filterKey($('series').value),name=filterKey($('name').value)
  const term=filterKey(query)
- let source=items
+ let source=items.filter(p=>isFashion(p)===fashion)
  if(field!=='brand'&&field!=='place'){
-  const matchingBrand=items.filter(p=>filterKey(p.brand)===brand)
+  const matchingBrand=source.filter(p=>filterKey(p.brand)===brand)
   if(brand&&matchingBrand.length)source=matchingBrand
   if((field==='name'||field==='colourLabel')&&series){
    const same=source.filter(p=>filterKey(p.series)===series)
@@ -1909,7 +2376,14 @@ if(hubbyMode&&!p)return
 photoAction=p?.shades.length?'select':'add';current=items.indexOf(p);$('product').reset();$('bulkFinish').open=false;$('entries').replaceChildren();focusIndex=j
 $('heading').textContent=hubbyMode?'View only':p?(current<0?'Sample product':'Edit product'):'New product'
 $('remove').hidden=current<0;$('save').textContent=p&&current<0?'Save a copy':'Save product'
-for(let k of ['name','brand','place','kind','colourLabel','series'])$(k).value=p?.[k]??(k==='kind'?kinds[0]:'')
+for(let k of ['name','brand','place','kind','colourLabel','series'])$(k).value=p?.[k]??(k==='kind'?(fashion?'Clothing':kinds[0]):'')
+if(fashion){
+ $('heading').textContent=hubbyMode?'View only':p?'Edit fashion item':'New fashion item'
+ $('save').textContent='Save item'
+}
+$('remove').textContent=fashion?'Delete item':'Delete product'
+$('itemSize').value=p?.size||''
+$('material').value=p?.material||''
 dismissHistory()
 syncDetails(p)
 for(const key of scentKeys)$(key).value=p?.[key]??''
@@ -2123,19 +2597,21 @@ $('product').onsubmit=e=>{
 e.preventDefault()
 if(hubbyMode)return
 const scent=$('kind').value==='Fragrances'
-if(!scent&&choosing)return alert('Apply or cancel white balance before saving.')
+if(!fashion&&!scent&&choosing)return alert('Apply or cancel white balance before saving.')
 let shades=Array.from($('entries').children,({children:a,point,raw,manual,tier,area},i)=>({tier,area,raw,manual,c:a[0].value,n:unitLabel(i,$('entries').children.length,editorPans()),f:a[2].value,point}))
-if(!scent&&!shades.length)return alert('Sample the photo or add a shade first.')
+if(!fashion&&!scent&&!shades.length)return alert('Sample the photo or add a shade first.')
 let p={shades,cover,format:$('format').value,detail:$('detail').value,openPhoto:tiers[0]?.src||'',whiteRef:tiers[0]?.whiteRef??null,extraPhotos:tiers.slice(1)};for(let k of ['brand','name','place','kind','colourLabel','series'])p[k]=$(k).value.trim()
 
-if(scent){
+if(fashion){
+ Object.assign(p,{collection:'fashion',size:$('itemSize').value.trim(),material:$('material').value.trim(),shades:[],openPhoto:'',extraPhotos:[]})
+}else if(scent){
  if(current>=0&&items[current].kind!=='Fragrances'&&!confirm('Changing to Fragrances removes the saved makeup shades and product photos. Continue?'))return
  Object.assign(p,{shades:[],openPhoto:'',whiteRef:null,extraPhotos:[],colourLabel:''})
  for(const key of scentKeys)p[key]=$(key).value.trim()
 }else if(current>=0&&items[current].kind==='Fragrances'&&!confirm('Changing category removes the saved fragrance details. Continue?'))return
 let next=items.slice();if(current<0)next.unshift(p);else next[current]=p;store(next)
 }
-$('remove').onclick=()=>{if(confirm('Delete this product?'))store(items.filter((_,i)=>i!==current))}
+$('remove').onclick=()=>{if(confirm(fashion?'Delete this fashion item?':'Delete this product?'))store(items.filter((_,i)=>i!==current))}
 $('data').onclick=()=>$('back').showModal()
 $('download').onclick=()=>{
 if(!items.length)return alert('Add your own products before exporting.')
@@ -2143,8 +2619,9 @@ if(shared){location.href='/export';return}
 let a=document.createElement('a');a.download='Auréa-'+new Date().toISOString().slice(0,10)+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({petal:1,items})],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 $('upload').onchange=async e=>{
 try{let {petal,items:next}=JSON.parse(await e.target.files[0].text())
-if(petal!==1||!Array.isArray(next)||!next.length||!next.every(p=>[p.brand,p.name??'',p.place,p.colourLabel??'',p.series??'',p.format??'',p.detail??''].every(v=>typeof v==='string')&&kinds.includes(p.kind)&&Array.isArray(p.extraPhotos??[])&&[p.cover,p.openPhoto,...(p.extraPhotos??[]).map(t=>t.src)].every(v=>typeof v==='string'&&(!v||/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(v)))&&Array.isArray(p.shades)&&(p.kind==='Fragrances'?p.shades.length===0&&scentKeys.every(key=>typeof (p[key]??'')==='string'):p.shades.length>0)&&p.shades.every(s=>typeof s.n==='string'&&typeof s.c==='string'&&/^#[a-f0-9]{6}$/i.test(s.c)&&finishes.includes(s.f)&&(!s.point||Array.isArray(s.point)&&s.point.length===2&&s.point.every(Number.isFinite)))))throw Error()
-if(confirm('Replace all '+items.length+' saved products with '+next.length+' from this backup?'))store(next)
+if(petal!==1||!Array.isArray(next)||!next.length||!next.every(p=>[p.brand,p.name??'',p.place,p.colourLabel??'',p.series??'',p.format??'',p.detail??''].every(v=>typeof v==='string')&&(isFashion(p)?p.collection==='fashion'&&[p.size,p.material].every(v=>typeof v==='string'):kinds.includes(p.kind)&&!p.collection)&&Array.isArray(p.extraPhotos??[])&&[p.cover,p.openPhoto,...(p.extraPhotos??[]).map(t=>t.src)].every(v=>typeof v==='string'&&(!v||/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(v)))&&Array.isArray(p.shades)&&(isFashion(p)?p.shades.length===0:p.kind==='Fragrances'?p.shades.length===0&&scentKeys.every(key=>typeof (p[key]??'')==='string'):p.shades.length>0)&&p.shades.every(s=>typeof s.n==='string'&&typeof s.c==='string'&&/^#[a-f0-9]{6}$/i.test(s.c)&&finishes.includes(s.f)&&(!s.point||Array.isArray(s.point)&&s.point.length===2&&s.point.every(Number.isFinite)))))throw Error()
+const clothingCount=next.filter(isFashion).length
+if(confirm('Replace both collections with '+(next.length-clothingCount)+' Beauty and '+clothingCount+' Fashion items?'+(!clothingCount&&items.some(isFashion)?' This clears your wardrobe.':'')))store(next)
 }catch{alert('Choose a valid Auréa backup.')}finally{e.target.value=''}
 }
 function localLibrary(){
@@ -2177,8 +2654,8 @@ function reloadIfChanged(response){
  const version=response.headers.get('X-Petal-Build')
  if(!version||version===loadedBuild||busy||document.hidden||document.querySelector('dialog[open]'))return false
  try{
-  const filters=Object.fromEntries(['query','brandFilter','seriesFilter','category','finish','scentFilter','custom'].map(id=>[id,$(id).value]))
-  sessionStorage.setItem(viewKey,JSON.stringify({mode,playing,family,target,filters,y:window.scrollY}))
+  const filters=Object.fromEntries(['query','brandFilter','seriesFilter','category','finish','scentFilter','seasonFilter','custom'].map(id=>[id,$(id).value]))
+  sessionStorage.setItem(viewKey,JSON.stringify({mode,playing,fashion,beautyView,family,target,filters,y:window.scrollY}))
  }catch{}
  location.reload()
  return true
@@ -2190,10 +2667,12 @@ function restoreView(){
   sessionStorage.removeItem(viewKey)
  }catch{return}
  if(!view?.filters)return
+ fashion=!!view.fashion;configureCollection()
  mode=!!view.mode;playing=!!view.playing
+ beautyView=view.beautyView||(playing?'playground':mode?'library':'collection')
  family=Object.hasOwn(families,view.family)?view.family:''
  target=/^#[a-f0-9]{6}$/i.test(view.target)?view.target:''
- for(const id of ['query','category','finish','scentFilter','custom'])$(id).value=view.filters[id]
+ for(const id of ['query','category','finish','scentFilter','seasonFilter','custom'])$(id).value=view.filters[id]
  filterOptions('brandFilter','All brands',suggestions('brand'))
  $('brandFilter').value=view.filters.brandFilter
  filterOptions('seriesFilter','All series',suggestions('series',$('brandFilter').value))
