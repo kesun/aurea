@@ -51,7 +51,7 @@ h1,h2,h3{color:#573236}
 #start,.tag{font-size:12px;padding:5px 9px}
 .panel,dialog,.card{background:#fffbf5;border:1px solid #d9baa5;box-shadow:inset 0 0 0 4px #fffdf7,0 5px 18px #5e332710}
 .panel{padding:21px 24px;border-radius:9px 9px 20px 20px;margin:0 0 24px}
-.searchLine{display:contents}#reset{grid-column:7;grid-row:1}.panel>.row:first-child{display:grid;grid-template-columns:minmax(185px,1.7fr) repeat(4,minmax(0,1fr)) 220px auto;gap:9px}
+.searchLine{display:contents}#reset{grid-column:7;grid-row:1}.panel>.row:first-child{display:grid;grid-template-columns:minmax(185px,1.7fr) repeat(4,minmax(0,1fr)) 252px auto;gap:9px}
 .panel select{width:100%;max-width:none;padding-inline:10px;font-size:14px}
 #query{padding-left:39px;background:#fffdf9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19' viewBox='0 0 20 20' fill='none' stroke='%23885744' stroke-width='1.5'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m12 12 6 6'/%3E%3C/svg%3E") no-repeat 12px center}
 #tones{border-top:1px solid #ebd7c9;padding-top:16px;gap:12px}
@@ -456,7 +456,7 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px)}
 .sortLabel{flex:none;display:flex;align-items:center;gap:8px;grid-column:6;grid-row:1;white-space:nowrap;color:var(--wine);font-size:13px}
 #sortOrder{min-width:0;flex:1;padding-inline:8px}
 @media(max-width:1200px){
- .sortLabel{width:224px}
+ .sortLabel{width:252px}
 }
 @media(max-width:650px){
  .searchLine{flex-wrap:wrap}
@@ -850,12 +850,13 @@ function lab(hex){
 }
 let family=''
 const families={Red:'#c83243',Pink:'#e785a2',Orange:'#ec8242',Yellow:'#e8bd36',Green:'#579364',Blue:'#5686c7',Purple:'#9254aa',Brown:'#89513a',Neutral:'#999491'}
-function colourFamily(hex){
- // OKLCH hue in degrees. Separate muted earth tones from brighter oranges.
+function oklch(hex){
  const [lightness,a,b]=lab(hex)
- const chroma=Math.hypot(a,b)
+ return {lightness,chroma:Math.hypot(a,b),hue:(Math.atan2(b,a)*180/Math.PI+360)%360}
+}
+function colourFamily(hex,coordinates=oklch(hex)){
+ const {lightness,chroma,hue}=coordinates
  if(chroma<.019||lightness<.12)return 'Neutral'
- const hue=(Math.atan2(b,a)*180/Math.PI+360)%360
  if(hue>=33&&hue<78){
   if(lightness<.54||(lightness<.8&&chroma<.125*lightness))return 'Brown'
   return 'Orange'
@@ -928,7 +929,7 @@ function cardDetails(p,matches){
 const sortChoices={brand:'Brand',kind:'Category',name:'Product name A–Z',reverse:'Product name Z–A',series:'Series'}
 const sortViews=[
  {...sortChoices,most:'Most shades',fewest:'Fewest shades'},
- {...sortChoices,dark:'Dark to light',light:'Light to dark',finish:'Finish'}
+ {...sortChoices,dark:'Dark to light',light:'Light to dark',finish:'Finish',similar:'Similarity'}
 ]
 const sortKeys=['','']
 for(const [i,choices] of sortViews.entries()){
@@ -939,12 +940,12 @@ for(const [i,choices] of sortViews.entries()){
 }
 function currentSort(){
  const i=Number(mode),select=$('sortOrder'),choices=sortViews[i]
- const label=target?'Closest match':mode?'Light to dark':'Last added first'
+ const label=target?'Closest match':mode?'Similarity + lightness':'Last added first'
  const options='<option value="">'+label+'</option>'+Object.entries(choices)
-  .filter(([,name])=>name!==label).sort((a,b)=>byName(a[1],b[1]))
+  .filter(([key,name])=>name!==label&&!(target&&key==='similar')).sort((a,b)=>byName(a[1],b[1]))
   .map(([key,name])=>'<option value="'+key+'">'+name+'</option>').join('')
  if(select.innerHTML!==options)select.innerHTML=options
- const key=sortKeys[i]
+ const key=target&&sortKeys[i]==='similar'?'':sortKeys[i]
  select.value=choices[key]===label?'':key
  return key
 }
@@ -955,7 +956,7 @@ $('sortOrder').onchange=()=>{
  render()
 }
 function sortResults(rows,key){
- if(!key)return rows.sort((a,b)=>a.d-b.d)
+ if(!key||key==='similar')return rows.sort((a,b)=>a.d-b.d)
  if(key==='light'||key==='dark'){
   for(const row of rows)row.lightness=lab(row.s.c)[0]
   return rows.sort((a,b)=>(a.lightness-b.lightness)*(key==='light'?-1:1))
@@ -970,19 +971,72 @@ function sortResults(rows,key){
   return Number(!x)-Number(!y)||byName(x,y)||name
  })
 }
+// Squared OKLab distance in polar coordinates. Hue wraps at 360° and
+// contributes less when either colour is nearly neutral.
+function shadeGap(a,b){
+ const arc=Math.sin((a.hue-b.hue)*Math.PI/360)
+ return (a.lightness-b.lightness)**2+(a.chroma-b.chroma)**2+4*a.chroma*b.chroma*arc*arc
+}
+function orderBySimilarity(tiles){
+ // Start at the lightest shade and follow the nearest unused colour.
+ // Sorting first makes ties stable regardless of product insertion order.
+ tiles.sort((a,b)=>b.lightness-a.lightness||a.hue-b.hue||a.chroma-b.chroma)
+ for(let i=1;i<tiles.length-1;i++){
+  const last=tiles[i-1]
+  let best=i,gap=shadeGap(last,tiles[i])
+  for(let j=i+1;j<tiles.length&&gap>0;j++){
+   const candidate=shadeGap(last,tiles[j])
+   if(candidate<gap){gap=candidate;best=j}
+  }
+  if(best!==i)tiles.splice(i,0,tiles.splice(best,1)[0])
+ }
+}
+// Keep every inversion within five OKLCH lightness points. Start in
+// lightness order, then reverse short runs to smooth both joins at once.
+function orderGradient(tiles){
+ tiles.sort((a,b)=>b.lightness-a.lightness||a.hue-b.hue||a.chroma-b.chroma)
+ const rise=(a,b)=>b?Math.max(0,b.lightness-a.lightness)**2:0
+ const gap=(a,b)=>b?shadeGap(a,b)+rise(a,b):0
+ for(let pass=0;pass<6;pass++){
+  let changed=false
+  for(let i=1;i<tiles.length-1;i++){
+   const left=tiles[i-1],first=tiles[i]
+   let low=first.lightness,high=low,best=i,gain=0,reverseCost=0
+   for(let j=i+1;j<Math.min(i+32,tiles.length);j++){
+    const last=tiles[j],right=tiles[j+1]
+    low=Math.min(low,last.lightness)
+    high=Math.max(high,last.lightness)
+    if(high-low>.05)break
+    reverseCost+=rise(last,tiles[j-1])-rise(tiles[j-1],last)
+    // Internal colour distances are unchanged by reversing the run.
+    // Penalise uphill movement so tiny colour gains don't cause zigzags.
+    const improvement=gap(left,first)+gap(last,right)-gap(left,last)-gap(first,right)
+    const score=improvement-reverseCost
+    if(score>gain+1e-10){gain=score;best=j}
+   }
+   if(best!==i){
+    tiles.splice(i,best-i+1,...tiles.slice(i,best+1).reverse())
+    changed=true
+   }
+  }
+  if(!changed)break
+ }
+}
 function shadeLibrary(rows){
  // Keep each tile's original result index so a sorted tile opens the right pan.
  const groups=new Map()
  const order=target?['Closest matches']:Object.keys(families)
  for(const name of order)groups.set(name,[])
  rows.forEach(({s},index)=>{
-  const key=target?'Closest matches':colourFamily(s.c)
-  groups.get(key).push({index,lightness:lab(s.c)[0]})
+  const coords=target?null:oklch(s.c)
+  const key=target?'Closest matches':colourFamily(s.c,coords)
+  groups.get(key).push({index,...coords})
  })
  let html=''
  for(const [name,tiles] of groups){
   if(!tiles.length)continue
-  if(!target&&!sortKeys[1])tiles.sort((a,b)=>b.lightness-a.lightness)
+  if(!target&&!sortKeys[1])orderGradient(tiles)
+  else if(!target&&sortKeys[1]==='similar')orderBySimilarity(tiles)
   const cards=tiles.map(({index})=>{
    const {s,p}=rows[index]
    const label=[productTitle(p),p.colourLabel].filter(Boolean).join(' \u00b7 ')

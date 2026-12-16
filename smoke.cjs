@@ -352,3 +352,38 @@ assert.match(els.grid.innerHTML,/class=card/)
 els.library.onclick()
 assert.match(els.grid.innerHTML,/class="shadeTile"/)
 console.log('Passed foundation in collection, shade library and Playground')
+
+vm.runInContext(`
+items=[{...demo[0],shades:['#ff0000','#c95e5e','#ec0000'].map((c,j)=>({c,n:'Pan '+(j+1),f:'Matte'}))}]
+edit=(p,j)=>globalThis.clickedPan=j
+sortKeys[1]=''; mode=true;reset()
+`,env)
+assert.match(els.sortOrder.innerHTML,/Similarity/)
+assert.match(els.grid.innerHTML,/Red<\/h2>.*data-row="0".*data-row="2".*data-row="1"/)
+els.grid.onclick({target:{closest:()=>({dataset:{row:2}})}})
+assert.equal(env.clickedPan,2)
+sortProducts('light')
+assert.match(els.grid.innerHTML,/Pan 1.*Pan 2.*Pan 3/)
+sortProducts('')
+assert.match(els.grid.innerHTML,/Pan 1.*Pan 3.*Pan 2/)
+const gap=vm.runInContext('shadeGap',env)
+const lch=(hue,chroma=.1)=>({hue,chroma,lightness:.5})
+assert(gap(lch(359),lch(1))<gap(lch(359),lch(350)))
+assert.equal(gap(lch(0,0),lch(180,0)),0)
+console.log('Passed OKLCH similarity, hue wrap, neutrals, manual order and pan identity')
+
+assert.match(els.sortOrder.innerHTML,/Similarity \+ lightness/)
+assert.match(els.sortOrder.innerHTML,/value="similar">Similarity</)
+const gradient=vm.runInContext('orderGradient',env)
+const ramp=[.74,.66,.63,.61,.52,.43,.36,.33,.26].map((lightness,i)=>({lightness,chroma:i%2?.21:.05,hue:10,index:i}))
+gradient(ramp)
+assert.equal(ramp[0].lightness,.74)
+assert.equal(new Set(ramp.map(t=>t.index)).size,9)
+for(const [i,tile] of ramp.entries()){
+ for(const later of ramp.slice(i+1))assert(later.lightness-tile.lightness<=.05)
+}
+sortProducts('similar')
+vm.runInContext("target='#ff0000';render()",env)
+assert.equal(els.sortOrder.value,'')
+assert.match(els.grid.innerHTML,/Closest matches.*Pan 1/)
+console.log('Passed gradient bounds, shade retention and closest match override')
