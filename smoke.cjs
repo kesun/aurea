@@ -82,7 +82,7 @@ items=[['#b482b3','#8b7dc1'],['#b482b3','#c99c79',second],['#ebd7b1','#88af90','
 reset();mode=false;target=second;render()
 `,env)
 assert.equal((els.grid.innerHTML.match(/data-row=/g)||[]).length,1)
-assert.match(els.grid.innerHTML,/Shade 3/)
+assert.match(els.grid.innerHTML,/--swatch:#c59978/)
 vm.runInContext('mode=true;render()',env)
 assert.equal((els.grid.innerHTML.match(/data-row=/g)||[]).length,2)
 assert(!els.grid.innerHTML.includes('#b482b3'))
@@ -128,17 +128,17 @@ items=[{...demo[0],shades:['#ebd7b1','#88af90','#f9818b','#b482b3','#b06987','#8
 mode=false;family='Purple';render()
 `,env)
 assert.equal((els.grid.innerHTML.match(/data-row=/g)||[]).length,1)
-assert.match(els.grid.innerHTML,/2 matches.*Pan 4.*Pan 6/)
+assert.match(els.grid.innerHTML,/2 matches.*--swatch:#b482b3.*--swatch:#8b7dc1/)
 assert.equal((els.grid.innerHTML.match(/outline:2px solid white/g)||[]).length,2)
 vm.runInContext("edit=(p,j,matches)=>globalThis.selected=matches",env)
 els.grid.onclick({target:{closest:()=>({dataset:{row:0}})}})
 assert.deepEqual([...env.selected],[3,5])
 els.finish.selectedIndex=1;els.finish.value='Matte'
 vm.runInContext('render()',env)
-assert.match(els.grid.innerHTML,/Pan 6/)
-assert.doesNotMatch(els.grid.innerHTML,/Pan 4/)
+assert.match(els.grid.innerHTML,/--swatch:#8b7dc1/)
+assert.doesNotMatch(els.grid.innerHTML,/--swatch:#b482b3/)
 console.log('Passed multiple purple pans, editor selection and finish filter')
-assert.match(els.grid.innerHTML,/1 match.*aria-label="Pan 6" style="--swatch:#8b7dc1"/)
+assert.match(els.grid.innerHTML,/1 match.*aria-label="Purple #8b7dc1" style="--swatch:#8b7dc1"/)
 assert.doesNotMatch(els.grid.innerHTML,/>Pan 6</)
 els.finish.selectedIndex=0
 vm.runInContext('render()',env)
@@ -180,10 +180,10 @@ mode=true;reset()
 assert.match(els.grid.innerHTML,/<h2>Brown<\/h2><b>3<\/b>.*data-row="1".*data-row="2".*data-row="0"/)
 assert.match(els.grid.innerHTML,/<h2>Purple<\/h2><b>1<\/b>/)
 vm.runInContext("target='#784737';render()",env)
-assert.match(els.grid.innerHTML,/Closest matches.*Pan 3/)
+assert.match(els.grid.innerHTML,/Closest matches.*--paint:#784737/)
 vm.runInContext("reset();$('query').value='purple';render()",env)
-assert.match(els.grid.innerHTML,/Pan 4/)
-assert.doesNotMatch(els.grid.innerHTML,/Pan 1/)
+assert.match(els.grid.innerHTML,/--paint:#b482b3/)
+assert.doesNotMatch(els.grid.innerHTML,/--paint:#432414/)
 console.log('Passed family sections, lightness ordering, original pan indices and custom search')
 vm.runInContext("reset();family='Purple';render();$('filterToggle').onclick()",env)
 assert.equal(els.filterPanel.hidden,true)
@@ -259,8 +259,8 @@ vm.runInContext("mode=true;render()",env)
 assert.match(els.grid.innerHTML,/Eyeshadow .*03/)
 assert.equal(vm.runInContext("items[0].name",env),'')
 console.log('Passed optional name and category fallback')
-assert.equal(vm.runInContext("categoryOptions.join(',')",env),'Blush,Concealer,Contour,Eyebrow,Eyeliner,Eyeshadow,Foundation,Fragrances,Highlighter/Illuminator,Lip,Mascara,Setting & Finishing,Other')
-assert.equal(vm.runInContext("finishes.join(',')",env),'Glitter,Gloss,Matte,Metallic,Satin,Shimmer,Unknown')
+assert.equal(vm.runInContext("categoryOptions.join(',')",env),'Aegyo sal,Blush,Concealer,Contour,Eyebrow,Eyeliner,Eyeshadow,Foundation,Fragrances,Highlighter/Illuminator,Lip,Mascara,Setting & Finishing,Other')
+assert.equal(vm.runInContext("finishes.join(',')",env),'Glitter,Gloss,Matte,Metallic,Multichrome,Pearlescent,Satin,Shimmer,Unknown')
 assert.equal(vm.runInContext("specs.Lip.values.join(',')",env),'Sheer,Medium,Full')
 assert.equal(vm.runInContext("specs.Fragrances.values[0]",env),'Amber')
 assert.equal(vm.runInContext("alphabetical(['A10','A2','A1']).join(',')",env),'A1,A2,A10')
@@ -366,9 +366,9 @@ assert.match(els.grid.innerHTML,/Red<\/h2>.*data-row="0".*data-row="2".*data-row
 els.grid.onclick({target:{closest:()=>({dataset:{row:2}})}})
 assert.equal(env.clickedPan,2)
 sortProducts('light')
-assert.match(els.grid.innerHTML,/Pan 1.*Pan 2.*Pan 3/)
+assert.match(els.grid.innerHTML,/#ff0000.*#c95e5e.*#ec0000/)
 sortProducts('')
-assert.match(els.grid.innerHTML,/Pan 1.*Pan 3.*Pan 2/)
+assert.match(els.grid.innerHTML,/#ff0000.*#ec0000.*#c95e5e/)
 const gap=vm.runInContext('shadeGap',env)
 const lch=(hue,chroma=.1)=>({hue,chroma,lightness:.5})
 assert(gap(lch(359),lch(1))<gap(lch(359),lch(350)))
@@ -388,7 +388,7 @@ for(const [i,tile] of ramp.entries()){
 sortProducts('similar')
 vm.runInContext("target='#ff0000';render()",env)
 assert.equal(els.sortOrder.value,'')
-assert.match(els.grid.innerHTML,/Closest matches.*Pan 1/)
+assert.match(els.grid.innerHTML,/Closest matches.*--paint:#ff0000/)
 console.log('Passed gradient bounds, shade retention and closest match override')
 
 playgroundRun("look=playSources(demo)[0].shades.slice(0,3);drawLook()")
@@ -527,7 +527,7 @@ for(const shades of richLooks){
 }
 console.log('Passed expanded eyeshadow ranges and unique placements')
 playgroundRun("navigate(false);reset();items=[{kind:settingKind,brand:'Mist',format:'Setting spray',detail:'Dewy',shades:[]},{kind:settingKind,brand:'Veil',format:'Pressed powder',detail:'Natural',shades:[{c:'#dec4af',f:'Natural'}]}];render()")
-assert.match(els.grid.innerHTML,/Setting spray .* Dewy/)
+assert.match(els.grid.innerHTML,/Setting spray.*Dewy/)
 assert.equal(playgroundRun("usesPans(settingKind,'Pressed powder')"),false)
 playgroundRun("$('finish').selectedIndex=1;$('finish').value='Dewy';render()")
 assert.match(els.grid.innerHTML,/Mist/)
@@ -588,7 +588,7 @@ assert.equal(sampling[1],2)
 assert(sampling[2]<25)
 console.log('Passed collection-wide rerolls, brow variety, stable base and clear finishing suggestions')
 playgroundRun("navigate(false);reset();items=[{...demo[1],kind:'Concealer',format:'Palette',detail:'Medium',shades:[{c:'#825438',f:'Matte'},{c:'#ddbba5',f:'Satin'}]}];render()")
-assert.match(els.grid.innerHTML,/Concealer/)
+assert.match(els.grid.innerHTML,/Peach Veil/)
 assert(playgroundRun("usesPans('Concealer','Palette')&&!usesPans('Concealer','Liquid')"))
 assert.equal(playgroundRun("propertyFor('Concealer','Stick').detail"),'Coverage')
 playgroundRun("navigate(false,true)")
@@ -629,14 +629,14 @@ assert.equal(playgroundRun("propertyFor('Eyebrow','Tinted gel').detail"),'Hold')
 assert.equal(playgroundRun("propertyFor('Eyebrow','Powder palette').detail"),'Undertone')
 console.log('Passed brow definition, styling, colour compatibility, legacy gels and optional clear gel')
 for(const compact of [false,true]){
- playgroundRun("items=[{...demo[0],shades:['Shimmer','Metallic','Glitter','Matte'].map((f,i)=>({f,c:['#f6e5cf','#ce877c','#36273c','#98123a'][i]}))}];navigate(false,true);galleryViews[1]="+compact+";render()")
+ playgroundRun("items=[{...demo[0],shades:['Shimmer','Metallic','Glitter','Multichrome','Pearlescent','Matte'].map((f,i)=>({f,c:['#f6e5cf','#ce877c','#36273c','#8667ae','#eeddda','#98123a'][i]}))}];navigate(false,true);galleryViews[1]="+compact+";render()")
  assert.equal(els.grid.className.includes('compact'),compact)
- for(const finish of ['Shimmer','Metallic','Glitter'])assert(els.grid.innerHTML.includes('href="#finish'+finish+'"'))
- assert.equal(els.grid.innerHTML.match(/class="finishIcon"/g).length,3)
+ for(const finish of ['Shimmer','Metallic','Glitter','Multichrome','Pearlescent'])assert(els.grid.innerHTML.includes('href="#finish'+finish+'"'))
+ assert.equal(els.grid.innerHTML.match(/class="finishIcon"/g).length,5)
 }
 playgroundRun("navigate(false,false,true);changeLook(playSources(items)[0].shades)")
-for(const finish of ['Shimmer','Metallic','Glitter'])assert(els.lookStrip.innerHTML.includes('href="#finish'+finish+'"'))
-console.log('Passed three SVG finish symbols in both shade grids and My look')
+for(const finish of ['Shimmer','Metallic','Glitter','Multichrome','Pearlescent'])assert(els.lookStrip.innerHTML.includes('href="#finish'+finish+'"'))
+console.log('Passed five SVG finish symbols in both shade grids and My look')
 const lashTest=playgroundRun(`(()=>{
  const make=(format,c,detail='')=>({kind:'Mascara',brand:'Studio',format,detail,shades:c?[{c,f:'Matte'}]:[]})
  const base=make(lashCurl,null,'Curl hold'),main=make('Regular mascara','#211411','Volumising'),top=make(lashTop,null,'Waterproofing')
@@ -664,3 +664,150 @@ playClick({pick:'3'})
 playClick({pick:'5'})
 assert.equal(playgroundRun("look.filter(x=>x.format===lashMulti).length"),1)
 console.log('Passed mascara roles, clear layers, manual order, multi-use and missing products')
+playgroundRun(`samples=false;items=[{...demo[0],openPhoto:'/photo/front',extraPhotos:[{src:'/photo/second'}],shades:[{c:'#883344',f:'Matte',tier:1,point:[123,150],area:.1},{c:'#abcdef',f:'Matte'}]}];navigate(false,false,true);changeLook([{...playRows[0].shades[0],style:'Goth',role:'wash'}])`)
+assert.match(els.lookGuide.innerHTML,/data-photo="0"/)
+assert.match(els.lookList.innerHTML,/data-photo="0"/)
+assert.equal(playgroundRun("photoFor(look[0]).photo.src"),'/photo/second')
+assert.equal(playgroundRun("photoFor(look[0]).shade.point.join(',')"),'123,150')
+assert(!playgroundRun("JSON.stringify(look).includes('/photo/')"))
+playgroundRun("items[0].extraPhotos=[];render()")
+assert.doesNotMatch(els.lookList.innerHTML,/data-photo=/)
+console.log('Passed shade photo links, tier selection and missing photos')
+playgroundRun("items[0].shades.pop();items[0].cover='/photo/case';render()")
+assert.equal(playgroundRun("photoFor(look[0]).photo.src"),'/photo/case')
+assert.equal(playgroundRun("photoFor(look[0]).shade"),undefined)
+assert.match(els.lookGuide.innerHTML,/View exterior photo/)
+playgroundRun("items=[{kind:'Mascara',format:'Clear mascara',cover:'/photo/tube',shades:[]}];render();changeLook(createCombo(playRows,3))")
+assert.equal(playgroundRun("photoFor(look[0]).photo.src"),'/photo/tube')
+assert.match(els.lookList.innerHTML,/clearChip/)
+console.log('Passed single-shade and clear exterior photos')
+
+const underEye=playgroundRun(`(()=>{
+ const palette={brand:'Eye',kind:'Aegyo sal',format:'Palette',detail:'Highlight & shadow',shades:[{n:'Pan 1',c:'#917767',f:'Matte'},{n:'Pan 2',c:'#f3d9ca',f:'Matte'},{n:'Pan 3',c:'#ffe7df',f:'Shimmer'}]}
+ const liner=c=>({brand:'Gel',kind:'Eyeliner',format:'Gel liner',shades:[{c,f:'Matte'}]})
+ const roll=(products,style)=>createCombo(playSources(products),style,[],()=>.5)
+ items=[palette,liner('#fff3df'),liner('#281217')];playKind='Aegyo sal';renderPlayground()
+ const full=roll([palette],5);changeLook(full)
+ return {full,natural:roll([palette],3),liners:roll(items.slice(1),4),options:pickOptions.length}
+})()`)
+assert.equal(underEye.options,4)
+assert.equal(underEye.full.length,3)
+assert.equal(underEye.natural.length,2)
+assert.match(els.lookGuide.innerHTML,/Aegyo sal · shadow.*brighten.*glint/)
+assert.match(els.lookStrip.innerHTML,/Eyes.*Aegyo sal/)
+assert.equal(underEye.liners.find(x=>x.kind==='Aegyo sal').c,'#fff3df')
+assert.equal(underEye.liners.find(x=>x.kind==='Eyeliner').c,'#281217')
+assert.equal(new Set(underEye.liners.map(x=>x.key)).size,2)
+assert(playgroundRun("usesPans('Aegyo sal','Palette')&&!usesPans('Aegyo sal','Gel liner')"))
+console.log('Passed Aegyo sal palette, Natural look and shared gel liners')
+playgroundRun(`for(const [i,theme] of aesthetics.entries()){
+ const eyes=playSources([demo[0]])[0].shades
+ const roles=['wash','crease','transition','depth','gleam','Eyeliner']
+ changeLook(roles.map((role,j)=>({...eyes[j],role,style:theme.name,kind:role==='Eyeliner'?'Eyeliner':'Eyeshadow',lightness:j?.4:.6})))
+ const guide=$('lookGuide').innerHTML
+ if(/crease|socket|mobile lid/i.test(guide)||!guide.includes('Outer blend')||!guide.includes('brows relaxed'))throw Error(theme.name)
+}`)
+console.log('Passed open-eye placement instructions across all six styles')
+playgroundRun("items=[{...demo[0],name:'Velvet',place:'Drawer 2',shades:[{c:'#bc8792',n:'Secret rose',f:'Matte'}]}];playKind='Eyeshadow';renderPlayground();changeLook(createCombo(playRows,0))")
+for(const box of [els.lookGuide,els.lookList]){
+ assert.match(box.innerHTML,/placeTag.*Drawer 2.*Velvet/)
+ assert.doesNotMatch(box.innerHTML,/Secret rose|Pan 1/)
+}
+assert.doesNotMatch(els.lookChoices.innerHTML,/Secret rose|Pan 1/)
+console.log('Passed inline location plaques and hidden pan names')
+
+playgroundRun("navigate(false);reset();items=[{...demo[0],kind:'Eyebrow',format:'Pencil',brand:'',name:'Fine Arch',shades:[{c:'#654321',f:'Matte'}]}];render()")
+assert.match(els.grid.innerHTML,/Fine Arch/)
+assert.match(els.grid.innerHTML,/class=cardType>Eyebrow · Pencil</)
+assert.match(playgroundRun("cardHeading({kind:'Blush',format:'Cream'})"),/Cream<.*class=cardType>Blush</)
+assert.doesNotMatch(playgroundRun("cardHeading({kind:'Blush'})"),/cardType/)
+playgroundRun("navigate(false,true)")
+assert.doesNotMatch(els.grid.innerHTML,/Pencil|Eyebrow/)
+playgroundRun("navigate(false,false,true);changeLook(createCombo(playRows,0))")
+for(const box of [els.lookGuide,els.lookList,els.lookChoices])assert.doesNotMatch(box.innerHTML,/Pencil/)
+assert.equal(playgroundRun("productTitle({name:' ',format:'Pencil',kind:'Eyebrow'})"),'Pencil')
+assert.equal(playgroundRun("productTitle({name:'',kind:'Eyebrow'})"),'Eyebrow')
+console.log('Passed product name and type fallback')
+playgroundRun("changeLook([{...look[0],name:'Rose',detail:'Shimmer · Photo 2',finish:'Shimmer',role:'wash',style:'Natural'}])")
+assert.match(els.lookGuide.innerHTML,/Rose · Photo 2/)
+assert.doesNotMatch(els.lookGuide.innerHTML,/>Rose · Shimmer|Rose · Shimmer/)
+assert.match(els.lookGuide.innerHTML,/finishShimmer/)
+assert.match(els.lookList.innerHTML,/Shimmer · Photo 2/)
+console.log('Passed guide finish display')
+
+playgroundRun(`(()=>{
+ const shades={Eyeshadow:'#a37569',Blush:'#c97881',Lip:'#b24455','Highlighter/Illuminator':'#ffeeca',
+  Contour:'#e8b889',Eyebrow:'#604436',Mascara:'#231817','Aegyo sal':'#fff4ea',Eyeliner:'#321921',
+  Concealer:'#e3aa78',Foundation:'#e3aa78',[settingKind]:null}
+ if(kinds.some(k=>!(k in shades)&&!['Fragrances','Other'].includes(k)))throw Error('Update Surprise me category coverage')
+ const fixture=Object.entries(shades).map(([kind,c])=>({kind,name:'Test '+kind,
+  format:kind===settingKind?'Setting spray':specs[kind].forms[0],shades:c?[{c,f:'Matte'}]:[]}))
+ fixture.find(x=>x.kind==='Eyebrow').format='Pencil'
+ fixture.find(x=>x.kind==='Mascara').format='Regular mascara'
+ fixture.find(x=>x.kind==='Aegyo sal').format='Palette'
+ for(const i of aesthetics.keys()){
+  playRows=playSources(fixture)
+  look=createCombo(playRows,i)
+  drawGuide()
+  const html=$('lookGuide').innerHTML.split('<ol>')[1]
+  for(const kind in shades)if(!html.includes('Test '+esc(kind)))throw Error('Missing '+kind+' in '+aesthetics[i].name)
+  if(!html.includes('Test it on your cheek')||!html.includes('Mist lightly'))throw Error('Missing conditional contour or spray')
+ }
+})()`)
+console.log('Passed all Surprise me categories across every style')
+
+playgroundRun(`samples=false;items=[
+ {...demo[0],brand:'A & B',place:'Top drawer',shades:[{c:'#ff0000',f:'Matte'}]},
+ {...demo[1],brand:' a & b ',place:'Top drawer',shades:[{c:'#ff0000',f:'Matte'}]},
+ {...demo[1],kind:'Shoes',format:'Boots',detail:'Winter',shades:[]}
+];navigate(false);$('query').value='no results';render();$('collectionStats').onclick()`)
+assert.match(els.overviewBody.innerHTML,/<b>2<\/b>products.*<b>2<\/b>shades.*<b>1<\/b>brand/)
+assert.match(els.overviewBody.innerHTML,/Red.*Matte.*A &amp; B.*Top drawer/)
+assert.doesNotMatch(els.overviewBody.innerHTML,/Boots/)
+playgroundRun("navigate(true);$('collectionStats').onclick()")
+assert.match(els.overviewBody.innerHTML,/Shoes.*Boots.*Winter/)
+assert.doesNotMatch(els.overviewBody.innerHTML,/Colour families/)
+assert.match(playgroundRun('collectionOverview([])'),/No items/)
+console.log('Passed collection summaries, filters, brand grouping and empty state')
+
+playgroundRun("fashion=false;items=[{place:'Z drawer'},{place:'Drawer A'},{place:'z drawer'}]")
+assert.equal(playgroundRun("historyValues('place','drawer').join()"),'Z drawer,Drawer A')
+playgroundRun("placePicked=false;rememberPlace(items[1],{place:'Shelf'});rememberPlace(items[0],{place:'Z drawer'})")
+assert.equal(playgroundRun("historyValues('place').join()"),'Drawer A,Z drawer')
+playgroundRun("placePicked=true;rememberPlace(items[2],{place:'z drawer'})")
+assert.equal(playgroundRun("historyValues('place').join()"),'z drawer,Drawer A')
+console.log('Passed recent storage locations and case-insensitive deduplication')
+
+playgroundRun(`items=[
+ {kind:'Eyebrow',name:'Hold',format:'Clear gel',shades:[],cover:'/photo/gel'},
+ {kind:settingKind,name:'Veil',format:'Finishing powder',detail:'Matte',shades:[]},
+ {kind:'Lip',name:'Glass',colourless:true,format:'Gloss',shades:[]},
+ {kind:'Mascara',name:'Prep',format:lashBase,shades:[]},
+ {kind:'Eyeshadow',name:'Rose',format:'Cream',shades:[{c:'#be7788',f:'Matte'}]}
+];navigate(false);reset();render()`)
+assert.match(els.collectionStats.innerHTML,/<b>1<\/b>shade/)
+assert.match(els.grid.innerHTML,/clearChip/)
+playgroundRun("navigate(false,true)")
+assert.doesNotMatch(els.grid.innerHTML,/clearChip|Glass|Veil/)
+playgroundRun("playKind='Lip';navigate(false,false,true);changeLook(createCombo(playRows,0))")
+assert.match(els.lookChoices.innerHTML,/clearChip/)
+assert.match(els.lookGuide.innerHTML,/data-extra="clearBrow".*clearCrystal/)
+assert.match(els.lookGuide.innerHTML,/clearCrystal.*Veil/)
+assert.doesNotMatch(els.lookGuide.innerHTML,/photoSymbol/)
+playgroundRun("changeLook([pickOptions[0]])")
+assert.match(els.lookList.innerHTML,/clearCrystal/)
+assert.doesNotMatch(els.lookStrip.innerHTML,/--paint:null/)
+console.log('Passed clear products, crystal swatches and shade exclusion')
+
+const paletteCases=playgroundRun(`(()=>{
+ function roll(kind,finish,deep,format='Palette'){
+  const blush=kind==='Blush'
+  const a={kind,name:'A',format:'Palette',shades:[{c:blush?'#b99785':'#987864',f:'Matte'},{c:deep||(blush?'#966f61':'#785a4a'),f:finish}]}
+  const b={kind,name:'B',format,shades:[{c:blush?'#977062':'#775949',f:'Matte'}]}
+  if(!blush)b.shades.push({c:'#fefaff',f:'Matte'})
+  return createCombo(playSources([a,b]),3,[],()=>.999).slice(0,2).map(x=>x.name).join('')
+ }
+ return ['Eyeshadow','Blush','Eyebrow'].map(kind=>[roll(kind,'Matte'),roll(kind,'Shimmer'),roll(kind,'Matte','#251218')]).concat([[roll('Blush','Matte',null,'Cream')]])
+})()`)
+assert.deepEqual(JSON.parse(JSON.stringify(paletteCases)),[['AA','AB','AB'],['AA','AB','AB'],['AA','AB','AB'],['AB']])
+console.log('Passed palette reuse, colour, finish and cream versus powder fallbacks')
