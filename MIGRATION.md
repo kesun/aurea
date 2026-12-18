@@ -1,6 +1,8 @@
 # Auréa TypeScript migration
 
-Proposed roadmap. No migration phase has started. The working baseline is commit `23fe81c` on `main`.
+The baseline is `23fe81c` on main. The migration branch runs Vite, React, TypeScript, Fastify, Zod, TanStack Query, Zustand and Workbox. Drizzle describes the existing SQLite tables. The database layout and revision protocol are unchanged.
+
+The stack is in place through phase 7, with partial UI conversion. The remaining JavaScript controller still manages editor, grid and Playground interactions. Move those into typed components incrementally, retaining the browser baselines. The checklist tracks verification and follow-up work. Phases 8 and 9 remain separate.
 
 ## Target architecture
 
@@ -29,17 +31,17 @@ dist/            Reproducible build output, excluded from Git
 
 ## Phases
 
-Each phase should leave a runnable application and a separate verified Git checkpoint. The first proposed implementation scope is phases 0–3.
+Each phase should leave a runnable application and a separate verified Git checkpoint.
 
 ### 0. Capture the baseline
 
 - [ ] Verify a SQLite snapshot and portable export. Restore in an isolated directory and compare records, photo hashes, preferences and archive status.
-- [ ] Run `node smoke.cjs` and `node shared-test.cjs`. Capture repeatable Playwright baselines with synthetic data at desktop and 430 × 932 CSS pixels.
+- [x] Run `node smoke.cjs` and `node shared-test.cjs`. Capture repeatable Playwright baselines with synthetic data at desktop and 430 × 932 CSS pixels.
 - [ ] Cover collection and compact grids, filtering, editor dialogs, shade library, Playground, wardrobe, hairstyles, archive and offline reopening. Record startup transfer size and render timings.
 
 ### 1. Establish TypeScript and asset layout
 
-- [ ] Introduce Vite, strict TypeScript, ESLint, Prettier and Vitest. Move source and artwork incrementally into `src/` and `assets/`.
+- [x] Introduce Vite, strict TypeScript, ESLint, Prettier and Vitest. Move source and artwork incrementally into `src/` and `assets/`.
 - [ ] Preserve existing entry points while updating Windows scripts, startup shortcut, icon path, asset URLs, service worker and test harness together.
 - [ ] Verify development reload, production startup without internet, HTTPS on the existing phone address and an upgrade from a previously cached app.
 
@@ -56,7 +58,7 @@ Each phase should leave a runnable application and a separate verified Git check
 
 ### 4. Modularize the backend
 
-- [ ] Move HTTP handlers into Fastify routes, services and repositories. Keep endpoints, revision polling, conflict responses, host and origin checks, certificates and backup scheduling compatible.
+- [x] Move HTTP handlers into Fastify routes, services and repositories. Keep endpoints, revision polling, conflict responses, host and origin checks, certificates and backup scheduling compatible.
 - [ ] Verify concurrent edits, rollback, thumbnail generation, deduplication and export against isolated SQLite databases.
 
 ### 5. Establish the React design system

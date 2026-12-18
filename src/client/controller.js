@@ -1,3 +1,5 @@
+import {readBrowserProducts} from './api/recovery.ts'
+import {updateHairstyles} from './stores/hairstyles.ts'
 import {getLibrary,saveLibrary} from './api/library.ts'
 import {statusText,syncProgress} from './stores/connection.ts'
 import {publishSnapshot} from './offline/snapshot.ts'
@@ -157,25 +159,11 @@ const cardDivider='<svg class="cardDivider" viewBox="-54 -24 108 48" aria-hidden
 function showHairList(){
  $('addHair').hidden=hubbyMode
  const focus=$('hairStyle').value,flag=$('hairFilter').value,kit=$('hairKit').value
- const inventory=items.filter(accessoryType)
  const query=$('hairQuery').value.trim().toLowerCase()
  const count=hairFilters.filter(id=>$(id).value).length+Number(!!query)
  $('hairActive').textContent=count?count+' active':''
  $('hairClear').hidden=!$('hairPanel').hidden||!count
- const rows=hairCatalogue.filter(h=>
-  (!query||[h.name,h.shape,h.kit,...h.tags].join(' ').toLowerCase().includes(query))&&
-  (!$('hairLevel').value||h.level===$('hairLevel').value)&&
-  (!$('hairShape').value||h.shape===$('hairShape').value)&&
-  (!$('hairTime').value||h.time<=Number($('hairTime').value))&&
-  (!focus||h.tags.includes(focus))&&(!flag||hairPrefs[h.id]?.includes(flag)))
-  .map(h=>({h,...matchKit(h,inventory,focus)}))
-  .filter(r=>!kit||(kit==='ready'?!r.missing.length:r.missing.length))
-  .sort((a,b)=>a.h.time-b.h.time||a.h.id-b.h.id)
- $('hairCount').textContent=rows.length+' of 36 styles · '+inventory.length+' accessories listed'
- $('hairGrid').innerHTML=rows.map(({h,missing})=>'<button class=card data-hair="'+h.id+'"><div class=art>'+portrait(h)+'</div>'+
-  '<div class=info>'+cardDivider+'<div class=cardLabel><div class=brand>'+h.level+' &middot; '+h.time+' min</div>'+
-  '<h3>'+h.name+'</h3><div class=cardType>'+(!missing.length?'Essentials ready':missing.join(' + ')+' needed')+'</div>'+
-  (hairPrefs[h.id]?.length?'<div class=cardType>'+hairPrefs[h.id].join(' &middot; ')+'</div>':'')+'</div></div></button>').join('')||'<p>No styles match. Try resetting the filters.</p>'
+ updateHairstyles(items,hairPrefs,{focus,flag,kit,query,level:$('hairLevel').value,shape:$('hairShape').value,time:$('hairTime').value})
 }
 function portrait(h){
  const i=h.id-1
@@ -2751,27 +2739,6 @@ function startApp(){
 }
 
 // Read-only recovery. Never create, upgrade, overwrite or delete a browser database.
-async function readBrowserProducts(){
- if(!window.indexedDB)throw Error('Browser storage unavailable')
- if(!indexedDB.databases)return []
- const candidates=(await indexedDB.databases()).filter(d=>d.version===1&&d.name)
- if(candidates.length!==1)return []
- const [{name}]=candidates
- return new Promise((resolve,reject)=>{
-  const request=indexedDB.open(name)
-  request.onupgradeneeded=()=>{request.transaction.abort();resolve([])}
-  request.onerror=()=>reject(request.error)
-  request.onsuccess=()=>{
-   const old=request.result
-   try{
-    if(old.objectStoreNames.length!==1||!old.objectStoreNames.contains('products'))return resolve([])
-    const read=old.transaction('products','readonly').objectStore('products').getAll()
-    read.onsuccess=()=>resolve(read.result.every(p=>p&&typeof p.kind==='string'&&Array.isArray(p.shades))?read.result:[])
-    read.onerror=()=>reject(read.error)
-   }finally{old.close()}
-  }
- })
-}
 async function recoverFile(){
  // A file URL has no server. Keep old records available for browsing and export.
  browsingOnly(true)

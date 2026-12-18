@@ -28,7 +28,7 @@ if (outdated || !['app.js', 'app.css', 'offline-worker.js'].every((f) => fs.exis
   const r = spawnSync(process.execPath, args, { stdio: 'inherit' })
   if (r.status !== 0) process.exit(1)
 }
-if (!process.env.AUREA_TEST_DIR && process.execArgv.includes('--watch')) {
+if (!process.env.AUREA_TEST_DIR && process.env.AUREA_WATCH !== '0') {
   let building = false,
     again = false,
     timer

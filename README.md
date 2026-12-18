@@ -24,7 +24,7 @@ Opening `index.html` directly in the original browser lets you view and export a
 
 ## Collection thumbnails
 
-On a fresh installation, run `npm ci` in this folder before starting the app to install Sharp for local image resizing. The computer creates 400 px and 600 px JPEG previews for grid photos, preserving aspect ratio. Data/thumbnails.sqlite is a rebuildable cache. It is excluded from backups and exports. Editors and colour sampling use the stored originals.
+On a fresh installation, run `npm ci` in this folder before starting the app to install the application and build dependencies, including Sharp for local image resizing. The computer creates 400 px and 600 px JPEG previews for grid photos, preserving aspect ratio. Data/thumbnails.sqlite is a rebuildable cache. It is excluded from backups and exports. Editors and colour sampling use the stored originals.
 
 ## Storage
 
@@ -43,3 +43,14 @@ New open-product photos are scanned locally for the Lumina card. Keep it flat be
 
 Open a tier and apply or cancel the white balance preview first. Auto-detect pans looks for separate colour regions and skips the recognized Lumina card. Review the numbered points, drag to reposition, tap to add a missing pan, or select a swatch to resize or remove it. Grid works best on straight, evenly spaced layouts. Enter the number of rows and columns and tap the centres of the top-left and bottom-right pans. Rerunning detection replaces pending points only. Accept the shades and save the product. The finish starts as Unknown. Repeat on each tier.
 After the first refresh, connected tabs check for UI updates every four seconds. Reload waits while a dialog is open or a save is running. The launcher uses Node watch mode to restart the server when serve.cjs changes. Use Stop Aurea.cmd to stop a background instance.
+
+## Development
+
+Use Node.js 24 or newer and run `npm ci` from the repository root. Windows launchers still use `serve.cjs`. The launcher builds missing or outdated client files before serving. Use `npm run dev` for server restarts and browser rebuilds. Stop any existing instance on the same port first. Set `AUREA_WATCH=0` to disable the client file watcher.
+
+- `src/client` holds the React views, TanStack Query client, Zustand stores, styles and the remaining imperative controller. React owns the view structure and hairstyle results. Keep controller-managed DOM changes isolated when converting individual interactions.
+- `src/domain` and `src/engines` hold the styling, colour and photography rules. The browser and server share Zod validation in `src/shared`.
+- `src/server` contains Fastify routes, SQLite storage, Drizzle table definitions and thumbnail generation. Keep private inventory files outside the build.
+- Vite builds the client, artwork from `assets/` and the Workbox worker from `src/worker` into `dist/`. Run `npm run build` before opening the standalone recovery page on a fresh checkout.
+
+Run `npm run typecheck`, `npm run lint`, `npm run build`, `npm test` and `npm run test:e2e` before release. Playwright uses Chrome with synthetic data and a separate test server. Its phone viewport checks layout and does not replace testing on iOS.

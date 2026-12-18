@@ -1,3 +1,52 @@
+import { useHairstyles } from '../stores/hairstyles'
+function HairResults() {
+  const { rows, accessories, total } = useHairstyles()
+  return (
+    <>
+      <p id="hairCount" role="status">
+        {rows.length} of {total} styles · {accessories} accessories listed
+      </p>
+      <div id="hairGrid">
+        {rows.length ? (
+          rows.map(({ h, missing, flags }) => {
+            const i = h.id - 1
+            return (
+              <button className="card" key={h.id} data-hair={h.id}>
+                <div className="art">
+                  <span
+                    aria-hidden="true"
+                    className="hairPortrait"
+                    style={{
+                      backgroundImage: 'url(hair-' + (1 + Math.floor(i / 9)) + '.webp)',
+                      backgroundPosition: (i % 3) * 50 + '% ' + Math.floor((i % 9) / 3) * 50 + '%',
+                    }}
+                  />
+                </div>
+                <div className="info">
+                  <svg className="cardDivider" viewBox="-54 -24 108 48" aria-hidden="true">
+                    <use href="#diamondDivider" />
+                  </svg>
+                  <div className="cardLabel">
+                    <div className="brand">
+                      {h.level} · {h.time} min
+                    </div>
+                    <h3>{h.name}</h3>
+                    <div className="cardType">
+                      {missing.length ? missing.join(' + ') + ' needed' : 'Essentials ready'}
+                    </div>
+                    {flags.length > 0 && <div className="cardType">{flags.join(' · ')}</div>}
+                  </div>
+                </div>
+              </button>
+            )
+          })
+        ) : (
+          <p>No styles match. Try resetting the filters.</p>
+        )}
+      </div>
+    </>
+  )
+}
 export function Hairstyles() {
   return (
     <section id={'hairRoom'} hidden>
@@ -68,8 +117,7 @@ export function Hairstyles() {
           </select>
         </div>
       </section>
-      <p id={'hairCount'} role={'status'} />
-      <div id={'hairGrid'} />
+      <HairResults />
     </section>
   )
 }

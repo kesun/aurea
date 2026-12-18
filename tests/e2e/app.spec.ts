@@ -1,3 +1,4 @@
+import sharp from 'sharp'
 import { test, expect } from '@playwright/test'
 
 test('collection, archive, library, playground and hairstyles', async ({ page, request }) => {
@@ -59,21 +60,43 @@ test('collection, archive, library, playground and hairstyles', async ({ page, r
   await expect(ui('hairDialog')).toBeVisible()
   expect(errors).toEqual([])
 })
-test('an installed copy opens offline, blocks edits and reconnects',async({page,context,request})=>{
- const {rev}=await (await request.get('/library')).json()
- const item={kind:'Lip',brand:'Test',format:'Lipstick',name:'Offline Rose',place:'Drawer',cover:'',openPhoto:'',shades:[{n:'Rose',c:'#ad5577',f:'Gloss'}]}
- expect((await request.put('/library',{data:{rev,items:[item]}})).ok()).toBeTruthy()
- await page.goto('/')
- await page.locator('#data').click()
- await page.locator('#enableOffline').click()
- await expect(page.locator('#copyStatus')).toContainText('Synced',{timeout:15000})
- await page.evaluate(async()=>{await navigator.serviceWorker.ready})
- await context.setOffline(true)
- await page.reload()
- await expect(page.locator('#grid')).toContainText('Offline Rose')
- await expect(page.locator('#add')).toBeHidden()
- await expect(page.locator('#offlineNotice')).toBeVisible()
- await context.setOffline(false)
- await expect(page.locator('#add')).toBeVisible({timeout:12000})
- await expect(page.locator('#state')).toContainText('Connected')
+test('an installed copy opens offline, blocks edits and reconnects', async ({ page, context, request }) => {
+  const { rev } = await (await request.get('/library')).json()
+  const jpeg = await sharp({ create: { width: 160, height: 120, channels: 3, background: '#ad5577' } })
+    .jpeg()
+    .toBuffer()
+  const item = {
+    kind: 'Lip',
+    brand: 'Test',
+    format: 'Lipstick',
+    name: 'Offline Rose',
+    place: 'Drawer',
+    cover: 'data:image/jpeg;base64,' + jpeg.toString('base64'),
+    openPhoto: '',
+    shades: [{ n: 'Rose', c: '#ad5577', f: 'Gloss' }],
+  }
+  expect((await request.put('/library', { data: { rev, items: [item] } })).ok()).toBeTruthy()
+  await page.goto('/')
+  await page.locator('#data').click()
+  await page.locator('#enableOffline').click()
+  await expect(page.locator('#copyStatus')).toContainText('Synced', { timeout: 15000 })
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+  })
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.locator('#grid')).toContainText('Offline Rose')
+  await expect
+    .poll(() =>
+      page
+        .locator('#grid img')
+        .first()
+        .evaluate((el) => (el as HTMLImageElement).naturalWidth),
+    )
+    .toBeGreaterThan(0)
+  await expect(page.locator('#add')).toBeHidden()
+  await expect(page.locator('#offlineNotice')).toBeVisible()
+  await context.setOffline(false)
+  await expect(page.locator('#add')).toBeVisible({ timeout: 12000 })
+  await expect(page.locator('#state')).toContainText('Connected')
 })
