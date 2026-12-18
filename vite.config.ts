@@ -1,3 +1,5 @@
+import {build} from 'esbuild'
+import {getManifest} from 'workbox-build'
 import { defineConfig } from 'vite'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -34,21 +36,29 @@ export default defineConfig({
             this.emitFile({ type: 'asset', fileName: path.basename(file), source: fs.readFileSync(src) })
         }
         this.addWatchFile('src/client/index.html')
-        this.addWatchFile('src/client/offline-worker.js')
+        this.addWatchFile('src/worker/worker.ts')
       },
-      writeBundle() {
+      async writeBundle(_,bundle) {
         const version = createHash('sha256')
-        for (const file of ['app.js', 'app.css', 'index.html', 'offline-worker.js'])
-          version.update(fs.readFileSync((file.startsWith('app.') ? 'dist/' : 'src/client/') + file))
-        const id = version.digest('hex').slice(0, 16)
-        fs.writeFileSync(
-          'dist/index.html',
-          fs.readFileSync('src/client/index.html', 'utf8').replace('__AUREA_BUILD__', id),
-        )
-        fs.writeFileSync(
-          'dist/offline-worker.js',
-          '// ' + id + '\n' + fs.readFileSync('src/client/offline-worker.js', 'utf8'),
-        )
+        const publicFiles=Object.keys(bundle).sort()
+        for(const name of publicFiles)version.update(fs.readFileSync(path.join('dist',name)))
+        const template=fs.readFileSync('src/client/index.html','utf8')
+        const id=version.update(template).update(fs.readFileSync('src/worker/worker.ts')).digest('hex').slice(0,16)
+        const html=template.replace('__AUREA_BUILD__',id).replace(/app\.(css|js)"/g,'app.$1?v='+id+'"')
+        const {manifestEntries,warnings}=await getManifest({
+          globDirectory:'dist',globPatterns:publicFiles,maximumFileSizeToCacheInBytes:4*1024*1024
+        })
+        if(warnings.length)throw Error(warnings.join('\n'))
+        const entries=manifestEntries.map(({url,revision})=>({
+          url:'/'+url+(/^app\.(js|css)$/.test(url)?'?v='+id:''),revision
+        }))
+        entries.push({url:'/',revision:id})
+        const worker=await build({
+          entryPoints:['src/worker/worker.ts'],bundle:true,minify:true,write:false,target:'es2022',
+          define:{'process.env.NODE_ENV':'"production"',PRECACHE:JSON.stringify(entries)}
+        })
+        fs.writeFileSync('dist/offline-worker.js',worker.outputFiles[0].contents)
+        fs.writeFileSync('dist/index.html',html)
       },
     },
   ],

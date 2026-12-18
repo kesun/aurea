@@ -37,7 +37,7 @@
     "build": "vite build",
     "start": "node serve.cjs",
     "dev": "node --watch serve.cjs",
-    "typecheck": "tsc",
+    "typecheck": "tsc && tsc -p tsconfig.worker.json",
     "lint": "eslint src tests",
     "test": "vitest run && node smoke.cjs && node shared-test.cjs",
     "test:e2e": "playwright test"
