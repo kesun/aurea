@@ -1,3 +1,4 @@
+import {readBackup} from '../shared/inventory.ts'
 import {styleTags,wardrobeTypes,fashionTypes,attributeOptions,hairFlags,validHairPrefs,validStyleData} from '../domain/style.ts'
 export function mount(){
 
@@ -3392,12 +3393,7 @@ location.href='/export'
 }
 $('upload').onchange=async e=>{
 try{
-const backup=JSON.parse(await e.target.files[0].text())
-const {items:next,hairPrefs:restored={}}=backup
-// Version 1 exports used a single app-specific marker plus the collection and optional preferences.
-const fields=Object.keys(backup).filter(key=>key!=='items'&&key!=='hairPrefs')
-const version=Object.hasOwn(backup,'aurea')?backup.aurea:fields.length===1?backup[fields[0]]:undefined
-if(!validHairPrefs(restored)||version!==1||!Array.isArray(next)||(!next.length&&!Object.keys(restored).length)||!next.every(p=>validStyleData(p)&&validStock(p)&&(p.setAside===undefined||typeof p.setAside==='boolean')&&(p.colourlessFinish===undefined||p.colourless===true&&typeof p.colourlessFinish==='string'&&Object.hasOwn(finishEffects,p.colourlessFinish))&&(p.colourless===undefined||p.colourless===true&&!p.shades.length&&!isFashion(p)&&p.kind!=='Fragrances')&&[p.brand,p.name??'',p.place,p.colourLabel??'',p.series??'',p.format??'',p.detail??''].every(v=>typeof v==='string')&&(isFashion(p)?p.collection==='fashion'&&validWardrobe(p)&&[p.size,p.material].every(v=>typeof v==='string'):kinds.includes(p.kind)&&!p.collection)&&Array.isArray(p.extraPhotos??[])&&[p.cover,p.openPhoto,...(p.extraPhotos??[]).map(t=>t.src)].every(v=>typeof v==='string'&&(!v||/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(v)))&&Array.isArray(p.shades)&&(isFashion(p)?p.shades.length===0:p.kind==='Fragrances'?p.shades.length===0&&scentKeys.every(key=>typeof (p[key]??'')==='string'):p.kind==='Eyebrow'&&p.format==='Clear gel'?p.shades.length===0:isClear(p)||p.shades.length>0)&&p.shades.every(s=>typeof s.n==='string'&&typeof s.c==='string'&&/^#[a-f0-9]{6}$/i.test(s.c)&&allFinishes.includes(s.f)&&(!s.point||Array.isArray(s.point)&&s.point.length===2&&s.point.every(Number.isFinite)))))throw Error()
+const {items:next,hairPrefs:restored}=readBackup(JSON.parse(await e.target.files[0].text()))
 const clothingCount=next.filter(isFashion).length,archiveCount=next.filter(p=>p.archivedAt).length
 if(confirm('Replace both collections with '+(next.length-clothingCount-archiveCount)+' active Beauty, '+archiveCount+' archived and '+clothingCount+' Fashion items?'+(!clothingCount&&items.some(isFashion)?' This clears your wardrobe.':''))){
  await writeShared(next,null,false,restored)

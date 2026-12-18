@@ -39,7 +39,7 @@
     "dev": "node --watch serve.cjs",
     "typecheck": "tsc",
     "lint": "eslint src tests",
-    "test": "node smoke.cjs && node shared-test.cjs",
+    "test": "vitest run && node smoke.cjs && node shared-test.cjs",
     "test:e2e": "playwright test"
   }
 }

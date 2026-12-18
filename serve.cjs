@@ -1,6 +1,6 @@
 require('./scripts/entry.cjs')
 const http=require('node:http'),os=require('node:os'),fs=require('node:fs'),path=require('node:path')
-const {fashionTypes,validStyleData,validHairPrefs}=require('./src/domain/style.ts')
+const {inventorySchema}=require('./src/shared/inventory.ts')
 const {DatabaseSync}=require('node:sqlite')
 const {randomBytes,createHash}=require('node:crypto')
 const root=process.env.AUREA_TEST_DIR||__dirname
@@ -63,43 +63,11 @@ function photoFields(p){
  return [[p,'cover'],[p,'openPhoto'],...extras.map(t=>[t,'src'])]
 }
 function save(items,hairPrefs){
- if(hairPrefs!==undefined&&!validHairPrefs(hairPrefs))throw Error('Invalid hair preferences')
- const ids=new Set()
- if(!Array.isArray(items))throw Error()
  snapshot()
  db.exec('BEGIN IMMEDIATE')
  try{
-  const used=new Set(),setNames=new Map()
+  const used=new Set()
   for(const p of items){
-   if(!validStyleData(p)||p.uid&&ids.has(p.uid))throw Error('Invalid style attributes or duplicate id')
-   if(p.uid)ids.add(p.uid)
-   const fashion=p.collection==='fashion'
-   if(p.setAside!==undefined&&typeof p.setAside!=='boolean')throw Error()
-   if(p.colourlessFinish!==undefined&&(!p.colourless||!['Matte','Satin','Pearlescent','Shimmer','Metallic','Glitter','Multichrome','Gloss'].includes(p.colourlessFinish)))throw Error()
-   if(p.colourless!==undefined&&(p.colourless!==true||fashion||p.kind==='Fragrances'||p.shades.length))throw Error()
-   for(const key of ['backupCount','refillCount']){
-    if(p[key]!==undefined&&(!Number.isSafeInteger(p[key])||p[key]<0))throw Error()
-   }
-   if(![p.brand,p.name??'',p.place,p.format??'',p.detail??'',p.series??'',p.colourLabel??''].every(v=>typeof v==='string')||!Array.isArray(p.shades))throw Error()
-   if(fashion){
-    if(p.seasons!==undefined&&(!Array.isArray(p.seasons)||new Set(p.seasons).size!==p.seasons.length||
-     !p.seasons.every(v=>['Spring','Summer','Autumn','Winter'].includes(v))))throw Error()
-    if(p.setId!==undefined||p.setName!==undefined){
-     if(typeof p.setId!=='string'||!/^[a-f0-9]{32}$/.test(p.setId)||typeof p.setName!=='string'||!p.setName.trim()||p.setName.length>80)throw Error()
-     if(setNames.has(p.setId)&&setNames.get(p.setId)!==p.setName)throw Error()
-     setNames.set(p.setId,p.setName)
-    }
-    if(!Object.hasOwn(fashionTypes,p.kind)||p.shades.length||![p.material,p.size].every(v=>typeof v==='string'))throw Error()
-   }else if(p.collection||!['Aegyo sal','Eyeshadow','Blush','Lip','Highlighter/Illuminator','Contour','Eyebrow','Eyeliner','Face primer','Foundation','Mascara','Concealer','Setting & Finishing','Fragrances','Other'].includes(p.kind)||(p.kind==='Fragrances'?p.shades.length!==0:p.kind==='Eyebrow'&&p.format==='Clear gel'?p.shades.length!==0:!p.colourless&&p.kind!=='Mascara'&&p.kind!=='Setting & Finishing'&&!(p.kind==='Eyebrow'&&p.format==='Wax')&&!p.shades.length))throw Error()
-   if(p.kind==='Fragrances'){
-    for(const field of ['topNotes','heartNotes','baseNotes','volume','remaining'])if(typeof (p[field]??'')!=='string')throw Error()
-    if(p.volume&&!(Number.isFinite(+p.volume)&&+p.volume>0))throw Error()
-    if(p.remaining&&!(Number.isInteger(+p.remaining)&&+p.remaining>=0&&+p.remaining<=100))throw Error()
-   }
-   for(const s of p.shades){
-    if(typeof s.n!=='string'||typeof s.c!=='string'||!/^#[0-9a-f]{6}$/i.test(s.c)||!['Matte','Pearlescent','Shimmer','Satin','Gloss','Metallic','Multichrome','Glitter','Dewy','Natural','Radiant','Soft-focus','Unknown'].includes(s.f))throw Error()
-    if(s.point&&(!Array.isArray(s.point)||s.point.length!==2||!s.point.every(Number.isFinite)))throw Error()
-   }
    for(const [owner,key] of photoFields(p)){
     const v=owner[key]
     if(v==='')continue
@@ -183,6 +151,7 @@ async function handle(req,res){
    for await(const chunk of req){if((size+=chunk.length)>512*1024*1024)return send(413);parts.push(chunk)}
    const payload=JSON.parse(Buffer.concat(parts).toString())
    if(payload.rev!==read().rev)return send(409)
+   if(!inventorySchema.safeParse(payload).success)return send(400)
    save(payload.items,payload.hairPrefs)
    warmPreviews(payload.items).catch(console.error)
   }else if(req.method!=='GET')return send(405)

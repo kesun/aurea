@@ -14,7 +14,7 @@ const source = code.slice(
 )
 const s = views.replace(/id=\{?["'](\w+)["']\}?/g, 'id=$1 ') + '\n' + source
 function load(env) {
-  Object.assign(env, require('../src/domain/style.ts'))
+  for(const [,file] of code.matchAll(/^import .+ from ['"]([^'"]+.ts)['"]/gm))Object.assign(env,require(require('node:path').resolve('src/client',file)))
   vm.runInContext(source, env)
 }
 module.exports = { load, s }
