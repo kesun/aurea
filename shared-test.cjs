@@ -17,11 +17,15 @@ async function test(){
  assert.equal((await fetch(url+'/library')).status,200)
  assert.equal((await fetch(url+"/library",{headers:{Origin:"https://example.org"}})).status,403)
  const phone=client(),pc=client()
- const jpeg='data:image/jpeg;base64,/9j/2Q=='
+ const sharp=require('sharp')
+ const original=await sharp({create:{width:1200,height:900,channels:3,background:'#eb8977'}}).jpeg().toBuffer()
+ const jpeg='data:image/jpeg;base64,'+original.toString('base64')
  const items=Array.from({length:120},(_,i)=>({name:'Palette '+i,brand:'Brand',place:'Drawer',kind:'Eyeshadow',cover:'',openPhoto:jpeg,shades:[{c:'#ccaa88',n:'Peach',f:i===1?'Multichrome':i===2?'Pearlescent':'Matte',point:[10,20]}]}))
  items[0].extraPhotos=[{src:'data:image/jpeg;base64,/9gA/9k=',whiteRef:'#aaaaaa'}]
  items[0].shades[0].tier=1
- Object.assign(items[9],{kind:'Lip',format:'Gloss',colourless:true,shades:[]})
+ Object.assign(items[9],{kind:'Lip',format:'Lip gloss',colourlessFinish:'Glitter',colourless:true,shades:[]})
+ Object.assign(items[10],{setAside:true,kind:'Face primer',format:'Gel',colourless:true,shades:[],detail:'Gripping'})
+ Object.assign(items[11],{kind:'Face primer',format:'Cream',detail:'Smoothing'})
  items[7].name=''
  Object.assign(items[8],{backupCount:2,refillCount:3,kind:'Foundation',format:'Cushion',detail:'Medium'})
  Object.assign(items[6],{kind:'Fragrances',format:'Eau de Parfum',detail:'Floral',heartNotes:'Jasmine',volume:'30',remaining:'0',cover:jpeg,openPhoto:'',shades:[]})
@@ -29,7 +33,19 @@ async function test(){
  categories.forEach(([kind,format,detail],i)=>Object.assign(items[i+1],{kind,format,detail}))
  assert.equal((await phone('/library',{rev:0,items})).status,200)
  const saved=await (await pc()).json()
+ const preview=size=>saved.items[0].openPhoto.replace('/photo/','/thumb/'+size+'/')
+ for(const size of [400,600]){
+  const r=await pc(preview(size))
+  assert.equal(r.status,200)
+  assert.match(r.headers.get('cache-control'),/private/)
+  const meta=await sharp(Buffer.from(await r.arrayBuffer())).metadata()
+  assert.deepEqual([meta.width,meta.height],[size,size*.75])
+ }
+ assert.equal((await pc(preview(900))).status,404)
+ assert.deepEqual(Buffer.from(await (await pc(saved.items[0].openPhoto)).arrayBuffer()),original)
  assert.equal(saved.items[9].colourless,true)
+ assert.equal(saved.items[9].colourlessFinish,'Glitter')
+ assert.equal(saved.items[10].setAside,true)
  assert.equal(saved.items.length,120)
  assert.equal(saved.items[2].shades[0].f,'Pearlescent')
  assert.equal(saved.items[8].backupCount,2)
@@ -54,6 +70,13 @@ async function test(){
  assert.equal((await pc('/library',{rev:2,items:exported.items})).status,200)
  const dress={collection:'fashion',kind:'Clothing',name:'Wrap dress',format:'Dress',size:'M',material:'Silk',brand:'Studio',place:'Wardrobe',detail:'Spring',cover:jpeg,openPhoto:'',shades:[]}
  assert.equal((await phone('/library',{rev:3,items:[...exported.items,dress]})).status,200)
+ const setId='a'.repeat(32)
+ const top={...dress,setId,setName:'Garden',seasons:['Spring','Summer','Autumn'],format:'Blouse'}
+ delete top.detail
+ const belt={...top,kind:'Accessories',format:'Belt'}
+ for(const bad of [{...top,seasons:['Fog']},{...top,seasons:['Spring','Spring']},{...belt,setName:'Another'}]){
+  assert.equal((await pc('/library',{rev:4,items:[top,bad]})).status,400)
+ }
  const mixed=await (await pc('/export')).json()
  assert.deepEqual(mixed.items.at(-1),dress)
  assert.deepEqual(mixed.items.slice(0,-1),exported.items)
@@ -63,11 +86,12 @@ async function test(){
  const clearGel={...spray,kind:'Eyebrow',format:'Clear gel',detail:'Light'}
  const primer={...spray,kind:'Mascara',format:'Curl-holding base',detail:'Curl hold'}
  const aegyo={...powder,kind:'Aegyo sal',format:'Palette',detail:'Highlight & shadow'}
- assert.equal((await pc('/library',{rev:4,items:[...mixed.items,spray,powder,concealer,clearGel,primer,aegyo]})).status,200)
+ assert.equal((await pc('/library',{rev:4,items:[...mixed.items,top,belt,spray,powder,concealer,clearGel,primer,aegyo]})).status,200)
  await stop()
  await start()
  const again=client()
- assert.deepEqual((await (await again('/export')).json()).items.slice(-7),[dress,spray,powder,concealer,clearGel,primer,aegyo])
+ assert.equal((await again(preview(400))).status,200)
+ assert.deepEqual((await (await again('/export')).json()).items.slice(-9),[dress,top,belt,spray,powder,concealer,clearGel,primer,aegyo])
  assert.equal((await (await again()).json()).items[7].name,'')
  assert.equal((await (await again()).json()).items[6].heartNotes,'Jasmine')
  assert.equal((await (await again()).json()).items[0].name,'Changed')

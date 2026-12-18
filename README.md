@@ -1,13 +1,26 @@
-﻿# Veloura at home
+# Auréa at home
 
-1. Connect the computer and iPhone to the same trusted home network. Double-click Start Veloura.cmd. If a previous launcher is running, close it first.
-2. On Windows open http://127.0.0.1:4782 in your browser. On iPhone open the Phone address printed in the window in Safari. Anyone who can reach Veloura on your network can view and edit your collection while it runs.
-3. Wait for "Connected · Stored on computer". Add a product, take photos, tap each pan on the open photo and save. Other connected screens refresh within about four seconds when no editor is open.
-4. Keep Windows awake and the launcher running. Close it when leaving your trusted network. The server uses HTTP without encryption and listens on private IPv4 interfaces, including any private VPN interfaces. Do not forward the port. If Windows prompts, allow only private networks. If the phone address changes, use the new address shown on startup.
+Windows starts the server at sign-in using Aurea.lnk in the current user's Startup folder. It opens Node minimized. Leave it running to edit or refresh other devices. Stop Veloura.cmd stops the automatic launcher. To disable sign-in startup, remove Aurea.lnk from shell:startup. Start Veloura.cmd still works for manual starts.
+
+Open http://127.0.0.1:4782/ on the PC. The configured server checks the home network profile and address every 30 seconds. Keep this network trusted. **Anyone who can reach the app can read and edit the collection.** The original HTTP address remains unencrypted. Never forward these ports. Without a home configuration, manual starts use the original private IPv4 interfaces.
+
+## Set up iPhone offline browsing
+
+1. On your PC, open %LOCALAPPDATA%\Aurea. The home.json file lists the home address and certificate expiry date. Reserve this address for your PC in your router if possible. The phone's copy is tied to the exact HTTPS address.
+2. Transfer only Aurea.cer to your iPhone, or download it via Safari on home Wi-Fi from http://YOUR-PC-IP:4782/Aurea.cer. Never share server.key. In Settings, tap Profile Downloaded. Check the Aurea Home Offline certificate details against the SHA-256 fingerprint printed by the installer or by running `Get-FileHash "$env:LOCALAPPDATA\Aurea\Aurea.cer"` on the PC. Do not trust a different certificate.
+3. Install the verified profile. Under Settings → General → About → Certificate Trust Settings, enable full trust for Aurea Home Offline. The installer discards the root signing key after creating the server certificate. Remove this profile when retiring the app or replacing the certificate.
+4. In Safari open https://YOUR-PC-IP:4783/ without certificate warnings. Choose Share → Add to Home Screen and enable Open as Web App if available. Launch from the new icon while connected. Keep the app open until **Connected · Synced**. Test by reopening in airplane mode. A regular secure browser tab can opt in under Backups → Save for offline browsing. Each separate browser or installation needs its own download.
+5. Offline mode is view only. Browsing, search, photos and Playground use the last complete local copy. Opening the app while connected refreshes it automatically. The master inventory and backups remain on the PC. Clearing website data or iOS reclaiming storage can remove downloaded copies. Reopen on home Wi-Fi to download again.
+
+For a fresh installation use PowerShell 7 with `.\Install-Aurea.ps1 -Address YOUR-PC-IP` on your trusted home network and restart the server. For a new address or certificate, remove the old iPhone trust profile, move the existing local Aurea configuration folder to a private location, then repeat setup. Do not remove the inventory in Data.
 
 ## Moving earlier products
 
 If Veloura finds an older collection at the same browser address, use Copy earlier browser products once. This appends products. For a collection saved by opening index.html directly, open that file in the original browser and export under Backups. Import into an empty shared collection first. Import replaces all shared products. Keep your original export.
+
+## Collection thumbnails
+
+On a fresh installation, run `npm ci` in this folder before starting the app to install Sharp for local image resizing. The computer creates 400 px and 600 px JPEG previews for grid photos, preserving aspect ratio. Data/thumbnails.sqlite is a rebuildable cache. It is excluded from backups and exports. Editors and colour sampling use the stored originals.
 
 ## Storage
 
