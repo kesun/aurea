@@ -16,7 +16,7 @@ h1,dialog h2,.shadeHeading h2,#tones small,.panNumber{word-spacing:.09em}
 @container (min-aspect-ratio: 11/10){
  .art img.portrait{inset:auto;left:50%;top:50%;width:100cqh;height:100cqw;max-width:none;transform:translate(-50%,-50%) rotate(90deg)}
 }.case{display:grid;gap:6px;padding:10px;background:#37262b;border-radius:10px;box-shadow:0 12px 14px #54271c40,inset 1px 1px 2px #fff8;transform:rotate(-8deg)}.pan{background:var(--c);box-shadow:inset 1px 2px 4px #0004,0 0 0 1px #fff3;border-radius:4px}.shine{background:linear-gradient(120deg,transparent,#fff5,transparent),radial-gradient(#fff6 .6px,transparent .9px) 0 0/3px 3px,var(--c)}.blush{border:9px solid #ce9984;border-radius:50%;width:133px;height:133px;box-shadow:inset 0 0 0 5px #fff9,inset 2px 5px 9px #0005,0 12px 14px #54271c40}.lip{width:51px;height:78px;background:linear-gradient(90deg,#281d22,#604b54,#1e1719);transform:translateY(39px) rotate(22deg);box-shadow:0 8px 10px #0003;border-radius:3px}.lip:before,.lip:after{content:"";position:absolute;left:6px;top:-36px;width:39px;height:39px;background:linear-gradient(90deg,#985d3b,#fff1c9,#b07546,#ffe7b7)}.lip:after{top:-84px;left:10px;width:31px;height:48px;border-radius:80% 20% 0 0;background:linear-gradient(90deg,#0003,#fff3,#0002),var(--c)}
-dialog{width:min(620px,96%);border:none;border-radius:20px;padding:24px;color:inherit;max-height:92dvh}dialog::backdrop{background:#25151c80}label{display:grid;gap:5px;font-size:14px;flex:1}dialog .row{margin:12px 0}canvas{width:100%;cursor:crosshair}#preview img{max-width:100%;max-height:230px}.entry{display:grid;grid-template-columns:48px 1fr 115px 38px;gap:5px;margin-bottom:7px}.entry>*{padding:7px}.entry input[type=color]{padding:2px}.tag{font-size:13px;background:#f5e8ea;border-radius:9px;padding:6px 10px;color:#803c51}footer{margin:24px 0}#grid>p{grid-column:1/-1}
+dialog{width:min(620px,96%);border:none;border-radius:20px;padding:24px;color:inherit;max-height:92dvh}dialog::backdrop{background:#25151c80}label{display:grid;gap:5px;font-size:14px;flex:1}dialog .row{margin:12px 0}canvas{width:100%;cursor:crosshair}#preview img{max-width:100%;max-height:230px}.entry{display:grid;grid-template-columns:48px 1fr 115px 38px;gap:5px;margin-bottom:7px}.entry>*{padding:7px}.entry input[type=color]{padding:2px}footer{margin:24px 0}#grid>p{grid-column:1/-1}
 @media(max-width:650px){nav{order:3;margin:0;width:100%}nav button{flex:1}header{gap:6px}button,select,.file{padding:10px;font-size:14px}#grid,#hairGrid,#grid.shades{grid-template-columns:repeat(2,1fr);gap:10px}.art{height:150px}.case,.blush,.lip{scale:.72}.info{padding:11px}h3{font-size:19px}.panel,dialog{padding:13px}.entry{grid-template-columns:40px 1fr 89px 30px;font-size:13px}.entry>*{padding:3px}.entry input[type=color]{width:40px}.row{gap:7px}input{font-size:16px}}
 
 #picker{background:#faf4f1;border-radius:14px;padding:12px;margin:8px 0}
@@ -49,7 +49,7 @@ button:hover,.file:hover{border-color:#a56c59}
 :focus-visible{outline:2px solid #934958;outline-offset:3px}
 nav button,nav button.active{background:transparent;color:#704841;font:18px Georgia;padding:11px 14px;border-radius:0}
 
-#data,#start,:is(#reset,#hairReset){border-radius:30px;background:#fff9f177;padding:9px 17px}
+#data,:is(#reset,#hairReset){border-radius:30px;background:#fff9f177;padding:9px 17px}
 #data:before{content:"◇";margin-right:7px;color:#8f5144}
 
 
@@ -59,7 +59,6 @@ h1,h2,h3{color:#573236}
 
 
 
-#start,.tag{font-size:12px;padding:5px 9px}
 .panel,dialog,.card{background:#fffbf5;border:1px solid #d9baa5;box-shadow:inset 0 0 0 4px #fffdf7,0 5px 18px #5e332710}
 .panel{padding:21px 24px;border-radius:9px 9px 20px 20px;margin:0 0 24px}
 .panel>.row:first-child{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
@@ -393,7 +392,7 @@ h1{font-size:clamp(34px,9.6vw,44px);white-space:nowrap}
 #hubbyMode span:after{content:"";display:block;width:15px;height:15px;border-radius:50%;background:#fffaf3;box-shadow:0 1px 3px #43232850;transition:transform .16s}
 #hubbyMode[aria-checked=true] span{background:#803b46}
 #hubbyMode[aria-checked=true] span:after{transform:translateX(14px)}
-:is(#add,#toTop)[hidden],#importBackup[hidden],#legacy.locked,
+:is(#add,#toTop)[hidden],#importBackup[hidden],#recoverProducts.locked,
 #editor.locked :is(footer,.photoX,.historyBox button,#caseAdd,#insideAdd,#categoryHelp,#wb,#photoTools,#picker,#bulkFinish,#more,.entry button){display:none!important}
 #editor.locked :is(input,select):disabled{opacity:1;color:var(--wine);-webkit-text-fill-color:var(--wine);background-color:#fffaf3;border-color:#eadacf}
 #editor.locked select{appearance:none}
@@ -425,7 +424,7 @@ header img.emblem{object-fit:contain;flex-shrink:0}header .emblem{width:54px;hei
 #wordmark:not(.playful),h1,h2,.shadeHeading,nav button.active{color:var(--wine)}
 header:before,header:after{border:0;background:var(--gilt) top/100% 1px no-repeat,radial-gradient(circle,#cf9e56 1px,transparent 1.4px) bottom/10px 3px repeat-x}
 
-:is(#filterToggle,#hairToggle),#data,:is(#reset,#hairReset),#start,.panel,dialog,.shadeTile,.card{
+:is(#filterToggle,#hairToggle),#data,:is(#reset,#hairReset),.panel,dialog,.shadeTile,.card{
  background:var(--nacre) padding-box,var(--gilt) border-box;
  border:1px solid transparent;color:var(--wine)
 }
@@ -864,7 +863,7 @@ header:before,header:after{filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 1px 1p
  border:2px solid transparent;background:var(--silk) padding-box,var(--porcelain) padding-box,var(--metal) border-box;box-shadow:var(--tray)
 }
 :is(#filterPanel,#hairPanel),#studio .lookBar{margin-bottom:23px}
-:is(#filterToggle,#hairToggle),#data,:is(#reset,#hairReset),#start,#galleryToggle,#studio :is(.lookActions,#lookKinds) button,dialog button:not(.primary,.photoX,.suggestion,[role=option],.tier button,.historyBox button),dialog .file{
+:is(#filterToggle,#hairToggle),#data,:is(#reset,#hairReset),#galleryToggle,#studio :is(.lookActions,#lookKinds) button,dialog button:not(.primary,.photoX,.suggestion,[role=option],.tier button,.historyBox button),dialog .file{
  border:1px solid transparent;background:var(--nacre) padding-box,var(--metal) border-box;
  box-shadow:var(--rim);text-shadow:0 1px #fff;color:#692138;
 }
@@ -875,7 +874,7 @@ dialog button.primary{
 }
 dialog button.primary:focus-visible{outline:2px solid var(--wine);outline-offset:4px}
 /* Shared pearl glow sits behind text, icons and pan samples. */
-:is(#filterToggle,#hairToggle),#data,:is(#reset,#hairReset),#start,#galleryToggle,#studio :is(.lookActions,#lookKinds) button,dialog button:not(.primary,.photoX,.suggestion,[role=option],.tier button,.historyBox button),dialog .file,
+:is(#filterToggle,#hairToggle),#data,:is(#reset,#hairReset),#galleryToggle,#studio :is(.lookActions,#lookKinds) button,dialog button:not(.primary,.photoX,.suggestion,[role=option],.tier button,.historyBox button),dialog .file,
 dialog button.primary,#beautyNav button:not(.active),.worlds button{
  position:relative;isolation:isolate;
  &::after{
@@ -1388,7 +1387,7 @@ body:has(#batchBar:not([hidden])) #add{display:none}
    <div id=lookChoices></div>
   </section>
  </div>
-</section><div class="row connection" style="margin-top:16px"><small id=state role=status>Connecting to computer…</small><button hidden id=legacy>Copy earlier browser products</button></div></main>
+</section><div class="row connection" style="margin-top:16px"><small id=state role=status>Connecting to computer…</small><button hidden id=recoverProducts>Copy earlier browser products</button></div></main>
 <dialog id=batchDialog aria-labelledby=batchTitle>
 <form id=batchForm>
 <div class="row editorHeader"><h2 id=batchTitle>Bulk edit</h2><button type=button class=right id=batchClose>Close</button></div>
@@ -1478,7 +1477,7 @@ body:has(#batchBar:not([hidden])) #add{display:none}
  <div class="row editorHeader"><h2 id=overviewTitle></h2><button type=button class=right autofocus onclick="this.closest('dialog').close()">Close</button></div>
  <div id=overviewBody></div>
 </dialog>
-<dialog id=back><div class=row><h2>Backups</h2><button class=right onclick="this.closest('dialog').close()">Close</button></div><div id=localHelp><p>Products and photos live in this browser on this device. Clearing site data or moving the app can make them unavailable. Export regularly and before switching devices.</p><p>Open Auréa on the other device and import your latest file. Import replaces both Beauty and Fashion. Keep one device as your main copy to avoid conflicting changes.</p></div><p id=sharedHelp hidden>One backup includes Beauty and Fashion. Import replaces both collections on all devices. A Beauty-only backup will clear Fashion.</p><div class=row><button hidden id=enableOffline>Save for offline browsing</button><button class=primary id=download>Export both collections</button><label class=file id=importBackup>Import backup<input hidden id=upload type=file accept=".json"></label></div></dialog>
+<dialog id=back><div class=row><h2>Backups</h2><button class=right onclick="this.closest('dialog').close()">Close</button></div><p>One backup includes Beauty and Fashion. Import replaces both collections on all devices. A Beauty-only backup will clear Fashion.</p><div class=row><button hidden id=enableOffline>Save for offline browsing</button><button class=primary id=download>Export both collections</button><label class=file id=importBackup>Import backup<input hidden id=upload type=file accept=".json"></label></div></dialog>
 <script src="style-model.js"></script>
 <script>
 'use strict'
@@ -1757,11 +1756,7 @@ $('hairClose').onclick=()=>$('hairDialog').close()
 $('saveHair').onclick=()=>{
  if(hubbyMode||busy||!hairActive)return
  const next={...hairPrefs,[hairActive.id]:checkedValues('hairFlags')}
- if(shared)writeShared(items,()=>$('hairDialog').close(),true,next)
- else{
-  localStorage.setItem('aurea-hair',JSON.stringify(next))
-  hairPrefs=next;$('hairDialog').close();showHairList()
- }
+ writeShared(items,()=>$('hairDialog').close(),true,next)
 }
 const hairFilters=['hairLevel','hairShape','hairTime','hairStyle','hairFilter','hairKit']
 for(const id of hairFilters)$(id).onchange=showHairList
@@ -1941,6 +1936,18 @@ const eggplantLogo=`<svg class="emblem" aria-hidden="true" xmlns="http://www.w3.
  <path stroke="white" stroke-width="1.3" d="M19.5 39.7h.2m16.8 0h.2"/>
 </g></g></svg>`
 let hubbyMode=false,offline=false,preferredMode=false
+// Carry existing preferences forward once, without overwriting newer choices.
+function migratePreference(storage,setting){
+ const key='aurea-'+setting
+ if(storage.getItem(key)!==null)return
+ const old=Object.keys(storage).find(k=>k.split('-').length===setting.split('-').length+1&&k.endsWith('-'+setting))
+ if(old)storage.setItem(key,storage.getItem(old))
+}
+try{
+ migratePreference(localStorage,'hubby-mode')
+ migratePreference(localStorage,'search-open')
+ migratePreference(sessionStorage,'reload-view')
+}catch{}
 function setHubbyMode(enabled,persist=true){
  preferredMode=enabled
  hubbyMode=offline||enabled
@@ -1952,11 +1959,11 @@ function setHubbyMode(enabled,persist=true){
  $('hubbyMode').setAttribute('aria-checked',String(enabled))
  enabled=hubbyMode
  $('editor').classList.toggle('locked',enabled)
- $('legacy').classList.toggle('locked',enabled)
+ $('recoverProducts').classList.toggle('locked',enabled)
  $('add').hidden=$('importBackup').hidden=$('upload').disabled=enabled
- if(persist)try{localStorage.setItem('petal-hubby-mode',String(preferredMode))}catch{}
+ if(persist)try{localStorage.setItem('aurea-hubby-mode',String(preferredMode))}catch{}
 }
-try{setHubbyMode(localStorage.getItem('petal-hubby-mode')==='true')}catch{}
+try{setHubbyMode(localStorage.getItem('aurea-hubby-mode')==='true')}catch{}
 $('hubbyMode').onclick=()=>{setHubbyMode(!hubbyMode);render()}
 function usesPans(kind,format){
  if(kind===settingKind)return false
@@ -2067,17 +2074,7 @@ configureCollection()
 $('seasonFilter').innerHTML=opts(['All seasons',...seasons])
 const allFinishes=alphabetical(new Set([...finishes,...specs[settingKind].values]))
 $('finish').innerHTML=opts(['All finishes',...allFinishes])
-const demo=[
-['Muse','Rosewood',0,'f3cfb2 d99085 a66560 723a49 c08d76 eab3a3 97555a 542d39'],
-['Petite','Peach Veil',1,'e58571'],
-['Maison Elle','Fig Jam',2,'913a51'],
-['Forma','Olive Dusk',0,'ead7ad b5a564 797844 424530 dba777 936c3b 745346 423431'],
-['Velour','Tea Rose',2,'ba6863'],
-['Muse','Moonstone',0,'e8dcdf c4a9bd 927797 443349 dec6af af8582 725a69 39323e'],
-['Forma','Berry Cloud',1,'b95370'],
-['Petite','Honey Glow',0,'fbd4ad e7ae64 ab633e 693831']
-].map(([brand,name,k,c],i)=>({brand,name,kind:kinds[k],place:'Drawer '+(i%3+1),shades:c.split(' ').map((v,j)=>({c:'#'+v,n:k?'Shade 1':'Row '+(1+Math.floor(j/4))+' · '+(j%4+1),f:k===2?'Satin':j%3===1?'Shimmer':'Matte'}))}))
-const shared=location.protocol!=='file:';let revision=-1,busy=false,reading=null;let items=[],db,mode=false,target='',samples=true,current,cover='',openPhoto='',focusIndex=-1
+let revision=-1,busy=false,reading=null;let items=[],mode=false,target='',current,cover='',openPhoto='',focusIndex=-1
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 function rgb(c){return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16))}
 // Compare colours in OKLab. Limit hue drift for distinct colour families.
@@ -2362,7 +2359,7 @@ function shadeLibrary(rows){
 function setSearchOpen(open,hair=false){
  const [panel,button,clear,active,key]=hair?
   ['hairPanel','hairToggle','hairClear','hairActive','aurea-hair-search-open']:
-  ['filterPanel','filterToggle','clearFilters','activeFilters','petal-search-open']
+  ['filterPanel','filterToggle','clearFilters','activeFilters','aurea-search-open']
  $(panel).hidden=!open
  $(button).setAttribute('aria-expanded',String(open))
  $(clear).hidden=open||!$(active).textContent
@@ -2370,7 +2367,7 @@ function setSearchOpen(open,hair=false){
 }
 $('hairToggle').onclick=()=>setSearchOpen($('hairPanel').hidden,true)
 try{setSearchOpen(localStorage.getItem('aurea-hair-search-open')!=='false',true)}catch{}
-try{setSearchOpen(localStorage.getItem('petal-search-open')!=='false')}catch{}
+try{setSearchOpen(localStorage.getItem('aurea-search-open')!=='false')}catch{}
 $('filterToggle').onclick=()=>setSearchOpen($('filterPanel').hidden)
 $('clearFilters').onclick=reset
 const galleryKeys=['aurea-gallery','aurea-shade-gallery','aurea-fashion-gallery']
@@ -2487,7 +2484,7 @@ function paintSelection(){
  }
 }
 $('selectItems').onclick=()=>{
- if(hubbyMode||mode||playing||samples||busy)return
+ if(hubbyMode||mode||playing||busy)return
  selecting=true
  batchLibrary=items
  render()
@@ -2540,7 +2537,7 @@ $('batchDelete').onclick=()=>{
  const label=(fashion?'fashion item':'product')+(count===1?'':'s')
  const warning=hidden?'\n\n'+hidden+' selected outside the current filters.':''
  if(!confirm('Delete '+count+' selected '+label+' from your collection?'+warning+'\n\nThis cannot be undone.'))return
- store(items.filter(p=>!selectedItems.has(p)),null,true)
+ writeShared(items.filter(p=>!selectedItems.has(p)),null,true)
 }
 $('batchEdit').onclick=()=>{
  if(!selecting||!selectedItems.size||hubbyMode)return
@@ -2561,7 +2558,7 @@ $('batchForm').onsubmit=e=>{
  e.preventDefault()
  if(!selecting||busy||hubbyMode||items!==batchLibrary||$('batchApply').disabled)return
  const next=batchUpdate(items,selectedItems,batchPatch())
- store(next,null,true)
+ writeShared(next,null,true)
 }
 
 function syncGallery(){
@@ -3223,7 +3220,7 @@ $('styleChoices').onclick=e=>{
  if(!b)return
  const next=createCombo(playRows,Number(b.dataset.style),look,Math.random,$('onePalette').checked)
  if(!next.length)return
- const scent=!samples&&pairScent(items,next[0].style,currentScent()?.key)
+ const scent=pairScent(items,next[0].style,currentScent()?.key)
  if(scent)for(const x of next)x.scentKey=scent.key
  setGuideSteps(false)
  changeLook(next)
@@ -3233,8 +3230,8 @@ $('styleChoices').onclick=e=>{
 }
 function renderPlayground(){
  $('title').textContent='Playground'
- $('summary').textContent=samples?'Sample collection':''
- playRows=playSources(samples?demo:items.filter(p=>!isFashion(p)),shadePhotos)
+ $('summary').textContent=''
+ playRows=playSources(items.filter(p=>!isFashion(p)),shadePhotos)
  // Refresh the display details of a look restored from an older session.
  const currentShades=new Map(playRows.flatMap(p=>p.shades.length?p.shades.map(x=>[x.key,x]):[[p.key,clearPick(p)]]))
  // A saved look or Undo must not bring back a product that is no longer available.
@@ -3246,7 +3243,7 @@ function renderPlayground(){
    return x
   })
  }
- if(!samples&&(!shared||revision>=0)){
+ if(revision>=0){
   look=availablePicks(look)
   if(previousLook)previousLook=availablePicks(previousLook)
   saveLook()
@@ -3729,8 +3726,8 @@ function collectionOverview(list){
 }
 $('collectionStats').onclick=()=>{
  $('overviewTitle').textContent=fashion?'Wardrobe summary':'Beauty summary'
- $('overviewBody').innerHTML=collectionOverview((samples?demo:items).filter(inCollection))
- if(!fashion&&!samples){
+ $('overviewBody').innerHTML=collectionOverview(items.filter(inCollection))
+ if(!fashion){
   $('overviewBody').innerHTML+='<button type=button id=summaryArchive>Used up archive</button>'
   $('summaryArchive').onclick=()=>{$('overview').close();openArchive()}
  }
@@ -3741,7 +3738,7 @@ function render(){
  if(selecting&&(hubbyMode||items!==batchLibrary))endSelection()
  $('batchBar').hidden=!selecting
  $('galleryToggle').hidden=selecting
- $('selectItems').hidden=selecting||hubbyMode||mode||playing||samples||!items.some(inCollection)
+ $('selectItems').hidden=selecting||hubbyMode||mode||playing||!items.some(inCollection)
  productWindow?.dispose()
  productWindow=null
  $('beautyTab').setAttribute('aria-pressed',String(!fashion))
@@ -3773,7 +3770,7 @@ function render(){
  }
 const reference=target?lab(target):null
 const totals=new Map()
-let list=(samples?demo:items).filter(inCollection),rows=[],q=$('query').value.trim().toLowerCase()
+let list=items.filter(inCollection),rows=[],q=$('query').value.trim().toLowerCase()
 const brand=filterOptions('brandFilter','All brands',suggestions('brand','',list))
 const place=filterOptions('placeFilter','All locations',suggestions('place','',list))
 if(fashion)wardrobeSets=setsFor(list)
@@ -3847,9 +3844,9 @@ const productCount=mode?new Set(rows.map(row=>row.i)).size:rows.length
 const shadeCount=mode?rows.length:rows.reduce((n,row)=>n+(row.matches.length||row.p.shades.length),0)
 const products=productCount+(fashion?' item':' product')+(productCount===1?'':'s')
 const shades=shadeCount+(shadeCount===1?' shade':' shades')
-$('summary').innerHTML=samples&&!fashion?'<span class=tag>Sample collection</span> <button id=start>Start empty</button>':''
+$('summary').innerHTML=''
 $('count').textContent=!activeCount?'':(mode?shades+' across '+products:!shadeCount?products:products+' \u00b7 '+shades)+(target?' near '+target:'')
-if(!samples&&!fashion&&!mode){
+if(!fashion&&!mode){
  const count=items.filter(p=>p.archivedAt).length
  if(count){
   $('summary').innerHTML='<button id=archiveOpen type=button aria-haspopup=dialog>Used up archive ('+count+')</button>'
@@ -3857,13 +3854,12 @@ if(!samples&&!fashion&&!mode){
  }
 }
 if($('usedArchive').open)drawArchive()
-if(samples&&!fashion)$('start').onclick=()=>{samples=false;reset()}
 syncGallery()
 if(!rows.length)$('grid').innerHTML='<p>'+(list.length&&family?'No '+family.toLowerCase()+' shades found with these filters.':list.length&&target?'No close shades found. Try another colour.':list.length?'No matches. Try changing your filters.':'Add your first product to start your library.')+'</p>'
 else if(mode)$('grid').innerHTML=shadeLibrary(rows)
 else showProducts(rows)
 if(selecting){batchRows=rows;paintSelection()}
-if(fashion&&!list.length&&(!shared||revision>=0)){
+if(fashion&&!list.length&&revision>=0){
  $('grid').innerHTML='<div class=wardrobeStart>'+wardrobeCard('Clothing')+'<h2>Your wardrobe is empty</h2><p>'+(hubbyMode?'No fashion items yet.':'Tap + to add clothing, shoes, bags, jewellery or accessories.')+'</p></div>'
 }
 $('grid').onkeydown=e=>{
@@ -4567,7 +4563,7 @@ function setupHistory(input){
 document.querySelectorAll('.historyBox input').forEach(setupHistory)
 if(typeof window!=='undefined'){
  window.addEventListener('storage',event=>{
-  if(event.key!=='petal-hubby-mode')return
+  if(event.key!=='aurea-hubby-mode')return
   setHubbyMode(event.newValue==='true')
   if($('hairDialog').open)showHair(hairActive)
   render()
@@ -4585,8 +4581,8 @@ function edit(p,j=-1,matches=[]){
 if(hubbyMode&&!p)return
 placePicked=false
 photoAction=p?.shades.length?'select':'add';current=items.indexOf(p);$('product').reset();$('finishHelp').open=false;$('bulkFinish').open=false;$('entries').replaceChildren();focusIndex=j
-$('heading').textContent=hubbyMode?'View only':p?(current<0?'Sample product':'Edit product'):'New product'
-$('remove').hidden=current<0;$('save').textContent=p&&current<0?'Save a copy':'Save product'
+$('heading').textContent=hubbyMode?'View only':p?'Edit product':'New product'
+$('remove').hidden=current<0;$('save').textContent='Save product'
 for(let k of ['name','brand','place','kind','colourLabel','series'])$(k).value=p?.[k]??(k==='kind'?(fashion?'Clothing':kinds[0]):'')
 if(fashion){
  $('heading').textContent=hubbyMode?'View only':p?'Edit fashion item':'New fashion item'
@@ -4820,16 +4816,6 @@ $('acceptPans').onclick=()=>{
  $('review').close();photoAction='select';draw()
 }
 
-function store(next,afterSave,keepFilters=false){
-if(hubbyMode)return
-next=ensureIDs(next)
-if(shared)return writeShared(next,afterSave,keepFilters)
-if(!db)return alert('Storage unavailable. Open in a regular browser window.')
-let tx=db.transaction('products','readwrite'),os=tx.objectStore('products')
-os.clear();next.forEach((p,i)=>os.put(p,i))
-tx.onabort=()=>alert('Save failed. Check free storage. Your previous collection is unchanged.')
-tx.oncomplete=()=>{items=next;samples=false;$('editor').close();$('back').close();if(keepFilters)render();else reset();afterSave?.()}
-}
 $('product').onsubmit=e=>{
 e.preventDefault()
 if(hubbyMode)return
@@ -4875,29 +4861,27 @@ saveStyle(p,items[current])
 rememberPlace(p,items[current])
 const next=items.map(item=>p.setId&&isFashion(item)&&item.setId===p.setId&&item.setName!==p.setName?{...item,setName:p.setName}:item)
 if(current<0)next.unshift(p);else next[current]=p
-store(next,e.submitter===$('saveNext')&&p.setId?()=>startPiece(p):undefined)
+writeShared(next,e.submitter===$('saveNext')&&p.setId?()=>startPiece(p):undefined)
 }
-$('remove').onclick=()=>{if(confirm(fashion?'Delete this fashion item?':'Delete this product?'))store(items.filter((_,i)=>i!==current))}
+$('remove').onclick=()=>{if(confirm(fashion?'Delete this fashion item?':'Delete this product?'))writeShared(items.filter((_,i)=>i!==current))}
 $('data').onclick=()=>$('back').showModal()
 $('download').onclick=()=>{
 if(!items.length&&!Object.keys(hairPrefs).length)return alert('Add your own products before exporting.')
-if(shared){location.href='/export';return}
-let a=document.createElement('a');a.download='Auréa-'+new Date().toISOString().slice(0,10)+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({petal:1,items,hairPrefs})],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+location.href='/export'
+}
 $('upload').onchange=async e=>{
-try{let {petal,items:next,hairPrefs:restored={}}=JSON.parse(await e.target.files[0].text())
-if(!validHairPrefs(restored)||petal!==1||!Array.isArray(next)||(!next.length&&!Object.keys(restored).length)||!next.every(p=>validStyleData(p)&&validStock(p)&&(p.setAside===undefined||typeof p.setAside==='boolean')&&(p.colourlessFinish===undefined||p.colourless===true&&typeof p.colourlessFinish==='string'&&Object.hasOwn(finishEffects,p.colourlessFinish))&&(p.colourless===undefined||p.colourless===true&&!p.shades.length&&!isFashion(p)&&p.kind!=='Fragrances')&&[p.brand,p.name??'',p.place,p.colourLabel??'',p.series??'',p.format??'',p.detail??''].every(v=>typeof v==='string')&&(isFashion(p)?p.collection==='fashion'&&validWardrobe(p)&&[p.size,p.material].every(v=>typeof v==='string'):kinds.includes(p.kind)&&!p.collection)&&Array.isArray(p.extraPhotos??[])&&[p.cover,p.openPhoto,...(p.extraPhotos??[]).map(t=>t.src)].every(v=>typeof v==='string'&&(!v||/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(v)))&&Array.isArray(p.shades)&&(isFashion(p)?p.shades.length===0:p.kind==='Fragrances'?p.shades.length===0&&scentKeys.every(key=>typeof (p[key]??'')==='string'):p.kind==='Eyebrow'&&p.format==='Clear gel'?p.shades.length===0:isClear(p)||p.shades.length>0)&&p.shades.every(s=>typeof s.n==='string'&&typeof s.c==='string'&&/^#[a-f0-9]{6}$/i.test(s.c)&&allFinishes.includes(s.f)&&(!s.point||Array.isArray(s.point)&&s.point.length===2&&s.point.every(Number.isFinite)))))throw Error()
+try{
+const backup=JSON.parse(await e.target.files[0].text())
+const {items:next,hairPrefs:restored={}}=backup
+// Version 1 exports used a single app-specific marker plus the collection and optional preferences.
+const fields=Object.keys(backup).filter(key=>key!=='items'&&key!=='hairPrefs')
+const version=Object.hasOwn(backup,'aurea')?backup.aurea:fields.length===1?backup[fields[0]]:undefined
+if(!validHairPrefs(restored)||version!==1||!Array.isArray(next)||(!next.length&&!Object.keys(restored).length)||!next.every(p=>validStyleData(p)&&validStock(p)&&(p.setAside===undefined||typeof p.setAside==='boolean')&&(p.colourlessFinish===undefined||p.colourless===true&&typeof p.colourlessFinish==='string'&&Object.hasOwn(finishEffects,p.colourlessFinish))&&(p.colourless===undefined||p.colourless===true&&!p.shades.length&&!isFashion(p)&&p.kind!=='Fragrances')&&[p.brand,p.name??'',p.place,p.colourLabel??'',p.series??'',p.format??'',p.detail??''].every(v=>typeof v==='string')&&(isFashion(p)?p.collection==='fashion'&&validWardrobe(p)&&[p.size,p.material].every(v=>typeof v==='string'):kinds.includes(p.kind)&&!p.collection)&&Array.isArray(p.extraPhotos??[])&&[p.cover,p.openPhoto,...(p.extraPhotos??[]).map(t=>t.src)].every(v=>typeof v==='string'&&(!v||/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(v)))&&Array.isArray(p.shades)&&(isFashion(p)?p.shades.length===0:p.kind==='Fragrances'?p.shades.length===0&&scentKeys.every(key=>typeof (p[key]??'')==='string'):p.kind==='Eyebrow'&&p.format==='Clear gel'?p.shades.length===0:isClear(p)||p.shades.length>0)&&p.shades.every(s=>typeof s.n==='string'&&typeof s.c==='string'&&/^#[a-f0-9]{6}$/i.test(s.c)&&allFinishes.includes(s.f)&&(!s.point||Array.isArray(s.point)&&s.point.length===2&&s.point.every(Number.isFinite)))))throw Error()
 const clothingCount=next.filter(isFashion).length,archiveCount=next.filter(p=>p.archivedAt).length
 if(confirm('Replace both collections with '+(next.length-clothingCount-archiveCount)+' active Beauty, '+archiveCount+' archived and '+clothingCount+' Fashion items?'+(!clothingCount&&items.some(isFashion)?' This clears your wardrobe.':''))){
- if(shared)await writeShared(next,null,false,restored)
- else store(next,()=>{hairPrefs=restored;localStorage.setItem('aurea-hair',JSON.stringify(restored));render()})
+ await writeShared(next,null,false,restored)
 }
 }catch{alert('Choose a valid Auréa backup.')}finally{e.target.value=''}
-}
-function localLibrary(){
-let req=indexedDB.open('petal',1)
-req.onupgradeneeded=()=>req.result.createObjectStore('products')
-req.onsuccess=()=>{db=req.result;db.transaction('products').objectStore('products').getAll().onsuccess=e=>{items=e.target.result;samples=!items.length;render()}}
-req.onerror=()=>alert('Storage unavailable in this browser.')
 }
 function outsideDialog(dialog,event){
  const b=dialog.getBoundingClientRect()
@@ -4923,10 +4907,10 @@ if(typeof window!=='undefined'&&window.addEventListener){
  $('toTop').onclick=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
 }
 function statusText(t){$('state').textContent=t}
-const loadedBuild='__PETAL_BUILD__'
-const viewKey='petal-reload-view'
+const loadedBuild='__AUREA_BUILD__'
+const viewKey='aurea-reload-view'
 function reloadIfChanged(response){
- const version=response.headers.get('X-Petal-Build')
+ const version=response.headers.get('X-Aurea-Build')
  if(selecting||!version||version===loadedBuild||busy||document.hidden||document.querySelector('dialog[open]'))return false
  try{
   const filters=Object.fromEntries(['query','brandFilter','seriesFilter','setFilter','placeFilter','availabilityFilter','aestheticFilter','wearFilter','category','finish','scentFilter','seasonFilter','custom'].map(id=>[id,$(id).value]))
@@ -4963,7 +4947,7 @@ function restoreView(){
  requestAnimationFrame(()=>window.scrollTo(0,view.y))
 }
 // Only publish a snapshot after its photos have all been stored.
-const canCache=shared&&typeof navigator!=='undefined'&&'serviceWorker' in navigator&&window.isSecureContext&&'caches' in window
+const canCache=typeof navigator!=='undefined'&&'serviceWorker' in navigator&&window.isSecureContext&&'caches' in window
 let offlineEnabled=false,syncing=false,cachedRev=-1,retryAt=0
 function browsingOnly(value){
  if(offline===value)return
@@ -4972,7 +4956,7 @@ function browsingOnly(value){
  setHubbyMode(preferredMode,false)
  $('addHair').hidden=hubbyMode
  if(value&&!playing)render()
- else if(!value&&!playing&&!mode&&!samples)$('selectItems').hidden=hubbyMode||!items.some(inCollection)
+ else if(!value&&!playing&&!mode)$('selectItems').hidden=hubbyMode||!items.some(inCollection)
  $('offlineNotice').hidden=!value
  if(copyMessage)progress(copyMessage,connectionDependent)
 }
@@ -5063,7 +5047,7 @@ function applyLibrary(data,cached=false){
  browsingOnly(cached)
  if(!offlineEnabled)$('copyStatus').hidden=true
  const initial=revision<0
- revision=data.rev;items=data.items;hairPrefs=data.hairPrefs||{};samples=false
+ revision=data.rev;items=data.items;hairPrefs=data.hairPrefs||{}
  if(initial)restoreView()
  $('add').disabled=$('data').disabled=false
  statusText(cached?'Offline · View only':'Connected · Stored on computer')
@@ -5106,7 +5090,7 @@ async function writeShared(next,afterSave,keepFilters=false,prefs=hairPrefs){
  if(hubbyMode)return
  if(busy||revision<0)return
  busy=true;statusText('Saving to computer…')
- const controls=document.querySelectorAll('#editor button,#saveHair,#batchDialog button,#back button,#legacy,#add,#data')
+ const controls=document.querySelectorAll('#editor button,#saveHair,#batchDialog button,#back button,#recoverProducts,#add,#data')
  controls.forEach(b=>b.disabled=true)
  try{
   const r=await fetch('/library',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({rev:revision,items:ensureIDs(next),hairPrefs:prefs})})
@@ -5118,9 +5102,9 @@ async function writeShared(next,afterSave,keepFilters=false,prefs=hairPrefs){
  }catch{statusText('Save unconfirmed');alert('Could not confirm the save. Check your computer and Wi-Fi before trying again.')}
  finally{busy=false;controls.forEach(b=>b.disabled=false)}
 }
-if(shared){
- $('localHelp').hidden=true;$('sharedHelp').hidden=false
- $('add').disabled=$('data').disabled=true;samples=false
+function startApp(){
+ if(location.protocol==='file:')return recoverFile()
+ $('add').disabled=$('data').disabled=true
  for(const id of ['editor','back','overview','batchDialog','hairDialog'])$(id).onclose=()=>refresh()
  setInterval(refresh,4000)
  $('reconnect').onclick=reconnect
@@ -5128,32 +5112,74 @@ if(shared){
  window.addEventListener?.('pageshow',e=>{if(e.persisted)reconnect()})
  startBrowsing()
  window.addEventListener?.('online',reconnect)
- const previous=indexedDB.open('petal',1)
- previous.onupgradeneeded=()=>previous.transaction.abort()
- previous.onsuccess=()=>{
-  const old=previous.result
-  if(!old.objectStoreNames.contains('products'))return
-  old.transaction('products').objectStore('products').getAll().onsuccess=e=>{
-   const saved=e.target.result
-   old.close()
-   if(!saved.length)return
-   $('legacy').hidden=false
-   $('legacy').onclick=async()=>{
-    if(revision<0||busy)return
-    if(confirm('Append '+saved.length+' earlier products from this browser? Existing products stay in place. Copy only once to avoid duplicates.')){
-     const before=revision
-     await writeShared([...saved,...items])
-     if(revision>before)$('legacy').hidden=true
-    }
+ render()
+ // Only offer recovery on origins with earlier browser records.
+ readBrowserProducts().then(saved=>{
+  if(!saved.length)return
+  const button=$('recoverProducts')
+  button.hidden=false
+  button.onclick=async()=>{
+   if(revision<0||busy||hubbyMode)return
+   if(confirm('Append '+saved.length+' earlier products from this browser? Existing products stay in place. Copy only once to avoid duplicates.')){
+    const before=revision
+    await writeShared([...saved,...items])
+    if(revision>before)button.hidden=true
    }
   }
- }
-}else{
- statusText('Browser-only copy ? Run Start Veloura.cmd for shared storage. Export old products here to import on the computer.')
- try{hairPrefs=JSON.parse(localStorage.getItem('aurea-hair')||'{}')}catch{}
- localLibrary()
+ }).catch(()=>{})
 }
-render()
+
+// Read-only recovery. Never create, upgrade, overwrite or delete a browser database.
+async function readBrowserProducts(){
+ if(!window.indexedDB)throw Error('Browser storage unavailable')
+ if(!indexedDB.databases)return []
+ const candidates=(await indexedDB.databases()).filter(d=>d.version===1&&d.name)
+ if(candidates.length!==1)return []
+ const [{name}]=candidates
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open(name)
+  request.onupgradeneeded=()=>{request.transaction.abort();resolve([])}
+  request.onerror=()=>reject(request.error)
+  request.onsuccess=()=>{
+   const old=request.result
+   try{
+    if(old.objectStoreNames.length!==1||!old.objectStoreNames.contains('products'))return resolve([])
+    const read=old.transaction('products','readonly').objectStore('products').getAll()
+    read.onsuccess=()=>resolve(read.result.every(p=>p&&typeof p.kind==='string'&&Array.isArray(p.shades))?read.result:[])
+    read.onerror=()=>reject(read.error)
+   }finally{old.close()}
+  }
+ })
+}
+async function recoverFile(){
+ // A file URL has no server. Keep old records available for browsing and export.
+ browsingOnly(true)
+ $('reconnect').hidden=true
+ $('offlineNotice').innerHTML='<a href="http://127.0.0.1:4782/">Open Auréa on this computer</a>'
+ statusText('Looking for earlier products...')
+ try{
+  items=await readBrowserProducts()
+  try{hairPrefs=JSON.parse(localStorage.getItem('aurea-hair')||'{}')}catch{
+   if(!items.length)throw Error('Cannot access previous preferences')
+  }
+  if(!items.length&&!Object.keys(hairPrefs).length){
+   location.replace('http://127.0.0.1:4782/')
+   return
+  }
+  statusText('Earlier browser collection - view only')
+  $('back').querySelector('p').textContent='Export this earlier collection before moving it to the computer. Keep the original export.'
+  $('download').disabled=false
+  $('download').onclick=()=>{
+   const a=document.createElement('a')
+   a.download='Aurea-recovery.json'
+   a.href=URL.createObjectURL(new Blob([JSON.stringify({aurea:1,items,hairPrefs})],{type:'application/json'}))
+   a.click()
+   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+  }
+  render()
+ }catch{statusText('Could not read the earlier collection. Open this file in the original browser with site storage enabled.')}
+}
+document.addEventListener('DOMContentLoaded',startApp,{once:true})
 
 </script></html>
 

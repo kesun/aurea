@@ -1,6 +1,6 @@
 # Auréa at home
 
-Windows starts the server at sign-in using Aurea.lnk in the current user's Startup folder. It opens Node minimized. Leave it running to edit or refresh other devices. Stop Veloura.cmd stops the automatic launcher. To disable sign-in startup, remove Aurea.lnk from shell:startup. Start Veloura.cmd still works for manual starts.
+Windows starts the server at sign-in using Aurea.lnk in the current user's Startup folder. It opens Node minimized. Leave it running to edit or refresh other devices. Stop Aurea.cmd stops the automatic launcher. To disable sign-in startup, remove Aurea.lnk from shell:startup. Start Aurea.cmd still works for manual starts.
 
 Open http://127.0.0.1:4782/ on the PC. The configured server checks the home network profile and address every 30 seconds. Keep this network trusted. **Anyone who can reach the app can read and edit the collection.** The original HTTP address remains unencrypted. Never forward these ports. Without a home configuration, manual starts use the original private IPv4 interfaces.
 
@@ -16,7 +16,11 @@ For a fresh installation use PowerShell 7 with `.\Install-Aurea.ps1 -Address YOU
 
 ## Moving earlier products
 
-If Veloura finds an older collection at the same browser address, use Copy earlier browser products once. This appends products. For a collection saved by opening index.html directly, open that file in the original browser and export under Backups. Import into an empty shared collection first. Import replaces all shared products. Keep your original export.
+The computer's SQLite database is the only writable collection. The browser cache used for offline browsing is independent of earlier browser-only collections.
+
+If an older collection exists at the same browser address, use **Copy earlier browser products** once to append its products. Repeating the copy can create duplicates.
+
+Opening `index.html` directly in the original browser lets you view and export an earlier file-based collection. With no earlier data, the file opens the local server. To recover file-based data, use **Backups** to export a JSON file. Keep the original export. Importing JSON replaces the computer's entire inventory and hairstyle preferences. Only import into an empty collection or when deliberately restoring a full backup.
 
 ## Collection thumbnails
 
@@ -24,7 +28,7 @@ On a fresh installation, run `npm ci` in this folder before starting the app to 
 
 ## Storage
 
-Data/inventory.sqlite contains products and compressed photos. Daily snapshots in Backups are taken at startup, hourly or before a save, once per UTC date when a saved database exists. These snapshots accumulate on the same disk. Periodically export a JSON backup to a separate drive. To restore a SQLite snapshot, stop Veloura, move the existing database to a safe location and copy the snapshot to Data/inventory.sqlite before restarting.
+Data/inventory.sqlite contains products and compressed photos. Daily snapshots in Backups are taken at startup, hourly or before a save, once per UTC date when a saved database exists. These snapshots accumulate on the same disk. Periodically export a JSON backup to a separate drive. To restore a SQLite snapshot, stop the Auréa server, move the existing database to a safe location and copy the snapshot to Data/inventory.sqlite before restarting.
 
 If another device saved while you were editing, note your changes, close the editor and reopen the product to apply them again. No offline edits are queued.
 
@@ -32,10 +36,10 @@ If another device saved while you were editing, note your changes, close the edi
 
 Place a neutral matte grey card in the same light as the open palette. In the editor select Set white balance, tap the reference in the photo, then choose Apply balance. Save the product. Reset balance restores the uncorrected samples. A white patch may also work if it is evenly lit and retains detail. A reference improves colour consistency but cannot compensate for different lighting across the palette.
 
-Earlier Petal versions did not track manual edits to photo samples. For older palettes, check any customized swatches after applying calibration and before saving.
+Earlier versions did not track manual edits to photo samples. For older palettes, check any customized swatches after applying calibration and before saving.
 New open-product photos are scanned locally for the Lumina card. Keep it flat beside the palette with the entire printed grid visible. Check the preview ring sits inside the large grey square. Use Show original to compare, then Apply balance. For saved photos choose Find Lumina card. If detection fails, use Manual balance on the large grey square. The coloured patches verify the layout only.
 
 ## Scanning a palette
 
 Open a tier and apply or cancel the white balance preview first. Auto-detect pans looks for separate colour regions and skips the recognized Lumina card. Review the numbered points, drag to reposition, tap to add a missing pan, or select a swatch to resize or remove it. Grid works best on straight, evenly spaced layouts. Enter the number of rows and columns and tap the centres of the top-left and bottom-right pans. Rerunning detection replaces pending points only. Accept the shades and save the product. The finish starts as Unknown. Repeat on each tier.
-After the first refresh, connected tabs check for UI updates every four seconds. Reload waits while a dialog is open or a save is running. The launcher uses Node watch mode to restart the server when serve.cjs changes. Use Stop Veloura.cmd to stop a background instance.
+After the first refresh, connected tabs check for UI updates every four seconds. Reload waits while a dialog is open or a save is running. The launcher uses Node watch mode to restart the server when serve.cjs changes. Use Stop Aurea.cmd to stop a background instance.

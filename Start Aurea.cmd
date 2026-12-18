@@ -1,4 +1,4 @@
 @echo off
-title Veloura
+title Aurea
 node --watch "%~dp0serve.cjs"
 pause

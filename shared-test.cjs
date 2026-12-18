@@ -1,9 +1,9 @@
 const {spawn}=require('node:child_process'),fs=require('node:fs'),assert=require('node:assert/strict')
-const root=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'petal-test-'))
+const root=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'aurea-test-'))
 let child
 const url='http://127.0.0.1:14782'
 async function start(){
- child=spawn(process.execPath,['serve.cjs'],{env:{...process.env,PETAL_TEST_DIR:root},stdio:['ignore','pipe','inherit']})
+ child=spawn(process.execPath,['serve.cjs'],{env:{...process.env,AUREA_TEST_DIR:root},stdio:['ignore','pipe','inherit']})
  let log=''
  for await(const chunk of child.stdout){log+=chunk;if(log.includes(url))return}
  throw Error('Start failed')
@@ -60,6 +60,7 @@ async function test(){
  assert.equal((await (await phone('/export')).json()).items[0].colourLabel,'012 Rosewood')
  assert.equal((await (await phone('/export')).json()).items[0].series,'Bloom')
  const exported=await (await phone('/export')).json()
+ assert.equal(exported.aurea,1)
  assert.equal(exported.items[0].extraPhotos[0].src,'data:image/jpeg;base64,/9gA/9k=')
  assert.equal(exported.items[0].shades[0].tier,1)
  assert.equal(exported.items[7].name,'')

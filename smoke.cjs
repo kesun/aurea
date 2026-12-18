@@ -1,8 +1,19 @@
 const vm=require('vm'),s=require('fs').readFileSync('index.html','utf8')
 const els={},el=()=>({value:'',children:[],setAttribute(){},getContext(){},replaceChildren(){},reset(){},showModal(){},classList:{toggle(){}}})
-const env=vm.createContext({location:{protocol:"file:"},document:{getElementById:id=>els[id]??=el(),createElement:el,querySelectorAll:()=>[]},indexedDB:{open:()=>({})},console})
+const env=vm.createContext({location:{protocol:'http:'},document:{addEventListener(){},getElementById:id=>els[id]??=el(),createElement:el,querySelectorAll:()=>[]},console})
 vm.runInContext(require('fs').readFileSync('style-model.js','utf8'),env)
 for(let m of s.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(m[1],env)
+vm.runInContext(`const demo=[
+['Muse','Rosewood',0,'f3cfb2 d99085 a66560 723a49 c08d76 eab3a3 97555a 542d39'],
+['Petite','Peach Veil',1,'e58571'],
+['Maison Elle','Fig Jam',2,'913a51'],
+['Forma','Olive Dusk',0,'ead7ad b5a564 797844 424530 dba777 936c3b 745346 423431'],
+['Velour','Tea Rose',2,'ba6863'],
+['Muse','Moonstone',0,'e8dcdf c4a9bd 927797 443349 dec6af af8582 725a69 39323e'],
+['Forma','Berry Cloud',1,'b95370'],
+['Petite','Honey Glow',0,'fbd4ad e7ae64 ab633e 693831']
+].map(([brand,name,k,c],i)=>({brand,name,kind:kinds[k],place:'Drawer '+(i%3+1),shades:c.split(' ').map((v,j)=>({c:'#'+v,n:k?'Shade 1':'Row '+(1+Math.floor(j/4))+' · '+(j%4+1),f:k===2?'Satin':j%3===1?'Shimmer':'Matte'}))}))
+items=demo.slice();revision=0;render()`,env)
 vm.runInContext("console.log($('count').textContent);$('library').onclick();console.log($('count').textContent);$('query').value='olive';render();console.log($('count').textContent);$('add').onclick()",env)
 
 const assert=require('node:assert/strict')
@@ -51,7 +62,7 @@ const ids=new Set([...s.matchAll(/\bid=([a-zA-Z]+)[ >]/g)].map(m=>m[1]))
 for(const [,id] of s.matchAll(/\$\('([a-zA-Z]+)'\)/g))assert(ids.has(id),'Missing page element '+id)
 vm.runInContext(`
 items=['Muse',' muse ','Other'].map((brand,i)=>({...demo[i],brand,name:i===2?'Gloss':'Blush',colourLabel:i?'':'012 Rosewood'}))
-samples=false;mode=false
+mode=false
 $('query').value='012'
 render()
 `,env)
@@ -166,7 +177,7 @@ env.document.querySelector=()=>({open:true})
 const update=vm.runInContext('reloadIfChanged',env)
 assert.equal(update(versionResponse('new')),false)
 env.document.querySelector=()=>null
-assert.equal(update(versionResponse('__PETAL_BUILD__')),false)
+assert.equal(update(versionResponse('__AUREA_BUILD__')),false)
 assert.equal(update(versionResponse('new')),true)
 assert.equal(reloads,1)
 console.log('Passed automatic reload and modal deferral')
@@ -297,7 +308,7 @@ els.galleryToggle.onclick()
 assert.equal(els.grid.className,'')
 console.log('Passed photo grid toggle and shade library round trip')
 
-vm.runInContext("edit=p=>globalThis.openedProduct=p;items=['Shade 10','Shade 2','Shade 1'].map((name,i)=>({...demo[i],name,series:['B','','A'][i],shades:demo[0].shades.slice(0,i+1)})); samples=false;reset()",env)
+vm.runInContext("edit=p=>globalThis.openedProduct=p;items=['Shade 10','Shade 2','Shade 1'].map((name,i)=>({...demo[i],name,series:['B','','A'][i],shades:demo[0].shades.slice(0,i+1)})); reset()",env)
 function sortProducts(key){
  els.sortOrder.value=key
  els.sortOrder.onchange()
@@ -319,7 +330,7 @@ console.log('Passed natural sorting, missing series, shade count, product identi
 
 const playgroundRun=code=>vm.runInContext(code,env)
 const playClick=(dataset={},id='')=>els.studio.onclick({target:{closest:()=>({dataset,id})}})
-playgroundRun("items=[...demo,{kind:'Fragrances',name:'Perfume',shades:[]}];samples=false")
+playgroundRun("items=[...demo,{kind:'Fragrances',name:'Perfume',shades:[]}];")
 const inventoryBefore=playgroundRun('JSON.stringify(items)')
 els.playground.onclick()
 assert(!els.studio.hidden&&els.browse.hidden)
@@ -420,7 +431,7 @@ console.log('Passed shade resizing, equal widths, undo and cancelled drag')
 
 vm.runInContext(`
 items=[demo[0],{collection:'fashion',kind:'Shoes',name:'Slingbacks',brand:'Atelier',format:'Heels',detail:'Spring',size:'38',material:'Leather',shades:[],cover:'',openPhoto:''}]
-samples=false;reset();$('fashionTab').onclick()
+reset();$('fashionTab').onclick()
 `,env)
 assert.match(els.grid.innerHTML,/Slingbacks/)
 assert.doesNotMatch(els.grid.innerHTML,/Rosewood/)
@@ -671,7 +682,7 @@ playClick({pick:'3'})
 playClick({pick:'5'})
 assert.equal(playgroundRun("look.filter(x=>x.format===lashMulti).length"),1)
 console.log('Passed mascara roles, clear layers, manual order, multi-use and missing products')
-playgroundRun(`samples=false;items=[{...demo[0],openPhoto:'/photo/front',extraPhotos:[{src:'/photo/second'}],shades:[{c:'#883344',f:'Matte',tier:1,point:[123,150],area:.1},{c:'#abcdef',f:'Matte'}]}];navigate(false,false,true);changeLook([{...playRows[0].shades[0],style:'Goth',role:'wash'}])`)
+playgroundRun(`items=[{...demo[0],openPhoto:'/photo/front',extraPhotos:[{src:'/photo/second'}],shades:[{c:'#883344',f:'Matte',tier:1,point:[123,150],area:.1},{c:'#abcdef',f:'Matte'}]}];navigate(false,false,true);changeLook([{...playRows[0].shades[0],style:'Goth',role:'wash'}])`)
 assert.match(els.lookGuide.innerHTML,/data-photo="0"/)
 assert.match(els.lookList.innerHTML,/data-photo="0"/)
 assert.equal(playgroundRun("photoFor(look[0]).photo.src"),'/photo/second')
@@ -784,7 +795,7 @@ playgroundRun(`(()=>{
 })()`)
 console.log('Passed all Surprise me categories across every style')
 
-playgroundRun(`samples=false;items=[
+playgroundRun(`items=[
  {...demo[0],brand:'A & B',place:'Top drawer',shades:[{c:'#ff0000',f:'Matte'}]},
  {...demo[1],brand:' a & b ',place:'Top drawer',shades:[{c:'#ff0000',f:'Matte'}]},
  {...demo[1],kind:'Shoes',format:'Boots',detail:'Winter',shades:[]}
@@ -848,7 +859,7 @@ const paletteCases=playgroundRun(`(()=>{
 assert.deepEqual(JSON.parse(JSON.stringify(paletteCases)),[['AA','AB','AB'],['AA','AB','AB'],['AA','AB','AB'],['AB']])
 console.log('Passed palette reuse, colour, finish and cream versus powder fallbacks')
 
-playgroundRun(`samples=false;items=[{...demo[0],brand:'A',place:'Drawer 1'},{...demo[1],brand:'B',place:' drawer 1 '},{...demo[0],brand:'A',place:'Drawer 10'}];navigate(false);reset();$('placeFilter').value='drawer 1';$('placeFilter').onchange()`)
+playgroundRun(`items=[{...demo[0],brand:'A',place:'Drawer 1'},{...demo[1],brand:'B',place:' drawer 1 '},{...demo[0],brand:'A',place:'Drawer 10'}];navigate(false);reset();$('placeFilter').value='drawer 1';$('placeFilter').onchange()`)
 assert.equal(els.grid.innerHTML.match(/data-row=/g).length,2)
 playgroundRun("$('brandFilter').value='a';render()")
 assert.equal(els.grid.innerHTML.match(/data-row=/g).length,1)
@@ -884,7 +895,7 @@ assert.equal(els.setFilter.hidden,true)
 console.log('Passed wardrobe sets, standalone pieces, seasonal overlap and Beauty series isolation')
 
 playgroundRun(`(()=>{
- const palette={...demo[0],place:'A10',brand:'Muse',name:'Petal'}
+ const palette={...demo[0],place:'A10',brand:'Muse',name:'Bloom'}
  const [one,two]=playSources([palette,{...palette,place:'A2'}])
  changeLook([{...one.shades[0],clearBrow:{key:'gel',name:'Clear gel',place:' a2 '},clearFinish:{key:'mist',name:'Mist',place:''}},one.shades[1],two.shades[0]])
 })()`)
@@ -908,7 +919,6 @@ assert.equal(els.prepList.hidden,true)
 console.log('Passed prep list grouping, palette deduplication and clear extras')
 
 playgroundRun(`(()=>{
- samples=false
  revision=1
  const twin={kind:'Lip',name:'Twin',format:'Lipstick',shades:[{c:'#aa4455',f:'Satin'}]}
  items=[{...twin},{...twin},{kind:'Face primer',name:'New gel',colourless:true,shades:[]}]
@@ -940,7 +950,7 @@ playgroundRun(`(()=>{
 })()`)
 console.log('Passed selective bulk edits, preserved photos and shades, and category-specific fields')
 
-playgroundRun(`fashion=false;playing=false;mode=false;samples=false;items=[{...demo[0],name:'Stored',setAside:true},{...demo[1],name:'Opened'}];reset();$('availabilityFilter').value='aside';render()`)
+playgroundRun(`fashion=false;playing=false;mode=false;items=[{...demo[0],name:'Stored',setAside:true},{...demo[1],name:'Opened'}];reset();$('availabilityFilter').value='aside';render()`)
 assert.match(els.grid.innerHTML,/Stored/)
 assert.doesNotMatch(els.grid.innerHTML,/Opened/)
 playgroundRun("$('availabilityFilter').value='available';render()")
@@ -976,13 +986,13 @@ console.log('Passed one palette per category and mixed singles across all styles
 
 playgroundRun(`(()=>{
  const bottle=(name,detail,baseNotes='')=>({kind:'Fragrances',name,detail,baseNotes,place:'Vanity',shades:[]})
- const scents=[bottle('Night','Amber','Incense'),bottle('Pop','Fruity','Lychee'),bottle('Fire','Spicy','Pepper'),bottle('Herb','Green','Mint'),bottle('Silk','Musky','Iris'),bottle('Petal','Floral','Peony')]
+ const scents=[bottle('Night','Amber','Incense'),bottle('Pop','Fruity','Lychee'),bottle('Fire','Spicy','Pepper'),bottle('Herb','Green','Mint'),bottle('Silk','Musky','Iris'),bottle('Bloom','Floral','Peony')]
  for(const [i,a] of aesthetics.entries()){
   if(pairScent(scents,a.name).name!==scents[i].name)throw Error('Unexpected fragrance for '+a.name)
  }
  if(pairScent([{...scents[0],remaining:'0'}],'Goth'))throw Error('Empty bottle')
  items=[...scents,{...demo[0],kind:'Eyeshadow'}]
- samples=false;fashion=false;playing=true;renderPlayground()
+ fashion=false;playing=true;renderPlayground()
  $('styleChoices').onclick({target:{closest:()=>({dataset:{style:'0'}})}})
  if(!$('scentPair').innerHTML.includes('Night')||!$('prepGroups').innerHTML.includes('Night'))throw Error('Missing fragrance pairing')
  changeLook([])
@@ -1032,7 +1042,7 @@ playgroundRun(`(()=>{
  const fresh={...demo[0],name:'Finished palette'}
  const scent={kind:'Fragrances',brand:'Test',name:'Empty',detail:'Woody',archivedAt:1000,shades:[]}
  const key=playSources([fresh,fresh])[1].key
- fashion=false;playing=false;mode=false;samples=false;items=[used,scent,fresh];reset()
+ fashion=false;playing=false;mode=false;items=[used,scent,fresh];reset()
  if(items.filter(inCollection).length!==1||playSources(items)[0].key!==key||playSources(items).length!==1)throw Error('Archive leaked or copy changed')
  if(pairScent(items,'Goth'))throw Error('Archived fragrance suggested')
  if(!$('summary').innerHTML.includes('archive (2)'))throw Error('Missing archive link')

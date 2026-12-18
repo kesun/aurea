@@ -2,7 +2,7 @@ const http=require('node:http'),os=require('node:os'),fs=require('node:fs'),path
 const {fashionTypes,validStyleData,validHairPrefs}=require('./style-model.js')
 const {DatabaseSync}=require('node:sqlite')
 const {randomBytes,createHash}=require('node:crypto')
-const root=process.env.PETAL_TEST_DIR||__dirname
+const root=process.env.AUREA_TEST_DIR||__dirname
 const data=path.join(root,'Data'),backups=path.join(root,'Backups')
 for(const folder of [data,backups])fs.mkdirSync(folder,{recursive:true})
 const db=new DatabaseSync(path.join(data,'inventory.sqlite'))
@@ -123,10 +123,10 @@ function save(items,hairPrefs){
   db.exec('COMMIT')
  }catch(e){db.exec('ROLLBACK');throw e}
 }
-const port=process.env.PETAL_TEST_DIR?14782:4782
-const homeDir=!process.env.PETAL_TEST_DIR&&process.env.LOCALAPPDATA&&path.join(process.env.LOCALAPPDATA,'Aurea')
+const port=process.env.AUREA_TEST_DIR?14782:4782
+const homeDir=!process.env.AUREA_TEST_DIR&&process.env.LOCALAPPDATA&&path.join(process.env.LOCALAPPDATA,'Aurea')
 const home=homeDir&&fs.existsSync(path.join(homeDir,'home.json'))&&JSON.parse(fs.readFileSync(path.join(homeDir,'home.json'),'utf8'))
-const addresses=home?['127.0.0.1']:['127.0.0.1',...Object.values(os.networkInterfaces()).flat().filter(i=>!process.env.PETAL_TEST_DIR&&i.family==='IPv4'&&/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(i.address)).map(i=>i.address)]
+const addresses=home?['127.0.0.1']:['127.0.0.1',...Object.values(os.networkInterfaces()).flat().filter(i=>!process.env.AUREA_TEST_DIR&&i.family==='IPv4'&&/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(i.address)).map(i=>i.address)]
 const page=path.join(__dirname,'index.html')
 const serverBuild=randomBytes(8).toString('hex')
 function pageBuild(){
@@ -147,8 +147,8 @@ async function handle(req,res){
  if(req.method==='GET'&&(url==='/'||url==='/library')){
   try{
    const {html,version}=pageBuild()
-   res.setHeader('X-Petal-Build',version)
-   if(url==='/')return send(200,html.replace('__PETAL_BUILD__',version),'text/html; charset=utf-8')
+   res.setHeader('X-Aurea-Build',version)
+   if(url==='/')return send(200,html.replace('__AUREA_BUILD__',version),'text/html; charset=utf-8')
   }catch{return send(503)}
  }
 
@@ -183,7 +183,7 @@ async function handle(req,res){
    const items=JSON.parse(read().body)
    for(const p of items)for(const [owner,k] of photoFields(p))if(owner[k])owner[k]='data:image/jpeg;base64,'+Buffer.from(photo(owner[k].slice(7))).toString('base64')
    res.setHeader('Content-Disposition','attachment; filename="Aurea-'+new Date().toISOString().slice(0,10)+'.json"')
-   return send(200,JSON.stringify({petal:1,items,hairPrefs:readHair()}),'application/json')
+   return send(200,JSON.stringify({aurea:1,items,hairPrefs:readHair()}),'application/json')
   }
   if(url!=='/library')return send(404)
   if(req.method==='PUT'&&req.headers['content-type']==='application/json'){

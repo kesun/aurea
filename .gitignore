@@ -1,8 +1,9 @@
 /Data/
 /Backups/
 *.sqlite*
-/Petal-*.json
-/Veloura-*.json
+/*-????-??-??*.json
+/Aurea-*.json
+/Auréa-*.json
 /check.html
 
 /node_modules/

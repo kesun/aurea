@@ -4,13 +4,13 @@ const detect=vm.runInNewContext('const document={createElement(){}};'+code.match
 const file=process.argv[2]
 const raw=require('child_process').execFileSync('powershell.exe',['-NoProfile','-Command',`
 Add-Type -AssemblyName System.Drawing
-$i=[Drawing.Image]::FromFile($env:PETAL_PHOTO)
+$i=[Drawing.Image]::FromFile($env:AUREA_PHOTO)
 $b=[Drawing.Bitmap]::new($i,1400,1050)
 $d=$b.LockBits([Drawing.Rectangle]::new(0,0,1400,1050),'ReadOnly','Format32bppArgb')
 $a=[byte[]]::new(1400*1050*4)
 [Runtime.InteropServices.Marshal]::Copy($d.Scan0,$a,0,$a.Length)
 [Console]::OpenStandardOutput().Write($a,0,$a.Length)
-`],{env:{...process.env,PETAL_PHOTO:file},maxBuffer:8000000})
+`],{env:{...process.env,AUREA_PHOTO:file},maxBuffer:8000000})
 for(let i=0;i<raw.length;i+=4){let t=raw[i];raw[i]=raw[i+2];raw[i+2]=t}
 function test(width,height,bytes){
  const result=detect({canvas:{width,height},getImageData(x,y,w,h){
