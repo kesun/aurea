@@ -1,5 +1,6 @@
+require('./scripts/entry.cjs')
 const http=require('node:http'),os=require('node:os'),fs=require('node:fs'),path=require('node:path')
-const {fashionTypes,validStyleData,validHairPrefs}=require('./style-model.js')
+const {fashionTypes,validStyleData,validHairPrefs}=require('./src/domain/style.ts')
 const {DatabaseSync}=require('node:sqlite')
 const {randomBytes,createHash}=require('node:crypto')
 const root=process.env.AUREA_TEST_DIR||__dirname
@@ -127,11 +128,10 @@ const port=process.env.AUREA_TEST_DIR?14782:4782
 const homeDir=!process.env.AUREA_TEST_DIR&&process.env.LOCALAPPDATA&&path.join(process.env.LOCALAPPDATA,'Aurea')
 const home=homeDir&&fs.existsSync(path.join(homeDir,'home.json'))&&JSON.parse(fs.readFileSync(path.join(homeDir,'home.json'),'utf8'))
 const addresses=home?['127.0.0.1']:['127.0.0.1',...Object.values(os.networkInterfaces()).flat().filter(i=>!process.env.AUREA_TEST_DIR&&i.family==='IPv4'&&/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(i.address)).map(i=>i.address)]
-const page=path.join(__dirname,'index.html')
-const serverBuild=randomBytes(8).toString('hex')
+const page=path.join(__dirname,'dist','index.html')
 function pageBuild(){
  const html=fs.readFileSync(page,'utf8')
- const version=createHash('sha256').update(serverBuild).update(html).digest('hex')
+ const version=html.match(/aurea-build\x22 content=\x22(\w+)/)[1]
  return {html,version}
 }
 async function handle(req,res){
@@ -154,18 +154,9 @@ async function handle(req,res){
 
  try{
   if(home&&req.method==='GET'&&url==='/Aurea.cer')return send(200,fs.readFileSync(path.join(homeDir,'Aurea.cer')),'application/x-x509-ca-cert')
-  if(req.method==='GET'&&url==='/style-model.js')return send(200,fs.readFileSync(path.join(__dirname,'style-model.js')),'text/javascript')
-  if(req.method==='GET'&&/^\/hair-[1-4]\.webp$/.test(url))return send(200,fs.readFileSync(path.join(__dirname,url.slice(1))),'image/webp','private, max-age=86400')
-  if(req.method==='GET'&&url==='/offline-worker.js')return send(200,fs.readFileSync(path.join(__dirname,'offline-worker.js')),'text/javascript')
-  if(req.method==='GET'&&url==='/app.webmanifest')return send(200,fs.readFileSync(path.join(__dirname,'app.webmanifest')),'application/manifest+json')
-  if(req.method==='GET'&&url==='/ImperialScript-Regular.ttf')return send(200,fs.readFileSync(path.join(__dirname,'ImperialScript-Regular.ttf')),'font/ttf')
-  if(req.method==='GET'&&url==='/royal-damask.svg')return send(200,fs.readFileSync(path.join(__dirname,'royal-damask.svg')),'image/svg+xml')
-  if(req.method==='GET'&&url==='/aurea-rays.webp')return send(200,fs.readFileSync(path.join(__dirname,'aurea-rays.webp')),'image/webp','public, max-age=86400')
-  if(req.method==='GET'&&url==='/aurea-rays.png')return send(200,fs.readFileSync(path.join(__dirname,'aurea-rays.png')),'image/png','public, max-age=86400')
-  if(req.method==='GET'&&url==='/aurea-pearl.png')return send(200,fs.readFileSync(path.join(__dirname,'aurea-pearl.png')),'image/png','public, max-age=86400')
-  if(req.method==='GET'&&url==='/aurea-orbit.png')return send(200,fs.readFileSync(path.join(__dirname,'aurea-orbit.png')),'image/png','public, max-age=86400')
-  if(req.method==='GET'&&url==='/aurea-sun.png')return send(200,fs.readFileSync(path.join(__dirname,'aurea-sun.png')),'image/png','public, max-age=86400')
-  if(req.method==='GET'&&url==='/aurea.png')return send(200,fs.readFileSync(path.join(__dirname,'aurea.png')),'image/png')
+  const files={'/app.js':'text/javascript','/app.css':'text/css','/offline-worker.js':'text/javascript','/app.webmanifest':'application/manifest+json','/aurea-rays.webp':'image/webp','/aurea.png':'image/png','/ImperialScript-Regular.ttf':'font/ttf','/royal-damask.svg':'image/svg+xml'}
+  const type=/^\/hair-[1-4]\.webp$/.test(url)?'image/webp':files[url]
+  if(req.method==='GET'&&type)return send(200,fs.readFileSync(path.join(__dirname,'dist',url.slice(1))),type)
   const thumb=/^\/thumb\/(400|600)\/([a-f0-9]{64})$/.exec(url)
   if(req.method==='GET'&&thumb){
    const [,size,id]=thumb

@@ -1,47 +1,61 @@
-import {test,expect} from '@playwright/test'
+import { test, expect } from '@playwright/test'
 
-test('collection, archive, library, playground and hairstyles',async({page,request})=>{
- const errors:string[]=[]
- page.on('pageerror',e=>errors.push(e.message))
- const {rev}=await (await request.get('/library')).json()
- const items=Array.from({length:30},(_,i)=>({kind:'Eyeshadow',format:'Palette',brand:'Studio',name:'Palette '+i,place:'Drawer '+(i%3+1),cover:'',openPhoto:'',shades:['#d3a487','#784f5b','#e8a698','#9c78b3'].map((c,j)=>({c,n:'Shade '+j,f:j?'Matte':'Shimmer'}))}))
- expect((await request.put('/library',{data:{rev,items}})).ok()).toBeTruthy()
- await page.goto('/')
- const ui=(id:string)=>page.locator('#'+id)
- await expect(ui('collectionStats')).toContainText('30')
- await page.evaluate(()=>document.fonts.ready)
- await page.mouse.move(0,0)
- await expect(page).toHaveScreenshot('collection.png')
- await ui('grid').locator('.card').first().click()
- await expect(ui('editor')).toBeVisible()
- await expect(page).toHaveScreenshot('editor.png')
- await ui('usedUp').check()
- await ui('save').click()
- await ui('archiveOpen').click()
- await ui('archiveList').locator('button').first().click()
- await ui('usedUp').uncheck()
- await ui('save').click()
- await expect(ui('editor')).not.toBeVisible()
- await page.keyboard.press('Escape')
- await ui('galleryToggle').click()
- await expect(ui('grid')).toHaveClass(/gallery/)
- await ui('galleryToggle').click()
- await ui('library').click()
- await expect(ui('grid').locator('.shadeTile')).toHaveCount(120)
- await expect(page).toHaveScreenshot('library.png')
- await ui('playground').click()
- await expect(ui('studio')).toBeVisible()
- await expect(page).toHaveScreenshot('playground.png')
- await ui('surprise').click()
- await ui('styleChoices').locator('button').first().click()
- if(!await ui('lookDetails').evaluate(el=>el.hasAttribute('open')))await ui('lookDetails').locator(':scope > summary').click()
- await expect(ui('prepList')).toBeVisible()
- await ui('fashionTab').click()
- await expect(page).toHaveScreenshot('wardrobe.png')
- await ui('hairHome').click()
- await expect(ui('hairGrid').locator('button')).toHaveCount(36)
- await expect(page).toHaveScreenshot('hair.png')
- await ui('hairGrid').locator('button').first().click()
- await expect(ui('hairDialog')).toBeVisible()
- expect(errors).toEqual([])
+test('collection, archive, library, playground and hairstyles', async ({ page, request }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  const { rev } = await (await request.get('/library')).json()
+  const items = Array.from({ length: 30 }, (_, i) => ({
+    kind: 'Eyeshadow',
+    format: 'Palette',
+    brand: 'Studio',
+    name: 'Palette ' + i,
+    place: 'Drawer ' + ((i % 3) + 1),
+    cover: '',
+    openPhoto: '',
+    shades: ['#d3a487', '#784f5b', '#e8a698', '#9c78b3'].map((c, j) => ({
+      c,
+      n: 'Shade ' + j,
+      f: j ? 'Matte' : 'Shimmer',
+    })),
+  }))
+  expect((await request.put('/library', { data: { rev, items } })).ok()).toBeTruthy()
+  await page.goto('/')
+  const ui = (id: string) => page.locator('#' + id)
+  await expect(ui('collectionStats')).toContainText('30')
+  await page.evaluate(() => document.fonts.ready)
+  await page.mouse.move(0, 0)
+  await expect(page).toHaveScreenshot('collection.png')
+  await ui('grid').locator('.card').first().click()
+  await expect(ui('editor')).toBeVisible()
+  await expect(page).toHaveScreenshot('editor.png')
+  await ui('usedUp').check()
+  await ui('save').click()
+  await ui('archiveOpen').click()
+  await ui('archiveList').locator('button').first().click()
+  await ui('usedUp').uncheck()
+  await ui('save').click()
+  await expect(ui('editor')).not.toBeVisible()
+  await page.keyboard.press('Escape')
+  await ui('galleryToggle').click()
+  await expect(ui('grid')).toHaveClass(/gallery/)
+  await ui('galleryToggle').click()
+  await ui('library').click()
+  await expect(ui('grid').locator('.shadeTile')).toHaveCount(120)
+  await expect(page).toHaveScreenshot('library.png')
+  await ui('playground').click()
+  await expect(ui('studio')).toBeVisible()
+  await expect(page).toHaveScreenshot('playground.png')
+  await ui('surprise').click()
+  await ui('styleChoices').locator('button').first().click()
+  if (!(await ui('lookDetails').evaluate((el) => el.hasAttribute('open'))))
+    await ui('lookDetails').locator(':scope > summary').click()
+  await expect(ui('prepList')).toBeVisible()
+  await ui('fashionTab').click()
+  await expect(page).toHaveScreenshot('wardrobe.png')
+  await ui('hairHome').click()
+  await expect(ui('hairGrid').locator('button')).toHaveCount(36)
+  await expect(page).toHaveScreenshot('hair.png')
+  await ui('hairGrid').locator('button').first().click()
+  await expect(ui('hairDialog')).toBeVisible()
+  expect(errors).toEqual([])
 })

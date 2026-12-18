@@ -1,8 +1,7 @@
-const vm=require('vm'),s=require('fs').readFileSync('index.html','utf8')
+const vm=require('vm'),{s,load}=require('./scripts/harness.cjs')
 const els={},el=()=>({value:'',children:[],setAttribute(){},getContext(){},replaceChildren(){},reset(){},showModal(){},classList:{toggle(){}}})
 const env=vm.createContext({location:{protocol:'http:'},document:{addEventListener(){},getElementById:id=>els[id]??=el(),createElement:el,querySelectorAll:()=>[]},console})
-vm.runInContext(require('fs').readFileSync('style-model.js','utf8'),env)
-for(let m of s.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(m[1],env)
+load(env)
 vm.runInContext(`const demo=[
 ['Muse','Rosewood',0,'f3cfb2 d99085 a66560 723a49 c08d76 eab3a3 97555a 542d39'],
 ['Petite','Peach Veil',1,'e58571'],
