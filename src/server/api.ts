@@ -1,0 +1,106 @@
+import Fastify from 'fastify'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { addresses, homeDir, home, port, project } from './config.ts'
+import { read, photo, readHair, exportLibrary, save } from './repository.ts'
+import { thumbnail, warmPreviews } from './thumbnails.ts'
+import { inventorySchema } from '../shared/inventory.ts'
+
+export const app = Fastify({ bodyLimit: 512 * 1024 * 1024, exposeHeadRoutes: false })
+const dist = join(project, 'dist')
+function page() {
+  const html = readFileSync(join(dist, 'index.html'), 'utf8')
+  const version = html.match(/name="aurea-build" content="([a-f0-9]+)"/)?.[1]
+  if (!version) throw Error('Incomplete build')
+  return { html, version }
+}
+app.addHook('onRequest', async (request, reply) => {
+  const host = request.headers.host
+  const tls = request.protocol === 'https'
+  const expectedPort = tls ? port + 1 : port
+  reply.headers({
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+  })
+  if (
+    ![...addresses, 'localhost'].some((a) => host === a + ':' + expectedPort) ||
+    (request.headers.origin && request.headers.origin !== request.protocol + '://' + host)
+  )
+    return reply.code(403).send()
+  if (request.method === 'PUT' && request.headers['content-type'] !== 'application/json')
+    return reply.code(415).send()
+})
+app.setErrorHandler((error, _, reply) => {
+  const status = error instanceof Error && 'statusCode' in error ? Number(error.statusCode) : 500
+  if (status >= 500) console.error('Server error', error instanceof Error ? error.message : 'Unknown')
+  reply.code(status).send()
+})
+app.get('/', (_, reply) => {
+  const { html, version } = page()
+  return reply.header('X-Aurea-Build', version).type('text/html; charset=utf-8').send(html)
+})
+const files: Record<string, string> = {
+  'app.js': 'text/javascript',
+  'app.css': 'text/css',
+  'offline-worker.js': 'text/javascript',
+  'app.webmanifest': 'application/manifest+json',
+  'aurea-rays.webp': 'image/webp',
+  'aurea.png': 'image/png',
+  'ImperialScript-Regular.ttf': 'font/ttf',
+  'royal-damask.svg': 'image/svg+xml',
+}
+for (let i = 1; i <= 4; i++) files['hair-' + i + '.webp'] = 'image/webp'
+for (const [file, type] of Object.entries(files))
+  app.get('/' + file, (_, reply) => {
+    if (type.startsWith('image/') || type.startsWith('font/'))
+      reply.header('Cache-Control', 'private, max-age=86400')
+    return reply.type(type).send(readFileSync(join(dist, file)))
+  })
+if (home && homeDir) {
+  const certificate = join(homeDir, 'Aurea.cer')
+  app.get('/Aurea.cer', (_, reply) =>
+    reply.type('application/x-x509-ca-cert').send(readFileSync(certificate)),
+  )
+}
+app.get<{ Params: { id: string } }>('/photo/:id', (req, reply) => {
+  const image = photo(req.params.id)
+  return image ? reply.type('image/jpeg').send(Buffer.from(image)) : reply.code(404).send()
+})
+app.get<{ Params: { id: string; size: string } }>('/thumb/:size/:id', async (req, reply) => {
+  const { id, size } = req.params
+  if (!['400', '600'].includes(size)) return reply.code(404).send()
+  const image = await thumbnail(id, size)
+  if (!image) return reply.code(404).send()
+  return reply
+    .header('Cache-Control', 'private, max-age=86400, immutable')
+    .type('image/jpeg')
+    .send(Buffer.from(image))
+})
+app.get('/export', (_, reply) =>
+  reply
+    .header(
+      'Content-Disposition',
+      'attachment; filename="Aurea-' + new Date().toISOString().slice(0, 10) + '.json"',
+    )
+    .send(exportLibrary()),
+)
+app.get('/library', (req, reply) => {
+  reply.header('X-Aurea-Build', page().version)
+  const { rev, body } = read()
+  if (req.headers['x-revision'] === String(rev)) return reply.code(204).send()
+  return reply.send({ rev, items: JSON.parse(body), hairPrefs: readHair() })
+})
+app.put('/library', (req, reply) => {
+  const payload = inventorySchema.safeParse(req.body)
+  if (!payload.success) return reply.code(400).send()
+  const { items, hairPrefs, rev } = payload.data
+  if (rev !== read().rev) return reply.code(409).send()
+  try {
+    save(items, hairPrefs)
+  } catch {
+    return reply.code(400).send()
+  }
+  warmPreviews(items).catch(console.error)
+  return reply.send({ rev: rev + 1, items, hairPrefs: readHair() })
+})
