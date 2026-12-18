@@ -1,6 +1,5 @@
 ﻿const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict')
-const code=require('./scripts/harness.cjs').s
-const detect=vm.runInNewContext('const document={createElement(){}};'+code.match(/function rgb.*$/m)[0]+'\n'+code.slice(code.indexOf('function samplePan'),code.indexOf('function whiteTables'))+'\nlocateLumina')
+const {locateLumina:detect}=require('./src/engines/photography.ts')
 const file=process.argv[2]
 const raw=require('child_process').execFileSync('powershell.exe',['-NoProfile','-Command',`
 Add-Type -AssemblyName System.Drawing

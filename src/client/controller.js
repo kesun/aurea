@@ -1,3 +1,9 @@
+import {reflectiveFinishes,aesthetics,steps,aegyoLiner,asAegyo,paletteMatch,tintDistance,clearPick,createCombo} from '../engines/makeup.ts'
+import {settingKind,browDefinition,browStyling,stylingBrow,lashBase,lashCurl,lashTop,lashMulti,lashRole,optionalShade,clearFormat,isClear,surfaceFinish,browPans,usesPans,scentFamilies,productTitle,productType} from '../domain/products.ts'
+import {rgb,lab,families,oklch,colourFamily,matchLimit,distance,shadeGap,orderBySimilarity,orderGradient} from '../engines/colour.ts'
+import {samplePan,validReference,locateLumina,detectPans,whiteTables,adjustHex,balanceCanvas} from '../engines/photography.ts'
+import {scentStyles,scentScore,scentId,pairScent} from '../engines/fragrance.ts'
+import {hairCatalogue,kitTypes,accessoryType,matchKit} from '../engines/hair.ts'
 import {readBackup} from '../shared/inventory.ts'
 import {styleTags,wardrobeTypes,fashionTypes,attributeOptions,hairFlags,validHairPrefs,validStyleData} from '../domain/style.ts'
 export function mount(){
@@ -14,21 +20,11 @@ const $=id=>document.getElementById(id), finishEffects={
  Gloss:'A wet, glassy shine.'
 }
 const finishes=[...Object.keys(finishEffects),'Unknown']
-const reflectiveFinishes=['Pearlescent','Shimmer','Metallic','Multichrome','Glitter']
+
 const opts=a=>a.map(x=>'<option>'+x+'</option>').join('')
-const settingKind='Setting & Finishing'
-const browDefinition=['Pen','Pencil','Pomade','Powder','Powder palette']
-const browStyling=['Brow mascara','Clear gel','Tinted gel','Wax']
-const stylingBrow=p=>p.kind==='Eyebrow'&&(browStyling.includes(p.format)||p.format==='Gel')
-const lashBase='Lash primer / mascara base',lashCurl='Curl-holding base',lashTop='Mascara top coat',lashMulti='3-in-1 curl holder'
-function lashRole(format){
- return format===lashBase||format===lashCurl?'lashBase':format===lashTop?'lashTop':'lashes'
-}
-const optionalShade=(kind,format)=>kind==='Mascara'||kind===settingKind||kind==='Eyebrow'&&['Clear gel','Wax'].includes(format)
-const clearFormat=(kind,format)=>kind==='Eyebrow'&&format==='Clear gel'||kind==='Mascara'&&format==='Clear mascara'
-const isClear=p=>!p.shades.length&&(p.colourless===true||optionalShade(p.kind,p.format))
+
 const clearCrystal='<svg viewBox="0 0 32 32" preserveAspectRatio="none" aria-hidden="true"><use href="#clearCrystal"/></svg>'
-const surfaceFinish=p=>p.kind===settingKind?p.detail||'':p.colourlessFinish||''
+
 const clearChip=finish=>'<i class="lookChip clearChip" role="img" aria-label="Clear / colourless" title="Clear / colourless">'+clearCrystal+finishIcon(finish)+'</i>'
 const specs={
  Eyeshadow:{forms:['Palette','Pressed single','Loose powder','Cream','Liquid','Shadow stick'],detail:'Colour payoff',values:['Sheer','Buildable','Intense']},
@@ -144,82 +140,7 @@ function saveStyle(p,previous){
 }
 $('aestheticFilter').innerHTML=$('hairStyle').innerHTML='<option value="">All aesthetics</option>'+opts(styleTags)
 $('aestheticFilter').onchange=$('wearFilter').onchange=()=>render()
-const hairCatalogue=[{"id":1,"name":"Pearl side sweep","time":1,"level":"Very easy","shape":"Down","kit":"Pearl barrette","how":"Move your part just off centre. Sweep the smaller side back and clip it a finger above the glasses arm. Let the fuller side fall forward.","needs":["bar"],"extra":"","tags":["Elegant","Romantic"],"frame":"Soft","ears":"Partial","neck":"Covered","length":"Any","formality":"Casual"},
-{"id":2,"name":"Velvet headband","time":1,"level":"Very easy","shape":"Down","kit":"Slim velvet band","how":"Slide the band back about two fingers from your hairline. Ease the hair forward slightly at the temples. A soft band works well if rigid ends press on your frames.","needs":["band"],"extra":"","tags":["Preppy","Vintage"],"frame":"Open","ears":"Partial","neck":"Covered","length":"Any","formality":"Casual"},
-{"id":3,"name":"Crossed gold pins","time":2,"level":"Very easy","shape":"Down","kit":"Four gold pins","how":"Part near the middle. Pin a narrow section above each temple, angling backwards. Cross a second pin over the first on each side.","needs":["pin4"],"extra":"","tags":["Edgy","Minimalist"],"frame":"Open","ears":"Partial","neck":"Covered","length":"Any","formality":"Casual"},
-{"id":4,"name":"Ivory bow half-up","time":2,"level":"Very easy","shape":"Half up","kit":"Elastic and bow clip","how":"Take the hair above the ears and gather it just below the crown. Tie first, loosen the sides a little, then clip the bow over the elastic.","needs":["tie"],"extra":"bow","tags":["Coquette","Princess"],"frame":"Soft","ears":"Partial","neck":"Covered","length":"Medium to long","formality":"Smart casual"},
-{"id":5,"name":"Satin low pony","time":1,"level":"Very easy","shape":"Ponytail","kit":"Rose scrunchie","how":"Keep your usual part and gather at the nape. Wrap the scrunchie over a plain elastic if it slips. Lift the crown gently with your fingertips.","needs":["tie"],"extra":"scrunchie","tags":["Natural","Minimalist"],"frame":"Soft","ears":"Visible","neck":"Partial","length":"Medium to long","formality":"Casual"},
-{"id":6,"name":"Ribbon side pony","time":2,"level":"Very easy","shape":"Ponytail","kit":"Elastic and black ribbon","how":"Sweep the lengths around the nape to one side. Tie just below the ear and cover the elastic with a narrow bow. Let one fine strand loose opposite the pony.","needs":["tie"],"extra":"ribbon","tags":["Goth","Parisian"],"frame":"Soft","ears":"Partial","neck":"Partial","length":"Medium to long","formality":"Smart casual"},
-{"id":7,"name":"Folded claw twist","time":2,"level":"Easy","shape":"Up","kit":"Large deep claw clip","how":"Twist a low pony upward. Fold the long ends back down inside the twist. Clip vertically through the fold and a little hair against your head.","needs":["claw"],"extra":"","tags":["Elegant","Minimalist"],"frame":"Open","ears":"Visible","neck":"Open","length":"Medium to long","formality":"Casual"},
-{"id":8,"name":"Pearl chignon","time":4,"level":"Easy","shape":"Up","kit":"Elastic, U-pins and pearl pins","how":"Tie low, twist the pony loosely and coil it around the tie. Tuck the ends under. Anchor with U-pins, then group three pearls on one edge.","needs":["tie","pin2"],"extra":"pearl","tags":["Balletcore","Elegant"],"frame":"Open","ears":"Visible","neck":"Open","length":"Medium to long","formality":"Formal"},
-{"id":9,"name":"Bubble pony","time":4,"level":"Easy","shape":"Ponytail","kit":"Four soft elastics and gold cuffs","how":"Tie at the nape. Add elastics a palm apart down the tail. Pull each section gently sideways, then cover the ties with cuffs.","needs":["tie4"],"extra":"cuff","tags":["Streetwear","Bold"],"frame":"Open","ears":"Partial","neck":"Partial","length":"Medium to long","formality":"Casual"},
-{"id":10,"name":"Tiny accent braids","time":5,"level":"Easy","shape":"Down","kit":"Two mini ties and cuffs","how":"Take a pencil-width lock on each side of your part. Braid down outside the edges of your frames, tie near the ends and slide cuffs over the ties.","needs":["miniTie2"],"extra":"cuff","tags":["Y2K","Edgy"],"frame":"Soft","ears":"Hidden","neck":"Covered","length":"Any","formality":"Casual"},
-{"id":11,"name":"Flower half-bun","time":4,"level":"Easy","shape":"Half up","kit":"Elastic, pins and mini comb","how":"Tie the upper third of your hair behind the crown. Twist into a small bun and pin. Slide the comb into the base at an angle.","needs":["tie","pin"],"extra":"comb","tags":["Fairytale","Romantic"],"frame":"Soft","ears":"Partial","neck":"Covered","length":"Medium to long","formality":"Casual"},
-{"id":12,"name":"High bow pony","time":3,"level":"Easy","shape":"Ponytail","kit":"Strong elastic and velvet bow","how":"Gather at the back of the crown rather than the very top. Tie, split the pony to tighten and add the bow. Keep a soft strand near each cheek.","needs":["tie"],"extra":"bow","tags":["Preppy","Bold"],"frame":"Soft","ears":"Visible","neck":"Partial","length":"Medium to long","formality":"Casual"},
-{"id":13,"name":"Butterfly twists","time":4,"level":"Easy","shape":"Half up","kit":"Mini elastic and butterfly clip","how":"Twist a section above each ear away from your face. Join the twists at the back with a small elastic. Pinch the twists wider and hide the tie with the clip.","needs":["miniTie"],"extra":"butterfly","tags":["Fairytale","Coquette"],"frame":"Soft","ears":"Partial","neck":"Covered","length":"Medium to long","formality":"Smart casual"},
-{"id":14,"name":"Loose side braid","time":4,"level":"Easy","shape":"Braid","kit":"Small elastic and ribbon","how":"Bring all hair over one shoulder. Divide in three and alternate crossing the outer sections over the middle. Tie, widen the loops gently and add the bow.","needs":["miniTie"],"extra":"ribbon","tags":["Romantic","Cottagecore"],"frame":"Soft","ears":"Partial","neck":"Partial","length":"Medium to long","formality":"Casual"},
-{"id":15,"name":"Flipped low pony","time":3,"level":"Easy","shape":"Ponytail","kit":"Elastic and oval barrette","how":"Tie low and slide the elastic down two fingers. Make a gap above it. Flip the tail over and down through the gap, tighten gently and clip over the tie.","needs":["tie"],"extra":"bar","tags":["Vintage","Elegant"],"frame":"Soft","ears":"Partial","neck":"Partial","length":"Medium to long","formality":"Smart casual"},
-{"id":16,"name":"Twin ribbon braids","time":7,"level":"Intermediate","shape":"Braid","kit":"Two ties and matching bows","how":"Part down the back and braid each side from just below the ear. Keep the first few crossings loose. Tie at equal heights and add matching bows.","needs":["miniTie2"],"extra":"ribbon","tags":["Academia","Cottagecore"],"frame":"Soft","ears":"Partial","neck":"Partial","length":"Medium to long","formality":"Casual"},
-{"id":17,"name":"Braided flower bun","time":8,"level":"Intermediate","shape":"Up","kit":"Two ties, pins and flower clip","how":"Make a low pony, braid it and secure the end. Coil the braid around its base. Pin along the outer edge, tuck the tip underneath and add a flower.","needs":["tie2","pin2"],"extra":"flower","tags":["Romantic","Princess"],"frame":"Open","ears":"Visible","neck":"Open","length":"Long","formality":"Formal"},
-{"id":18,"name":"Pearl crown braid","time":12,"level":"Intermediate","shape":"Up","kit":"Mini ties, hairpins and pearls","how":"Make two low braids. Bring them up behind the ears, cross over the crown and pin the ends beneath the opposite braid. If they fall short, cross at the back instead. Add pearls last.","needs":["miniTie2","pin4"],"extra":"pearl","tags":["Fairytale","Princess"],"frame":"Open","ears":"Visible","neck":"Open","length":"Long","formality":"Formal"},
-{"id":19,"name":"Blossom sweep","time":1,"level":"Very easy","shape":"Down","kit":"Flower clip and two pins","how":"Sweep all the hair over one shoulder. Pin the underside at the nape so it stays there. Clip a flower above the opposite ear, clear of your frames.","needs":["pin2"],"extra":"flower","tags":["Romantic","Soft glam"],"frame":"Soft","ears":"Partial","neck":"Covered","length":"Any","formality":"Smart casual"},
-{"id":20,"name":"Silk scarf pony","time":2,"level":"Very easy","shape":"Ponytail","kit":"Elastic and narrow scarf","how":"Tie a low pony. Pull the scarf halfway through the elastic, knot once over the band and let both tails fall beside your hair.","needs":["tie","scarf"],"extra":"","tags":["Parisian","Vintage"],"frame":"Open","ears":"Visible","neck":"Partial","length":"Medium to long","formality":"Smart casual"},
-{"id":21,"name":"Knotted headwrap","time":1,"level":"Very easy","shape":"Down","kit":"Wide fabric headband","how":"Centre the knot just behind your hairline. Tuck the band behind your ears before putting on your glasses. Pull a little hair forward at the sides.","needs":["band"],"extra":"","tags":["Bohemian","Vintage"],"frame":"Open","ears":"Partial","neck":"Covered","length":"Any","formality":"Casual"},
-{"id":22,"name":"Amber half-clip","time":1,"level":"Very easy","shape":"Half up","kit":"Small claw clip","how":"Gather the top third from temple to temple. Cross the two sides at the back. Clamp through both layers, catching a little hair underneath.","needs":["smallClaw"],"extra":"","tags":["Natural","Minimalist"],"frame":"Soft","ears":"Partial","neck":"Covered","length":"Medium to long","formality":"Casual"},
-{"id":23,"name":"Lilac twin tails","time":2,"level":"Very easy","shape":"Ponytail","kit":"Two small scrunchies","how":"Split the hair down the back. Bring each half forward and tie just below the ears. Slide the ties down slightly for a softer shape.","needs":["tie2"],"extra":"scrunchie","tags":["Y2K","Coquette"],"frame":"Soft","ears":"Partial","neck":"Partial","length":"Medium to long","formality":"Casual"},
-{"id":24,"name":"Velvet loop bun","time":2,"level":"Very easy","shape":"Up","kit":"Elastic and velvet scrunchie","how":"Tie at the nape. Pull the pony only halfway through the last wrap. Wind the loose ends around the base and cover them with velvet.","needs":["tie"],"extra":"scrunchie","tags":["Goth","Minimalist"],"frame":"Open","ears":"Visible","neck":"Open","length":"Medium to long","formality":"Casual"},
-{"id":25,"name":"Butterfly pair","time":1,"level":"Very easy","shape":"Down","kit":"Two mini butterfly clips","how":"Keep a centre part. Lift a slim section from each temple and clip it back above the glasses arms. Angle the butterflies slightly upward.","needs":["mini2"],"extra":"","tags":["Y2K","Fairytale"],"frame":"Soft","ears":"Partial","neck":"Covered","length":"Any","formality":"Casual"},
-{"id":26,"name":"Cascade pony","time":3,"level":"Easy","shape":"Ponytail","kit":"Long banana clip","how":"Open the clip and place its hinge at the nape. Scoop the hair between the teeth, close near the crown and fan the tail over the clip.","needs":["banana"],"extra":"","tags":["Streetwear","Soft glam"],"frame":"Open","ears":"Partial","neck":"Partial","length":"Medium to long","formality":"Casual"},
-{"id":27,"name":"Soft topknot","time":3,"level":"Easy","shape":"Up","kit":"Scrunchie and pins","how":"Gather a high pony, leaving two wisps free. Coil the lengths loosely around the tie. Pin the ends and slip a scrunchie around the base.","needs":["tie","pin"],"extra":"scrunchie","tags":["Natural","Balletcore"],"frame":"Soft","ears":"Visible","neck":"Open","length":"Medium to long","formality":"Casual"},
-{"id":28,"name":"Burgundy plait","time":4,"level":"Easy","shape":"Braid","kit":"Two ties and velvet bow","how":"Tie a loose pony at the nape. Make a three-strand braid down the centre, secure it and remove the top tie. Add the bow at the end.","needs":["tie2"],"extra":"bow","tags":["Academia","Goth"],"frame":"Soft","ears":"Partial","neck":"Partial","length":"Medium to long","formality":"Casual"},
-{"id":29,"name":"Twin half-buns","time":5,"level":"Easy","shape":"Half up","kit":"Two ties and pins","how":"Part the upper third in two. Tie high on either side of the crown. Twist each tail around its tie and pin underneath. Leave the lower hair loose.","needs":["tie2","pin2"],"extra":"","tags":["Y2K","Streetwear"],"frame":"Open","ears":"Partial","neck":"Covered","length":"Medium to long","formality":"Casual"},
-{"id":30,"name":"Jade stick bun","time":5,"level":"Easy","shape":"Up","kit":"Hair stick and elastic","how":"Secure a low pony and coil it into a bun. Slide the stick through one rim, catch hair near the base and bring it out through the opposite rim.","needs":["tie","stick"],"extra":"","tags":["Elegant","Vintage"],"frame":"Open","ears":"Visible","neck":"Open","length":"Long","formality":"Formal"},
-{"id":31,"name":"Ribbon braid halo","time":7,"level":"Intermediate","shape":"Half up","kit":"Mini elastics and bow","how":"Braid a narrow section above each ear towards the back. Tie the braids together in a shallow V. Undo any braid below the join and add the bow.","needs":["miniTie3"],"extra":"bow","tags":["Coquette","Cottagecore"],"frame":"Soft","ears":"Partial","neck":"Covered","length":"Medium to long","formality":"Smart casual"},
-{"id":32,"name":"Side fishtail","time":10,"level":"Intermediate","shape":"Braid","kit":"Two ties and mint ribbon","how":"Tie loosely over one shoulder. Split in two. Cross a thin strand from the outside of one half into the other. Alternate sides. Tie the end, remove the top tie and add ribbon.","needs":["tie2"],"extra":"ribbon","tags":["Bohemian","Romantic"],"frame":"Soft","ears":"Partial","neck":"Partial","length":"Long","formality":"Smart casual"},
-{"id":33,"name":"Twin flower buns","time":7,"level":"Intermediate","shape":"Up","kit":"Two ties, pins and blossoms","how":"Make two low tails behind the ears. Twist them towards the centre and coil each separately. Pin the ends under and add flowers at the top edges.","needs":["tie2","pin2"],"extra":"flower","tags":["Fairytale","Coquette"],"frame":"Open","ears":"Visible","neck":"Open","length":"Medium to long","formality":"Casual"},
-{"id":34,"name":"French braid","time":10,"level":"Intermediate","shape":"Braid","kit":"Small tie and black bow","how":"Start a three-strand braid at the crown. Add a little side hair to each outer strand before crossing it over the middle. Below the nape, braid normally and tie.","needs":["miniTie"],"extra":"bow","tags":["Academia","Preppy"],"frame":"Open","ears":"Partial","neck":"Partial","length":"Medium to long","formality":"Casual"},
-{"id":35,"name":"Jewelled French roll","time":9,"level":"Intermediate","shape":"Up","kit":"Pins and decorative comb","how":"Sweep the hair to one side and pin vertically up the centre. Roll the lengths back over the pins, tuck the ends inside and secure the seam. Slide the comb in last.","needs":["pin3"],"extra":"comb","tags":["Elegant","Soft glam"],"frame":"Open","ears":"Visible","neck":"Open","length":"Long","formality":"Formal"},
-{"id":36,"name":"Scarf braid","time":7,"level":"Intermediate","shape":"Braid","kit":"Narrow scarf and two ties","how":"Tie at the nape. Secure the scarf midpoint under the tie. Divide hair in three and lay a scarf end along each outer strand. Braid together, tie and knot the scarf.","needs":["tie2","scarf"],"extra":"","tags":["Bohemian","Parisian"],"frame":"Soft","ears":"Partial","neck":"Partial","length":"Long","formality":"Smart casual"}]
-const kitTypes={
- bar:['Barrette','Snap clip','Bow','Flower clip','Butterfly clip'],band:['Headband'],
- pin:['Bobby pin','Hairpin','U-pin'],tie:['Elastic','Scrunchie'],miniTie:['Elastic'],
- bow:['Bow','Ribbon'],scrunchie:['Scrunchie'],ribbon:['Ribbon','Bow'],
- claw:['Claw clip'],pearl:['Pearl pin','Hairpin'],cuff:['Hair cuff'],
- comb:['Comb','Flower clip'],butterfly:['Butterfly clip','Barrette','Bow','Flower clip'],
- flower:['Flower clip','Barrette'],scarf:['Scarf'],smallClaw:['Claw clip','Mini clip'],
- mini:['Butterfly clip','Mini clip','Snap clip'],banana:['Banana clip'],stick:['Hair stick']
-}
-function accessoryType(p){
- if(p.kind==='Scarves'&&p.attributes?.['Hair friendly']==='Yes')return 'Scarf'
- if(p.kind==='Hair accessories')return p.format
- if(p.kind==='Accessories'&&p.format==='Hair accessory')return ({Clip:'Mini clip',Comb:'Comb',Elastic:'Elastic',Pin:'Hairpin',Band:'Headband',Stick:'Hair stick',Tie:'Ribbon'})[p.attributes?.Attachment]
-}
-function matchKit(style,inventory,focus=''){
- const stock=inventory.filter(p=>accessoryType(p)&&!p.setAside&&(!p.wearState||p.wearState==='Available')).map(p=>({p,type:accessoryType(p),left:p.quantity||1}))
- const matched=[],missing=[]
- for(const code of [...style.needs,style.extra].filter(Boolean)){
-  const key=code.replace(/[0-9]/g,''),types=kitTypes[key]
-  const optional=code===style.extra
-  let need=Number(code.slice(key.length))||1
-  const score=x=>(x.p.aesthetics?.includes(focus)?10:0)+(x.p.aesthetics?.some(t=>style.tags.includes(t))?3:0)+
-   (x.left>=need?2:0)-types.indexOf(x.type)
-  const eligible=stock.filter(x=>{
-   const hold=x.p.attributes?.Hold
-   if(!types.includes(x.type)||!x.left)return false
-   if(!optional&&hold==='Decorative')return false
-   if(['claw','banana'].includes(key)&&hold==='Small section')return false
-   return true
-  }).sort((a,b)=>score(b)-score(a))
-  for(const x of eligible){
-   const count=Math.min(need,x.left)
-   matched.push({p:x.p,count,optional})
-   x.left-=count;need-=count
-   if(!need)break
-  }
-  if(need&&!optional)missing.push((need>1?need+' × ':'')+(key==='claw'?'Large claw clip':types[0]))
- }
- return {matched,missing}
-}
+
 $('hairFilter').innerHTML='<option value="">All preferences</option>'+opts(hairFlags)
 $('addHair').onclick=()=>{
  if(hubbyMode)return
@@ -415,9 +336,7 @@ for(const spec of Object.values(specs)){
 }
 const scentKeys=['volume','remaining','topNotes','heartNotes','baseNotes']
 $('scentFilter').innerHTML=opts(['All scent families',...specs.Fragrances.values])
-function browPans(kind,format){
- return kind==='Eyebrow'&&(!format||format==='Powder'||format==='Palette'||format==='Powder palette')
-}
+
 function editingBrowPans(){return browPans($('kind').value,$('format').value)}
 const originalBrand=$('wordmark').innerHTML, originalIcon=$('siteIcon').href, originalTitle=document.title||'Auréa'
 const eggplantLogo=`<svg class="emblem" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -487,12 +406,7 @@ function setHubbyMode(enabled,persist=true){
 }
 try{setHubbyMode(localStorage.getItem('aurea-hubby-mode')==='true')}catch{}
 $('hubbyMode').onclick=()=>{setHubbyMode(!hubbyMode);render()}
-function usesPans(kind,format){
- if(kind===settingKind)return false
- if(browPans(kind,format))return true
- if(!format)return kind==='Eyeshadow'||kind==='Aegyo sal'
- return ['Palette','Pressed single','Pressed powder'].includes(format)
-}
+
 function editorPans(){return usesPans($('kind').value,$('format').value)}
 
 function unitLabel(i,count,pans){
@@ -513,7 +427,7 @@ function propertyFor(kind,format){
  if(browPans(kind,format)||kind==='Eyebrow'&&['Pencil','Pen','Pomade'].includes(format))return specs.Contour
  return specs[kind]||specs.Other
 }
-const scentFamilies=p=>(p?.detail||'').split(',').map(x=>x.trim()).filter(Boolean)
+
 function selectedScents(){
  return Array.from($('scentChoices').querySelectorAll?.('input:checked')||[],el=>el.value)
 }
@@ -598,45 +512,11 @@ const allFinishes=alphabetical(new Set([...finishes,...specs[settingKind].values
 $('finish').innerHTML=opts(['All finishes',...allFinishes])
 let revision=-1,busy=false,reading=null;let items=[],mode=false,target='',current,cover='',openPhoto='',focusIndex=-1
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-function rgb(c){return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16))}
+
 // Compare colours in OKLab. Limit hue drift for distinct colour families.
-function lab(hex){
- const [r,g,b]=rgb(hex).map(n=>n<=10?n/3294.6:((n/255+.055)/1.055)**2.4)
- const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b)
- const m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b)
- const s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b)
- return [.2104542553*l+.793617785*m-.0040720468*s,
-  1.9779984951*l-2.428592205*m+.4505937099*s,
-  .0259040371*l+.7827717662*m-.808675766*s]
-}
+
 let family=''
-const families={Red:'#c83243',Pink:'#e785a2',Orange:'#ec8242',Yellow:'#e8bd36',Green:'#579364',Blue:'#5686c7',Purple:'#9254aa',Brown:'#89513a',Neutral:'#999491'}
-function oklch(hex){
- const [lightness,a,b]=lab(hex)
- return {lightness,chroma:Math.hypot(a,b),hue:(Math.atan2(b,a)*180/Math.PI+360)%360}
-}
-function colourFamily(hex,coordinates=oklch(hex)){
- const {lightness,chroma,hue}=coordinates
- if(chroma<.019||lightness<.12)return 'Neutral'
- if(hue>=33&&hue<78){
-  if(lightness<.54||(lightness<.8&&chroma<.125*lightness))return 'Brown'
-  return 'Orange'
- }
- if(hue>=78&&hue<122)return 'Yellow'
- if(hue>=122&&hue<188)return 'Green'
- if(hue>=188&&hue<280)return 'Blue'
- if(hue>=280&&hue<330)return 'Purple'
- if(hue>=330&&hue<350)return 'Pink'
- return lightness>=.71||(lightness>=.55&&chroma<.125)?'Pink':'Red'
-}
-const matchLimit=.075
-function distance(c,reference){
- if(!reference)return 0
- const [L,a,b]=lab(c),[T,x,y]=reference
- const chroma=Math.hypot(a,b),wanted=Math.hypot(x,y)
- if(Math.min(chroma,wanted)>.022&&a*x+b*y<chroma*wanted*Math.cos(Math.PI/6))return Infinity
- return Math.hypot(L-T,1.25*(a-x),1.25*(b-y))
-}
+
 function matchList(shades,showCount){
  if(!shades.length)return ''
  const count=showCount?'<b>'+shades.length+(shades.length===1?' match':' matches')+'</b>':''
@@ -704,12 +584,7 @@ function filterOptions(id,label,values){
  return select.value
 }
 $('brandFilter').onchange=$('seriesFilter').onchange=$('placeFilter').onchange=$('availabilityFilter').onchange=()=>render()
-function productTitle(p){return p.name?.trim()||productType(p)||p.kind}
-function productType(p){
- if(p.kind==='Eyebrow'&&p.format==='Palette')return 'Powder palette'
- if(p.kind==='Eyebrow'&&p.format==='Gel')return 'Tinted gel'
- return p.format?.trim()
-}
+
 const stockFields=['backupCount','refillCount']
 function validStock(p){
  return stockFields.every(key=>p[key]===undefined||Number.isSafeInteger(p[key])&&p[key]>=0)
@@ -803,55 +678,10 @@ function sortResults(rows,key){
 }
 // Squared OKLab distance in polar coordinates. Hue wraps at 360° and
 // contributes less when either colour is nearly neutral.
-function shadeGap(a,b){
- const arc=Math.sin((a.hue-b.hue)*Math.PI/360)
- return (a.lightness-b.lightness)**2+(a.chroma-b.chroma)**2+4*a.chroma*b.chroma*arc*arc
-}
-function orderBySimilarity(tiles){
- // Start at the lightest shade and follow the nearest unused colour.
- // Sorting first makes ties stable regardless of product insertion order.
- tiles.sort((a,b)=>b.lightness-a.lightness||a.hue-b.hue||a.chroma-b.chroma)
- for(let i=1;i<tiles.length-1;i++){
-  const last=tiles[i-1]
-  let best=i,gap=shadeGap(last,tiles[i])
-  for(let j=i+1;j<tiles.length&&gap>0;j++){
-   const candidate=shadeGap(last,tiles[j])
-   if(candidate<gap){gap=candidate;best=j}
-  }
-  if(best!==i)tiles.splice(i,0,tiles.splice(best,1)[0])
- }
-}
+
 // Keep every inversion within five OKLCH lightness points. Start in
 // lightness order, then reverse short runs to smooth both joins at once.
-function orderGradient(tiles){
- tiles.sort((a,b)=>b.lightness-a.lightness||a.hue-b.hue||a.chroma-b.chroma)
- const rise=(a,b)=>b?Math.max(0,b.lightness-a.lightness)**2:0
- const gap=(a,b)=>b?shadeGap(a,b)+rise(a,b):0
- for(let pass=0;pass<6;pass++){
-  let changed=false
-  for(let i=1;i<tiles.length-1;i++){
-   const left=tiles[i-1],first=tiles[i]
-   let low=first.lightness,high=low,best=i,gain=0,reverseCost=0
-   for(let j=i+1;j<Math.min(i+32,tiles.length);j++){
-    const last=tiles[j],right=tiles[j+1]
-    low=Math.min(low,last.lightness)
-    high=Math.max(high,last.lightness)
-    if(high-low>.05)break
-    reverseCost+=rise(last,tiles[j-1])-rise(tiles[j-1],last)
-    // Internal colour distances are unchanged by reversing the run.
-    // Penalise uphill movement so tiny colour gains don't cause zigzags.
-    const improvement=gap(left,first)+gap(last,right)-gap(left,last)-gap(first,right)
-    const score=improvement-reverseCost
-    if(score>gain+1e-10){gain=score;best=j}
-   }
-   if(best!==i){
-    tiles.splice(i,best-i+1,...tiles.slice(i,best+1).reverse())
-    changed=true
-   }
-  }
-  if(!changed)break
- }
-}
+
 function shadeLibrary(rows){
  // Keep each tile's original result index so a sorted tile opens the right pan.
  const groups=new Map()
@@ -1143,447 +973,10 @@ function playSources(list,photos){
 }
 
 // Style profiles describe placement, finish and relative contrast. Colours come from the inventory.
-const aesthetics=[
- {name:'Goth',eyes:[3,6],layers:{tail:0.42,pop:0.18,hollow:0.32},
-  tail:'Sharpen the arch and taper the tail to a point.',pop:'Keep the flush muted and close to the outer cheek.',hollow:'Deepen only the hollow nearest the ear for an angular shadow.',
-  mood:'Smoked edges and sharp definition',weights:[34,22,30,4],face:[64,22,9,5],lipTip:'a deep, opaque lip',
-  wash:'Press colour close to the upper lashes. Blend upwards until a soft smoky edge shows when you look straight ahead.',depth:'Press the darkest shade along the outer half of the upper lashes. Smudge outwards into a short point.',blush:'Diffuse just a trace below the outer cheekbone.',Lip:'Define the edges, then fill in for a strong, even lip.'},
- {name:'Y2K',eyes:[1,5],layers:{tail:0.2,pop:0.27,hollow:0},
-  tail:'Keep the tail fine and elongated.',pop:'Tap the brighter colour over the apples and fade into the sheer base.',
-  mood:'Frosted lids and glossy highlights',weights:[55,13,6,17],face:[62,7,15,16],lipTip:'a high-shine gloss',
-  wash:'Press a slim ribbon of frost just above the upper lashes. Open your eyes and build only where the colour disappears.',gleam:'Tap a small flash above the inner third of the upper lashes. Keep the brightest spot low.',blush:'Pat a sheer flush on the apples of the cheeks.',Lip:'Concentrate shine in the middle of the lips.'},
- {name:'Bold',eyes:[2,7],layers:{tail:0.35,pop:0.32,hollow:0.25},
-  tail:'Define the arch with a clean, angled tail.',pop:'Sweep a narrow band toward the temple, leaving the centre soft.',hollow:'Add a short angled shadow at the outer cheek and blend upward.',
-  mood:'Vivid colour and graphic contrast',weights:[51,16,17,6],face:[67,12,15,6],lipTip:'a soft lip tint to keep the eyes in focus',
-  wash:'Build a vivid band from the upper lashes outwards. Check the visible width on both eyes before intensifying it.',depth:'Mark the tip of a short wing with your eyes open. Connect it to the outer lashes and fill the small triangle.',blush:'Sweep a light layer high along the cheekbones.'},
- {name:'Natural',eyes:[1,3],layers:{tail:0.14,pop:0.16,hollow:0},
-  tail:'Fill only gaps in the tail with fine strokes.',pop:'Tap a tiny amount into the centre of the flush and diffuse thoroughly.',
-  mood:'Sheer layers and soft definition',weights:[69,22,0,0],face:[72,8,17,3],lipTip:'a lightly tinted balm',
-  wash:'Sweep a sheer layer along the upper lash line. Use what is left on the brush to fade it upwards.',crease:'Smudge a little along the outer third of the upper lashes. Soften the edge with a clean brush.',blush:'Blend a thin layer into the centre of the cheeks, fading outward.'},
- {name:'Soft glam',eyes:[2,6],layers:{tail:0.28,pop:0.34,hollow:0.2},
-  tail:'Feather through the outer third and brush through to soften.',pop:'Blend the deeper tone up the outer cheek into the lighter wash.',hollow:'Blend a little beneath the outer cheekbone, keeping the edge hazy.',
-  mood:'Blended depth with a satin spotlight',weights:[45,24,12,10],face:[65,14,14,7],lipTip:'a satin lipstick',
-  crease:'Blend from the outer lash roots towards the outer edge of the iris. Use small circles to fade the colour upwards.',gleam:'Tap a narrow satin accent just above the lashes at the inner edge of the iris. Soften the edges with a fingertip.',blush:'Blend up and back toward the temples, just above the contour.'},
- {name:'Coquette',eyes:[2,5],layers:{tail:0.2,pop:0.42,hollow:0},
-  tail:'Keep the tail soft and gently rounded.',pop:'Press a round pop of colour onto the apples inside the lighter halo.',
-  mood:'Doll-like eyes and a flushed cheek',weights:[59,14,5,13],face:[60,5,26,9],lipTip:'a soft stain with a glossy centre',
-  wash:'Blend a soft arc along the upper lashes, slightly taller above the pupil. Check the rounded shape with your eyes open.',depth:'Keep the accent close to the outer lashes for a delicate flick.',blush:'Build a rounded flush on the apples, then soften its edges.',Lip:'Tap colour at the centre and blur it toward the edges.'}
-]
 
-const steps={
- 'Face primer':['Prime','After skincare and sunscreen have settled, smooth a thin layer over the areas that need priming. Let it set before applying your base.'],
- Foundation:['Base','Check the shade at your jawline. If it blends in, smooth a thin layer from the centre outward.'],
- Concealer:['Conceal','Check the shade against your skin. Tap a small amount where needed and blend the edges.'],
- Contour:['Contour','Only if slightly deeper than your skin, softly shade under the cheekbones and blend upward.'],
- hollow:['Contour depth',''],
- Blush:['Blush',''],
- pop:['Blush accent',''],
- 'Highlighter/Illuminator':['Highlight','Tap a little along the tops of the cheekbones, above the blush.'],
- Eyebrow:['Brows','Check against your brow hair. Use short, light strokes only where sparse.'],
- tail:['Brow tail',''],
- browStyle:['Brow styling','Brush a little through the hairs in their natural direction. Keep the front light.'],
- wash:['Lid wash','Start at the upper lash line and blend upwards until a thin veil of colour shows with your eyes open.'],
- contrast:['Colour block','Place the contrasting colour from the outer edge of the iris to the outer corner. Keep the edges distinct.'],
- crease:['Outer blend','Start at the outer third of the upper lash line. Blend outwards and slightly up, keeping the colour deepest at the lash roots.'],
- depth:['Depth','Press into the outer lash roots and taper towards the outer edge of the iris.'],
- transition:['Soft edge','With a fluffy brush, skim this lighter shade along the top edge of the colour. Stop once the edge looks soft with your eyes open.'],
- gleam:['Light','Tap a pinpoint of shine just above the lashes, slightly inward from the pupil.'],
- aegyoShade:['Aegyo sal · shadow','Smile to find the raised crescent below your lashes. Trace a faint, short line beneath it and soften the lower edge.'],
- aegyoLight:['Aegyo sal · brighten','Smile and lightly brighten the raised crescent just below your lower lashes. Taper at both ends.'],
- aegyoGleam:['Aegyo sal · glint','Tap a tiny glint on the raised area below the pupil. Keep it off the waterline.'],
- lower:['Lower lash accent','Sweep a thin veil beneath the outer third of the lower lashes and connect it to the outer corner.'],
- inner:['Inner corner','Tap a tiny point of light at the inner corner and blend onto the inner lid.'],
- Eyeliner:['Liner','With eyes open, mark where the flick should end. Draw back towards the outer upper lashes, keeping the line thin. Blink to check for transfer.'],
- lashBase:['Lash base','Comb on a thin layer before mascara. Follow the base instructions for drying time.'],
- lashes:['Mascara','Brush from roots to tips and separate the lashes.'],
- lashTop:['Lash top coat','Finish with a light coat over mascara, following the product directions.'],
- lipEdge:['Lip liner','Trace the outer edge lightly and feather the line inward before adding lip colour.'],
- Lip:['Lips','Apply a single layer, then blot to keep the eyes in focus.'],
- lipTop:['Gloss topper','Tap clear gloss onto the centre of both lips, then spread it lightly towards the edges.'],
- setting:['Set','Press a light layer onto areas that need shine control.']
-}
 // Reuse the original shade key so the photo and selection stay linked.
-function aegyoLiner(x){
- if(x.kind!=='Eyeliner'||!['Gel liner','Gel pot','Pencil','Retractable pencil','Kohl'].includes(x.format))return false
- const {lightness,chroma}=oklch(x.c)
- return lightness>=.72&&chroma<=.115
-}
-function asAegyo(x){
- return x.kind==='Eyeliner'?{...x,kind:'Aegyo sal'}:x
-}
+
 // Compare the intended shade with a replacement, not with the base colour.
-function paletteMatch(a,b){
- if(a.finish!==b.finish||a.kind!==b.kind)return false
- const powder=x=>!x.format||['Palette','Powder palette','Pressed single','Pressed powder','Powder'].includes(x.format)
- if(a.format!==b.format&&!(powder(a)&&powder(b)))return false
- const brow=a.kind==='Eyebrow'
- return Math.abs(a.lightness-b.lightness)<=(brow?.025:.035)&&
-  shadeGap(a,b)<=(brow?.03:.045)**2&&tintDistance(a,b)<=(brow?.022:.032)
-}
-function tintDistance(a,b){
- return Math.sqrt(Math.max(0,shadeGap(a,b)-(a.lightness-b.lightness)**2))
-}
-function clearPick(p){
- return {key:p.key,kind:p.kind,name:p.name,place:p.place,format:p.format,purpose:p.kind==='Face primer'?p.finish:undefined,c:null,finish:p.surface||'',label:'Clear',
-  detail:[...new Set([p.finish,p.surface].filter(Boolean))].join(' · ')}
-}
-function createCombo(sources,style,prior=[],random=Math.random,onePalette=false){
- const theme=aesthetics[style],name=theme.name,result=[]
- const products=sources.map(p=>p.shades.map(x=>({...x,...(x.c?oklch(x.c):{}),shine:reflectiveFinishes.includes(x.finish)})))
- const pool=products.flat()
- const owner=new Map()
- products.forEach((shades,i)=>shades.forEach(x=>owner.set(x.key,i)))
- sources.forEach((p,i)=>owner.set(p.key,i))
- const previousProducts=new Set(prior.map(x=>owner.get(x.productKey||x.key)))
- for(const item of prior)if(item.clearFinish)previousProducts.add(owner.get(item.clearFinish.key))
- const used=new Set(prior.map(x=>x.key))
- // A category can draw from one multi-shade product or the pool of singles.
- function compatible(first,x){
-  if(!onePalette||!first?.c||!x.c)return true
-  const a=owner.get(first.key),b=owner.get(x.key)
-  return a===b||products[a].length===1&&products[b].length===1
- }
- function allowed(kind,x){
-  return !onePalette||compatible(result.find(y=>y.kind===kind&&y.c),x)
- }
- const available=kind=>pool.filter(x=>x.kind===kind)
- // Hue is unreliable for nearly neutral shades. Compare the chromatic component only.
- const tint=(a,b)=>a&&b?tintDistance(a,b):0
- // Weight each product by its best compatible candidate, then choose within it.
- // A large palette should not win just because it has more pans or pairs.
- function drawWeighted(rows){
-  if(rows.length===1)return rows[0]
-  const sorted=rows.sort((a,b)=>a.weight-b.weight)
-  let ticket=random()*sorted.reduce((sum,r)=>sum+r.weight,0)
-  for(const row of sorted)if((ticket-=row.weight)<0)return row
-  return sorted.at(-1)
- }
- function sample(candidates,role,width=.055){
-  if(!candidates.length)return
-  const best=candidates.reduce((v,r)=>Math.min(v,r.cost),Infinity)
-  const groups=new Map(),last=prior.find(x=>x.role===role)
-  for(const row of candidates){
-   const gap=(row.cost-best)/width
-   if(gap>3.5)continue
-   const id=owner.get(row.x.key)
-   if(!groups.has(id))groups.set(id,{rows:[],weight:0})
-   const group=groups.get(id)
-   const fit=Math.exp(-gap)
-   group.weight=Math.max(group.weight,fit)
-   const repeat=used.has(row.x.key)||last?.c===row.x.c
-   group.rows.push({...row,weight:fit*(repeat?.12:1)})
-  }
-  const groupsList=Array.from(groups,([id,group])=>{
-   if(previousProducts.has(id))group.weight*=role==='Eyebrow'?.035:.16
-   return group
-  })
-  return drawWeighted(drawWeighted(groupsList).rows)
- }
- // Keep the normal style draw, then look only among pans eligible for this step.
- function preferPalette(pick,candidates){
-  const target=pick.x
-  if(!['Eyeshadow','Blush'].includes(target.kind))return target
-  const palette=x=>products[owner.get(x.key)].length>1&&(!x.format||usesPans(x.kind,x.format))
-  const open=new Set(result.filter(x=>x.kind===target.kind&&palette(x)).map(x=>owner.get(x.key)))
-  if(open.has(owner.get(target.key))||(!open.size&&palette(target)))return target
-  let choice=target,best=Infinity
-  for(const {x,cost} of candidates){
-   if(!palette(x)||open.size&&!open.has(owner.get(x.key)))continue
-   if(cost>pick.cost+.035||!paletteMatch(target,x))continue
-   const gap=shadeGap(target,x)
-   if(gap<best){choice=x;best=gap}
-  }
-  return choice
- }
- function choose(kind,role,weight,score,test=()=>true){
-  if(!weight)return
-  const candidates=available(kind).filter(x=>allowed(kind,x)&&test(x)).map(x=>({x,cost:score(x)}))
-  const pick=sample(candidates,role)
-  if(!pick)return
-  const x=preferPalette(pick,candidates)
-  result.push({...x,role,style:name,weight})
-  return result[result.length-1]
- }
- const [low,high]=theme.eyes
- const limit=low+Math.floor(random()*(high-low+1))
- const [wash,crease,depth,gleam]=theme.weights
- const shadows=available('Eyeshadow')
- const lights=shadows.map(x=>x.lightness).sort((a,b)=>a-b)
- const level=q=>lights[Math.floor(q*(lights.length-1))]
- const lid=choose('Eyeshadow','wash',wash,x=>{
-  const l=x.lightness,c=x.chroma
-  const matte=x.finish==='Pearlescent'? .08:x.shine? .21:0
-  const glitter=x.finish==='Glitter'? .4:0
-  switch(name){
-   case 'Goth':return Math.abs(l-level(.19))+matte+c*.45+glitter
-   case 'Y2K':return Math.abs(l-level(.8))+(x.shine?0:.32)+glitter-c*.3
-   case 'Bold':return -2*c+glitter
-   case 'Natural':return Math.abs(l-level(.68))+2.4*c+matte
-   case 'Coquette':return Math.abs(l-level(.83))+matte+glitter
-   default:return Math.abs(l-level(.65))+c*.7+matte
-  }
- })
- if(lid){
-  const distinct=x=>result.length<limit&&result.every(y=>y.key!==x.key&&shadeGap(x,y)>.0012)
-  const addLight=()=>choose('Eyeshadow','gleam',gleam,x=>tint(lid,x)*1.5-x.lightness*.6+(x.finish==='Glitter'&&name!=='Y2K'? .1:0),
-   x=>distinct(x)&&x.shine&&x.lightness>=lid.lightness-.04)
-  const frost=['Y2K','Coquette'].includes(name)||(name==='Soft glam'&&random()<.5)
-  if(frost)addLight()
-  const step=name==='Natural'? .085:name==='Goth'? .09:.14
-  if(name==='Bold'&&(limit>=5||random()<.6)){
-   choose('Eyeshadow','contrast',20,x=>-tint(lid,x)-x.chroma,
-    x=>distinct(x)&&x.chroma>.075&&tint(lid,x)>.12&&x.finish!=='Glitter')
-  }
-  const mid=choose('Eyeshadow','crease',crease,x=>Math.abs(lid.lightness-step-x.lightness)+tint(lid,x)*.85+(x.shine? .22:0),
-   x=>distinct(x)&&x.lightness<lid.lightness-.035&&x.finish!=='Glitter')
-  if(!mid)choose('Eyeshadow','crease',crease,x=>Math.abs(x.lightness-lid.lightness-.13)+tint(lid,x)+(x.shine? .22:0),
-   x=>distinct(x)&&x.lightness>lid.lightness+.035&&x.finish!=='Glitter')
-  const edge=name==='Goth'?level(0):name==='Bold'?level(.07):level(.22)
-  choose('Eyeshadow','depth',depth,x=>Math.abs(x.lightness-edge)+tint(lid,x)*1.2+(x.shine? .2:0),
-   x=>distinct(x)&&x.lightness<(mid||lid).lightness-.045&&!['Glitter','Metallic','Multichrome'].includes(x.finish))
-  if(!frost)addLight()
-  // Spend any remaining slots on small accents suited to the look.
-  const creaseTone=result.find(x=>x.role==='crease')||lid
-  const transition=()=>choose('Eyeshadow','transition',10,
-   x=>Math.abs(x.lightness-creaseTone.lightness-.12)+tint(creaseTone,x)+x.chroma,
-   x=>distinct(x)&&!x.shine&&x.lightness>creaseTone.lightness+.035&&x.chroma<.115&&tint(creaseTone,x)<.14)
-  const lowerTone=result.find(x=>x.role==='contrast')||lid
-  const lower=()=>choose('Eyeshadow','lower',name==='Goth'?9:5,
-   x=>Math.abs(x.lightness-lowerTone.lightness)+tint(lowerTone,x),
-   x=>distinct(x)&&x.finish!=='Glitter'&&tint(lowerTone,x)<.14&&Math.abs(x.lightness-lowerTone.lightness)<.22)
-  const inner=()=>choose('Eyeshadow','inner',4,
-   x=>tint(lid,x)*.5-x.lightness+(x.shine?0:.1),
-   x=>distinct(x)&&x.finish!=='Glitter'&&x.lightness>=Math.max(.72,lid.lightness-.02)&&x.chroma<.13)
-  const accents={
-   Goth:[lower,transition,inner],Y2K:[inner,lower],Bold:[lower,inner,transition],
-   Natural:[transition],'Soft glam':[transition,inner,lower],Coquette:[inner,transition]
-  }
-  for(const add of accents[name]){
-   if(result.length>=limit)break
-   add()
-  }
-  // Keep the total eye area stable as the number of colours changes.
-  const scale=theme.weights.reduce((a,b)=>a+b,0)/result.reduce((a,x)=>a+x.weight,0)
-  for(const x of result)x.weight*=scale
- }
- const [baseSize,sculpt,flush,glow]=theme.face
- const match=available('Foundation').find(x=>used.has(x.key))||available('Foundation')[0]
- // Keep skin matches stable across rerolls and preserve a manually chosen shade.
- const concealers=available('Concealer')
- const selected=concealers.find(x=>prior.some(y=>y.key===x.key&&!y.style))
- const closest=match&&concealers.filter(x=>shadeGap(x,match)<=.12**2)
-  .sort((a,b)=>shadeGap(a,match)-shadeGap(b,match))[0]
- const concealer=selected||closest||(!match&&(concealers.find(x=>used.has(x.key))||concealers[0]))
- const concealSize=name==='Natural'?3:5
- if(match)result.push({...match,role:'Foundation',style:name,weight:baseSize-(concealer?concealSize:0)})
- if(concealer)result.push({...concealer,role:'Concealer',style:name,weight:concealSize})
- // Split the original area only when a compatible partner exists.
- function layer(base,role,fraction,maxGap,maxTint,allowShine=false){
-  if(!base||!fraction)return
-  const share=Math.max(1,base.weight*fraction)
-  let partner=choose(base.kind,role,share,
-   x=>tint(base,x)+Math.abs(base.lightness-x.lightness-maxGap*.55),
-   x=>x.key!==base.key&&(allowShine||!x.shine)&&x.finish!=='Glitter'&&
-    base.lightness-x.lightness>=.035&&base.lightness-x.lightness<=maxGap&&tint(base,x)<=maxTint&&
-    (role!=='hollow'||!match||match.lightness-x.lightness<=.25)&&
-    (role!=='lipEdge'||x.format==='Lip liner'))
-  // When the roll picked the accent first, look for a lighter base underneath it.
-  if(!partner&&(role==='pop'||role==='hollow'&&(!match||match.lightness-base.lightness<=.25))&&base.finish!=='Glitter'){
-   partner=choose(base.kind,role,share,x=>tint(base,x)+Math.abs(x.lightness-base.lightness-.1),
-    x=>x.finish!=='Glitter'&&(allowShine||!x.shine)&&(!match||role!=='hollow'||x.lightness<match.lightness)&&x.lightness-base.lightness>=.035&&x.lightness-base.lightness<=maxGap&&tint(base,x)<=maxTint)
-   if(partner){
-    const original={...base}
-    Object.assign(base,partner,{role:original.role,weight:original.weight})
-    Object.assign(partner,original,{role,weight:share})
-   }
-  }
-  if(partner)base.weight-=share
- }
- const target=match?match.lightness-.105:.59
- let contour=choose('Contour','Contour',sculpt,x=>Math.abs(x.lightness-target)+x.chroma+(x.shine? .3:0),x=>!match||x.lightness<match.lightness)
- // Allow a close photographic mismatch only as a single, conditional skin check.
- if(!contour&&match){
-  const deepest=available('Contour').filter(x=>!x.shine&&x.lightness<=match.lightness+.06)
-   .sort((a,b)=>a.lightness-b.lightness)[0]
-  if(deepest)contour=choose('Contour','Contour',sculpt,()=>0,x=>x===deepest)
-  if(contour)contour.checkDepth=true
- }
- if(!contour?.checkDepth&&!contour?.shine)layer(contour,'hollow',theme.layers.hollow,.14,.045)
- const cheek=choose('Blush','Blush',flush,x=>tint(lid,x)+(name==='Coquette'?-x.chroma*.5:x.chroma*.45)+(x.shine? .06:0)-.38*x.lightness)
- layer(cheek,'pop',theme.layers.pop,.21,.105,true)
- choose('Highlighter/Illuminator','Highlighter/Illuminator',glow,x=>tint(cheek||lid,x)-x.lightness*.5+(x.shine===(name==='Natural'||name==='Goth')? .14:0))
- // A powder duo can borrow a tail shade if its own pans miss the intended depth or finish.
- const [frontLevel,contrast]={
-  Goth:[.43,.17],Y2K:[.61,.09],Bold:[.49,.15],
-  Natural:[.58,.065],'Soft glam':[.54,.11],Coquette:[.63,.075]
- }[name]
- const targetFront=frontLevel+((lid?.lightness??.55)-.55)*.18
- // Echo the lid and cheek undertones without copying saturated pigments.
- const browTint=x=>[lid,cheek].reduce((sum,tone)=>tone?
-  sum+tint(x,{...tone,chroma:Math.min(.045,tone.chroma)}):sum,0)
- const browCost=(x,level)=>Math.abs(x.lightness-level)+browTint(x)*.65+x.chroma*.35+(x.shine?.5:0)
- const browOptions=[]
- const browPowders=available('Eyebrow').filter(x=>browPans(x.kind,x.format))
- function browTails(front,local){
-  if(onePalette||!browPans(front.kind,front.format)||!local.length||!local[0])return local
-  const depthError=x=>Math.abs(front.lightness-x.lightness-contrast)
-  const suitable=(x,tolerance)=>!x.shine&&front.lightness-x.lightness>=.035&&depthError(x)<=tolerance&&tint(front,x)<=.065
-  const own=local.filter(x=>suitable(x,.06))
-  if(own.length)return own
-  // Keep a slightly imperfect pair if the alternative is also a poor fit.
-  const score=x=>depthError(x)+tint(front,x)+browCost(x,targetFront-contrast)*.5
-  const better=browPowders.filter(x=>suitable(x,.09))
-  const best=better.sort((a,b)=>score(a)-score(b))[0]
-  if(!best)return local
-  const close=local.filter(x=>front.lightness-x.lightness>=.035&&paletteMatch(best,x)&&score(x)<=score(best)+.035)
-  return close.length?close:[best]
- }
- for(const shades of products){
-  if(shades[0]?.kind!=='Eyebrow'||stylingBrow(shades[0]))continue
-  const colours=new Set(shades.map(x=>x.c.toLowerCase()))
-  for(const front of shades){
-   const tails=colours.size>1?shades.filter(x=>x.lightness<=front.lightness&&x.c.toLowerCase()!==front.c.toLowerCase()):[null]
-   for(const tail of browTails(front,tails)){
-    const gap=tail?front.lightness-tail.lightness:0
-    const cost=tail?(browCost(front,targetFront)+browCost(tail,targetFront-contrast))/2+
-     Math.abs(gap-contrast)*.55+tint(front,tail)*.35:browCost(front,targetFront-contrast*.4)
-    const powder=browPans(front.kind,front.format)
-    const preferred=name==='Y2K'?['Pencil','Pen'].includes(front.format):
-     name==='Goth'?!!tail||front.format==='Pencil':name==='Bold'||name==='Natural'||powder
-    browOptions.push({x:front,front,tail,cost:cost+(preferred?0:.09)})
-   }
-  }
- }
- // Styling is optional. Compare tinted products to the selected brow, not the eye shadow.
- let bestBrow=sample(browOptions,'Eyebrow',.09)
- const stylers=sources.filter(stylingBrow)
- const soft=['Natural','Coquette','Y2K'].includes(name)
- const strong=['Goth','Bold'].includes(name)
- const gelOnly=name==='Natural'&&stylers.some(p=>p.shades.length)&&random()<.15
- const shouldStyle=!bestBrow||gelOnly||stylers.length&&random()<(strong?.85:soft?.6:.75)
- const stylingOptions=shouldStyle?stylers.flatMap(p=>{
-  const desired=strong?'Strong':soft?'Light':'Medium'
-  const holdCost=p.finish===desired?0:p.finish==='Medium'||!p.finish?.03:.065
-  if(!p.shades.length)return [{x:p,cost:holdCost+(strong?.08:.015)}]
-  const front=bestBrow?.front,tail=bestBrow?.tail||front
-  return products[owner.get(p.key)].flatMap(x=>{
-   if(x.shine)return []
-   if(gelOnly&&(Math.abs(x.lightness-targetFront)>.17||x.chroma>.13))return []
-   if(!front||gelOnly)return [{x,cost:holdCost+browCost(x,targetFront)}]
-   if(!compatible(front,x))return []
-   const tintGap=Math.min(tint(front,x),tint(tail,x))
-   const depth=strong?tail.lightness:(front.lightness+tail.lightness)/2
-   if(tintGap>.075||x.lightness<tail.lightness-(soft?.035:.075)||
-     x.lightness>front.lightness+.09||soft&&front.lightness-x.lightness>.13)return []
-   return [{x,cost:holdCost+tintGap+Math.abs(depth-x.lightness)*.6}]
-  })
- }):[]
- const styler=sample(gelOnly?stylingOptions.filter(r=>r.x.c):stylingOptions,'browStyle')?.x
- if(gelOnly&&styler)bestBrow=null
- if(bestBrow){
-  const {front,tail}=bestBrow,total=name==='Goth'?7:5
-  const styleShare=styler?.c?Math.max(1,total*(tail?.15:.2)):0
-  const accent=tail?Math.max(1,(total-styleShare)*theme.layers.tail):0
-  result.push({...front,role:'Eyebrow',style:name,weight:total-styleShare-accent})
-  if(tail)result.push({...tail,role:'tail',style:name,weight:accent})
-  if(styleShare)result.push({...styler,role:'browStyle',style:name,weight:styleShare})
- }else if(styler?.c)result.push({...styler,role:'browStyle',style:name,weight:4})
- // Work relative to the matched base when available. Keep the fold shadow soft.
- const skin=match?.lightness??.75
- const bright=Math.min(.97,skin+.085)
- const aegyo=available('Aegyo sal').concat(available('Eyeliner').filter(aegyoLiner))
- const sparkle=x=>x.shine||x.purpose==='Sparkle'||x.format==='Liquid glitter'
- function accent(role,weight,test,score){
-  const candidates=aegyo.filter(x=>allowed('Aegyo sal',x)&&test(x)&&!result.some(y=>y.key===x.key)).map(x=>({x,cost:score(x)}))
-  const picked=sample(candidates,role)?.x
-  if(picked)result.push({...asAegyo(picked),style:name,role,weight})
-  return picked
- }
- const light=accent('aegyoLight',name==='Coquette'?6:4,
-  x=>!sparkle(x)&&x.purpose!=='Shading'&&x.format!=='Shadow liner'&&x.lightness>=skin-.015&&x.chroma<.135,
-  x=>Math.abs(x.lightness-bright)+tint(x,lid)*.4+(x.kind==='Eyeliner'?.085:0))
- const samePalette=x=>light&&owner.get(light.key)===owner.get(x.key)?-.07:0
- accent('aegyoShade',2,x=>x.kind==='Aegyo sal'&&!sparkle(x)&&x.purpose!=='Brightening'&&
-  x.lightness<skin-.025&&x.lightness>=skin-.26&&x.chroma<.11&&(x.chroma<.035||x.hue<95||x.hue>325),
-  x=>Math.abs(x.lightness-skin+.12)+x.chroma*.5+samePalette(x))
- if(name!=='Natural')accent('aegyoGleam',['Y2K','Coquette'].includes(name)?2:1,
-  x=>sparkle(x)&&x.purpose!=='Shading'&&x.lightness>=skin-.1&&x.chroma<.16,
-  x=>tint(lid,x)*.6+Math.abs(x.lightness-bright)+samePalette(x)+(x.finish==='Glitter'&&!['Bold','Y2K'].includes(name)?.1:0))
- choose('Eyeliner','Eyeliner',name==='Goth'?9:4,x=>x.lightness+tint(lid,x)*.5,x=>!aegyoLiner(x)&&!result.some(y=>y.key===x.key))
- // A primer or seal alone is not a substitute for a main coat.
- const mascara=available('Mascara')
- const effects={Goth:['Volumising','Lifting'],Bold:['Volumising','Lengthening'],
-  Y2K:['Separating','Lengthening'],Natural:['Defining','Separating'],
-  'Soft glam':['Lifting','Lengthening'],Coquette:['Curling','Lengthening']}[name]
- const lashPick=(xs,role,score)=>sample(xs.map(x=>({x,cost:score(x)})),role)?.x
- const main=lashPick(mascara.filter(x=>x.role==='lashes'),'lashes',x=>{
-  const effect=effects.includes(x.effect)?0:.065
-  if(!x.c)return effect+(name==='Natural'?.015:.15)
-  const colour=name==='Bold'?tint(x,lid)*.45-x.chroma*.4:Math.abs(x.lightness-(strong?.24:soft?.44:.35))*.42+tint(x,lid)*.38
-  return effect+colour
- })
- if(main){
-  const other=mascara.filter(x=>compatible(main,x)&&owner.get(x.key)!==owner.get(main.key))
-  const base=lashPick(other.filter(x=>x.role==='lashBase'||x.format===lashMulti),'lashBase',x=>{
-   if(x.format===lashCurl||x.format===lashMulti||x.effect==='Curl hold')return 0
-   return effects.includes(x.effect)?.015:.065
-  })
-  const top=lashPick(other.filter(x=>compatible(base,x)&&(x.role==='lashTop'||x.format===lashMulti)&&owner.get(x.key)!==owner.get(base?.key)
-   &&main.format!=='Tubing mascara'&&!(main.format==='Waterproof mascara'&&x.effect==='Waterproofing')
-   &&(!x.c||main.c&&tint(x,main)<.1&&Math.abs(x.lightness-main.lightness)<.23)),
-   'lashTop',x=>x.effect==='Shimmer'&&!['Bold','Y2K'].includes(name)?.16:0)
-  if(base&&main.format!=='Clear mascara'&&(name!=='Natural'||random()<.35))result.push({...base,key:base.format===lashMulti?base.key+'-base':base.key,role:'lashBase',style:name,weight:1})
-  result.push({...main,role:'lashes',style:name,weight:strong?6:soft?3:4})
-  if(top&&main.format!=='Clear mascara'&&name!=='Natural')result.push({...top,key:top.format===lashMulti?top.key+'-top':top.key,role:'lashTop',style:name,weight:1})
- }
- const lip=choose('Lip','Lip',100,x=>{
-  const gloss=x.finish==='Gloss'||x.format==='Lip gloss'
-  const emphasis=name==='Goth'?x.lightness*1.6:name==='Y2K'?(gloss?-.4:0):tint(cheek||lid,x)
-  const subtle=name==='Natural'||name==='Bold'
-  return emphasis+(subtle?x.chroma*.55+(x.format==='Lip balm'?-.07:0):0)+(x.format==='Lip liner'? .4:0)
- })
- if(lip&&lip.format!=='Lip liner'&&['Goth','Y2K','Soft glam'].includes(name))layer(lip,'lipEdge',name==='Y2K'?.22:.14,.24,.11)
- // A clear topper adds a step without adding a colour to the preview.
- if(lip&&['Lipstick','Liquid lipstick','Lip tint','Lip crayon',''].includes(lip.format||'')&&lip.finish!=='Gloss'){
-  const playful=['Y2K','Bold','Goth'].includes(name)
-  const glosses=sources.filter(p=>p.kind==='Lip'&&p.format==='Lip gloss'&&!p.shades.length&&
-   (playful||!p.surface||['Gloss','Pearlescent','Shimmer'].includes(p.surface)))
-  const chance={Y2K:1,Coquette:.7,'Soft glam':.4,Bold:.35,Goth:.2}[name]||0
-  if(glosses.length&&chance&&random()<chance){
-   const topper=sample(glosses.map(x=>({x,cost:name==='Y2K'&&!reflectiveFinishes.includes(x.surface)?.06:0})),'lipTop').x
-   result.push({...clearPick(topper),role:'lipTop',style:name,weight:1})
-  }
- }
- // Primer sits under the base. Keep a chosen tint, and prefer subtle tints near the base shade.
- const primers=[...available('Face primer'),...sources.filter(p=>p.kind==='Face primer'&&!p.shades.length).map(clearPick)]
- const preferredPrimer=primers.find(x=>prior.some(y=>!y.style&&y.key===x.key))
- const primer=preferredPrimer||sample(primers.map(x=>{
-  const tintCost=x.c&&match&&x.purpose!=='Colour correcting'?Math.sqrt(shadeGap(x,match))*.45:0
-  const luminous=['Illuminating','Brightening'].includes(x.purpose)
-  const effectCost=luminous&&['Goth','Natural'].includes(name)||x.purpose==='Mattifying'&&['Coquette','Y2K'].includes(name)?.09:0
-  return {x,cost:tintCost+effectCost}
- }),'Face primer')?.x
- if(primer)result.push({...primer,role:'Face primer',style:name,weight:match?2:5})
- // Include clear sprays and colourless powders in the guide only.
- const preferred={Goth:['Matte','Soft-focus'],Bold:['Matte','Satin'],Natural:['Natural','Satin'],
-  Y2K:['Dewy','Radiant'],Coquette:['Radiant','Dewy'],'Soft glam':['Soft-focus','Satin']}[name]
- const finishesForLook=sources.filter(p=>p.kind===settingKind).flatMap(p=>{
-  const finishCost=preferred.includes(p.finish)?0:!p.finish?.12:p.finish==='Matte'&&preferred.includes('Dewy')?.16:.09
-  if(!p.shades.length)return [{x:p,cost:finishCost}]
-  return p.shades.map(x=>({x,cost:finishCost+(match?Math.sqrt(shadeGap(oklch(x.c),match))*.45:0)}))
- })
- if(styler&&!styler.c&&result.length){
-  const anchor=result.find(x=>x.role==='Eyebrow')||result[0]
-  anchor.clearBrow={finish:styler.surface,key:styler.key,name:styler.name,detail:[styler.finish&&styler.finish+' hold'].filter(Boolean).join(' · '),place:styler.place||'',role:'browStyle',style:name}
- }
- const finalStep=sample(finishesForLook,'setting')
- if(finalStep){
-  const x=finalStep.x
-  if(x.c)result.push({...x,role:'setting',style:name,weight:3})
-  else if(result.length)result[0].clearFinish={key:x.key,name:x.name,format:x.format,finish:x.finish,place:x.place}
- }
- return result
-}
 
 function photoFor(x){
  return shadePhotos.get(x.key)||(x.format===lashMulti&&shadePhotos.get(x.key.replace(/-(base|top)$/,'')))
@@ -1914,72 +1307,7 @@ $('lookList').onchange=e=>{
 }
 
 // Style pairings are suggestions. Only the family and notes on the bottle record count as evidence.
-const scentStyles={
- Goth:{
-  idea:'Herbal woods, incense, dark rose or amber',
-  families:{Amber:4,Leather:4,Woody:3.5,Chypre:3.5,Spicy:3,Aromatic:2,Rose:2},
-  blends:['Aromatic Woody','Amber Woody','Leather Spicy','Rose Woody','Rose Amber','Chypre Woody'],
-  notes:/\b(?:medicin\w*|herb\w*|incense|oud|agarwood|patchouli|smok\w*|black rose|dark rose|myrrh|leather|plum|amber|labdanum|wormwood|mugwort|vetiver|resin\w*)\b|中药|中藥|草药|草藥|沉香|焚香/i
- },
- Y2K:{
-  idea:'Juicy fruit, sparkling citrus or sweet vanilla',
-  families:{Fruity:4,Citrus:3.5,Gourmand:3.5,Aquatic:3,Sweet:3,Vanilla:3,Caramel:3,Fresh:2,Milky:2},
-  blends:['Fruity Sweet','Fruity Citrus','Fruity Aquatic','Vanilla Caramel','Gourmand Fruity','Citrus Fresh'],
-  notes:/\b(?:peach|lychee|strawberry|raspberry|apple|pineapple|candy|caramel|vanilla|mandarin|grapefruit|bubblegum|watermelon|pear)\b/i
- },
- Bold:{
-  idea:'Vivid spices, rich white flowers or leather',
-  families:{Spicy:4,Leather:4,Amber:3.5,Floral:2.5,Rose:3,Woody:2,Chypre:3},
-  blends:['Spicy Amber','Spicy Woody','Leather Woody','Leather Floral','Amber Floral','Spicy Rose'],
-  notes:/\b(?:pepper|saffron|tuberose|ginger|cinnamon|leather|orchid|jasmine|cherry|clove|cardamom|gardenia)\b/i
- },
- Natural:{
-  idea:'Fresh greens, herbal tea or clean musk',
-  families:{Green:4,Fresh:4,Tea:3.5,Citrus:3.5,Aquatic:3,Aromatic:3,Musky:2,Woody:1},
-  blends:['Green Aromatic','Green Fresh','Citrus Tea','Fresh Musky','Citrus Aquatic','Green Tea'],
-  notes:/\b(?:tea|grass|bergamot|lemon|neroli|fig leaf|mint|sage|sea salt|clean musk|basil|rosemary|lavender|bamboo)\b/i
- },
- 'Soft glam':{
-  idea:'Velvety musk, powdery florals or warm sandalwood',
-  families:{Musky:4,Woody:3,Powdery:4,Amber:3,Milky:3,Vanilla:3,Floral:3,Caramel:2},
-  blends:['Musky Floral','Powdery Floral','Amber Vanilla','Milky Vanilla','Woody Floral','Woody Amber','Musky Powdery'],
-  notes:/\b(?:musk|milk|cream|caramel|iris|orris|sandalwood|tonka|vanilla|cashmere|powdery?|heliotrope)\b/i
- },
- Coquette:{
-  idea:'Soft rose, peony or sugared berries',
-  families:{Floral:4,Rose:4,Fruity:3,Gourmand:3,Sweet:3,Honey:3,Milky:3,Vanilla:3,Powdery:3},
-  blends:['Floral Fruity','Floral Milky','Floral Honey','Floral Sweet','Rose Powdery','Rose Vanilla','Fruity Sweet'],
-  notes:/\b(?:rose|peony|violet|strawberry|raspberry|marshmallow|honey|milk|cream|sugar|cherry blossom|lily of the valley)\b/i
- }
-}
-function scentScore(p,profile){
- const selected=new Set(scentFamilies(p))
- const family=Math.max(0,...Array.from(selected,f=>Object.hasOwn(profile.families,f)?profile.families[f]:0))
- const blend=profile.blends.some(pair=>pair.split(' ').every(f=>selected.has(f)))
- // Count distinct notes once, even if repeated across the opening and dry-down.
- const matches=new Set([p.topNotes,p.heartNotes,p.baseNotes].flatMap(v=>(v||'').toLowerCase().split(/[,;·/，、\n]/)).map(v=>v.trim()).filter(v=>profile.notes.test(v)))
- return family+(blend?2:0)+Math.min(3,matches.size)*1.5
-}
-function scentId(p){return JSON.stringify([p.kind,p.brand,p.series,p.name,p.format,p.volume])}
-function pairScent(list,style,previous='',random=Math.random){
- const profile=scentStyles[style],idea=profile.idea
- const choices=[]
- for(const p of list){
-  if(p.archivedAt||p.kind!=='Fragrances'||p.setAside||String(p.remaining)==='0')continue
-  const key=scentId(p)
-  const score=scentScore(p,profile)
-  const name=[p.brand,p.series,productTitle(p)].filter(Boolean).join(' · ')
-  choices.push({key,name,place:p.place||'',family:p.detail,cover:p.cover,score,idea})
- }
- if(!choices.length)return
- const best=Math.max(...choices.map(x=>x.score))
- const close=choices.filter(x=>x.score>=best-1.25&&(!best||x.score))
- const fresh=close.filter(x=>x.key!==previous)
- const pool=fresh.length?fresh:close
- const weights=pool.map(x=>Math.exp(x.score-best))
- let draw=random()*weights.reduce((sum,w)=>sum+w,0)
- return pool.find((_,i)=>(draw-=weights[i])<0)||pool[pool.length-1]
-}
+
 function currentScent(){
  const pick=look.find(x=>x.style&&x.scentKey)
  if(!pick||!scentStyles[pick.style])return
@@ -2474,7 +1802,6 @@ $('fashionTab').onclick=()=>{if(!fashion)navigate(true)}
 for(let id of ['query','finish','category','scentFilter','seasonFilter','setFilter'])$(id).oninput=render
 $('reset').onclick=reset
 
-
 const canvas=$('photo'),ctx=canvas.getContext('2d',{willReadFrequently:true})
 let tiers=[],activeTier=0,loadVersion=0,editVersion=0
 let photoAction='select'
@@ -2555,201 +1882,17 @@ $('entries').append(row)
 let original=document.createElement('canvas')
 // Robust local estimate. Start with channel medians, then average nearby
 // pixels with decreasing weight for colours far from the centre.
-function samplePan(source,x,y,r){
- const {width:w,height:h}=source.canvas
- x=Math.max(0,Math.min(w-1,Math.round(x)))
- y=Math.max(0,Math.min(h-1,Math.round(y)))
- const left=Math.max(0,x-r),top=Math.max(0,y-r)
- const width=Math.min(w,x+r+1)-left,height=Math.min(h,y+r+1)-top
- const data=source.getImageData(left,top,width,height).data
- const bins=[0,1,2].map(()=>new Uint32Array(256))
- const offsets=[]
- for(let j=0;j<height;j++)for(let i=0;i<width;i++){
-  if((left+i-x)**2+(top+j-y)**2>r*r)continue
-  const k=4*(j*width+i)
-  offsets.push(k)
-  for(let c=0;c<3;c++)bins[c][data[k+c]]++
- }
- let centre=bins.map(hist=>{
-  let n=0
-  return hist.findIndex(count=>(n+=count)>=offsets.length/2)
- })
- let support=0
- for(let pass=0;pass<2;pass++){
-  let sum=[0,0,0],total=0
-  support=0
-  for(const k of offsets){
-   const d2=(data[k]-centre[0])**2+(data[k+1]-centre[1])**2+(data[k+2]-centre[2])**2
-   const weight=1/(1+(d2/1600)**2)
-   if(d2<1600)support++
-   total+=weight
-   for(let c=0;c<3;c++)sum[c]+=weight*data[k+c]
-  }
-  centre=sum.map(v=>v/total)
- }
- const hex=a=>'#'+Array.from(a,v=>Math.round(v).toString(16).padStart(2,'0')).join('')
- const k=4*((y-top)*width+x-left)
- return {balanced:hex(centre),direct:hex(data.slice(k,k+3)),mixed:support<offsets.length*.65}
-}
+
 ﻿let whiteRef=null,choosing=false,pendingRef=null
 const corrected=document.createElement('canvas')
-function validReference(c){
- if(typeof c!=='string'||!/^#[a-f0-9]{6}$/i.test(c))return false
- const a=rgb(c),low=Math.min(...a),high=Math.max(...a)
- return low>=40&&high<249&&high/low<=1.65
-}
-function locateLumina(source){
- const {width:w,height:h}=source.canvas
- const pixels=source.getImageData(0,0,w,h).data
- const light=new Uint8Array(w*h)
- for(let i=0;i<light.length;i++)light[i]=(pixels[4*i]+2*pixels[4*i+1]+pixels[4*i+2])>>2
- let detected=null
- // Match the three nested squares of a QR marker without reading its payload.
- for(const threshold of [135,95,175]){
-  const hits=[]
-  function finder(a,b,c,d,e){
-   const m=(a+b+c+d+e)/7
-   return m>=1.6&&c>2*m&&c<4*m&&Math.min(a,b,d,e)>.42*m&&Math.max(a,b,d,e)<1.75*m
-  }
-  for(let y=0;y<h;y++){
-   let a=0,b=0,c=0,d=0,last=0
-   for(let x=1;x<w;x++){
-    const k=y*w+x
-    if((light[k]<threshold)===(light[k-1]<threshold))continue
-    const e=x-last
-    if(light[k]>=threshold&&finder(a,b,c,d,e)){
-     const cx=Math.floor(x-e-d-c/2),m=(a+b+c+d+e)/7
-     function run(start,step,dark){
-      let n=0
-      while(n<5*m&&start>=0&&start<h&&(light[start*w+cx]<threshold)===dark){n++;start+=step}
-      return n
-     }
-     const u=run(y,-1,true),v=run(y+1,1,true)
-     const top=run(y-u,-1,false),bottom=run(y+v+1,1,false)
-     if(finder(run(y-u-top,-1,true),top,u+v,bottom,run(y+v+1+bottom,1,true))&&Math.abs((u+v)/3-m)<.55*m){
-      const cy=y+(v-u+1)/2
-      const prev=hits.find(p=>Math.hypot(p.x-cx,p.y-cy)<m*1.6)
-      if(prev){prev.x+=(cx-prev.x)/++prev.n;prev.y+=(cy-prev.y)/prev.n}
-      else if(hits.length<500)hits.push({x:cx,y:cy,m,n:1})
-     }
-    }
-    a=b;b=c;c=d;d=e;last=x
-   }
-  }
-  const pts=hits.filter(p=>p.n>=2).sort((a,b)=>b.n-a.n).slice(0,32)
-  for(const o of pts)for(const r of pts){
-   const ux=r.x-o.x,uy=r.y-o.y,L=Math.hypot(ux,uy)
-   if(L<10*o.m||L>19*o.m)continue
-   for(const b of pts){
-    const vx=b.x-o.x,vy=b.y-o.y
-    if(Math.hypot(vx+uy,vy-ux)>.28*L)continue
-    const pos=(x,y)=>[Math.round(o.x+x*ux+y*vx),Math.round(o.y+x*uy+y*vy)]
-    const checks=[[-1.69,.88,0,2],[-.81,.88,2,0],[-1.69,1.76,2,1],[-.8,1.76,1,0],[.1,1.76,0,1],[.1,2.65,0,1],[1,2.65,0,2]]
-    let score=0
-    for(const [a,d,i,j] of checks){
-     const [x,y]=pos(a,d)
-     if(x<0||x>=w||y<0||y>=h)continue
-     const k=4*(y*w+x)
-     if(pixels[k+i]-pixels[k+j]>19)score++
-    }
-    if(score<6)continue
-    // Search the large lower grey square for a flat, unclipped reference.
-    const radius=Math.max(2,Math.round(L*.23))
-    for(const t of [4.08,4.38,3.78]){
-     const [x,y]=pos(-1.25,t)
-     if(x<radius||x>=w-radius||y<radius||y>=h-radius)continue
-     const patch=samplePan(source,x,y,radius)
-     const card={x,y,radius,ref:null,contains(px,py){
-      const det=ux*vy-uy*vx
-      const a=((px-o.x)*vy-(py-o.y)*vx)/det,b=((py-o.y)*ux-(px-o.x)*uy)/det
-      return a>-2.38&&a<1.95&&b>-.55&&b<5.95
-     }}
-     if(!patch.mixed&&validReference(patch.balanced))return {...card,ref:patch.balanced}
-     // A confirmed card still needs masking even if its grey patch is unusable.
-     if(score===checks.length)detected??=card
-    }
-   }
-  }
- }
- return detected
-}
-function detectPans(source,card,wide=false){
- const {width:W,height:H}=source.canvas
- const pixels=source.getImageData(0,0,W,H).data
- const step=Math.max(1,Math.round(Math.max(W,H)/350))
- const w=Math.floor(W/step),h=Math.floor(H/step),n=w*h
- const values=new Float32Array(n*3),seen=new Uint8Array(n)
- for(let k=0;k<n;k++){
-  const x=k%w*step,y=Math.floor(k/w)*step
-  if(card?.contains(x,y)){seen[k]=1;continue}
-  let r=0,g=0,b=0
-  for(let j=0;j<step;j++)for(let i=0;i<step;i++){
-   const l=((y+j)*W+x+i)*4
-   r+=pixels[l];g+=pixels[l+1];b+=pixels[l+2]
-  }
-  const count=step*step
-  values[3*k]=(r+2*g+b)/(4*count)
-  values[3*k+1]=(r-g)/count
-  values[3*k+2]=(b-g)/count
- }
- // A stricter edge threshold separates embossed pans from reflective rims.
- const threshold=wide?7:12,minArea=wide?.008:.0018,maxAspect=wide?3:2
- const queue=new Int32Array(n),regions=[]
- for(let k=0;k<n;k++){
-  if(seen[k])continue
-  let count=1,sx=0,sy=0,left=w,right=0,top=h,bottom=0
-  queue[0]=k;seen[k]=1
-  for(let i=0;i<count;i++){
-   const p=queue[i],x=p%w,y=Math.floor(p/w)
-   sx+=x;sy+=y;left=Math.min(x,left);right=Math.max(x,right);top=Math.min(y,top);bottom=Math.max(y,bottom)
-   for(const q of [p-1,p+1,p-w,p+w]){
-    if(q<0||q>=n||seen[q]||Math.abs(q%w-x)>1)continue
-    const a=3*p,b=3*q
-    const diff=((values[a]-values[b])*.45)**2+(values[a+1]-values[b+1])**2+(values[a+2]-values[b+2])**2
-    if(diff<threshold**2){queue[count++]=q;seen[q]=1}
-   }
-  }
-  const dx=right-left+1,dy=bottom-top+1
-  if(count<n*minArea||count>n*.24||!left||!top||right===w-1||bottom===h-1||Math.max(dx,dy)>maxAspect*Math.min(dx,dy)||count/(dx*dy)<.34)continue
-  regions.push({x:Math.round((sx/count+.5)*step),y:Math.round((sy/count+.5)*step),radius:Math.max(2,Math.round(.26*step*Math.min(dx,dy)))})
- }
- if(!regions.length&&card&&!wide)return detectPans(source,card,true)
- return regions
-}
 
-
-
-function whiteTables(ref){
- // Scale linear sRGB channels to the reference's original luminance.
- const linear=Array.from({length:256},(_,i)=>{
-  const v=i/255
-  return v<=.04045?v/12.92:((v+.055)/1.055)**2.4
- })
- const [r,g,b]=rgb(ref).map(i=>linear[i])
- const y=.2126*r+.7152*g+.0722*b
- return [r,g,b].map(channel=>Uint8ClampedArray.from(linear,v=>{
-  const t=v*y/channel
-  return 255*(t<=.0031308?12.92*t:1.055*t**(1/2.4)-.055)
- }))
-}
-function adjustHex(hex,tables){
- return '#'+rgb(hex).map((v,i)=>tables[i][v].toString(16).padStart(2,'0')).join('')
-}
 let comparing=false
 $('compare').onclick=()=>{
  comparing=!comparing
  $('compare').textContent=comparing?'Show correction':'Show original'
  draw()
 }
-function balanceCanvas(input,output,ref){
- const image=input.getContext('2d').getImageData(0,0,input.width,input.height)
- const [r,g,b]=whiteTables(ref),d=image.data
- for(let i=0;i<d.length;i+=4){
-  d[i]=r[d[i]];d[i+1]=g[d[i+1]];d[i+2]=b[d[i+2]]
- }
- if(input!==output){output.width=input.width;output.height=input.height}
- output.getContext('2d').putImageData(image,0,0)
-}
+
 function updateBalance(message=''){
  const ref=choosing?pendingRef:whiteRef
  $('lumina').hidden=choosing;$('wbStart').hidden=choosing
@@ -3696,8 +2839,6 @@ async function recoverFile(){
   render()
  }catch{statusText('Could not read the earlier collection. Open this file in the original browser with site storage enabled.')}
 }
-
-
 
 startApp()
 }
