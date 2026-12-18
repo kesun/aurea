@@ -1,5 +1,5 @@
 const shell='aurea-shell-1', media='aurea-photos-1'
-const assets=['/','/aurea.png','/ImperialScript-Regular.ttf','/royal-damask.svg','/app.webmanifest']
+const assets=['/','/style-model.js','/hair-1.webp','/hair-2.webp','/hair-3.webp','/hair-4.webp','/aurea.png','/aurea-rays.webp','/ImperialScript-Regular.ttf','/royal-damask.svg','/app.webmanifest']
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(shell)
  await cache.addAll(assets)

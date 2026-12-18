@@ -1,6 +1,7 @@
 const vm=require('vm'),s=require('fs').readFileSync('index.html','utf8')
 const els={},el=()=>({value:'',children:[],setAttribute(){},getContext(){},replaceChildren(){},reset(){},showModal(){},classList:{toggle(){}}})
 const env=vm.createContext({location:{protocol:"file:"},document:{getElementById:id=>els[id]??=el(),createElement:el,querySelectorAll:()=>[]},indexedDB:{open:()=>({})},console})
+vm.runInContext(require('fs').readFileSync('style-model.js','utf8'),env)
 for(let m of s.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(m[1],env)
 vm.runInContext("console.log($('count').textContent);$('library').onclick();console.log($('count').textContent);$('query').value='olive';render();console.log($('count').textContent);$('add').onclick()",env)
 
@@ -676,6 +677,18 @@ assert.match(els.lookList.innerHTML,/data-photo="0"/)
 assert.equal(playgroundRun("photoFor(look[0]).photo.src"),'/photo/second')
 assert.equal(playgroundRun("photoFor(look[0]).shade.point.join(',')"),'123,150')
 assert(!playgroundRun("JSON.stringify(look).includes('/photo/')"))
+assert.doesNotMatch(els.prepGroups.innerHTML,/data-prep=/)
+playgroundRun("items[0].cover='/photo/outer';render()")
+assert.match(els.prepGroups.innerHTML,/data-prep="0"/)
+assert.equal(playgroundRun(`(()=>{
+ const original=openProductPhoto
+ try{
+  openProductPhoto=source=>source.photo.src
+  return $('prepGroups').onclick({target:{closest:()=>({dataset:{prep:'0'}})}})
+ }finally{openProductPhoto=original}
+})()`),'/photo/outer')
+assert.equal(playgroundRun("photoFor(look[0]).photo.src"),'/photo/second')
+playgroundRun("items[0].cover=''")
 playgroundRun("items[0].extraPhotos=[];render()")
 assert.doesNotMatch(els.lookList.innerHTML,/data-photo=/)
 console.log('Passed shade photo links, tier selection and missing photos')
@@ -881,6 +894,15 @@ assert.equal(els.prepGroups.innerHTML.match(/class="placeTag"/g).length,3)
 assert.match(els.prepGroups.innerHTML,/Clear gel.*A10.*No location.*Mist/)
 playgroundRun("changeLook([look[1]])")
 assert.equal(els.prepCount.textContent,'1 product')
+playgroundRun(`(()=>{
+ const base=playSources([demo[0]])[0].shades[0]
+ const pick=(role,name,place)=>({...base,style:'Goth',role,name,place,productKey:name})
+ changeLook([pick('Lip','Rose','Z'),pick('depth','Palette','A'),pick('wash','Palette','A'),
+  pick('Concealer','Almond','Z'),pick('Foundation','Vanilla','Z')])
+})()`)
+assert.match(els.prepGroups.innerHTML,/Vanilla.*Almond.*Palette.*Rose/)
+assert.equal(els.prepGroups.innerHTML.match(/<li>/g).length,4)
+assert.equal(els.prepGroups.innerHTML.match(/class="placeTag"/g).length,3)
 playgroundRun("changeLook([])")
 assert.equal(els.prepList.hidden,true)
 console.log('Passed prep list grouping, palette deduplication and clear extras')
@@ -951,3 +973,74 @@ playgroundRun(`(()=>{
  }
 })()`)
 console.log('Passed one palette per category and mixed singles across all styles')
+
+playgroundRun(`(()=>{
+ const bottle=(name,detail,baseNotes='')=>({kind:'Fragrances',name,detail,baseNotes,place:'Vanity',shades:[]})
+ const scents=[bottle('Night','Amber','Incense'),bottle('Pop','Fruity','Lychee'),bottle('Fire','Spicy','Pepper'),bottle('Herb','Green','Mint'),bottle('Silk','Musky','Iris'),bottle('Petal','Floral','Peony')]
+ for(const [i,a] of aesthetics.entries()){
+  if(pairScent(scents,a.name).name!==scents[i].name)throw Error('Unexpected fragrance for '+a.name)
+ }
+ if(pairScent([{...scents[0],remaining:'0'}],'Goth'))throw Error('Empty bottle')
+ items=[...scents,{...demo[0],kind:'Eyeshadow'}]
+ samples=false;fashion=false;playing=true;renderPlayground()
+ $('styleChoices').onclick({target:{closest:()=>({dataset:{style:'0'}})}})
+ if(!$('scentPair').innerHTML.includes('Night')||!$('prepGroups').innerHTML.includes('Night'))throw Error('Missing fragrance pairing')
+ changeLook([])
+ if(!$('scentPair').hidden)throw Error('Scent remained after clearing')
+})()`)
+console.log('Passed fragrance pairings for all styles, empty bottles, prep list and clear')
+
+playgroundRun(`(()=>{
+ const perfume=detail=>({kind:'Fragrances',name:detail,detail,shades:[]})
+ for(const [style,families] of [['Natural','Citrus, Tea'],['Coquette','Floral, Fruity, Honey'],['Soft glam','Sweet, Milky, Floral'],['Y2K','Caramel, Vanilla']]){
+  const p=perfume(families)
+  if(scentFamilies(p).some(f=>!specs.Fragrances.values.includes(f)))throw Error('Missing scent family')
+  if(pairScent([perfume('Other'),p],style).name!==families)throw Error('Missing scent pairing')
+ }
+})()`)
+console.log('Passed Flower Knows scent family combinations')
+
+playgroundRun(`(()=>{
+ const bottle=(name,detail,baseNotes='')=>({kind:'Fragrances',name,detail,baseNotes})
+ const trio=[bottle('Herbal','Aromatic, Woody'),bottle('Warm','Amber, Woody'),bottle('Flowers','Floral, Woody')]
+ const goth=pairScent(trio,'Goth','',()=>0)
+ if(goth.name!=='Herbal'||pairScent(trio,'Goth',goth.key).name!=='Warm')throw Error('Goth rotation')
+ const medicinal={...trio[0],baseNotes:'Medicinal herbs'}
+ if(scentScore(medicinal,scentStyles.Goth)<=scentScore(trio[1],scentStyles.Goth))throw Error('Medicinal woods')
+ for(const [style,blend] of [['Goth','Woody, Aromatic'],['Natural','Green, Tea'],['Coquette','Floral, Honey'],['Bold','Spicy, Woody'],['Y2K','Fruity, Sweet'],['Soft glam','Woody, Floral']]){
+  const profile=scentStyles[style]
+  if(scentScore(bottle('',blend),profile)<=scentScore(bottle('',blend.split(',')[0]),profile))throw Error(style)
+ }
+})()`)
+console.log('Passed style blends, medicinal herbs and Goth rotation')
+
+playgroundRun(`(()=>{
+ const pair=hairCatalogue.find(h=>h.id===25)
+ const clips={kind:'Hair accessories',format:'Butterfly clip',quantity:2}
+ if(new Set(hairCatalogue.map(h=>h.id)).size!==36)throw Error('Incomplete catalogue')
+ for(const style of hairCatalogue){
+  if(!style.tags.every(t=>styleTags.includes(t)))throw Error(style.tags)
+  matchKit(style,[])
+ }
+ if(matchKit(pair,[clips]).missing.length||!matchKit(pair,[{...clips,quantity:1}]).missing.length||
+    !matchKit(pair,[{...clips,wearState:'In laundry'}]).missing.length)throw Error('Accessory availability')
+})()`)
+console.log('Passed hairstyle catalogue and accessory matching')
+
+playgroundRun(`(()=>{
+ const used={...demo[0],name:'Finished palette',archivedAt:1000}
+ const fresh={...demo[0],name:'Finished palette'}
+ const scent={kind:'Fragrances',brand:'Test',name:'Empty',detail:'Woody',archivedAt:1000,shades:[]}
+ const key=playSources([fresh,fresh])[1].key
+ fashion=false;playing=false;mode=false;samples=false;items=[used,scent,fresh];reset()
+ if(items.filter(inCollection).length!==1||playSources(items)[0].key!==key||playSources(items).length!==1)throw Error('Archive leaked or copy changed')
+ if(pairScent(items,'Goth'))throw Error('Archived fragrance suggested')
+ if(!$('summary').innerHTML.includes('archive (2)'))throw Error('Missing archive link')
+ $('archiveQuery').value='finished';drawArchive()
+ if(!$('archiveList').innerHTML.includes('Finished palette')||$('archiveList').innerHTML.includes('Empty'))throw Error('Archive search')
+ mode=true;render()
+ if(($('grid').innerHTML.match(/data-row=/g)||[]).length!==fresh.shades.length)throw Error('Archived shades counted')
+ delete used.archivedAt
+ if(items.filter(inCollection).length!==2||playSources(items).length!==2)throw Error('Restoring product')
+})()`)
+console.log('Passed archive, search, shade count, restored copies and fragrance exclusion')

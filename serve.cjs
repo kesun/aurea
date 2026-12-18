@@ -1,4 +1,5 @@
 const http=require('node:http'),os=require('node:os'),fs=require('node:fs'),path=require('node:path')
+const {fashionTypes,validStyleData,validHairPrefs}=require('./style-model.js')
 const {DatabaseSync}=require('node:sqlite')
 const {randomBytes,createHash}=require('node:crypto')
 const root=process.env.PETAL_TEST_DIR||__dirname
@@ -8,6 +9,8 @@ const db=new DatabaseSync(path.join(data,'inventory.sqlite'))
 db.exec(`CREATE TABLE IF NOT EXISTS library(rev INTEGER, body TEXT);
 INSERT INTO library SELECT 0,'[]' WHERE NOT EXISTS(SELECT 1 FROM library);
 CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY, jpeg BLOB);`)
+db.exec("CREATE TABLE IF NOT EXISTS hair_preferences(id INTEGER PRIMARY KEY, body TEXT NOT NULL)")
+const readHair=()=>JSON.parse(db.prepare('SELECT body FROM hair_preferences WHERE id=1').get()?.body||'{}')
 const read=()=>db.prepare('SELECT * FROM library').get()
 const photo=id=>db.prepare('SELECT jpeg FROM photos WHERE id=?').get(id)?.jpeg
 // Derived previews live outside the inventory and its backups.
@@ -58,13 +61,17 @@ function photoFields(p){
  if(!Array.isArray(extras)||extras.some(t=>!t?.src)||extras.length&&!p.openPhoto)throw Error()
  return [[p,'cover'],[p,'openPhoto'],...extras.map(t=>[t,'src'])]
 }
-function save(items){
+function save(items,hairPrefs){
+ if(hairPrefs!==undefined&&!validHairPrefs(hairPrefs))throw Error('Invalid hair preferences')
+ const ids=new Set()
  if(!Array.isArray(items))throw Error()
  snapshot()
  db.exec('BEGIN IMMEDIATE')
  try{
   const used=new Set(),setNames=new Map()
   for(const p of items){
+   if(!validStyleData(p)||p.uid&&ids.has(p.uid))throw Error('Invalid style attributes or duplicate id')
+   if(p.uid)ids.add(p.uid)
    const fashion=p.collection==='fashion'
    if(p.setAside!==undefined&&typeof p.setAside!=='boolean')throw Error()
    if(p.colourlessFinish!==undefined&&(!p.colourless||!['Matte','Satin','Pearlescent','Shimmer','Metallic','Glitter','Multichrome','Gloss'].includes(p.colourlessFinish)))throw Error()
@@ -81,7 +88,7 @@ function save(items){
      if(setNames.has(p.setId)&&setNames.get(p.setId)!==p.setName)throw Error()
      setNames.set(p.setId,p.setName)
     }
-    if(!['Clothing','Shoes','Accessories','Bags','Jewellery'].includes(p.kind)||p.shades.length||![p.material,p.size].every(v=>typeof v==='string'))throw Error()
+    if(!Object.hasOwn(fashionTypes,p.kind)||p.shades.length||![p.material,p.size].every(v=>typeof v==='string'))throw Error()
    }else if(p.collection||!['Aegyo sal','Eyeshadow','Blush','Lip','Highlighter/Illuminator','Contour','Eyebrow','Eyeliner','Face primer','Foundation','Mascara','Concealer','Setting & Finishing','Fragrances','Other'].includes(p.kind)||(p.kind==='Fragrances'?p.shades.length!==0:p.kind==='Eyebrow'&&p.format==='Clear gel'?p.shades.length!==0:!p.colourless&&p.kind!=='Mascara'&&p.kind!=='Setting & Finishing'&&!(p.kind==='Eyebrow'&&p.format==='Wax')&&!p.shades.length))throw Error()
    if(p.kind==='Fragrances'){
     for(const field of ['topNotes','heartNotes','baseNotes','volume','remaining'])if(typeof (p[field]??'')!=='string')throw Error()
@@ -112,6 +119,7 @@ function save(items){
   }
   for(const {id} of db.prepare('SELECT id FROM photos').all())if(!used.has(id))db.prepare('DELETE FROM photos WHERE id=?').run(id)
   db.prepare('UPDATE library SET rev=rev+1,body=?').run(JSON.stringify(items))
+  if(hairPrefs!==undefined)db.prepare('INSERT OR REPLACE INTO hair_preferences VALUES(1,?)').run(JSON.stringify(hairPrefs))
   db.exec('COMMIT')
  }catch(e){db.exec('ROLLBACK');throw e}
 }
@@ -146,10 +154,17 @@ async function handle(req,res){
 
  try{
   if(home&&req.method==='GET'&&url==='/Aurea.cer')return send(200,fs.readFileSync(path.join(homeDir,'Aurea.cer')),'application/x-x509-ca-cert')
+  if(req.method==='GET'&&url==='/style-model.js')return send(200,fs.readFileSync(path.join(__dirname,'style-model.js')),'text/javascript')
+  if(req.method==='GET'&&/^\/hair-[1-4]\.webp$/.test(url))return send(200,fs.readFileSync(path.join(__dirname,url.slice(1))),'image/webp','private, max-age=86400')
   if(req.method==='GET'&&url==='/offline-worker.js')return send(200,fs.readFileSync(path.join(__dirname,'offline-worker.js')),'text/javascript')
   if(req.method==='GET'&&url==='/app.webmanifest')return send(200,fs.readFileSync(path.join(__dirname,'app.webmanifest')),'application/manifest+json')
   if(req.method==='GET'&&url==='/ImperialScript-Regular.ttf')return send(200,fs.readFileSync(path.join(__dirname,'ImperialScript-Regular.ttf')),'font/ttf')
   if(req.method==='GET'&&url==='/royal-damask.svg')return send(200,fs.readFileSync(path.join(__dirname,'royal-damask.svg')),'image/svg+xml')
+  if(req.method==='GET'&&url==='/aurea-rays.webp')return send(200,fs.readFileSync(path.join(__dirname,'aurea-rays.webp')),'image/webp','public, max-age=86400')
+  if(req.method==='GET'&&url==='/aurea-rays.png')return send(200,fs.readFileSync(path.join(__dirname,'aurea-rays.png')),'image/png','public, max-age=86400')
+  if(req.method==='GET'&&url==='/aurea-pearl.png')return send(200,fs.readFileSync(path.join(__dirname,'aurea-pearl.png')),'image/png','public, max-age=86400')
+  if(req.method==='GET'&&url==='/aurea-orbit.png')return send(200,fs.readFileSync(path.join(__dirname,'aurea-orbit.png')),'image/png','public, max-age=86400')
+  if(req.method==='GET'&&url==='/aurea-sun.png')return send(200,fs.readFileSync(path.join(__dirname,'aurea-sun.png')),'image/png','public, max-age=86400')
   if(req.method==='GET'&&url==='/aurea.png')return send(200,fs.readFileSync(path.join(__dirname,'aurea.png')),'image/png')
   const thumb=/^\/thumb\/(400|600)\/([a-f0-9]{64})$/.exec(url)
   if(req.method==='GET'&&thumb){
@@ -168,7 +183,7 @@ async function handle(req,res){
    const items=JSON.parse(read().body)
    for(const p of items)for(const [owner,k] of photoFields(p))if(owner[k])owner[k]='data:image/jpeg;base64,'+Buffer.from(photo(owner[k].slice(7))).toString('base64')
    res.setHeader('Content-Disposition','attachment; filename="Aurea-'+new Date().toISOString().slice(0,10)+'.json"')
-   return send(200,JSON.stringify({petal:1,items}),'application/json')
+   return send(200,JSON.stringify({petal:1,items,hairPrefs:readHair()}),'application/json')
   }
   if(url!=='/library')return send(404)
   if(req.method==='PUT'&&req.headers['content-type']==='application/json'){
@@ -177,12 +192,12 @@ async function handle(req,res){
    for await(const chunk of req){if((size+=chunk.length)>512*1024*1024)return send(413);parts.push(chunk)}
    const payload=JSON.parse(Buffer.concat(parts).toString())
    if(payload.rev!==read().rev)return send(409)
-   save(payload.items)
+   save(payload.items,payload.hairPrefs)
    warmPreviews(payload.items).catch(console.error)
   }else if(req.method!=='GET')return send(405)
   const {rev,body}=read()
   if(req.headers['x-revision']===String(rev))return send(204)
-  send(200,JSON.stringify({rev,items:JSON.parse(body)}),'application/json')
+  send(200,JSON.stringify({rev,items:JSON.parse(body),hairPrefs:readHair()}),'application/json')
  }catch(e){console.error(e.message);send(400)}
 }
 console.log('Anyone who can reach Auréa on your network can view and edit your collection.')

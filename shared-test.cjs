@@ -95,6 +95,20 @@ async function test(){
  assert.equal((await (await again()).json()).items[7].name,'')
  assert.equal((await (await again()).json()).items[6].heartNotes,'Jasmine')
  assert.equal((await (await again()).json()).items[0].name,'Changed')
+ const current=await (await again()).json()
+ const accessory={...dress,kind:'Hair accessories',format:'Butterfly clip',uid:'c'.repeat(32),quantity:2,aesthetics:['Y2K'],colours:['#c09084'],attributes:{Hold:'Small section'},wearState:'Available'}
+ const data={rev:current.rev,items:[...current.items,accessory],hairPrefs:{25:['Favourite']}}
+ const archivedAt=Date.now()
+ data.items[0].archivedAt=archivedAt
+ assert.equal((await again('/library',data)).status,200)
+ const backup=await (await again('/export')).json()
+ assert.equal(backup.items[0].archivedAt,archivedAt)
+ assert.deepEqual(backup.items[0].shades,data.items[0].shades)
+ assert.equal(backup.items[0].openPhoto,jpeg)
+ assert.equal((await again('/library',{...data,rev:data.rev+1,items:[{...data.items[0],archivedAt:'invalid'}]})).status,400)
+ assert.deepEqual(backup.hairPrefs,data.hairPrefs)
+ assert.deepEqual(backup.items.at(-1),accessory)
+ assert.equal((await again('/library',{...data,rev:data.rev+1,items:[accessory,accessory]})).status,400)
  console.log('Passed: direct access and origin checks, 120 products, photo retrieval, editing, stale update, export, backup creation, restart')
 }
 test().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>child?.kill())
