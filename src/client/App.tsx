@@ -1,3 +1,4 @@
+import {ConnectionStatus,CopyStatus} from './components/Connection'
 import { Header } from './views/Header'
 import { ViewNavigation } from './views/ViewNavigation'
 import { Hairstyles } from './views/Hairstyles'
@@ -26,12 +27,7 @@ export function App() {
             {'Retry connection'}
           </button>
         </p>
-        <p
-          id={'copyStatus'}
-          hidden
-          role={'status'}
-          style={{ textAlign: 'center', margin: '10px auto 0', fontSize: '13px' }}
-        />
+        <CopyStatus/>
         <ViewNavigation />
         <div id={'wardrobeNav'} className={'worlds'} role={'group'} aria-label={'Fashion views'} hidden>
           <button id={'wardrobeHome'}>{'Wardrobe'}</button>
@@ -42,9 +38,7 @@ export function App() {
         <Collection />
         <Playground />
         <div className={'row connection'} style={{ marginTop: '16px' }}>
-          <small id={'state'} role={'status'}>
-            {'Connecting to computer…'}
-          </small>
+          <ConnectionStatus/>
           <button hidden id={'recoverProducts'}>
             {'Copy earlier browser products'}
           </button>

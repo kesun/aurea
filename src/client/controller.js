@@ -1,3 +1,6 @@
+import {getLibrary,saveLibrary} from './api/library.ts'
+import {statusText,syncProgress} from './stores/connection.ts'
+import {publishSnapshot} from './offline/snapshot.ts'
 import {reflectiveFinishes,aesthetics,steps,aegyoLiner,asAegyo,paletteMatch,tintDistance,clearPick,createCombo} from '../engines/makeup.ts'
 import {settingKind,browDefinition,browStyling,stylingBrow,lashBase,lashCurl,lashTop,lashMulti,lashRole,optionalShade,clearFormat,isClear,surfaceFinish,browPans,usesPans,scentFamilies,productTitle,productType} from '../domain/products.ts'
 import {rgb,lab,families,oklch,colourFamily,matchLimit,distance,shadeGap,orderBySimilarity,orderGradient} from '../engines/colour.ts'
@@ -2566,7 +2569,7 @@ if(typeof window!=='undefined'&&window.addEventListener){
  updateTopButton()
  $('toTop').onclick=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
 }
-function statusText(t){$('state').textContent=t}
+
 const loadedBuild=document.querySelector?.('meta[name="aurea-build"]')?.content||'__AUREA_BUILD__'
 const viewKey='aurea-reload-view'
 function reloadIfChanged(response){
@@ -2624,54 +2627,14 @@ let copyMessage='',connectionDependent=false
 function progress(message,connected=false){
  copyMessage=message
  connectionDependent=connected
- $('copyStatus').textContent=message
- $('copyStatus').hidden=offline&&connected
-}
-function offlineFiles(list){
- const files=new Set()
- for(const p of list){
-  for(const url of [p.cover,p.openPhoto,...(p.extraPhotos||[]).map(t=>t.src)])
-   if(/^\/photo\/[0-9a-f]{64}$/.test(url))files.add(url)
-  const grid=p.cover||p.openPhoto
-  if(grid?.startsWith('/photo/'))for(const size of [400,600])files.add(grid.replace('/photo/','/thumb/'+size+'/'))
- }
- return files
+ syncProgress(message,offline&&connected)
 }
 async function cacheLibrary(data){
  if(!offlineEnabled||syncing||cachedRev===data.rev||Date.now()<retryAt||offline)return
  syncing=true
  try{
   await navigator.serviceWorker.ready
-  const store=async()=>{
-   const cache=await caches.open('aurea-photos-1')
-   const files=offlineFiles(data.items)
-   const existing=new Set((await cache.keys()).map(r=>new URL(r.url).pathname))
-   const todo=[...files].filter(url=>!existing.has(url))
-   let done=files.size-todo.length
-   const showProgress=()=>progress('Connected · Syncing '+done+' / '+files.size+' images · Keep Auréa open',true)
-   showProgress()
-   const workers=Array.from({length:3},async()=>{
-    while(todo.length){
-     const url=todo.shift()
-     const r=await fetch(url,{headers:{'X-Offline-Copy':'1'},signal:AbortSignal.timeout(30000)})
-     if(r.status!==200||!r.headers.get('Content-Type')?.startsWith('image/'))throw Error()
-     await cache.put(url,r)
-     done++
-     if(done%5===0||done===files.size)showProgress()
-    }
-   })
-   const results=await Promise.allSettled(workers)
-   if(results.some(r=>r.status==='rejected'))throw Error()
-   if(revision!==data.rev)return
-   const previous=await cache.match('/offline-library')
-   if(previous&&(await previous.json()).rev>data.rev)return
-   await cache.put('/offline-library',new Response(JSON.stringify({...data,saved:Date.now()})))
-   cachedRev=data.rev
-   progress('Connected · Synced',true)
-   for(const path of existing)if(path!=='/offline-library'&&!files.has(path))await cache.delete(path)
-  }
-  if(navigator.locks)await navigator.locks.request('aurea-sync',store)
-  else await store()
+  await publishSnapshot(data,()=>revision===data.rev,progress,()=>{cachedRev=data.rev})
  }catch{
   retryAt=Date.now()+30000
   progress('Sync incomplete · Check storage and Wi-Fi. Retrying automatically.')
@@ -2705,7 +2668,7 @@ async function startBrowsing(){
 }
 function applyLibrary(data,cached=false){
  browsingOnly(cached)
- if(!offlineEnabled)$('copyStatus').hidden=true
+ if(!offlineEnabled)syncProgress('',true)
  const initial=revision<0
  revision=data.rev;items=data.items;hairPrefs=data.hairPrefs||{}
  if(initial)restoreView()
@@ -2729,13 +2692,12 @@ async function refresh(){
  if(offline)$('reconnect').textContent='Connecting…'
  const old=revision
  try{
-  const r=await fetch('/library',{headers:{'X-Revision':String(old)},cache:'no-store',signal:request.signal})
+  const {response:r,data}=await getLibrary(old,request.signal)
   if(reading!==request)return
 
   if(r.ok&&reloadIfChanged(r))return
   if(r.status===204){browsingOnly(false);cacheLibrary({rev:revision,items,hairPrefs});return statusText('Connected · Stored on computer')}
   if(!r.ok)throw Error()
-  const data=await r.json()
   if(reading===request&&!busy&&revision===old&&!$('hairDialog').open&&!$('batchDialog').open&&!$('editor').open&&!$('setView').open&&!$('back').open)applyLibrary(data)
  }catch{if(reading===request&&!busy&&revision===old&&!$('hairDialog').open&&!$('batchDialog').open&&!$('editor').open){browsingOnly(true);if(revision<0)progress('No offline copy yet · Connect to your computer on home Wi-Fi.');statusText('Offline · Check home Wi-Fi and your computer')}}
  finally{
@@ -2753,11 +2715,10 @@ async function writeShared(next,afterSave,keepFilters=false,prefs=hairPrefs){
  const controls=document.querySelectorAll('#editor button,#saveHair,#batchDialog button,#back button,#recoverProducts,#add,#data')
  controls.forEach(b=>b.disabled=true)
  try{
-  const r=await fetch('/library',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({rev:revision,items:ensureIDs(next),hairPrefs:prefs})})
+  const {response:r,data}=await saveLibrary({rev:revision,items:ensureIDs(next),hairPrefs:prefs})
 
   if(r.status===409){statusText('Collection changed on another device');alert('Another device changed the collection. Your changes were not saved. Note your edits, close this window and reopen the updated product.');return}
   if(!r.ok)throw Error()
-  const data=await r.json()
   $('editor').close();$('back').close();applyLibrary(data);if(!keepFilters)reset();afterSave?.()
  }catch{statusText('Save unconfirmed');alert('Could not confirm the save. Check your computer and Wi-Fi before trying again.')}
  finally{busy=false;controls.forEach(b=>b.disabled=false)}
