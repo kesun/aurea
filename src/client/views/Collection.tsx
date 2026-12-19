@@ -1,3 +1,4 @@
+import { useCardGlow } from '../components/Glow'
 import { CollectionStats } from './OverviewDialog'
 import { useNavigation } from '../stores/navigation'
 import { useAvailability, setAvailability } from '../stores/availability'
@@ -126,7 +127,7 @@ export function Collection() {
           {'Edit'}
         </button>
       </div>
-      <section id="grid">
+      <section id="grid" {...useCardGlow()}>
         <Grid />
       </section>
     </div>

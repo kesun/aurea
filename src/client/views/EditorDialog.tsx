@@ -1,8 +1,9 @@
+import { Dialog } from '../components/Dialog'
 import { HistoryField } from '../components/HistoryField'
 import { DialogHeader } from '../components/DialogHeader'
 export function EditorDialog() {
   return (
-    <dialog id={'editor'}>
+    <Dialog id={'editor'}>
       <form id={'product'}>
         <DialogHeader id="heading" />
         <div id={'editorBody'}>
@@ -325,6 +326,6 @@ export function EditorDialog() {
           <button type={'submit'} hidden id={'saveNext'} style={{ display: 'none' }} />
         </footer>
       </form>
-    </dialog>
+    </Dialog>
   )
 }

@@ -283,3 +283,69 @@ test('summary groups brands, excludes archived items and ignores active filters'
   for (const text of ['Shoes', 'Boots', 'Winter']) await expect(body).toContainText(text)
   await expect(body).not.toContainText('Colour families')
 })
+
+test('dialogs only dismiss after a backdrop press and release', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('#data')).toBeEnabled()
+  for (const [trigger, id] of [
+    ['add', 'editor'],
+    ['data', 'back'],
+  ]) {
+    await page.locator('#' + trigger).click()
+    const dialog = page.locator('#' + id)
+    await expect(dialog).toBeVisible()
+    const bounds = (await dialog.boundingBox())!
+    const inside = { clientX: bounds.x + 30, clientY: bounds.y + 30 }
+    const outside = { clientX: bounds.x - 5, clientY: bounds.y - 5 }
+    for (const [start, end] of [
+      [inside, inside],
+      [inside, outside],
+      [outside, outside],
+    ]) {
+      const pointer = { isPrimary: true, pointerId: 1, pointerType: 'mouse', button: 0 }
+      await dialog.dispatchEvent('pointerdown', { ...pointer, ...start })
+      await dialog.dispatchEvent('click', { ...pointer, ...end })
+      if (start === inside) await expect(dialog).toBeVisible()
+    }
+    await expect(dialog).toBeHidden()
+  }
+})
+test('mouse glow follows cards and respects touch and reduced motion', async ({ page, request }, info) => {
+  const { rev } = await (await request.get('/library')).json()
+  const items = [
+    {
+      kind: 'Eyeshadow',
+      format: 'Palette',
+      name: 'Glow',
+      brand: 'Studio',
+      place: 'Drawer',
+      cover: '',
+      openPhoto: '',
+      shades: [{ n: 'Rose', c: '#ad5577', f: 'Matte' }],
+    },
+  ]
+  expect((await request.put('/library', { data: { rev, items } })).ok()).toBeTruthy()
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const card = page.locator('#grid .card').first()
+  if (info.project.name === 'phone') {
+    await card.dispatchEvent('pointermove', { pointerType: 'touch' })
+    await expect(card).not.toHaveClass(/lit/)
+    return
+  }
+  await card.hover()
+  const glow = page.locator('#opalGlow')
+  await expect(card).toHaveClass(/lit/)
+  await expect(glow).toHaveClass(/visible/)
+  expect(await card.evaluate((el) => el.style.getPropertyValue('--glow-x'))).toMatch(/px$/)
+  await page.mouse.move(0, 0)
+  await expect(card).not.toHaveClass(/lit/)
+  await card.dispatchEvent('pointermove', { pointerType: 'touch' })
+  await expect(glow).not.toHaveClass(/visible/)
+  await expect(card).not.toHaveClass(/lit/)
+  await card.hover()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(glow).not.toHaveClass(/visible/)
+  await expect(card).not.toHaveClass(/lit/)
+})

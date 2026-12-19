@@ -1,7 +1,8 @@
+import { Dialog } from '../components/Dialog'
 import { DialogHeader } from '../components/DialogHeader'
 export function HairstyleDialog() {
   return (
-    <dialog id={'hairDialog'} aria-labelledby={'hairTitle'}>
+    <Dialog id={'hairDialog'} aria-labelledby={'hairTitle'}>
       <DialogHeader id="hairTitle" closeId="hairClose" />
       <div id={'hairBody'}>
         <div id={'hairContents'} />
@@ -12,6 +13,6 @@ export function HairstyleDialog() {
           </button>
         </div>
       </div>
-    </dialog>
+    </Dialog>
   )
 }

@@ -202,7 +202,6 @@ type Elements = {
   wordmark: HTMLElementTagNameMap['strong']
   hubbyMode: HTMLElementTagNameMap['button']
   data: HTMLElementTagNameMap['button']
-  toTop: HTMLElementTagNameMap['button']
   add: HTMLElementTagNameMap['button']
   finishMetal: SVGElementTagNameMap['linearGradient']
   finishShimmer: SVGElementTagNameMap['symbol']

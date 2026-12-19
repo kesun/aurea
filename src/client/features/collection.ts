@@ -314,66 +314,7 @@ function countInk(hex: string) {
   const light = 0.2126 * r + 0.7152 * g + 0.0722 * b
   return light > 0.179 ? '#000' : '#fff'
 }
-export function bindCollection(signal: AbortSignal) {
-  // One delegated listener also covers cards replaced by filters or live updates.
-  if (typeof matchMedia === 'function') {
-    const glowMedia = matchMedia(
-      '(any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference)',
-    )
-    const glow = $('opalGlow')
-    const dimGlow = () => glow.classList.remove('visible')
-    window.addEventListener(
-      'pointermove',
-      (e) => {
-        if (
-          !glowMedia.matches ||
-          e.pointerType !== 'mouse' ||
-          (e.target as HTMLElement).closest<HTMLElement>('dialog')
-        )
-          return dimGlow()
-        glow.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)'
-        glow.classList.add('visible')
-      },
-      { signal },
-    )
-    window.addEventListener(
-      'pointerout',
-      (e) => {
-        if (!e.relatedTarget) dimGlow()
-      },
-      { signal },
-    )
-    window.addEventListener('blur', dimGlow, { signal })
-    glowMedia.addEventListener('change', dimGlow, { signal })
-    const grid = $('grid')
-    let litCard: HTMLElement | null = null
-    function dimCard() {
-      litCard?.classList.remove('lit')
-      litCard = null
-    }
-    grid.onpointermove = (e) => {
-      if (e.pointerType !== 'mouse' || !glowMedia.matches) return
-      const card = (e.target as HTMLElement).closest<HTMLElement>('.card, #grid:not(.compact) .shadeTile')
-      if (card !== litCard) dimCard()
-      if (!card) return
-      const rect = card.getBoundingClientRect()
-      card.style.setProperty('--glow-x', e.clientX - rect.left - card.clientLeft + 'px')
-      card.style.setProperty('--glow-y', e.clientY - rect.top - card.clientTop + 'px')
-      if (!litCard) {
-        litCard = card
-        card.classList.add('lit')
-      }
-    }
-    grid.onpointerleave = grid.onpointercancel = dimCard
-    grid.addEventListener('click', dimCard, { signal })
-    const hairGrid = $('hairGrid')
-    hairGrid.onpointermove = grid.onpointermove
-    hairGrid.onpointerleave = hairGrid.onpointercancel = dimCard
-    hairGrid.addEventListener('click', dimCard, { signal })
-    window.addEventListener('blur', dimCard, { signal })
-    glowMedia.addEventListener('change', dimCard, { signal })
-  }
-
+export function bindCollection() {
   $('tones').innerHTML =
     '<small>Find a shade</small><div id=families>' +
     Object.entries(families)

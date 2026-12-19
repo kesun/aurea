@@ -1,7 +1,8 @@
+import { Dialog } from '../components/Dialog'
 import { CloseButton } from '../components/CloseButton'
 export function BackDialog() {
   return (
-    <dialog id={'back'}>
+    <Dialog id={'back'}>
       <div className={'row'}>
         <h2>{'Backups'}</h2>
         <CloseButton />
@@ -23,6 +24,6 @@ export function BackDialog() {
           <input hidden id={'upload'} type={'file'} accept={'.json'} />
         </label>
       </div>
-    </dialog>
+    </Dialog>
   )
 }

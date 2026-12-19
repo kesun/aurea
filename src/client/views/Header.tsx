@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { useNavigation } from '../stores/navigation'
 import { switchView } from '../features/navigation'
 export function Header() {
@@ -31,18 +32,7 @@ export function Header() {
         </button>
         <button id={'data'}>{'Backups'}</button>
       </div>
-      <button className={'primary'} id={'toTop'} inert aria-label={'Scroll to top'} title={'Scroll to top'}>
-        <svg width={'28'} height={'28'} viewBox={'0 0 28 28'} aria-hidden={'true'}>
-          <path
-            d={'M5 14 14 5 23 14M14 5V24'}
-            fill={'none'}
-            stroke={'currentColor'}
-            strokeWidth={'2.2'}
-            strokeLinecap={'round'}
-            strokeLinejoin={'round'}
-          />
-        </svg>
-      </button>
+      <ScrollToTop />
       <button className={'primary'} id={'add'} aria-label={'Add product'} title={'Add product'}>
         <svg width={'30'} height={'30'} viewBox={'0 0 30 30'} aria-hidden={'true'}>
           <path d={'M15 4V26M4 15H26'} stroke={'currentColor'} strokeWidth={'2.5'} strokeLinecap={'round'} />
@@ -183,5 +173,40 @@ export function Header() {
         </g>
       </svg>
     </header>
+  )
+}
+
+function ScrollToTop() {
+  const [visible, setVisible] = useState(() => window.scrollY >= 250)
+  useEffect(() => {
+    const update = () => setVisible(window.scrollY >= 250)
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
+  return (
+    <button
+      className={'primary'}
+      id={'toTop'}
+      inert={!visible}
+      onClick={() =>
+        window.scrollTo({
+          top: 0,
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        })
+      }
+      aria-label={'Scroll to top'}
+      title={'Scroll to top'}
+    >
+      <svg width={'28'} height={'28'} viewBox={'0 0 28 28'} aria-hidden={'true'}>
+        <path
+          d={'M5 14 14 5 23 14M14 5V24'}
+          fill={'none'}
+          stroke={'currentColor'}
+          strokeWidth={'2.2'}
+          strokeLinecap={'round'}
+          strokeLinejoin={'round'}
+        />
+      </svg>
+    </button>
   )
 }

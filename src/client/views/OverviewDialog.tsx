@@ -1,3 +1,4 @@
+import { Dialog } from '../components/Dialog'
 import { useRef, useLayoutEffect, type CSSProperties } from 'react'
 import { DialogHeader } from '../components/DialogHeader'
 import { useNavigation } from '../stores/navigation'
@@ -201,7 +202,7 @@ export function OverviewDialog() {
     else dialog.close()
   }, [visible])
   return (
-    <dialog ref={ref} id="overview" aria-labelledby="overviewTitle" onClose={() => closeSummary('overview')}>
+    <Dialog ref={ref} id="overview" aria-labelledby="overviewTitle" onClose={() => closeSummary('overview')}>
       <DialogHeader id="overviewTitle" title={fashion ? 'Wardrobe summary' : 'Beauty summary'}>
         <button
           id="summaryArchive"
@@ -218,6 +219,6 @@ export function OverviewDialog() {
           <Overview />
         </div>
       )}
-    </dialog>
+    </Dialog>
   )
 }

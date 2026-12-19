@@ -1,3 +1,4 @@
+import { CursorGlow } from './components/Glow'
 import { mount } from './features/mount'
 import { ConnectionStatus, CopyStatus } from './components/Connection'
 import { Header } from './views/Header'
@@ -18,7 +19,7 @@ export function App() {
   return (
     <>
       <div id={'ambience'} aria-hidden={'true'}>
-        <div id={'opalGlow'} />
+        <CursorGlow />
       </div>
       <Header />
       <main ref={connectLegacyFeatures}>

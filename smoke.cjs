@@ -104,16 +104,6 @@ assert.match(els.grid.innerHTML,/No close shades/)
 vm.runInContext('reset()',env)
 assert.equal((els.grid.innerHTML.match(/data-row=/g)||[]).length,2)
 console.log('Passed light brown matching, purple exclusion, empty results and reset')
-for(const dialog of [els.editor,els.back]){
- dialog.getBoundingClientRect=()=>({left:100,top:80,right:500,bottom:600})
- dialog.open=true;dialog.close=()=>dialog.open=false
- const point={target:dialog,isPrimary:true,pointerId:1,button:0,clientX:200,clientY:90}
- const outside={...point,clientX:45}
- dialog.onpointerdown(point);dialog.onclick(point);assert(dialog.open)
- dialog.onpointerdown(point);dialog.onclick(outside);assert(dialog.open)
- dialog.onpointerdown(outside);dialog.onclick(outside);assert(!dialog.open)
-}
-console.log('Passed backdrop dismissal and inside clicks for both dialogs')
 const classify=vm.runInContext('colourFamily',env)
 for(const [name,c] of Object.entries(vm.runInContext('families',env)))assert.equal(classify(c),name)
 for(const c of ['#c59978','#784737','#432414'])assert.equal(classify(c),'Brown')
@@ -226,34 +216,6 @@ assert.match(els.grid.innerHTML,/Garden.*Floral.*30 ml.*0% left/)
 vm.runInContext("useNavigation.setState({beautyView:'library'});render()",env)
 assert(!els.grid.innerHTML.includes('Garden'))
 console.log('Passed fragrance note search and shade exclusion')
-const glowEvents={},glowGrid={}
-const pointerEvents={},media={matches:true,addEventListener(){}}
-const ambient={style:{},classList:{add(){ambient.active=true},remove(){ambient.active=false}}}
-const glowEnv=vm.createContext({signal:undefined,matchMedia:()=>media,window:{addEventListener(k,fn){pointerEvents[k]=fn}},$:id=>id==='opalGlow'?ambient:glowGrid})
-glowGrid.addEventListener=()=>{}
-vm.runInContext(s.slice(s.indexOf("if (typeof matchMedia"),s.indexOf("$('tones').innerHTML =",s.indexOf('if (typeof matchMedia'))),glowEnv)
-const fakeCard={getBoundingClientRect:()=>({left:30,top:20}),clientLeft:1,clientTop:1,style:{setProperty:(k,v)=>glowEvents[k]=v},classList:{add:()=>glowEvents.active=true,remove:()=>glowEvents.active=false}}
-const hover={pointerType:'mouse',target:{closest:()=>fakeCard},clientX:99,clientY:88}
-glowGrid.onpointermove(hover)
-assert.equal(glowEvents['--glow-x'],'68px')
-assert.equal(glowEvents['--glow-y'],'67px')
-assert(glowEvents.active)
-glowGrid.onpointerleave()
-glowGrid.onpointermove({...hover,pointerType:'touch'})
-assert(!glowEvents.active)
-console.log('Passed card glow tracking, mouse exit and touch exclusion')
-const mouse={...hover,target:{closest:()=>null}}
-pointerEvents.pointermove(mouse)
-assert(ambient.active)
-assert.equal(ambient.style.transform,'translate3d(99px,88px,0)')
-pointerEvents.pointerout({relatedTarget:null})
-assert(!ambient.active)
-pointerEvents.pointermove({...mouse,pointerType:'touch'})
-assert(!ambient.active)
-media.matches=false
-pointerEvents.pointermove(mouse)
-assert(!ambient.active)
-console.log('Passed background glow tracking, pointer exit, touch and motion preference checks')
 for(const format of ['Powder','Palette',''])assert(categoryRules.usesPans('Eyebrow',format))
 for(const format of ['Gel','Pencil','Pen'])assert(!categoryRules.usesPans('Eyebrow',format))
 assert.equal(vm.runInContext("displayShade({kind:'Eyebrow',format:'Powder'},{n:'Shade'},0)",env),'Pan 1')

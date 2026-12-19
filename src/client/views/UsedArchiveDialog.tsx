@@ -1,3 +1,4 @@
+import { Dialog } from '../components/Dialog'
 import { useRef, useState, useLayoutEffect, type CSSProperties } from 'react'
 import { DialogHeader } from '../components/DialogHeader'
 import { useInventory } from '../api/library'
@@ -149,9 +150,9 @@ export function UsedArchiveDialog() {
     else dialog.close()
   }, [visible])
   return (
-    <dialog ref={ref} id="usedArchive" aria-labelledby="archiveTitle" onClose={() => closeSummary('archive')}>
+    <Dialog ref={ref} id="usedArchive" aria-labelledby="archiveTitle" onClose={() => closeSummary('archive')}>
       <DialogHeader id="archiveTitle" title="Used up archive" />
       {visible && <ArchiveSearch />}
-    </dialog>
+    </Dialog>
   )
 }

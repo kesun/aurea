@@ -1,3 +1,4 @@
+import { useCardGlow } from '../components/Glow'
 import { useNavigation } from '../stores/navigation'
 import { useHairstyles } from '../stores/hairstyles'
 function HairResults() {
@@ -7,7 +8,7 @@ function HairResults() {
       <p id="hairCount" role="status">
         {rows.length} of {total} styles · {accessories} accessories listed
       </p>
-      <div id="hairGrid">
+      <div id="hairGrid" {...useCardGlow()}>
         {rows.length ? (
           rows.map(({ h, missing, flags }) => {
             const i = h.id - 1

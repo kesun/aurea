@@ -1,7 +1,8 @@
+import { Dialog } from '../components/Dialog'
 import { DialogHeader } from '../components/DialogHeader'
 export function BatchDialog() {
   return (
-    <dialog id={'batchDialog'} aria-labelledby={'batchTitle'}>
+    <Dialog id={'batchDialog'} aria-labelledby={'batchTitle'}>
       <form id={'batchForm'}>
         <DialogHeader id="batchTitle" title="Bulk edit" closeId="batchClose" />
         <p id={'batchHint'} />
@@ -13,6 +14,6 @@ export function BatchDialog() {
           </button>
         </div>
       </form>
-    </dialog>
+    </Dialog>
   )
 }

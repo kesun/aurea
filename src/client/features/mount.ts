@@ -26,7 +26,6 @@ import { bindEditor } from './editor.ts'
 import { bindDetection } from './detection.ts'
 import { bindSaveProduct } from './saveProduct.ts'
 import { bindBackups } from './backups.ts'
-import { bindDialogs } from './dialogs.ts'
 import { startApp } from './sync.ts'
 export function mount() {
   const controller = new AbortController()
@@ -49,7 +48,7 @@ export function mount() {
   bindSurprise()
   bindCoverage(signal)
   bindLook()
-  bindCollection(signal)
+  bindCollection()
   bindSampling()
   bindPhotos()
   bindSuggestions(signal)
@@ -57,7 +56,6 @@ export function mount() {
   bindDetection()
   bindSaveProduct()
   bindBackups()
-  bindDialogs(signal)
   startApp(signal)
   return () => {
     controller.abort()

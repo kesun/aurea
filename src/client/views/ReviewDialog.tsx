@@ -1,6 +1,7 @@
+import { Dialog } from '../components/Dialog'
 export function ReviewDialog() {
   return (
-    <dialog id={'review'} aria-label={'Review pans'}>
+    <Dialog id={'review'} aria-label={'Review pans'}>
       <div id={'reviewActions'}>
         <div className={'row'}>
           <h2>{'Review pans'}</h2>
@@ -58,6 +59,6 @@ export function ReviewDialog() {
           }
         </small>
       </div>
-    </dialog>
+    </Dialog>
   )
 }
