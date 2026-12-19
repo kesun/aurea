@@ -20,17 +20,13 @@ type GridData =
 interface Panels {
   grid: GridData
 
-  collectionStats: [number, string][]
   prepGroups: PrepGroup[]
   scentPair: { scent: NonNullable<Scent>; families: string[]; style: string; photo: string } | null
-  archiveList: { query: string; rows: { src: string; date: string; label: string; details: string }[] }
 }
 export const useResults = create<Panels>(() => ({
   grid: { kind: 'empty', message: '' },
-  collectionStats: [],
   prepGroups: [],
   scentPair: null,
-  archiveList: { query: '', rows: [] },
 }))
 export function present<K extends keyof Panels>(name: K, value: Panels[K]) {
   const commit = () => useResults.setState({ [name]: value } as Pick<Panels, K>)

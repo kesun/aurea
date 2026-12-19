@@ -208,10 +208,7 @@ els.filterToggle.onclick()
 assert.equal(els.filterPanel.hidden,false)
 console.log('Passed search collapse, retained filters and compact reset')
 vm.runInContext("useNavigation.setState({beautyView:'collection'});reset()",env)
-const allStats=els.collectionStats.innerHTML
-assert.match(allStats,/<b>4<\/b>shades/)
 vm.runInContext("family='Purple';render()",env)
-assert.equal(els.collectionStats.innerHTML,allStats)
 assert.match(els.count.textContent,/1 shade$/)
 {
  vm.runInContext("useNavigation.setState({beautyView:'library'});render()",env)
@@ -785,19 +782,6 @@ playgroundRun(`(()=>{
 })()`)
 console.log('Passed all Surprise me categories across every style')
 
-playgroundRun(`items=[
- {...demo[0],brand:'A & B',place:'Top drawer',shades:[{c:'#ff0000',f:'Matte'}]},
- {...demo[1],brand:' a & b ',place:'Top drawer',shades:[{c:'#ff0000',f:'Matte'}]},
- {...demo[1],kind:'Shoes',format:'Boots',detail:'Winter',shades:[]}
-];switchView('collection');$('query').value='no results';render();$('collectionStats').onclick()`)
-assert.match(els.overviewBody.innerHTML,/<b>2<\/b>products.*<b>2<\/b>shades.*<b>1<\/b>brand/)
-assert.match(els.overviewBody.innerHTML,/Red.*Matte.*A &amp; B.*Top drawer/)
-assert.doesNotMatch(els.overviewBody.innerHTML,/Boots/)
-playgroundRun("switchView('wardrobe');$('collectionStats').onclick()")
-assert.match(els.overviewBody.innerHTML,/Shoes.*Boots.*Winter/)
-assert.doesNotMatch(els.overviewBody.innerHTML,/Colour families/)
-assert.match(playgroundRun('collectionOverview([])'),/No items/)
-console.log('Passed collection summaries, filters, brand grouping and empty state')
 
 playgroundRun("useNavigation.setState({fashion:false});items=[{place:'Z drawer'},{place:'Drawer A'},{place:'z drawer'}]")
 assert.equal(playgroundRun("historyValues('place','drawer').join()"),'Z drawer,Drawer A')
@@ -814,7 +798,6 @@ playgroundRun(`items=[
  {kind:'Mascara',name:'Prep',format:lashBase,shades:[]},
  {kind:'Eyeshadow',name:'Rose',format:'Cream',shades:[{c:'#be7788',f:'Matte'}]}
 ];switchView('collection');reset();render()`)
-assert.match(els.collectionStats.innerHTML,/<b>1<\/b>shade/)
 assert.match(els.grid.innerHTML,/clearChip/)
 playgroundRun("switchView('library')")
 assert.doesNotMatch(els.grid.innerHTML,/clearChip|Glass|Veil/)
@@ -1035,11 +1018,9 @@ playgroundRun(`(()=>{
  useNavigation.setState({fashion:false});useNavigation.setState({beautyView:'collection'});useNavigation.setState({beautyView:'collection'});items=[used,scent,fresh];reset()
  if(items.filter(inCollection).length!==1||playSources(items)[0].key!==key||playSources(items).length!==1)throw Error('Archive leaked or copy changed')
  if(pairScent(items,'Goth'))throw Error('Archived fragrance suggested')
- $('archiveQuery').value='finished';drawArchive()
- if(!$('archiveList').innerHTML.includes('Finished palette')||$('archiveList').innerHTML.includes('Empty'))throw Error('Archive search')
  useNavigation.setState({beautyView:'library'});render()
  if(($('grid').innerHTML.match(/data-row=/g)||[]).length!==fresh.shades.length)throw Error('Archived shades counted')
  delete used.archivedAt
  if(items.filter(inCollection).length!==2||playSources(items).length!==2)throw Error('Restoring product')
 })()`)
-console.log('Passed archive, search, shade count, restored copies and fragrance exclusion')
+console.log('Passed archive, shade count, restored copies and fragrance exclusion')

@@ -18,7 +18,6 @@ import { bindInstructions } from './instructions.ts'
 import { bindSurprise } from './surprise.ts'
 import { bindCoverage } from './coverage.ts'
 import { bindLook } from './look.ts'
-import { bindSummary } from './summary.ts'
 import { bindCollection } from './collection.ts'
 import { bindSampling } from './sampling.ts'
 import { bindPhotos } from './photos.ts'
@@ -50,7 +49,6 @@ export function mount() {
   bindSurprise()
   bindCoverage(signal)
   bindLook()
-  bindSummary()
   bindCollection(signal)
   bindSampling()
   bindPhotos()

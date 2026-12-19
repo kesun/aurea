@@ -20,15 +20,6 @@ export function Location({ place }: { place: string }) {
     </span>
   )
 }
-export function CollectionStats() {
-  const totals = useResults((s) => s.collectionStats)
-  return totals.map(([n, label]) => (
-    <span key={label}>
-      <b>{n}</b>
-      {label === 'category' && n !== 1 ? 'categories' : label + (n === 1 ? '' : 's')}
-    </span>
-  ))
-}
 export function PrepGroups() {
   const groups = useResults((s) => s.prepGroups)
   return groups.map(({ place, entries }, i) => (
@@ -81,27 +72,6 @@ export function ScentPair() {
     </>
   )
 }
-export function ArchiveList() {
-  const { query, rows } = useResults((s) => s.archiveList)
-  if (!rows.length)
-    return (
-      <p>
-        {query
-          ? 'No matching archived products.'
-          : 'No used up products. To archive one, open a product, tick Used up and save.'}
-      </p>
-    )
-  return rows.map(({ src, date, label, details }, i) => (
-    <button type="button" key={i} data-archived={i} aria-haspopup="dialog">
-      {src && <img loading="lazy" alt="" src={src} />}
-      <div
-        className="archiveInfo"
-        dangerouslySetInnerHTML={{ __html: label + details + '<small>Archived ' + date + '</small>' }}
-      />
-    </button>
-  ))
-}
-
 export function Grid() {
   const model = useResults((s) => s.grid)
   if (model.kind === 'empty')

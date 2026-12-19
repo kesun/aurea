@@ -1,7 +1,8 @@
+import { CollectionStats } from './OverviewDialog'
 import { useNavigation } from '../stores/navigation'
 import { useAvailability, setAvailability } from '../stores/availability'
 import { render } from '../features/collection'
-import { Grid, CollectionStats } from '../components/Results'
+import { Grid } from '../components/Results'
 export function Collection() {
   const { fashion, hairView, beautyView } = useNavigation()
   const availability = useAvailability((state) => state.value)
@@ -31,15 +32,7 @@ export function Collection() {
         <button id={'clearFilters'} type={'button'} hidden>
           {'Clear all'}
         </button>
-        <button
-          type={'button'}
-          id={'collectionStats'}
-          aria-haspopup={'dialog'}
-          aria-controls={'overview'}
-          title={'Collection summary'}
-        >
-          <CollectionStats />
-        </button>
+        <CollectionStats />
         <div id={'viewTools'}>
           <button
             id={'selectItems'}

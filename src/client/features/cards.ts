@@ -8,25 +8,24 @@ import { session } from './session.ts'
 import { attrText } from './playground.ts'
 import { colourFamily } from '../../engines/colour.ts'
 
-export function cardHeading(p: Product) {
+export function cardLabels(p: Product) {
   const line = [p.brand, isFashion(p) ? '' : p.series].filter(Boolean).join(' \u00b7 ')
-  const code = p.colourLabel ? '<span class=productCode>' + esc(p.colourLabel) + '</span>' : ''
   const heading = productTitle(p)
   const types = [p.kind, productType(p)]
     .filter((v, i, all) => v && byName(v, heading) !== 0 && all.findIndex((t) => byName(t!, v) === 0) === i)
     .join(' · ')
-  const caption = [types, p.setAside ? 'Set aside' : '', stockLabel(p)]
+  const caption = [types, p.setAside ? 'Set aside' : '', stockLabel(p)].filter(Boolean)
+  const title = [line, heading, p.colourLabel, types, isFashion(p) ? seasonLabel(p) : p.detail]
     .filter(Boolean)
-    .map((text) => '<div class=cardType>' + esc(text) + '</div>')
-    .join('')
-  const title = esc(
-    [line, heading, p.colourLabel, types, isFashion(p) ? seasonLabel(p) : p.detail]
-      .filter(Boolean)
-      .join(' / '),
-  ).replaceAll('"', '&quot;')
+    .join(' / ')
+  return { line, heading, title, caption }
+}
+export function cardHeading(p: Product) {
+  const { line, heading, title, caption } = cardLabels(p)
+  const code = p.colourLabel ? '<span class=productCode>' + esc(p.colourLabel) + '</span>' : ''
   return (
     '<div class=cardLabel title="' +
-    title +
+    esc(title).replaceAll('"', '&quot;') +
     '"><div class=brand>' +
     esc(line) +
     '</div><h3><span>' +
@@ -34,7 +33,7 @@ export function cardHeading(p: Product) {
     '</span>' +
     code +
     '</h3>' +
-    caption +
+    caption.map((text) => '<div class=cardType>' + esc(text) + '</div>').join('') +
     '</div>'
   )
 }

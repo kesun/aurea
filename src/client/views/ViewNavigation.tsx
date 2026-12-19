@@ -8,7 +8,7 @@ import {
   type BeautyView,
 } from '../stores/navigation'
 import { useArchivedCount } from '../api/library'
-import { openArchive } from '../features/summary'
+import { openArchive } from '../stores/summary'
 export function ViewNavigation() {
   const state = useNavigation()
   const { fashion, hairView } = state

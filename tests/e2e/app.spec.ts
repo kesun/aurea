@@ -34,6 +34,10 @@ test('collection, archive, library, playground and hairstyles', async ({ page, r
   await ui('save').click()
   await expect(ui('archiveOpen')).toContainText('archive (1)')
   await ui('archiveOpen').click()
+  await ui('archiveQuery').fill('unknown product')
+  await expect(ui('archiveList')).toHaveText('No matching archived products.')
+  await ui('archiveQuery').fill('STUDIO')
+  await expect(ui('archiveList').locator('button')).toHaveCount(1)
   await ui('archiveList').locator('button').first().click()
   await ui('usedUp').uncheck()
   await ui('save').click()
@@ -55,6 +59,9 @@ test('collection, archive, library, playground and hairstyles', async ({ page, r
   await expect(ui('prepList')).toBeVisible()
   await ui('fashionTab').click()
   await expect(page).toHaveScreenshot('wardrobe.png')
+  await ui('collectionStats').click()
+  await expect(ui('overviewBody')).toContainText('No items')
+  await page.keyboard.press('Escape')
   await ui('hairHome').click()
   await expect(ui('hairGrid').locator('button')).toHaveCount(36)
   await expect(page).toHaveScreenshot('hair.png')
@@ -153,6 +160,7 @@ for (const kind of ['Eyeshadow', 'Fragrances'])
       expect((await request.put('/library', { data: { rev, items: [item] } })).ok()).toBeTruthy()
       await page.goto('/')
       const ui = (id: string) => page.locator('#' + id)
+      await expect(ui('collectionStats')).toContainText(kind === 'Eyeshadow' ? '1shade' : '0shades')
       await ui('collectionStats').click()
       const titleFont = (id: string) =>
         ui(id).evaluate((el) => {
@@ -226,4 +234,52 @@ test('autocomplete and concurrent edits keep independent product changes', async
   const data = await library()
   expect(data.items[0].brand).toBe('Rose')
   expect(data.items[1].place).toBe('Travel')
+})
+
+test('summary groups brands, excludes archived items and ignores active filters', async ({
+  page,
+  request,
+}) => {
+  const { rev } = await (await request.get('/library')).json()
+  const product = {
+    kind: 'Eyeshadow',
+    format: 'Palette',
+    brand: 'A & B',
+    place: 'Top drawer',
+    name: 'Rose',
+    cover: '',
+    openPhoto: '',
+    shades: [{ n: 'Red', c: '#ff0000', f: 'Matte' }],
+  }
+  const items = [
+    product,
+    { ...product, brand: ' a & b ', name: 'Red' },
+    { ...product, archivedAt: 1000 },
+    {
+      ...product,
+      collection: 'fashion',
+      size: '',
+      material: '',
+      kind: 'Shoes',
+      format: 'Boots',
+      detail: 'Winter',
+      shades: [],
+    },
+  ]
+  expect((await request.put('/library', { data: { rev, items } })).ok()).toBeTruthy()
+  await page.goto('/')
+  const stats = page.locator('#collectionStats')
+  await expect(stats).toContainText('2shades')
+  await page.locator('#query').fill('missing')
+  await expect(stats).toContainText('2shades')
+  await stats.click()
+  const body = page.locator('#overviewBody')
+  await expect(body).toContainText('2products2shades1brand')
+  for (const text of ['Red', 'Matte', 'A & B', 'Top drawer']) await expect(body).toContainText(text)
+  await expect(body).not.toContainText('Boots')
+  await page.keyboard.press('Escape')
+  await page.locator('#fashionTab').click()
+  await stats.click()
+  for (const text of ['Shoes', 'Boots', 'Winter']) await expect(body).toContainText(text)
+  await expect(body).not.toContainText('Colour families')
 })

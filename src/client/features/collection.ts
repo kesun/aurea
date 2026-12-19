@@ -3,7 +3,7 @@ import { present } from '../stores/results.ts'
 import { session } from './session.ts'
 import { endSelection, paintSelection, selectedItems } from './bulk.ts'
 import { $ } from './controls.ts'
-import { inCollection, drawArchive } from './summary.ts'
+import { inCollection } from './summary.ts'
 import { showHairList } from './hairstyles.ts'
 import { renderPlayground } from './choices.ts'
 import { lab, colourFamily, distance, matchLimit, rgb, families } from '../../engines/colour.ts'
@@ -222,17 +222,6 @@ export function render() {
     else rows.push({ ...hits[0], matches })
   })
   sortResults(rows, currentSort())
-  const brandCount = new Set(list.map((p) => filterKey(p.brand)).filter(Boolean)).size
-  const totalShades = list.reduce((n, p) => n + p.shades.length, 0)
-  $('collectionStats').setAttribute(
-    'aria-label',
-    'Open collection summary, ' + list.length + (session.fashion ? ' fashion items' : ' beauty products'),
-  )
-  present('collectionStats', [
-    [brandCount, 'brand'],
-    [list.length, session.fashion ? 'item' : 'product'],
-    session.fashion ? [new Set(list.map((p) => p.kind)).size, 'category'] : [totalShades, 'shade'],
-  ])
   const productCount = session.mode ? new Set(rows.map((row) => row.i)).size : rows.length
   const shadeCount = session.mode
     ? rows.length
@@ -246,7 +235,6 @@ export function render() {
         : !shadeCount
           ? products
           : products + ' \u00b7 ' + shades) + (session.target ? ' near ' + session.target : '')
-  if ($('usedArchive').open) drawArchive()
   syncGallery()
 
   if (session.fashion && !list.length && session.revision >= 0) {
