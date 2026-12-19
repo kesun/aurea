@@ -1,20 +1,18 @@
+import { useSelection, endSelection } from '../stores/selection.ts'
 import { useNavigation, type BeautyView } from '../stores/navigation.ts'
-import { session } from './session.ts'
-import { endSelection } from '../stores/selection.ts'
-import { configureCollection } from './wardrobe.ts'
-import { reset, render } from './collection.ts'
+
+import { reset, reconcileFilters } from './collection.ts'
 
 export function switchView(view: BeautyView | 'wardrobe' | 'hair') {
   const fashion = view === 'wardrobe' || view === 'hair'
-  const switching = session.fashion !== fashion
-  if (session.selecting) endSelection()
+  const switching = useNavigation.getState().fashion !== fashion
+  if (useSelection.getState().library) endSelection()
   useNavigation.setState({
     fashion,
     hairView: view === 'hair',
-    beautyView: fashion ? session.beautyView : view,
+    beautyView: fashion ? useNavigation.getState().beautyView : view,
   })
   if (switching) {
-    configureCollection()
     reset()
-  } else render()
+  } else reconcileFilters()
 }

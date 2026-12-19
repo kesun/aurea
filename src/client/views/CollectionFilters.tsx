@@ -9,7 +9,7 @@ import { fashionKinds, setsFor, isFashion } from '../features/wardrobe'
 
 import { categoryOptions, specs, byName, alphabetical } from '../features/controls'
 import { sortViews, changeSort } from '../features/ordering'
-import { render, reset } from '../features/collection'
+import { reconcileFilters, reset } from '../features/collection'
 import { allFinishes } from '../features/editorOptions'
 import { styleTags } from '../../domain/style'
 import { families, rgb } from '../../engines/colour'
@@ -21,7 +21,7 @@ function countInk(hex: string) {
 
 function update(change: Partial<Criteria> & { custom?: string }) {
   useFilters.setState(change)
-  render()
+  reconcileFilters()
 }
 function SortOrder({ index }: { index: number }) {
   const target = useFilters((s) => s.target)

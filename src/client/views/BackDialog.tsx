@@ -48,7 +48,8 @@ export function BackDialog({ ref }: { ref: Ref<HTMLDialogElement> }) {
             onChange={(e) => {
               const file = e.currentTarget.files?.[0]
               e.currentTarget.value = ''
-              if (file) void importLibrary(file)
+              const dialog = e.currentTarget.closest('dialog')
+              if (file) void importLibrary(file, () => dialog?.close())
             }}
             type={'file'}
             accept={'.json'}

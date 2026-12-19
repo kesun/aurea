@@ -1,19 +1,21 @@
+import { useSelection } from '../stores/selection.ts'
 import { useFilters, restoreCriteria } from '../stores/filters.ts'
-import { useNavigation } from '../stores/navigation.ts'
+import { currentBeautyView, useNavigation } from '../stores/navigation.ts'
 import { useAvailability, setAvailability } from '../stores/availability.ts'
-import { session } from './session.ts'
-import { $ } from './controls.ts'
-import { configureCollection } from './wardrobe.ts'
+
 import { families } from '../../engines/colour.ts'
-import { render, reset } from './collection.ts'
-import { useConnection, syncProgress, statusText } from '.././stores/connection.ts'
+import { reconcileFilters, reset } from './collection.ts'
+import { isReadOnly, useConnection, syncProgress, statusText } from '../stores/connection.ts'
 import type { Inventory } from '../../shared/inventory.ts'
-import { publishSnapshot } from '.././offline/snapshot.ts'
-import { publishInventory, getLibrary, saveLibrary } from '.././api/library.ts'
+import { publishSnapshot } from '../offline/snapshot.ts'
+import { currentInventory, publishInventory, getLibrary, saveLibrary } from '../api/library.ts'
 import type { Product } from './types.ts'
 import { ensureIDs } from './identity.ts'
-import { readBrowserProducts } from '.././api/recovery.ts'
+import { readBrowserProducts } from '../api/recovery.ts'
 
+let reading: AbortController | null = null
+// Native dialogs suspend background replacement of the inventory while a draft is open.
+const editing = () => !!document.querySelector(':is(#editor,#back,#setView,#hairDialog,#batchDialog)[open]')
 const loadedBuild =
   document.querySelector?.<HTMLMetaElement>('meta[name="aurea-build"]')?.content || '__AUREA_BUILD__'
 
@@ -22,10 +24,10 @@ const viewKey = 'aurea-reload-view'
 function reloadIfChanged(response: Response) {
   const version = response.headers.get('X-Aurea-Build')
   if (
-    session.selecting ||
+    !!useSelection.getState().library ||
     !version ||
     version === loadedBuild ||
-    session.busy ||
+    useConnection.getState().busy ||
     document.hidden ||
     document.querySelector('dialog[open]')
   )
@@ -40,11 +42,11 @@ function reloadIfChanged(response: Response) {
     sessionStorage.setItem(
       viewKey,
       JSON.stringify({
-        mode: session.mode,
-        playing: session.playing,
-        fashion: session.fashion,
-        hairView: session.hairView,
-        beautyView: session.beautyView,
+        mode: currentBeautyView(useNavigation.getState()) === 'library',
+        playing: currentBeautyView(useNavigation.getState()) === 'playground',
+        fashion: useNavigation.getState().fashion,
+        hairView: useNavigation.getState().hairView,
+        beautyView: useNavigation.getState().beautyView,
         family,
         target,
         filters,
@@ -74,13 +76,13 @@ function restoreView() {
           ? 'library'
           : 'collection'
   useNavigation.setState({ fashion: !!view.fashion, hairView: !!view.fashion && !!view.hairView, beautyView })
-  configureCollection()
+
   restoreCriteria({
     ...view.filters,
     family: Object.hasOwn(families, view.family) ? view.family : '',
     target: /^#[a-f0-9]{6}$/i.test(view.target) ? view.target : '',
   })
-  setAvailability(session.fashion ? 'all' : view.filters.availabilityFilter)
+  setAvailability(useNavigation.getState().fashion ? 'all' : view.filters.availabilityFilter)
   requestAnimationFrame(() => window.scrollTo(0, view.y))
 }
 
@@ -97,9 +99,9 @@ let offlineEnabled = false,
   retryAt = 0
 
 function browsingOnly(value: boolean) {
-  if (session.offline === value) return
+  if (useConnection.getState().offline === value) return
   useConnection.setState({ offline: value })
-  if (value && !session.playing) render()
+  if (value && currentBeautyView(useNavigation.getState()) !== 'playground') reconcileFilters()
   if (copyMessage) progress(copyMessage, connectionDependent)
 }
 
@@ -109,17 +111,24 @@ let copyMessage = '',
 function progress(message: string, connected = false) {
   copyMessage = message
   connectionDependent = connected
-  syncProgress(message, session.offline && connected)
+  syncProgress(message, useConnection.getState().offline && connected)
 }
 
 async function cacheLibrary(data: Inventory) {
-  if (!offlineEnabled || syncing || cachedRev === data.rev || Date.now() < retryAt || session.offline) return
+  if (
+    !offlineEnabled ||
+    syncing ||
+    cachedRev === data.rev ||
+    Date.now() < retryAt ||
+    useConnection.getState().offline
+  )
+    return
   syncing = true
   try {
     await navigator.serviceWorker.ready
     await publishSnapshot(
       data,
-      () => session.revision === data.rev,
+      () => currentInventory().rev === data.rev,
       progress,
       () => {
         cachedRev = data.rev
@@ -162,81 +171,61 @@ async function startBrowsing(signal: AbortSignal) {
 }
 
 function applyLibrary(data: Inventory, cached = false) {
-  const initial = session.revision < 0
-  if (data.rev < session.revision) return
+  const initial = currentInventory().rev < 0
+  if (data.rev < currentInventory().rev) return
   publishInventory(data)
   browsingOnly(cached)
   if (!offlineEnabled) syncProgress('', true)
   if (initial) restoreView()
   statusText(cached ? 'Offline · View only' : 'Connected · Stored on computer')
   if (!cached) cacheLibrary(data)
-  render()
+  reconcileFilters()
 }
 
 export function reconnect() {
   if (document.hidden) return
-  session.reading?.abort()
-  session.reading = null
+  reading?.abort()
+  reading = null
   retryAt = 0
   refresh()
 }
 
 async function refresh() {
-  if (
-    session.busy ||
-    session.reading ||
-    $('hairDialog').open ||
-    $('batchDialog').open ||
-    $('editor').open ||
-    $('setView').open ||
-    $('back').open ||
-    document.hidden
-  )
-    return
+  if (useConnection.getState().busy || reading || editing() || document.hidden) return
   const request = new AbortController()
-  session.reading = request
+  reading = request
   const timeout = setTimeout(() => request.abort(), 10000)
-  if (session.offline) useConnection.setState({ connecting: true })
-  const old = session.revision
+  if (useConnection.getState().offline) useConnection.setState({ connecting: true })
+  const old = currentInventory().rev
   try {
     const { response: r, data } = await getLibrary(old, request.signal)
-    if (session.reading !== request) return
+    if (reading !== request) return
 
     if (r.ok && reloadIfChanged(r)) return
     if (r.status === 204) {
       browsingOnly(false)
-      cacheLibrary({ rev: session.revision, items: session.items, hairPrefs: session.hairPrefs })
+      cacheLibrary(currentInventory())
       return statusText('Connected · Stored on computer')
     }
     if (!r.ok) throw Error()
-    if (
-      session.reading === request &&
-      !session.busy &&
-      session.revision === old &&
-      !$('hairDialog').open &&
-      !$('batchDialog').open &&
-      !$('editor').open &&
-      !$('setView').open &&
-      !$('back').open
-    )
+    if (reading === request && !useConnection.getState().busy && currentInventory().rev === old && !editing())
       applyLibrary(data!)
   } catch {
     if (
-      session.reading === request &&
-      !session.busy &&
-      session.revision === old &&
-      !$('hairDialog').open &&
-      !$('batchDialog').open &&
-      !$('editor').open
+      reading === request &&
+      !useConnection.getState().busy &&
+      currentInventory().rev === old &&
+      !editing()
     ) {
       browsingOnly(true)
-      if (session.revision < 0) progress('No offline copy yet · Connect to your computer on home Wi-Fi.')
+      if (currentInventory().rev < 0)
+        progress('No offline copy yet · Connect to your computer on home Wi-Fi.')
       statusText('Offline · Check home Wi-Fi and your computer')
     }
   } finally {
     clearTimeout(timeout)
-    if (session.reading === request) {
-      session.reading = null
+    if (reading === request) {
+      reading = null
       useConnection.setState({ connecting: false })
     }
   }
@@ -246,19 +235,17 @@ export async function writeShared(
   next: Product[],
   afterSave?: (() => void) | null,
   keepFilters = false,
-  prefs = session.hairPrefs,
+  prefs = currentInventory().hairPrefs ?? {},
   scope: 'collection' | 'item' = 'collection',
 ) {
-  if (session.hubbyMode) return
-  if (session.busy || session.revision < 0) return
+  if (isReadOnly()) return
+  if (useConnection.getState().busy || currentInventory().rev < 0) return
   useConnection.setState({ busy: true })
   statusText('Saving to computer…')
-  const controls = document.querySelectorAll<HTMLButtonElement>('#editor button')
-  controls.forEach((b) => (b.disabled = true))
   try {
     const { response: r, data } = await saveLibrary(
       {
-        rev: session.revision,
+        rev: currentInventory().rev,
         items: ensureIDs(next),
         hairPrefs: prefs,
       },
@@ -273,8 +260,7 @@ export async function writeShared(
       return
     }
     if (!r.ok) throw Error()
-    $('editor').close()
-    $('back').close()
+
     applyLibrary(data!)
     if (!keepFilters) reset()
     afterSave?.()
@@ -283,14 +269,22 @@ export async function writeShared(
     alert('Could not confirm the save. Check your computer and Wi-Fi before trying again.')
   } finally {
     useConnection.setState({ busy: false })
-    controls.forEach((b) => (b.disabled = false))
   }
 }
 
 export function startApp(signal: AbortSignal) {
   if (location.protocol === 'file:') return void recoverFile(signal)
-  for (const id of ['editor', 'back', 'overview', 'batchDialog', 'hairDialog'])
-    $(id).onclose = () => refresh()
+  document.addEventListener(
+    'close',
+    (e) => {
+      if (e.target instanceof HTMLDialogElement) void refresh()
+    },
+    { capture: true, signal },
+  )
+  signal.addEventListener('abort', () => {
+    reading?.abort()
+    reading = null
+  })
   const timer = setInterval(refresh, 4000)
   signal.addEventListener('abort', () => clearInterval(timer))
 
@@ -304,7 +298,7 @@ export function startApp(signal: AbortSignal) {
   )
   startBrowsing(signal)
   window.addEventListener?.('online', reconnect, { signal })
-  render()
+  reconcileFilters()
 }
 
 // Read-only recovery. Never create, upgrade, overwrite or delete a browser database.
@@ -328,7 +322,7 @@ async function recoverFile(signal: AbortSignal) {
     }
     publishInventory({ rev: -1, items, hairPrefs })
     statusText('Earlier browser collection - view only')
-    render()
+    reconcileFilters()
   } catch {
     statusText(
       'Could not read the earlier collection. Open this file in the original browser with site storage enabled.',
@@ -342,5 +336,5 @@ export function enableOffline() {
   useConnection.setState({ canEnableOffline: false })
 
   navigator.storage?.persist?.().catch(() => {})
-  cacheLibrary({ rev: session.revision, items: session.items, hairPrefs: session.hairPrefs })
+  cacheLibrary(currentInventory())
 }

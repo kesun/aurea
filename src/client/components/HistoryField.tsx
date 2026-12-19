@@ -1,3 +1,5 @@
+import { useConnection } from '../stores/connection'
+import { historyValues } from '../features/suggestions'
 import { useEditorDraft } from '../stores/editor'
 import { useRef, useState, useLayoutEffect, type KeyboardEvent } from 'react'
 import { useHistoryMenu } from '../stores/autocomplete'
@@ -5,14 +7,16 @@ type Props = {
   id: 'brand' | 'name' | 'place' | 'colourLabel' | 'series'
   label: string
   placeholder?: string
+  hidden?: boolean
   wrapperId?: string
   labelId?: string
 }
-export function HistoryField({ id, label, placeholder, wrapperId, labelId }: Props) {
+export function HistoryField({ id, label, placeholder, wrapperId, labelId, hidden }: Props) {
   const value = useEditorDraft((s) => s[id])
+  const readOnly = useConnection((s) => s.offline || s.preferredMode)
   const input = useRef<HTMLInputElement>(null)
   const list = useRef<HTMLDivElement>(null)
-  const open = useHistoryMenu((state) => state.active === id)
+  const open = useHistoryMenu((state) => state.active === id) && !readOnly
   const [cursor, setCursor] = useState(-1)
   const [values, setValues] = useState<string[]>([])
   const name = id === 'name' ? 'Product name' : label
@@ -22,7 +26,7 @@ export function HistoryField({ id, label, placeholder, wrapperId, labelId }: Pro
   }
   function show(query = '') {
     if (input.current?.disabled) return
-    const results = useHistoryMenu.getState().lookup(id, query)
+    const results = historyValues(id, query)
     if (query && !results.length) return close()
     setValues(results)
     setCursor(-1)
@@ -45,7 +49,7 @@ export function HistoryField({ id, label, placeholder, wrapperId, labelId }: Pro
     const field = input.current!
     if (field.disabled) return
     field.focus({ preventScroll: true })
-    if (id === 'place') useHistoryMenu.getState().choosePlace()
+    if (id === 'place') useEditorDraft.setState({ placePicked: true })
     useEditorDraft.setState({ [id]: value })
     close()
   }
@@ -65,7 +69,7 @@ export function HistoryField({ id, label, placeholder, wrapperId, labelId }: Pro
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
     event.preventDefault()
     if (!open) show()
-    const count = open ? values.length : useHistoryMenu.getState().lookup(id, '').length
+    const count = open ? values.length : historyValues(id, '').length
     if (count)
       setCursor(
         event.key === 'ArrowDown'
@@ -79,12 +83,13 @@ export function HistoryField({ id, label, placeholder, wrapperId, labelId }: Pro
     if (open && cursor >= 0) list.current?.children[cursor]?.scrollIntoView({ block: 'nearest' })
   }, [open, cursor])
   return (
-    <div className="historyField" id={wrapperId}>
+    <div className="historyField" id={wrapperId} hidden={hidden}>
       <label id={labelId} htmlFor={id}>
         {label}
       </label>
       <div className="historyBox">
         <input
+          disabled={readOnly}
           id={id}
           ref={input}
           placeholder={placeholder}

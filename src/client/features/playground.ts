@@ -94,6 +94,8 @@ export function restoreLook() {
           (x) =>
             x &&
             playKinds.includes(x.kind) &&
+            typeof x.key === 'string' &&
+            typeof x.place === 'string' &&
             typeof x.name === 'string' &&
             typeof x.detail === 'string' &&
             (/^#[0-9a-f]{6}$/i.test(x.c) || x.c === null),

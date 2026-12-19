@@ -1,3 +1,4 @@
+import { endSelection } from '../stores/selection.ts'
 import { useConnection } from '../stores/connection.ts'
 // Carry existing preferences forward once, without overwriting newer choices.
 function migratePreference(storage: Storage, setting: string) {
@@ -10,13 +11,14 @@ function migratePreference(storage: Storage, setting: string) {
 }
 
 export function setHubbyMode(enabled: boolean, persist = true) {
+  if (enabled) endSelection()
   useConnection.setState({ preferredMode: enabled })
   if (persist)
     try {
       localStorage.setItem('aurea-hubby-mode', String(enabled))
     } catch {}
 }
-export function bindPreferences() {
+export function restorePreferences() {
   try {
     migratePreference(localStorage, 'hubby-mode')
     migratePreference(localStorage, 'search-open')

@@ -1,3 +1,5 @@
+import { balancedRows, makeShade } from '../../src/client/features/sampling'
+import { gridPositions } from '../../src/client/features/detection'
 import { test } from 'vitest'
 import assert from 'node:assert/strict'
 import { samplePan, detectPans, whiteTables, validReference, adjustHex } from '../../src/engines/photography'
@@ -95,4 +97,24 @@ test('colour boundaries and gradient ordering', () => {
   for (const [i, tile] of ramp.entries()) {
     for (const later of ramp.slice(i + 1)) assert(later.lightness - tile.lightness <= 0.05)
   }
+})
+
+test('white balance always starts from the original sample and respects manual colours and tiers', () => {
+  const sample = { c: '#ba5e71', f: 'Unknown', point: [42, 42] }
+  const rows = [makeShade(sample), makeShade({ ...sample, manual: true }), makeShade({ ...sample, tier: 1 })]
+  const first = balancedRows(rows, 0, '#ebe0d0')
+  assert.notEqual(first[0].c, sample.c)
+  const second = balancedRows(first, 0, '#dae0e8')
+  assert.equal(second[0].c, adjustHex(sample.c, whiteTables('#dae0e8')))
+  assert.deepEqual(second.slice(1), rows.slice(1))
+  assert.equal(balancedRows(second, 0, null)[0].c, sample.c)
+})
+
+test('manual grid includes both selected corners in row order', () => {
+  const grid = gridPositions({ x: 42, y: 42 }, { x: 297, y: 202 }, 3, 4, { width: 350, height: 250 })
+  assert.equal(grid.length, 12)
+  assert.deepEqual(
+    grid.map(({ x, y }) => [x, y]),
+    [42, 122, 202].flatMap((y) => [42, 127, 212, 297].map((x) => [x, y])),
+  )
 })

@@ -5,11 +5,13 @@ import { addColour, commonKeys, wearKeys, hasQuantity, specificKeys } from '../f
 import { useConnection } from '../stores/connection'
 
 function Attributes({ names }: { names: string[] }) {
+  const readOnly = useConnection((s) => s.offline || s.preferredMode)
   const attributes = useEditorDraft((s) => s.attributes)
   return names.map((k) => (
     <label key={k}>
       {k}
       <select
+        disabled={readOnly}
         data-attribute={k}
         value={attributes[k] ?? ''}
         onChange={(e) => useEditorDraft.setState({ attributes: { ...attributes, [k]: e.target.value } })}
@@ -25,9 +27,15 @@ function Attributes({ names }: { names: string[] }) {
 
 export function StyleFields({ fashion }: { fashion: boolean }) {
   const { tags, colours, wearState, quantity, kind, format } = useEditorDraft()
+  const styleOpen = useEditorDraft((s) => s.styleOpen)
   const readOnly = useConnection((s) => s.offline || s.preferredMode)
   return (
-    <details id="styleEditor" className="styleBox">
+    <details
+      id="styleEditor"
+      open={styleOpen}
+      onToggle={(e) => useEditorDraft.setState({ styleOpen: e.currentTarget.open })}
+      className="styleBox"
+    >
       <summary>
         Style &amp; details{' '}
         <small id="tagCount">
@@ -42,6 +50,7 @@ export function StyleFields({ fashion }: { fashion: boolean }) {
           {styleTags.map((v) => (
             <label key={v}>
               <input
+                disabled={readOnly}
                 type="checkbox"
                 value={v}
                 checked={tags.includes(v)}
@@ -68,6 +77,7 @@ export function StyleFields({ fashion }: { fashion: boolean }) {
             {colours.map((c, i) => (
               <span key={i}>
                 <input
+                  disabled={readOnly}
                   type="color"
                   aria-label="Wardrobe colour"
                   value={c}
@@ -101,6 +111,7 @@ export function StyleFields({ fashion }: { fashion: boolean }) {
             <label>
               Availability
               <select
+                disabled={readOnly}
                 id="wearState"
                 value={wearState}
                 onChange={(e) => useEditorDraft.setState({ wearState: e.target.value })}
@@ -118,6 +129,7 @@ export function StyleFields({ fashion }: { fashion: boolean }) {
               <label>
                 Pieces owned
                 <input
+                  disabled={readOnly}
                   id="hairQuantity"
                   type="number"
                   min="1"

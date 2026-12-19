@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { startApp } from './features/sync'
 import { CursorGlow } from './components/Glow'
-import { mount } from './features/mount'
+import { restorePreferences, setHubbyMode } from './features/preferences'
 import { ConnectionStatus, CopyStatus, OfflineNotice, RecoverProducts } from './components/Connection'
 import { Header } from './views/Header'
 import { ViewNavigation } from './views/ViewNavigation'
@@ -9,13 +9,21 @@ import { Hairstyles } from './views/Hairstyles'
 import { Collection } from './views/Collection'
 import { Playground } from './views/Playground'
 import { EditorDialog } from './views/EditorDialog'
-import { ReviewDialog } from './views/ReviewDialog'
+
 import { SetViewDialog } from './views/SetViewDialog'
 import { UsedArchiveDialog } from './views/UsedArchiveDialog'
 import { OverviewDialog } from './views/OverviewDialog'
 export function App() {
   useEffect(() => {
     const controller = new AbortController()
+    restorePreferences()
+    window.addEventListener(
+      'storage',
+      (e) => {
+        if (e.key === 'aurea-hubby-mode') setHubbyMode(e.newValue === 'true', false)
+      },
+      { signal: controller.signal },
+    )
     startApp(controller.signal)
     return () => controller.abort()
   }, [])
@@ -25,7 +33,7 @@ export function App() {
         <CursorGlow />
       </div>
       <Header />
-      <main ref={connectLegacyFeatures}>
+      <main>
         <OfflineNotice />
         <CopyStatus />
         <ViewNavigation />
@@ -39,15 +47,10 @@ export function App() {
         </div>
       </main>
       <EditorDialog />
-      <ReviewDialog />
+
       <SetViewDialog />
       <UsedArchiveDialog />
       <OverviewDialog />
     </>
   )
-}
-
-// Retire this callback with the last legacy feature.
-function connectLegacyFeatures(node: HTMLElement | null) {
-  if (node) return mount()
 }

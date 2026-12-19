@@ -1,16 +1,16 @@
 import { useShades } from '../stores/shades'
-import { ShadeEntries, ShadeMatches } from './ShadeEntries'
+import { PhotoEditor } from './PhotoEditor'
 import { StyleFields } from './StyleFields'
-import { changeKind, changeFormat, propertyFor, syncFormat } from '../features/editorOptions'
-import { browDefinition, browStyling, clearFormat } from '../../domain/products'
+import { changeKind, changeFormat, propertyFor } from '../features/editorOptions'
+import { browDefinition, browStyling, clearFormat, settingKind } from '../../domain/products'
 import { fashionTypes } from '../../domain/style'
 import { alphabetical } from '../features/controls'
 import { useEditorDraft } from '../stores/editor'
-import { saveProduct, removeProduct } from '../features/saveProduct'
+import { saveProduct, removeProduct, closeEditor } from '../features/saveProduct'
 import { readStock, validStock, stockLabel } from '../features/stock'
 import { FinishGuide } from '../components/FinishGuide'
 import { FinishIcon } from '../components/ProductCards'
-import { useRef, type ChangeEvent } from 'react'
+import { useRef, useLayoutEffect, type ChangeEvent } from 'react'
 import { SeasonChoices, SetFields } from './SetViewDialog'
 import { useNavigation } from '../stores/navigation'
 import { categoryOptions, finishEffects, specs } from '../features/controls'
@@ -21,10 +21,24 @@ import { HistoryField } from '../components/HistoryField'
 import { DialogHeader } from '../components/DialogHeader'
 export function EditorDialog() {
   const shadeVersion = useShades((s) => s.version)
-  const entries = useRef<HTMLDivElement>(null)
+  const open = useEditorDraft((s) => s.open)
+  return open ? <EditorForm key={shadeVersion} /> : null
+}
+function EditorForm() {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const menu = useRef<HTMLDetailsElement>(null)
+  const busy = useConnection((s) => s.busy)
+  const uploading = useShades((s) => s.uploading)
+  useLayoutEffect(() => {
+    const d = dialog.current!
+    d.showModal()
+    return () => d.close()
+  }, [])
+
   const draft = useEditorDraft()
   const readOnly = useConnection((s) => s.preferredMode || s.offline)
   const { kind, format, detail } = draft
+  const scent = kind === 'Fragrances'
   const property = propertyFor(kind, format)
   const forms = Object.hasOwn(fashionTypes, kind)
     ? alphabetical(fashionTypes[kind as keyof typeof fashionTypes])
@@ -55,26 +69,46 @@ export function EditorDialog() {
   const fashion = useNavigation((s) => s.fashion)
   return (
     <Dialog
-      className={useConnection((s) => s.offline || s.preferredMode) ? 'locked' : undefined}
+      ref={dialog}
+      onClose={closeEditor}
+      onCancel={(e) => {
+        if (busy) e.preventDefault()
+      }}
+      className={readOnly ? 'locked' : undefined}
       id={'editor'}
     >
       <form
         id="product"
+        inert={busy}
         onSubmit={(e) => {
           e.preventDefault()
-          saveProduct((e.nativeEvent as SubmitEvent).submitter)
+          if (!busy && !uploading) saveProduct((e.nativeEvent as SubmitEvent).submitter)
         }}
       >
-        <DialogHeader id="heading" />
-        <div id={'editorBody'}>
+        <DialogHeader
+          id="heading"
+          title={
+            readOnly
+              ? 'View only'
+              : draft.archived
+                ? 'Archived product'
+                : (draft.existing ? 'Edit ' : 'New ') + (fashion ? 'fashion item' : 'product')
+          }
+        />
+        <div
+          id="editorBody"
+          onClick={(e) => {
+            if (menu.current && !(e.target as Element).closest('#scentPicker')) menu.current.open = false
+          }}
+        >
           <div className={'row'}>
             <HistoryField id="brand" label="Brand" />
-            <HistoryField id="series" label="Series" wrapperId="seriesField" />
+            <HistoryField id="series" label="Series" wrapperId="seriesField" hidden={fashion} />
           </div>
           <div className={'row'}>
             <HistoryField
               id="name"
-              label="Product name (optional)"
+              label={fashion ? 'Item name (optional)' : 'Product name (optional)'}
               labelId="itemNameLabel"
               placeholder="Defaults to category"
             />
@@ -83,12 +117,13 @@ export function EditorDialog() {
             id="colourLabel"
             label="Colour name or code (optional)"
             wrapperId="colourField"
-            placeholder="e.g. 012 Rosewood"
+            hidden={scent || (kind === 'Eyebrow' && format === 'Clear gel')}
+            placeholder={fashion ? 'e.g. Dusty rose' : 'e.g. 012 Rosewood'}
           />
           <div className={'row'}>
             <label>
               {'Category'}
-              <select id="kind" value={kind} onChange={(e) => changeKind(e.target.value)}>
+              <select disabled={readOnly} id="kind" value={kind} onChange={(e) => changeKind(e.target.value)}>
                 {(fashion ? fashionKinds : categoryOptions).map((v) => (
                   <option key={v}>{v}</option>
                 ))}
@@ -98,8 +133,15 @@ export function EditorDialog() {
           </div>
           <div className={'row'} id={'detailsRow'}>
             <label>
-              <span id={'formatName'}>{'Product format'}</span>
-              <select id="format" value={format} onChange={(e) => changeFormat(e.target.value)}>
+              <span id={'formatName'}>
+                {fashion ? 'Item type' : scent ? 'Concentration / type' : 'Product format'}
+              </span>
+              <select
+                disabled={readOnly}
+                id="format"
+                value={format}
+                onChange={(e) => changeFormat(e.target.value)}
+              >
                 <option value="">Not specified</option>
                 {kind === 'Eyebrow' ? (
                   <>
@@ -111,9 +153,10 @@ export function EditorDialog() {
                 )}
               </select>
             </label>
-            <label id={'detailField'}>
+            <label id="detailField" hidden={fashion || scent}>
               <span id={'detailName'}>{property.detail}</span>
               <select
+                disabled={readOnly}
                 id="detail"
                 value={detail}
                 onChange={(e) => useEditorDraft.setState({ detail: e.target.value })}
@@ -122,9 +165,19 @@ export function EditorDialog() {
                 {options(property.values)}
               </select>
             </label>
-            <div id={'scentPicker'} hidden>
+            <div id="scentPicker" hidden={!scent}>
               <span id={'scentLabel'}>{'Scent families'}</span>
-              <details id={'scentMenu'}>
+              <details
+                id="scentMenu"
+                ref={menu}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape' && e.currentTarget.open) {
+                    e.preventDefault()
+                    e.currentTarget.open = false
+                    e.currentTarget.querySelector('summary')?.focus()
+                  }
+                }}
+              >
                 <summary aria-labelledby={'scentLabel scentSummary'}>
                   <span id="scentSummary" title={values.join(', ')}>
                     {values.length > 2
@@ -136,6 +189,7 @@ export function EditorDialog() {
                   {specs.Fragrances.values.map((v) => (
                     <label key={v}>
                       <input
+                        disabled={readOnly}
                         type="checkbox"
                         value={v}
                         checked={values.includes(v)}
@@ -154,17 +208,27 @@ export function EditorDialog() {
               </details>
             </div>
           </div>
-          <div className={'row'} id={'fashionFields'} hidden>
+          <div className={'row'} id="fashionFields" hidden={!fashion}>
             <label>
               {'Size'}
-              <input id={'itemSize'} {...field('itemSize')} placeholder={'S, EU 38, one size'} />
+              <input
+                disabled={readOnly}
+                id={'itemSize'}
+                {...field('itemSize')}
+                placeholder={'S, EU 38, one size'}
+              />
             </label>
             <label>
               {'Material'}
-              <input id={'material'} {...field('material')} placeholder={'Silk, leather…'} />
+              <input
+                disabled={readOnly}
+                id={'material'}
+                {...field('material')}
+                placeholder={'Silk, leather…'}
+              />
             </label>
           </div>
-          <section id={'wardrobeOptions'} hidden>
+          <section id="wardrobeOptions" hidden={!fashion}>
             <fieldset id={'wearSeasons'}>
               <legend>{'Seasons'}</legend>
               <SeasonChoices />
@@ -172,11 +236,12 @@ export function EditorDialog() {
             <SetFields />
           </section>
           <StyleFields fashion={fashion} />
-          <fieldset id={'scentFields'} hidden disabled>
+          <fieldset id="scentFields" hidden={!scent} disabled={!scent}>
             <div className={'row'}>
               <label>
                 {'Bottle size (ml)'}
                 <input
+                  disabled={readOnly}
                   id={'volume'}
                   {...field('volume')}
                   type={'number'}
@@ -189,6 +254,7 @@ export function EditorDialog() {
               <label>
                 {'Remaining (%)'}
                 <input
+                  disabled={readOnly}
                   id={'remaining'}
                   {...field('remaining')}
                   type={'number'}
@@ -201,18 +267,33 @@ export function EditorDialog() {
             </div>
             <label>
               {'Top notes'}
-              <input id={'topNotes'} {...field('topNotes')} placeholder={'Bergamot, pear'} />
+              <input
+                disabled={readOnly}
+                id={'topNotes'}
+                {...field('topNotes')}
+                placeholder={'Bergamot, pear'}
+              />
             </label>
             <label>
               {'Heart notes'}
-              <input id={'heartNotes'} {...field('heartNotes')} placeholder={'Jasmine, rose'} />
+              <input
+                disabled={readOnly}
+                id={'heartNotes'}
+                {...field('heartNotes')}
+                placeholder={'Jasmine, rose'}
+              />
             </label>
             <label>
               {'Base notes'}
-              <input id={'baseNotes'} {...field('baseNotes')} placeholder={'Sandalwood, vanilla'} />
+              <input
+                disabled={readOnly}
+                id={'baseNotes'}
+                {...field('baseNotes')}
+                placeholder={'Sandalwood, vanilla'}
+              />
             </label>
           </fieldset>
-          <label id={'clearField'}>
+          <label id="clearField" hidden={scent || fashion}>
             <input
               type={'checkbox'}
               id="colourless"
@@ -220,7 +301,6 @@ export function EditorDialog() {
               disabled={readOnly || clearFormat(kind, format)}
               onChange={(e) => {
                 useEditorDraft.setState({ colourless: e.target.checked })
-                syncFormat()
               }}
             />
             <i id={'clearSample'} className={'clearChip'}>
@@ -231,10 +311,10 @@ export function EditorDialog() {
             </i>
             {'Clear / colourless'}
           </label>
-          <div id={'clearOptions'} hidden>
+          <div id="clearOptions" hidden={!draft.colourless || kind === settingKind}>
             <label>
               {'Finish (optional)'}
-              <select id={'clearTexture'} {...field('clearTexture')}>
+              <select disabled={readOnly} id={'clearTexture'} {...field('clearTexture')}>
                 <option value="">Not specified</option>
                 {Object.keys(finishEffects)
                   .sort()
@@ -247,6 +327,7 @@ export function EditorDialog() {
           </div>
           <label id={'pauseField'} hidden={fashion}>
             <input
+              disabled={readOnly}
               type={'checkbox'}
               id={'setAside'}
               checked={draft.setAside}
@@ -264,6 +345,7 @@ export function EditorDialog() {
               <label>
                 {'Full backups'}
                 <input
+                  disabled={readOnly}
                   id={'backupCount'}
                   {...field('backupCount')}
                   type={'number'}
@@ -276,6 +358,7 @@ export function EditorDialog() {
               <label>
                 {'Refills'}
                 <input
+                  disabled={readOnly}
                   id={'refillCount'}
                   {...field('refillCount')}
                   type={'number'}
@@ -290,6 +373,7 @@ export function EditorDialog() {
           <div id={'usedField'} hidden={fashion || !draft.existing}>
             <label>
               <input
+                disabled={readOnly}
                 id={'usedUp'}
                 checked={draft.usedUp}
                 onChange={(e) => useEditorDraft.setState({ usedUp: e.target.checked })}
@@ -303,96 +387,13 @@ export function EditorDialog() {
                 : 'Move to the archive on save. Photos and shades are kept, but excluded from your collection and looks.'}
             </small>
           </div>
-          <div id={'productPhotos'}>
-            <small id={'categoryHelp'} />
-            <div className={'row'}>
-              <label className={'file'} id={'caseAdd'}>
-                <span id={'coverText'}>{'+ Exterior photo'}</span>
-                <input hidden type={'file'} accept={'image/*'} capture={'environment'} id={'outside'} />
-              </label>
-              <label className={'file'} id={'insideAdd'}>
-                <span id={'interiorText'}>{'+ Interior photo'}</span>
-                <input hidden type={'file'} accept={'image/*'} capture={'environment'} id={'inside'} />
-              </label>
-            </div>
-            <div id={'preview'} />
-          </div>
-          <div id={'makeupTools'}>
-            <div id={'tiers'} aria-label={'Product photos'} />
-            <section id={'wb'} hidden>
-              <div className={'row'}>
-                <button type={'button'} id={'lumina'}>
-                  {'Find Lumina card'}
-                </button>
-                <button type={'button'} id={'wbStart'}>
-                  {'Manual balance'}
-                </button>
-                <button type={'button'} id={'wbClear'} hidden>
-                  {'Reset balance'}
-                </button>
-                <button type={'button'} id={'compare'} hidden>
-                  {'Show original'}
-                </button>
-                <button type={'button'} className={'primary'} id={'wbApply'} hidden>
-                  {'Apply balance'}
-                </button>
-                <button type={'button'} id={'wbCancel'} hidden>
-                  {'Cancel'}
-                </button>
-              </div>
-              <p id={'wbInfo'} role={'status'} />
-            </section>
-            <div id={'photoTools'} hidden>
-              <div className={'row'}>
-                <button type={'button'} className={'primary'} id={'autoPans'}>
-                  {'Auto-detect pans'}
-                </button>
-                <button type={'button'} id={'gridPans'}>
-                  {'Grid'}
-                </button>
-                <button type={'button'} id={'sampleAgain'}>
-                  {'Resample'}
-                </button>
-                <button type={'button'} id={'newPan'}>
-                  {'Add from photo'}
-                </button>
-              </div>
-            </div>
-            <p id={'tip'} role={'status'} />
-            <canvas hidden id={'photo'} />
-            <ShadeMatches entries={entries} />
-            <section hidden id={'picker'}>
-              <div className={'row'}>
-                <b id={'pickName'} />
-                <select className={'right'} id={'area'} aria-label={'Sampling radius'} defaultValue="0.038">
-                  <option value={'0.015'}>{'Small area'}</option>
-                  <option value={'0.038'}>{'Medium area'}</option>
-                  <option value={'0.075'}>{'Wide area'}</option>
-                </select>
-              </div>
-              <div className={'row'}>
-                <button type={'button'} id={'balanced'}>
-                  <i />
-                  {'Balanced'}
-                </button>
-                <button type={'button'} id={'direct'}>
-                  <i />
-                  {'At tap'}
-                </button>
-              </div>
-              <small id={'quality'} role={'status'} />
-            </section>
-            <div id={'shadeEdits'}>
-              <FinishGuide id={'finishHelp'} />
-              <ShadeEntries key={shadeVersion} entries={entries} />
-            </div>
-          </div>
+          <PhotoEditor fashion={fashion} readOnly={readOnly} />
         </div>
         <footer className={'row'}>
           <button type={'button'} id={'remove'} hidden={!draft.existing} onClick={removeProduct}>
             {fashion ? 'Delete item' : 'Delete product'}
           </button>
-          <button className={'primary right'} id={'save'}>
+          <button className={'primary right'} id={'save'} disabled={busy || uploading}>
             {fashion
               ? 'Save item'
               : draft.archived === draft.usedUp

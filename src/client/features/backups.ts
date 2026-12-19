@@ -1,4 +1,6 @@
-import { session } from './session.ts'
+import { useConnection, isReadOnly } from '../stores/connection.ts'
+import { currentInventory } from '../api/library.ts'
+
 import { readBackup } from '../../shared/inventory.ts'
 import { isFashion } from './wardrobe.ts'
 import { writeShared } from './sync.ts'
@@ -7,23 +9,32 @@ export function exportLibrary() {
     const a = document.createElement('a')
     a.download = 'Aurea-recovery.json'
     a.href = URL.createObjectURL(
-      new Blob([JSON.stringify({ aurea: 1, items: session.items, hairPrefs: session.hairPrefs })], {
-        type: 'application/json',
-      }),
+      new Blob(
+        [
+          JSON.stringify({
+            aurea: 1,
+            items: currentInventory().items,
+            hairPrefs: currentInventory().hairPrefs ?? {},
+          }),
+        ],
+        {
+          type: 'application/json',
+        },
+      ),
     )
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 60000)
 
     return
   }
-  if (session.offline || session.busy) return
-  if (!session.items.length && !Object.keys(session.hairPrefs).length)
+  if (useConnection.getState().offline || useConnection.getState().busy) return
+  if (!currentInventory().items.length && !Object.keys(currentInventory().hairPrefs ?? {}).length)
     return alert('Add your own products before exporting.')
   location.href = '/export'
 }
 
-export async function importLibrary(file: File) {
-  if (session.hubbyMode || session.busy) return
+export async function importLibrary(file: File, close: () => void) {
+  if (isReadOnly() || useConnection.getState().busy) return
   try {
     const { items: next, hairPrefs: restored } = readBackup(JSON.parse(await file.text()))
     const clothingCount = next.filter(isFashion).length,
@@ -37,10 +48,10 @@ export async function importLibrary(file: File) {
           ' archived and ' +
           clothingCount +
           ' Fashion items?' +
-          (!clothingCount && session.items.some(isFashion) ? ' This clears your wardrobe.' : ''),
+          (!clothingCount && currentInventory().items.some(isFashion) ? ' This clears your wardrobe.' : ''),
       )
     ) {
-      await writeShared(next, null, false, restored)
+      await writeShared(next, close, false, restored)
     }
   } catch {
     alert('Choose a valid Auréa backup.')

@@ -20,6 +20,10 @@ export const useConnection = create<Connection>(() => ({
   progress: '',
   hideProgress: true,
 }))
+export function isReadOnly() {
+  const { offline, preferredMode } = useConnection.getState()
+  return offline || preferredMode
+}
 export function statusText(message: string) {
   useConnection.setState({ message })
 }

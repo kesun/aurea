@@ -1,10 +1,11 @@
+import { currentInventory } from '../api/library.ts'
 import { useEditorDraft } from '../stores/editor.ts'
 import { filterKey } from './collectionSelectors.ts'
-import { alphabetical, $ } from './controls.ts'
+import { alphabetical } from './controls.ts'
 import { fashionTypes } from '../../domain/style.ts'
 import type { Product, Group } from './types.ts'
 import { useWardrobeDraft, useSetView } from '../stores/wardrobe.ts'
-import { session } from './session.ts'
+
 import { edit } from './editor.ts'
 
 export const fashionKinds = alphabetical(Object.keys(fashionTypes))
@@ -27,7 +28,6 @@ export function startPiece(p: Product) {
   edit()
   useEditorDraft.setState({ brand: p.brand || '' })
   useWardrobeDraft.setState({ id: p.setId!, name: p.setName ?? '' })
-  $('setDetails').open = true
 }
 
 export function assignSet(p: Product) {
@@ -36,12 +36,11 @@ export function assignSet(p: Product) {
   const name = raw.trim()
   if (
     !name ||
-    [...setsFor(session.items).values()].some(
+    [...setsFor(currentInventory().items).values()].some(
       (set) => set.id !== id && filterKey(set.name) === filterKey(name),
     )
   ) {
-    $('setDetails').open = true
-    $('setName').focus()
+    useWardrobeDraft.setState((s) => ({ invalid: s.invalid + 1 }))
     alert(name ? 'Choose the existing set or enter a different name.' : 'Enter a name for the set.')
     return false
   }
@@ -56,15 +55,6 @@ export function assignSet(p: Product) {
 }
 
 export const isFashion = (p: Product) => Object.hasOwn(fashionTypes, p.kind)
-
-export function configureCollection() {
-  $('seriesField').hidden = $('detailField').hidden = session.fashion
-  $('wardrobeOptions').hidden = !session.fashion
-  $('itemNameLabel').textContent = session.fashion ? 'Item name (optional)' : 'Product name (optional)'
-  $('colourLabel').placeholder = session.fashion ? 'e.g. Dusty rose' : 'e.g. 012 Rosewood'
-  $('add').title = session.fashion ? 'Add fashion item' : 'Add product'
-  $('add').setAttribute('aria-label', $('add').title)
-}
 
 export function wardrobeShape(kind: string) {
   const shapes = {

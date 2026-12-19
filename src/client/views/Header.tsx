@@ -2,7 +2,7 @@ import logo from '../components/eggplant.svg'
 import { useConnection } from '../stores/connection'
 import { useInventory } from '../api/library'
 import { setHubbyMode } from '../features/preferences'
-import { render } from '../features/collection'
+import { edit } from '../features/editor'
 import { useRef } from 'react'
 import { BackDialog } from './BackDialog'
 import { useEffect, useState } from 'react'
@@ -34,7 +34,6 @@ export function Header() {
             disabled={offline}
             onClick={() => {
               setHubbyMode(!preferredMode)
-              render()
             }}
             title={'View only on this device'}
           >
@@ -51,8 +50,9 @@ export function Header() {
           id={'add'}
           hidden={offline || preferredMode}
           disabled={busy || !library}
-          aria-label={'Add product'}
-          title={'Add product'}
+          onClick={() => edit()}
+          aria-label={fashion ? 'Add fashion item' : 'Add product'}
+          title={fashion ? 'Add fashion item' : 'Add product'}
         >
           <svg width={'30'} height={'30'} viewBox={'0 0 30 30'} aria-hidden={'true'}>
             <path

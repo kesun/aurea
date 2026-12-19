@@ -1,5 +1,5 @@
 import { useRef, type ComponentPropsWithRef, type MouseEvent } from 'react'
-import { session } from '../features/session'
+import { useConnection } from '../stores/connection'
 
 function outside(event: MouseEvent<HTMLDialogElement>) {
   if (event.currentTarget !== event.target) return false
@@ -25,7 +25,7 @@ export function Dialog(props: ComponentPropsWithRef<'dialog'>) {
           id !== null &&
           (clickId == null || clickId === id) &&
           outside(e) &&
-          !session.busy &&
+          !useConnection.getState().busy &&
           e.currentTarget.open
         )
           e.currentTarget.close()

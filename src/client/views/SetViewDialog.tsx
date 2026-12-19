@@ -42,12 +42,14 @@ function Pieces({ pieces, onPick }: { pieces: Product[]; onPick?: (p: Product) =
 }
 
 export function SeasonChoices() {
+  const readOnly = useConnection((s) => s.offline || s.preferredMode)
   const selected = useWardrobeDraft((s) => s.seasons)
   return (
     <div id="seasonChoices">
       {seasons.map((v, i) => (
         <label key={v}>
           <input
+            disabled={readOnly}
             type="checkbox"
             id={'wear' + i}
             checked={i === 0 ? selected.length === quarters.length : selected.includes(v)}
@@ -70,17 +72,27 @@ export function SeasonChoices() {
 }
 
 export function SetFields() {
+  const readOnly = useConnection((s) => s.offline || s.preferredMode)
   const sets = useSets()
-  const { id, name, product } = useWardrobeDraft()
+  const { id, name, product, invalid } = useWardrobeDraft()
+  const ref = useRef<HTMLInputElement>(null)
+  const details = useRef<HTMLDetailsElement>(null)
+  useLayoutEffect(() => {
+    if (invalid && details.current) {
+      details.current.open = true
+      ref.current?.focus()
+    }
+  }, [invalid])
   const group = sets.get(id)
   return (
-    <details id="setDetails">
+    <details id="setDetails" ref={details} open={!!id}>
       <summary>
         Part of a set<span id="setCaption">{id ? ' · ' + (group?.name || 'New set') : ''}</span>
       </summary>
       <label>
         Set
         <select
+          disabled={readOnly}
           id="setChoice"
           value={id}
           onChange={(e) =>
@@ -101,7 +113,9 @@ export function SetFields() {
       <label id="setNameField" hidden={!id}>
         <span id="setNameLabel">{group ? 'Set name (renames all pieces)' : 'Set name'}</span>
         <input
+          disabled={readOnly}
           id="setName"
+          ref={ref}
           maxLength={80}
           placeholder="e.g. Rose Garden"
           value={name}
@@ -114,6 +128,7 @@ export function SetFields() {
       <button
         type="button"
         id="addPiece"
+        disabled={readOnly}
         hidden={!id}
         onClick={(e) => {
           const form = e.currentTarget.form!

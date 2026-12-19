@@ -1,20 +1,17 @@
+import { useNavigation } from '../stores/navigation.ts'
+import { currentInventory } from '../api/library.ts'
 import { useEditorDraft } from '../stores/editor.ts'
 import { filterKey } from './collectionSelectors.ts'
-import { useHistoryMenu } from '../stores/autocomplete.ts'
-import { session } from './session.ts'
+
 import { isFashion } from './wardrobe.ts'
-import { byName, $ } from './controls.ts'
+import { byName } from './controls.ts'
 
 import type { Product } from './types.ts'
-import { setHubbyMode } from './preferences.ts'
-import { render } from './collection.ts'
-import { syncFormat } from './editorOptions.ts'
-import { draw } from './sampling.ts'
 
 export function suggestions(
   field: string,
   brand = '',
-  source = session.items.filter((p) => isFashion(p) === session.fashion),
+  source = currentInventory().items.filter((p) => isFashion(p) === useNavigation.getState().fashion),
 ) {
   const names = new Map()
   if (field === 'place') source = [...source].sort((a, b) => placeOrder(b) - placeOrder(a))
@@ -27,16 +24,17 @@ export function suggestions(
   return field === 'place' ? [...names.values()] : [...names.values()].sort(byName)
 }
 
-function historyValues(field: string, query = '') {
-  const brand = filterKey(useEditorDraft.getState().brand),
-    series = filterKey(useEditorDraft.getState().series),
-    name = filterKey(useEditorDraft.getState().name)
+export function historyValues(field: string, query = '') {
+  const draft = useEditorDraft.getState()
+  const brand = filterKey(draft.brand),
+    series = filterKey(draft.series),
+    name = filterKey(draft.name)
   const term = filterKey(query)
-  let source = session.items.filter((p) => isFashion(p) === session.fashion)
+  let source = currentInventory().items.filter((p) => isFashion(p) === useNavigation.getState().fashion)
   if (field !== 'brand' && field !== 'place') {
     const matchingBrand = source.filter((p) => filterKey(p.brand) === brand)
     if (brand && matchingBrand.length) source = matchingBrand
-    if (!session.fashion && (field === 'name' || field === 'colourLabel') && series) {
+    if (!useNavigation.getState().fashion && (field === 'name' || field === 'colourLabel') && series) {
       const same = source.filter((p) => filterKey(p.series) === series)
       if (same.length) source = same
     }
@@ -56,46 +54,7 @@ export const placeOrder = (p: Product) => (Number.isSafeInteger(p.placeOrder) ? 
 
 export function rememberPlace(p: Product, previous?: Product) {
   if (!p.place) return
-  if (session.placePicked || filterKey(p.place) !== filterKey(previous?.place)) {
-    p.placeOrder = session.items.reduce((max, item) => Math.max(max, placeOrder(item)), 0) + 1
+  if (useEditorDraft.getState().placePicked || filterKey(p.place) !== filterKey(previous?.place)) {
+    p.placeOrder = currentInventory().items.reduce((max, item) => Math.max(max, placeOrder(item)), 0) + 1
   } else if (previous?.placeOrder) p.placeOrder = previous.placeOrder
-}
-
-export function bindSuggestions(signal: AbortSignal) {
-  useHistoryMenu.setState({
-    lookup: historyValues,
-    choosePlace: () => {
-      session.placePicked = true
-    },
-  })
-  session.dismissHistory = () => useHistoryMenu.setState({ active: null })
-  if (typeof window !== 'undefined') {
-    window.addEventListener(
-      'storage',
-      (event) => {
-        if (event.key !== 'aurea-hubby-mode') return
-        setHubbyMode(event.newValue === 'true')
-        render()
-        if ($('editor').open) {
-          if ($('review').open) $('review').close()
-          for (const field of document.querySelectorAll<HTMLInputElement>('#product input,#product select'))
-            field.disabled = session.hubbyMode
-          syncFormat()
-          $('heading').textContent = session.hubbyMode
-            ? 'View only'
-            : session.current < 0
-              ? 'New product'
-              : 'Edit product'
-          if (session.hubbyMode) {
-            session.choosing = false
-            session.pendingRef = null
-            session.photoAction = 'select'
-            session.dismissHistory()
-          }
-          draw()
-        }
-      },
-      { signal },
-    )
-  }
 }

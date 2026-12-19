@@ -1,149 +1,51 @@
-import { shadeRows, useShades, patchShade } from '../stores/shades.ts'
-import { wornIn } from './collectionSelectors.ts'
-import type { Product } from './types.ts'
-import { session } from './session.ts'
-import { $, kinds } from './controls.ts'
-import { useWardrobeDraft } from '../stores/wardrobe.ts'
-import { editorDraft, useEditorDraft } from '../stores/editor.ts'
-import { isClear } from '../../domain/products.ts'
-import { syncDetails, editorPans } from './editorOptions.ts'
+import { currentInventory } from '../api/library'
+import { useNavigation } from '../stores/navigation'
+import { isReadOnly } from '../stores/connection'
+import { useHistoryMenu } from '../stores/autocomplete'
+import { useEditorDraft, editorDraft } from '../stores/editor'
+import { useWardrobeDraft } from '../stores/wardrobe'
+import { useShades } from '../stores/shades'
+import { wornIn } from './collectionSelectors'
+import { kinds } from './controls'
+import { isClear, browPans } from '../../domain/products'
+import { syncDetails } from './editorOptions'
+import { makeShade } from './sampling'
+import type { Product } from './types'
 
-import { editingBrowPans } from './options.ts'
-import { showCover, switchTier } from './photos.ts'
-import { entry, canvas, chooseWhite, balanceSelection, selectShade, shadeControls } from './sampling.ts'
-
-export function edit(p?: Product, j = -1, matches: number[] = []) {
-  if (session.hubbyMode && !p) return
-  session.placePicked = false
-  session.photoAction = p?.shades.length ? 'select' : 'add'
-  session.current = session.items.indexOf(p!)
-  $('product').reset()
-  $('finishHelp').open = false
-  $('bulkFinish').open = false
-  useShades.setState((s) => ({ ...useShades.getInitialState(), version: s.version + 1 }))
-  session.focusIndex = j
-  $('heading').textContent = session.hubbyMode ? 'View only' : p ? 'Edit product' : 'New product'
-  if (session.fashion) {
-    $('heading').textContent = session.hubbyMode ? 'View only' : p ? 'Edit fashion item' : 'New fashion item'
-
-    useWardrobeDraft.setState({
-      product: p,
-      seasons: p ? wornIn(p) : [],
-      id: p?.setId ?? '',
-      name: p?.setName ?? '',
-    })
-    $('setDetails').open = !!p?.setId
-  }
+export function edit(p?: Product, j = -1, matches: number[] = [], accessory = false) {
+  if (isReadOnly() && !p) return
+  const fashion = useNavigation.getState().fashion
+  useHistoryMenu.setState({ active: null })
+  useWardrobeDraft.setState({
+    invalid: 0,
+    product: p,
+    seasons: p ? wornIn(p) : [],
+    id: p?.setId ?? '',
+    name: p?.setName ?? '',
+  })
+  const kind = p?.kind ?? (accessory ? 'Hair accessories' : fashion ? 'Clothing' : kinds[0])
   useEditorDraft.setState({
     ...editorDraft(p),
-    kind: p?.kind ?? (session.fashion ? 'Clothing' : kinds[0]),
-    series: session.fashion ? '' : (p?.series ?? ''),
+    open: true,
+    current: p ? currentInventory().items.indexOf(p) : -1,
+    styleOpen: accessory,
+    kind,
+    series: fashion ? '' : (p?.series ?? ''),
     colourless: !!p && isClear(p),
   })
-  if (p?.archivedAt) $('heading').textContent = 'Archived product'
-  $('stock').open = false
-  session.dismissHistory()
-
-  $('clearHelp').open = false
   syncDetails(p)
-  $('styleEditor').open = $('tagPicker').open = false
-  session.editVersion++
-  session.cover = p?.cover || ''
-  showCover()
-  session.tiers = p?.openPhoto
-    ? [{ src: p.openPhoto, whiteRef: p.whiteRef }, ...(p.extraPhotos || []).map((t) => ({ ...t }))]
-    : []
-  p?.shades.forEach((s, i) => {
-    entry(s, matches.includes(i))
-  })
-  switchTier(session.tiers[p?.shades[j]?.tier ?? 0] ? (p?.shades[j]?.tier ?? 0) : 0, false, j)
-  for (const field of document.querySelectorAll<HTMLInputElement>('#product input,#product select'))
-    field.disabled = session.hubbyMode
-
-  $('editor').showModal()
-  $('editorBody').scrollTop = 0
-}
-export function bindEditor() {
-  $('add').onclick = () => edit()
-  for (let id of ['inside', 'outside'])
-    $(id).onchange = async (e) => {
-      const version = session.editVersion
-      let file = (e.target as HTMLInputElement).files![0]
-      if (!file) return
-      let url = URL.createObjectURL(file),
-        img = new Image()
-      $('save').disabled = true
-      try {
-        img.src = url
-        await img.decode()
-        let c = document.createElement('canvas'),
-          scale = Math.min(1, 1400 / Math.max(img.width, img.height))
-        c.width = img.width * scale
-        c.height = img.height * scale
-        c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
-        let data = c.toDataURL('image/jpeg', 0.85)
-        if (version !== session.editVersion) return
-        if (id === 'inside') {
-          session.tiers.push({ src: data, whiteRef: null })
-          await switchTier(session.tiers.length - 1, true)
-        } else {
-          session.cover = data
-          showCover()
-        }
-      } catch {
-        alert('Could not open this photo. Try a JPEG or a screenshot.')
-      } finally {
-        URL.revokeObjectURL(url)
-        $('save').disabled = false
-        ;(e.target as HTMLInputElement).value = ''
-      }
-    }
-
-  canvas.onclick = (e) => {
-    let b = canvas.getBoundingClientRect(),
-      x = Math.floor(((e.clientX - b.left) * canvas.width) / b.width),
-      y = Math.floor(((e.clientY - b.top) * canvas.height) / b.height)
-    if (session.choosing) {
-      chooseWhite(x, y)
-      return
-    }
-    const rows = shadeRows()
-    if (session.photoAction === 'move' && rows[session.focusIndex]) {
-      patchShade(rows[session.focusIndex].id, { tier: session.activeTier, point: [x, y] })
-      session.photoAction = 'select'
-      balanceSelection()
-      return
-    }
-    let nearest = null,
-      limit =
-        editingBrowPans() && session.photoAction === 'add'
-          ? Math.max((8 * canvas.width) / b.width, 0.022 * Math.min(canvas.width, canvas.height))
-          : Math.max((18 * canvas.width) / b.width, 0.055 * Math.min(canvas.width, canvas.height))
-    for (const row of rows) {
-      if (!row.point || row.tier !== session.activeTier) continue
-      const d = Math.hypot(x - row.point[0], y - row.point[1])
-      if (d <= limit) {
-        nearest = row
-        limit = d
-      }
-    }
-    if (nearest) {
-      const addingBrow = editingBrowPans() && session.photoAction === 'add'
-      selectShade(nearest)
-      if (addingBrow) {
-        session.photoAction = 'add'
-        shadeControls()
-      }
-      return
-    }
-    if (session.hubbyMode) return
-    if (session.photoAction !== 'add' && rows.length) {
-      $('tip').textContent = 'No saved point here. Select a shade by number or choose Add from photo.'
-      return
-    }
-    session.focusIndex = shadeRows().length
-    entry({ c: '#000000', f: 'Unknown', tier: session.activeTier, point: [x, y] })
-    if (!editorPans()) session.photoAction = 'select'
-    balanceSelection()
-  }
+  const tiers = p?.openPhoto ? [{ src: p.openPhoto, whiteRef: p.whiteRef }, ...(p.extraPhotos ?? [])] : []
+  const rows = p?.shades.map((s, i) => makeShade(s, matches.includes(i))) ?? []
+  const tier = tiers[rows[j]?.tier] ? rows[j].tier : 0
+  const focus = j >= 0 ? j : rows.findIndex((row) => row.point && row.tier === tier)
+  const action = focus < 0 || browPans(kind, useEditorDraft.getState().format) ? 'add' : 'select'
+  useShades.setState((s) => ({
+    ...useShades.getInitialState(),
+    version: s.version + 1,
+    rows,
+    tiers,
+    tier,
+    focus,
+    action,
+  }))
 }

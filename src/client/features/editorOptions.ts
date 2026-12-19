@@ -1,4 +1,4 @@
-import { shadeRows } from '../stores/shades.ts'
+import { shadeRows, useShades } from '../stores/shades.ts'
 import { useEditorDraft } from '../stores/editor.ts'
 import { seasons } from './collectionSelectors.ts'
 import {
@@ -10,14 +10,9 @@ import {
   clearFormat,
   settingKind,
 } from '../../domain/products.ts'
-import { $, specs, alphabetical, finishes } from './controls.ts'
+import { specs, alphabetical, finishes } from './controls.ts'
 import type { Product } from './types.ts'
 import { fashionTypes } from '../../domain/style.ts'
-import { configureCollection } from './wardrobe.ts'
-import { session } from './session.ts'
-import { editingBrowPans } from './options.ts'
-import { showTiers } from './photos.ts'
-import { draw } from './sampling.ts'
 
 export function editorPans() {
   return usesPans(useEditorDraft.getState().kind, useEditorDraft.getState().format)
@@ -53,67 +48,35 @@ export function syncDetails(p?: Partial<Product>) {
           ? 'Powder palette'
           : p?.format || ''
       : (p?.format ?? (kind === 'Aegyo sal' ? 'Palette' : ''))
-  useEditorDraft.setState({ format, detail: p?.detail ?? '' })
-  const fragrance = !session.fashion && useEditorDraft.getState().kind === 'Fragrances'
-  $('detailField').hidden = session.fashion || fragrance
-  $('scentPicker').hidden = !fragrance
-  $('scentMenu').open = false
-  if (fragrance) {
-    const selected = scentFamilies({ ...p, kind: 'Fragrances' })
-    useEditorDraft.setState({ families: specs.Fragrances.values.filter((v) => selected.includes(v)) })
-  }
-  syncFormat()
+  const selected = kind === 'Fragrances' ? scentFamilies({ ...p, kind: 'Fragrances' }) : []
+  useEditorDraft.setState({
+    format,
+    detail: p?.detail ?? '',
+    families: specs.Fragrances.values.filter((v) => selected.includes(v)),
+    colourless: clearFormat(kind, format) || useEditorDraft.getState().colourless,
+  })
 }
-
-export function syncFormat() {
-  const pans = editorPans(),
-    scent = useEditorDraft.getState().kind === 'Fragrances'
-  $('scentFields').hidden = $('scentFields').disabled = !scent
-  $('fashionFields').hidden = !session.fashion
-  const clearBrow =
-    useEditorDraft.getState().kind === 'Eyebrow' && useEditorDraft.getState().format === 'Clear gel'
-  const fixed = clearFormat(useEditorDraft.getState().kind, useEditorDraft.getState().format)
-  $('clearField').hidden = scent || session.fashion
-  if (fixed) useEditorDraft.setState({ colourless: true })
-
-  const clear = !scent && !session.fashion && useEditorDraft.getState().colourless
-  $('colourField').hidden = scent || clearBrow
-  $('makeupTools').hidden = $('insideAdd').hidden = scent || session.fashion || clear
-  $('categoryHelp').hidden = scent || session.fashion
-  $('formatName').textContent = session.fashion
-    ? 'Item type'
-    : scent
-      ? 'Concentration / type'
-      : 'Product format'
-  $('autoPans').hidden = $('gridPans').hidden = !pans
-  $('coverText').textContent = session.fashion
-    ? '+ Item photo'
-    : scent
-      ? '+ Bottle photo'
-      : '+ Exterior photo'
-  $('interiorText').textContent = '+ Interior photo'
-  const setting = useEditorDraft.getState().kind === settingKind
-  $('clearOptions').hidden = !clear || setting
-  $('shadeEdits').classList.toggle('productFinish', setting)
-  $('finishHelp').hidden = setting
-  if (setting) $('bulkFinish').open = false
-  $('categoryHelp').textContent = clear
+export function categoryHelp(kind: string, format: string, clear: boolean) {
+  const clearBrow = kind === 'Eyebrow' && format === 'Clear gel',
+    setting = kind === settingKind,
+    pans = usesPans(kind, format)
+  return clear
     ? 'Applies without colour. No shade sampling needed.'
-    : useEditorDraft.getState().kind === 'Face primer'
+    : kind === 'Face primer'
       ? 'Sample the tint, or select Clear / colourless if the primer dries clear.'
-      : useEditorDraft.getState().kind === 'Aegyo sal'
+      : kind === 'Aegyo sal'
         ? pans
           ? 'Scan the palette or tap each pan. Set each finish to distinguish soft shadows from sparkle.'
           : 'Sample each shade separately. For a dual-ended pencil, add both ends.'
-        : useEditorDraft.getState().kind === 'Mascara'
+        : kind === 'Mascara'
           ? 'Choose the type and effect. Leave clear products without a shade. Add a swatch for coloured mascara.'
           : clearBrow
             ? 'Clear gel needs no colour. Choose its hold and add a product photo.'
-            : useEditorDraft.getState().kind === 'Eyebrow' && useEditorDraft.getState().format === 'Wax'
+            : kind === 'Eyebrow' && format === 'Wax'
               ? 'Add a shade only for tinted wax. Leave clear wax without a shade.'
               : setting
                 ? 'Shades are optional. Skip sampling for clear sprays and translucent powders. For tinted powder, sample the product or add a shade manually.'
-                : editingBrowPans()
+                : browPans(kind, format)
                   ? 'Tap each brow colour to add it, or use Auto-detect pans or Grid.'
                   : pans
                     ? 'Scan the open palette or tap individual pans.'
@@ -121,31 +84,10 @@ export function syncFormat() {
 }
 
 function refreshFormat() {
-  session.photoAction = editingBrowPans() || !shadeRows().length ? 'add' : 'select'
-  showTiers()
-  draw()
+  const { kind, format } = useEditorDraft.getState()
+  useShades.setState({ action: browPans(kind, format) || !shadeRows().length ? 'add' : 'select' })
 }
-
 export const allFinishes = alphabetical(new Set([...finishes, ...specs[settingKind].values]))
-export function bindEditorOptions(signal: AbortSignal) {
-  $('scentMenu').onkeydown = (e) => {
-    if (e.key === 'Escape' && $('scentMenu').open) {
-      e.preventDefault()
-      $('scentMenu').open = false
-      $('scentMenu').querySelector('summary')!.focus()
-    }
-  }
-
-  $('editorBody').addEventListener?.(
-    'click',
-    (e) => {
-      if (!(e.target as HTMLElement).closest<HTMLElement>('#scentPicker')) $('scentMenu').open = false
-    },
-    { signal },
-  )
-
-  configureCollection()
-}
 export function changeKind(kind: string) {
   useEditorDraft.setState({ kind, colourless: false, clearTexture: '' })
   syncDetails()
@@ -158,8 +100,8 @@ export function changeFormat(format: string) {
   useEditorDraft.setState({
     format,
     detail: reset ? '' : previous.detail,
-    colourless: !clearFormat(kind, previous.format) && previous.colourless,
+    colourless: clearFormat(kind, format) || (!clearFormat(kind, previous.format) && previous.colourless),
   })
-  syncFormat()
+
   refreshFormat()
 }

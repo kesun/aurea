@@ -1,7 +1,10 @@
-import { session } from './session.ts'
-import { useGallery } from '../stores/selection.ts'
+import { useSelection, useGallery } from '../stores/selection.ts'
+import { useNavigation } from '../stores/navigation.ts'
 
 export function gridPhoto(src: string) {
-  const size = session.selecting || useGallery.getState().views[session.fashion ? 2 : 0] ? 400 : 600
+  const size =
+    useSelection.getState().library || useGallery.getState().views[useNavigation.getState().fashion ? 2 : 0]
+      ? 400
+      : 600
   return src.replace(/^\/photo\/([a-f0-9]{64})$/, '/thumb/' + size + '/$1')
 }

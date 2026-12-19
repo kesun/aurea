@@ -1,13 +1,27 @@
 import { create } from 'zustand'
-import type { PanRow } from '../features/types.ts'
+import type { PanRow, Tier } from '../features/types.ts'
 interface ShadeState {
   version: number
   rows: PanRow[]
   focus: number
   tier: number
-  photos: number
+  tiers: Tier[]
+  choosing: boolean
+  scan: string | null
+  uploading: boolean
+  action: 'select' | 'add' | 'move'
 }
-export const useShades = create<ShadeState>(() => ({ rows: [], version: 0, focus: -1, tier: 0, photos: 0 }))
+export const useShades = create<ShadeState>(() => ({
+  rows: [],
+  version: 0,
+  focus: -1,
+  tier: 0,
+  tiers: [],
+  choosing: false,
+  scan: null,
+  uploading: false,
+  action: 'add',
+}))
 export const shadeRows = () => useShades.getState().rows
 export function patchShade(id: number, changes: Partial<PanRow>) {
   useShades.setState(({ rows }) => ({

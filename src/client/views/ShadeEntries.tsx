@@ -5,7 +5,7 @@ import { useConnection } from '../stores/connection'
 import { settingKind, usesPans } from '../../domain/products'
 import { unitLabel, allFinishes } from '../features/editorOptions'
 import { finishes } from '../features/controls'
-import { canvas, entry, selectShade, removeShade, draw } from '../features/sampling'
+import { entry, selectShade, removeShade } from '../features/sampling'
 import type { PanRow } from '../features/types'
 
 function useLabels() {
@@ -16,8 +16,9 @@ function useLabels() {
 }
 
 type Props = { entries: RefObject<HTMLDivElement | null> }
-export function ShadeMatches({ entries }: Props) {
-  const { rows, focus, photos } = useShades()
+export function ShadeMatches({ entries, canvas }: Props & { canvas: RefObject<HTMLCanvasElement | null> }) {
+  const { rows, focus, tiers } = useShades()
+  const photos = tiers.length
   const { label } = useLabels()
   const readOnly = useConnection((s) => s.offline || s.preferredMode)
   const count = rows.filter((r) => r.matched).length
@@ -35,11 +36,12 @@ export function ShadeMatches({ entries }: Props) {
             key={r.id}
             className={r.matched ? 'matched' : ''}
             aria-pressed={focus === i}
-            onClick={async () => {
-              await selectShade(r)
+            onClick={() => {
+              selectShade(r)
               if (!readOnly)
                 entries.current?.querySelector('#shade-' + r.id)?.scrollIntoView({ block: 'nearest' })
-              else if (r.point && !canvas.hidden) canvas.scrollIntoView({ block: 'nearest' })
+              else if (r.point && canvas.current && !canvas.current.hidden)
+                canvas.current.scrollIntoView({ block: 'nearest' })
             }}
           >
             <i style={{ '--swatch': r.c } as CSSProperties} />
@@ -59,7 +61,9 @@ export function ShadeMatches({ entries }: Props) {
 }
 
 export function ShadeEntries({ entries }: Props) {
-  const { rows, focus, tier, photos } = useShades()
+  const { rows, focus, tier, tiers } = useShades()
+  const photos = tiers.length
+  const readOnly = useConnection((s) => s.offline || s.preferredMode)
   const setting = useEditorDraft((s) => s.kind === settingKind)
   const { pans, label } = useLabels()
   const [open, setOpen] = useState(false)
@@ -104,6 +108,7 @@ export function ShadeEntries({ entries }: Props) {
           <label>
             Apply to
             <select
+              disabled={readOnly}
               id="bulkScope"
               value={active}
               onChange={(e) => {
@@ -122,6 +127,7 @@ export function ShadeEntries({ entries }: Props) {
           <label>
             Finish
             <select
+              disabled={readOnly}
               id="bulkType"
               value={finish}
               onChange={(e) => {
@@ -174,12 +180,12 @@ export function ShadeEntries({ entries }: Props) {
               }}
             >
               <input
+                disabled={readOnly}
                 type="color"
                 aria-label={title + ' colour'}
                 value={r.c}
                 onChange={(e) => {
                   change({ c: e.target.value, manual: true, raw: undefined })
-                  draw()
                 }}
               />
               <div>
@@ -187,6 +193,7 @@ export function ShadeEntries({ entries }: Props) {
                   {title}
                 </span>
                 <input
+                  disabled={readOnly}
                   className="panName"
                   type="text"
                   maxLength={100}
@@ -198,6 +205,7 @@ export function ShadeEntries({ entries }: Props) {
                 />
               </div>
               <select
+                disabled={readOnly}
                 aria-label={title + ' finish'}
                 value={r.f}
                 ref={(el) => {
@@ -213,6 +221,7 @@ export function ShadeEntries({ entries }: Props) {
                 ))}
               </select>
               <input
+                disabled={readOnly}
                 type="checkbox"
                 className="mark"
                 aria-label={'Select ' + title}

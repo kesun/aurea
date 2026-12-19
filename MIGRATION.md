@@ -4,9 +4,9 @@ The reference baseline is commit `23fe81c`. The migration retains the Windows la
 
 ## Architecture
 
-- `src/client/shell.tsx` mounts the React application and Query provider. `src/client/features/mount.ts` attaches typed interactions after the shell exists.
-- `src/client/components` holds the shared dialog header, autocomplete field, collection and archive results, shade groups and Playground preparation panels. Zustand stores publish their view models. `styles/tokens.css` defines shared colours, gradients and materials.
-- `src/client/features` separates editor, wardrobe, photo sampling, detection, filters, virtual grid, Playground, archive, gestures and synchronization. The session object holds working state for the native handlers. Canvas, card measurements, form rows and some generated markup still use DOM APIs. Keep ownership of a given subtree in one place.
+- `src/client/main.tsx` mounts the React tree inside the query provider. `App.tsx` connects the app to browser lifecycle events.
+- `src/client/views` and `src/client/components` render the interface and handle interactions. Shared state lives in typed Zustand stores under `src/client/stores`. Local state and refs manage transient interactions such as sampling a photo.
+- `src/client/features` contains feature logic, including filters, photo detection, Playground choices and synchronization. Test these modules directly with Vitest and exercise the rendered views through Playwright.
 - `src/shared` defines the Zod inventory and import contracts. `src/domain` and `src/engines` hold category rules, colour science, photography, styling, fragrance and hairstyle matching.
 - `src/server` holds Fastify routes, Drizzle schema and queries, SQLite transactions, thumbnails and local networking. Vite builds the shell and Workbox worker from local sources and `assets/`.
 - Personal illustrated hairstyle guides live outside the bundle in ignored `references/hair/`. Back up those documents separately. The in-app catalogue uses the packaged illustrations.
@@ -21,7 +21,7 @@ A connected client sends a single changed item with its previous revision to `PU
 
 Run from the repository root with the Node version described in README.
 
-1. Run `npm run typecheck`, `npm run lint`, `npm run build`, `npm test` and `npm run test:e2e`. The server tests use disposable directories. Chrome checks the desktop and 430 × 932 layouts against synthetic baselines, including offline images, archive restoration and concurrent editing.
+1. Run `npm run typecheck`, `npm run lint`, `npm run build`, `npm test` and `npm run test:e2e`. The Lumina test uses synthetic markers by default. Run `node card-test.cjs <reference-photo>` for the original reference layout. The server tests use disposable directories. Chrome checks the desktop and 430 × 932 layouts against synthetic baselines, including offline images, archive restoration and concurrent editing.
 2. For an older installation, stop the server and retain the original SQLite database and a portable export. `node scripts/migrate-copy.mjs` reads the current database and emits a newly verified SQLite copy in Backups. It never activates the copy.
 3. Run `node scripts/verify-migration.mjs <copy>` to check original photo hashes, item reconstruction, preferences and portable import. On an inventory containing at least two products with IDs, `node scripts/check-cutover.mjs <copy>` also rehearses conflicting and independent changes on an isolated duplicate.
 4. Before activating, ensure the live database has not changed since copying. With the server stopped and no pending SQLite journals, retain the complete old database and put the verified copy at `Data/inventory.sqlite`. Restart and check the revision, inventory, photos and phone connection.

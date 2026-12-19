@@ -1,6 +1,6 @@
 import { seasonLabel } from './collectionSelectors.ts'
 import { useSorting } from '../stores/filters.ts'
-import { session } from './session.ts'
+
 import { byName } from './controls.ts'
 import type { ResultRow } from './types.ts'
 import { lab } from '../../engines/colour.ts'
@@ -24,13 +24,6 @@ export const sortViews = [
   },
 ]
 
-export function sortIndex() {
-  return session.fashion ? 2 : Number(session.mode)
-}
-export function currentSort() {
-  const key = useSorting.getState().keys[sortIndex()]
-  return session.target && key === 'similar' ? '' : key
-}
 export function changeSort(index: number, key: string) {
   if (key && !Object.hasOwn(sortViews[index], key)) return
   useSorting.setState(({ keys }) => ({ keys: keys.map((v, i) => (i === index ? key : v)) }))

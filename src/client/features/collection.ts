@@ -1,40 +1,46 @@
+import { isReadOnly } from '../stores/connection.ts'
+import { currentBeautyView, useNavigation } from '../stores/navigation.ts'
+import { currentInventory } from '../api/library.ts'
 import { selectRows, filterKey } from './collectionSelectors.ts'
 import type { GridData } from '../stores/results.ts'
-import { session } from './session.ts'
+
 import { useSelection, endSelection, toggleSelected } from '../stores/selection.ts'
 import type { ResultRow } from './types.ts'
 import type { Product } from './types.ts'
-import { inCollection } from './summary.ts'
 
 import { useFilters, emptyFilters, type Criteria } from '../stores/filters.ts'
 import { type Availability, setAvailability } from '../stores/availability.ts'
 
 import { suggestions } from './suggestions.ts'
-import { setsFor, wardrobeShape, showSet } from './wardrobe.ts'
+import { setsFor, wardrobeShape, showSet, isFashion } from './wardrobe.ts'
 import { sortResults } from './ordering.ts'
 import { shadeLibrary } from './shadeLibrary.ts'
 import { cardLabels } from './cards.ts'
-import { isFashion } from './wardrobe.ts'
+
 import { edit } from './editor.ts'
 
-export function render() {
-  if (session.selecting && (session.hubbyMode || session.items !== useSelection.getState().library))
+export function reconcileFilters() {
+  const navigation = useNavigation.getState()
+  const { fashion, hairView } = navigation
+  const view = currentBeautyView(navigation)
+  if (
+    useSelection.getState().library &&
+    (isReadOnly() || currentInventory().items !== useSelection.getState().library)
+  )
     endSelection()
-  if (session.hairView) return
-  if (session.playing) return
-  const list = session.items.filter(inCollection)
+  if (hairView) return
+  if (view === 'playground') return
+  const list = currentInventory().items.filter((p) => !p.archivedAt && isFashion(p) === fashion)
   const f = useFilters.getState()
   const valid = (value: string, field: string, brand = '') =>
     value && suggestions(field, brand, list).some((option) => filterKey(option) === value) ? value : ''
   const brand = valid(f.brandFilter, 'brand')
-  const series = session.fashion ? '' : valid(f.seriesFilter, 'series', brand)
+  const series = fashion ? '' : valid(f.seriesFilter, 'series', brand)
   const place = valid(f.placeFilter, 'place')
-  const category = session.mode && f.category === 'Fragrances' ? '' : f.category
+  const category = view === 'library' && f.category === 'Fragrances' ? '' : f.category
   const scentOnly = category === 'Fragrances'
   const setFilter =
-    session.fashion && (['sets', 'solo'].includes(f.setFilter) || setsFor(list).has(f.setFilter))
-      ? f.setFilter
-      : ''
+    fashion && (['sets', 'solo'].includes(f.setFilter) || setsFor(list).has(f.setFilter)) ? f.setFilter : ''
   const filters = {
     ...f,
     brandFilter: brand,
@@ -146,12 +152,11 @@ export function collectionModel(
   return { grid, count, activeLabel, totals }
 }
 export function activateRow({ p, j, matches }: ResultRow, set = false) {
-  if (session.selecting) toggleSelected(p)
-  else if (set && session.fashion) showSet(p)
+  if (useSelection.getState().library) toggleSelected(p)
+  else if (set && useNavigation.getState().fashion) showSet(p)
   else edit(p, j, matches)
 }
 export function reset() {
   useFilters.setState(emptyFilters)
   setAvailability('all')
-  render()
 }
