@@ -23,8 +23,6 @@ import { bindSuggestions } from './suggestions.ts'
 import { bindEditor } from './editor.ts'
 import { bindDetection } from './detection.ts'
 import { bindSaveProduct } from './saveProduct.ts'
-import { bindBackups } from './backups.ts'
-import { startApp } from './sync.ts'
 export function mount() {
   const controller = new AbortController()
   const signal = controller.signal
@@ -51,8 +49,6 @@ export function mount() {
   bindEditor()
   bindDetection()
   bindSaveProduct()
-  bindBackups()
-  startApp(signal)
   return () => {
     controller.abort()
     session.productWindow?.dispose()

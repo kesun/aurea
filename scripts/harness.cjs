@@ -60,11 +60,14 @@ function load(env) {
   vm.runInContext(source, env)
   vm.runInContext(
     `
+ for(const [key,field] of Object.entries({items:'items',revision:'rev',hairPrefs:'hairPrefs'})){
+ Object.defineProperty(globalThis,key,{configurable:true,get(){return session[key]},set(value){publishInventory({...currentInventory(),[field]:value})}})
+ }
  for(const key of Object.keys(session))Object.defineProperty(globalThis,key,{configurable:true,get(){return session[key]},set(v){session[key]=v}})
  ` +
       source.slice(
         source.indexOf('function mount() {') + 'function mount() {'.length,
-        source.indexOf('startApp(signal);', source.indexOf('function mount() {')),
+        source.indexOf('return () => {', source.indexOf('function mount() {')),
       ),
     env,
   )

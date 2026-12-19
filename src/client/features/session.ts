@@ -1,3 +1,5 @@
+import { currentInventory } from '../api/library.ts'
+import { useConnection } from '../stores/connection.ts'
 import { useFilters } from '../stores/filters.ts'
 import { useNavigation, currentBeautyView } from '../stores/navigation.ts'
 import type { HairPrefs } from '../../shared/inventory.ts'
@@ -7,7 +9,9 @@ class Session {
   get hairView() {
     return useNavigation.getState().hairView
   }
-  hairPrefs: HairPrefs = {}
+  get hairPrefs(): HairPrefs {
+    return currentInventory().hairPrefs ?? {}
+  }
   hairActive: Hair | null = null
   wardrobeSets = new Map<string, Group>()
   get fashion() {
@@ -16,13 +20,25 @@ class Session {
   get beautyView() {
     return useNavigation.getState().beautyView
   }
-  hubbyMode = false
-  offline = false
-  preferredMode = false
-  revision = -1
-  busy = false
+  get hubbyMode() {
+    return this.offline || this.preferredMode
+  }
+  get offline() {
+    return useConnection.getState().offline
+  }
+  get preferredMode() {
+    return useConnection.getState().preferredMode
+  }
+  get revision() {
+    return currentInventory().rev
+  }
+  get busy() {
+    return useConnection.getState().busy
+  }
   reading: AbortController | null = null
-  items: Product[] = []
+  get items(): Product[] {
+    return currentInventory().items
+  }
   get mode() {
     return currentBeautyView(useNavigation.getState()) === 'library'
   }

@@ -1,9 +1,13 @@
+import { useConnection } from '../stores/connection'
 import { Dialog } from '../components/Dialog'
 import { HistoryField } from '../components/HistoryField'
 import { DialogHeader } from '../components/DialogHeader'
 export function EditorDialog() {
   return (
-    <Dialog id={'editor'}>
+    <Dialog
+      className={useConnection((s) => s.offline || s.preferredMode) ? 'locked' : undefined}
+      id={'editor'}
+    >
       <form id={'product'}>
         <DialogHeader id="heading" />
         <div id={'editorBody'}>

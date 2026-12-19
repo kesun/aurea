@@ -1,178 +1,205 @@
+import logo from '../components/eggplant.svg'
+import { useConnection } from '../stores/connection'
+import { useInventory } from '../api/library'
+import { setHubbyMode } from '../features/preferences'
+import { render } from '../features/collection'
+import { useRef } from 'react'
+import { BackDialog } from './BackDialog'
 import { useEffect, useState } from 'react'
 import { useNavigation } from '../stores/navigation'
 import { switchView } from '../features/navigation'
 export function Header() {
+  const { offline, preferredMode, busy } = useConnection()
+  const library = useInventory()
+  const back = useRef<HTMLDialogElement>(null)
   const { fashion, beautyView } = useNavigation()
   return (
-    <header>
-      <strong id={'wordmark'}>
-        <i className={'sunWheel'} aria-hidden={'true'}>
-          <img className={'emblem'} src={'aurea-rays.webp'} alt={''} />
-        </i>
-        <span>{'Auréa'}</span>
-      </strong>
-      <div className={'worlds'} role={'group'} aria-label={'Collections'}>
-        <button id={'beautyTab'} aria-pressed={!fashion} onClick={() => fashion && switchView(beautyView)}>
-          {'Beauty'}
-        </button>
-        <button id={'fashionTab'} aria-pressed={fashion} onClick={() => !fashion && switchView('wardrobe')}>
-          {'Fashion'}
-        </button>
-      </div>
-      <div className={'right actions'}>
+    <>
+      <header>
+        <Wordmark playful={preferredMode} />
+        <div className={'worlds'} role={'group'} aria-label={'Collections'}>
+          <button id={'beautyTab'} aria-pressed={!fashion} onClick={() => fashion && switchView(beautyView)}>
+            {'Beauty'}
+          </button>
+          <button id={'fashionTab'} aria-pressed={fashion} onClick={() => !fashion && switchView('wardrobe')}>
+            {'Fashion'}
+          </button>
+        </div>
+        <div className={'right actions'}>
+          <button
+            id={'hubbyMode'}
+            type={'button'}
+            role={'switch'}
+            aria-checked={preferredMode}
+            disabled={offline}
+            onClick={() => {
+              setHubbyMode(!preferredMode)
+              render()
+            }}
+            title={'View only on this device'}
+          >
+            <span aria-hidden={'true'} />
+            {'Hubby mode'}
+          </button>
+          <button id={'data'} disabled={busy || !library} onClick={() => back.current?.showModal()}>
+            {'Backups'}
+          </button>
+        </div>
+        <ScrollToTop />
         <button
-          id={'hubbyMode'}
-          type={'button'}
-          role={'switch'}
-          aria-checked={'false'}
-          title={'View only on this device'}
+          className={'primary'}
+          id={'add'}
+          hidden={offline || preferredMode}
+          disabled={busy || !library}
+          aria-label={'Add product'}
+          title={'Add product'}
         >
-          <span aria-hidden={'true'} />
-          {'Hubby mode'}
+          <svg width={'30'} height={'30'} viewBox={'0 0 30 30'} aria-hidden={'true'}>
+            <path
+              d={'M15 4V26M4 15H26'}
+              stroke={'currentColor'}
+              strokeWidth={'2.5'}
+              strokeLinecap={'round'}
+            />
+          </svg>
         </button>
-        <button id={'data'}>{'Backups'}</button>
-      </div>
-      <ScrollToTop />
-      <button className={'primary'} id={'add'} aria-label={'Add product'} title={'Add product'}>
-        <svg width={'30'} height={'30'} viewBox={'0 0 30 30'} aria-hidden={'true'}>
-          <path d={'M15 4V26M4 15H26'} stroke={'currentColor'} strokeWidth={'2.5'} strokeLinecap={'round'} />
-        </svg>
-      </button>
-      <svg className={'diadem'} viewBox={'-54 -24 108 48'} aria-hidden={'true'}>
-        <defs>
-          <linearGradient id={'finishMetal'} x1={'0'} y1={'0'} x2={'1'} y2={'.35'}>
-            <stop stopColor={'#ffe0be'} />
-            <stop offset={'.23'} stopColor={'#ae6c57'} />
-            <stop offset={'.44'} stopColor={'#fffdf4'} />
-            <stop offset={'.54'} stopColor={'#fffdf4'} />
-            <stop offset={'.75'} stopColor={'#ad664c'} />
-            <stop offset={'1'} stopColor={'#ffe8cd'} />
-          </linearGradient>
-          <symbol id={'finishShimmer'} viewBox={'0 0 24 24'}>
-            <path d={'M10 2Q11 12 19 13Q11 14 10 23Q9 14 1 13Q9 12 10 2Z'} fill={'#fff9e6'} />
-            <path d={'M19 1L20.3 4.7 23 6 20.3 7.3 19 11 17.7 7.3 15 6 17.7 4.7Z'} fill={'#ffda9d'} />
-          </symbol>
-          <symbol id={'finishMetallic'} viewBox={'0 0 24 24'}>
-            <path d={'M1 16L6 6 22 4 17 14Z'} fill={'url(#finishMetal)'} />
-            <path d={'M1 16L17 14 22 4V10L17 20 1 22Z'} fill={'#e4a079'} />
-            <path d={'M17 14V20'} fill={'none'} />
-            <path d={'M3 18L15 16.5'} stroke={'#fff1df'} />
-          </symbol>
-          <linearGradient id={'crystalTable'} x1={'.15'} y1={'0'} x2={'.85'} y2={'1'}>
-            <stop stopColor={'#bfc1c7'} />
-            <stop offset={'.52'} stopColor={'#e8e5e4'} />
-            <stop offset={'1'} stopColor={'#c9c5c7'} />
-          </linearGradient>
-          <linearGradient id={'crystalFacet'} x2={'.8'} y2={'1'}>
-            <stop stopColor={'#fffaf1'} />
-            <stop offset={'.48'} stopColor={'#cdd9e8'} />
-            <stop offset={'1'} stopColor={'#95859c'} />
-          </linearGradient>
-          <symbol id={'clearCrystal'} viewBox={'0 0 32 32'} preserveAspectRatio={'none'}>
-            <rect width={'32'} height={'32'} fill={'url(#crystalTable)'} />
-            <g opacity={'.38'}>
+        <svg className={'diadem'} viewBox={'-54 -24 108 48'} aria-hidden={'true'}>
+          <defs>
+            <linearGradient id={'finishMetal'} x1={'0'} y1={'0'} x2={'1'} y2={'.35'}>
+              <stop stopColor={'#ffe0be'} />
+              <stop offset={'.23'} stopColor={'#ae6c57'} />
+              <stop offset={'.44'} stopColor={'#fffdf4'} />
+              <stop offset={'.54'} stopColor={'#fffdf4'} />
+              <stop offset={'.75'} stopColor={'#ad664c'} />
+              <stop offset={'1'} stopColor={'#ffe8cd'} />
+            </linearGradient>
+            <symbol id={'finishShimmer'} viewBox={'0 0 24 24'}>
+              <path d={'M10 2Q11 12 19 13Q11 14 10 23Q9 14 1 13Q9 12 10 2Z'} fill={'#fff9e6'} />
+              <path d={'M19 1L20.3 4.7 23 6 20.3 7.3 19 11 17.7 7.3 15 6 17.7 4.7Z'} fill={'#ffda9d'} />
+            </symbol>
+            <symbol id={'finishMetallic'} viewBox={'0 0 24 24'}>
+              <path d={'M1 16L6 6 22 4 17 14Z'} fill={'url(#finishMetal)'} />
+              <path d={'M1 16L17 14 22 4V10L17 20 1 22Z'} fill={'#e4a079'} />
+              <path d={'M17 14V20'} fill={'none'} />
+              <path d={'M3 18L15 16.5'} stroke={'#fff1df'} />
+            </symbol>
+            <linearGradient id={'crystalTable'} x1={'.15'} y1={'0'} x2={'.85'} y2={'1'}>
+              <stop stopColor={'#bfc1c7'} />
+              <stop offset={'.52'} stopColor={'#e8e5e4'} />
+              <stop offset={'1'} stopColor={'#c9c5c7'} />
+            </linearGradient>
+            <linearGradient id={'crystalFacet'} x2={'.8'} y2={'1'}>
+              <stop stopColor={'#fffaf1'} />
+              <stop offset={'.48'} stopColor={'#cdd9e8'} />
+              <stop offset={'1'} stopColor={'#95859c'} />
+            </linearGradient>
+            <symbol id={'clearCrystal'} viewBox={'0 0 32 32'} preserveAspectRatio={'none'}>
+              <rect width={'32'} height={'32'} fill={'url(#crystalTable)'} />
+              <g opacity={'.38'}>
+                <path
+                  fill={'url(#crystalFacet)'}
+                  d={'M0 0H32L21 7H11ZM32 0V32L25 21V11ZM32 32H0L11 25H21ZM0 32V0L7 11V21Z'}
+                />
+                <path
+                  fill={'#fff'}
+                  d={'M0 0 11 7 7 11ZM32 0 25 11 21 7ZM32 32 21 25 25 21ZM0 32 7 21 11 25Z'}
+                />
+                <path
+                  fill={'#b4bcd1'}
+                  d={'M0 0 16 0 11 7ZM32 0 32 16 25 11ZM32 32 16 32 21 25ZM0 32 0 16 7 21Z'}
+                />
+                <path
+                  fill={'#fff5ed'}
+                  d={'M16 0 32 0 21 7ZM32 16 32 32 25 21ZM16 32 0 32 11 25ZM0 16 0 0 7 11Z'}
+                />
+                <path
+                  fill={'none'}
+                  stroke={'#fff'}
+                  strokeWidth={'.45'}
+                  d={'M11 7H21L25 11V21L21 25H11L7 21V11Z'}
+                />
+              </g>
+            </symbol>
+            <linearGradient id={'finishPrism'} x2={'1'} y2={'.45'}>
+              <stop stopColor={'#66fff6'} />
+              <stop offset={'.36'} stopColor={'#929aff'} />
+              <stop offset={'.65'} stopColor={'#fb86e5'} />
+              <stop offset={'1'} stopColor={'#ffda81'} />
+            </linearGradient>
+            <radialGradient id={'pearlLustre'} cx={'.36'} cy={'.3'} r={'.7'}>
+              <stop stopColor={'#fff'} />
+              <stop offset={'.32'} stopColor={'#fff7e6'} />
+              <stop offset={'.58'} stopColor={'#f8cfdf'} />
+              <stop offset={'.82'} stopColor={'#b8b3e3'} />
+              <stop offset={'1'} stopColor={'#bbece7'} />
+            </radialGradient>
+            <symbol id={'finishPearlescent'} viewBox={'0 0 24 24'}>
+              <circle cx={'12'} cy={'12'} r={'10'} fill={'url(#pearlLustre)'} />
               <path
-                fill={'url(#crystalFacet)'}
-                d={'M0 0H32L21 7H11ZM32 0V32L25 21V11ZM32 32H0L11 25H21ZM0 32V0L7 11V21Z'}
-              />
-              <path
-                fill={'#fff'}
-                d={'M0 0 11 7 7 11ZM32 0 25 11 21 7ZM32 32 21 25 25 21ZM0 32 7 21 11 25Z'}
-              />
-              <path
-                fill={'#b4bcd1'}
-                d={'M0 0 16 0 11 7ZM32 0 32 16 25 11ZM32 32 16 32 21 25ZM0 32 0 16 7 21Z'}
-              />
-              <path
-                fill={'#fff5ed'}
-                d={'M16 0 32 0 21 7ZM32 16 32 32 25 21ZM16 32 0 32 11 25ZM0 16 0 0 7 11Z'}
-              />
-              <path
+                d={'M5 11Q6 6 11 5'}
                 fill={'none'}
-                stroke={'#fff'}
-                strokeWidth={'.45'}
-                d={'M11 7H21L25 11V21L21 25H11L7 21V11Z'}
+                stroke={'white'}
+                strokeLinecap={'round'}
+                strokeWidth={'2'}
+              />
+            </symbol>
+            <symbol id={'finishMultichrome'} viewBox={'0 0 24 24'}>
+              <path d={'M1 9 6 3H18L23 9 12 22Z'} fill={'url(#finishPrism)'} />
+              <path
+                d={'M1 9H23M6 3 8 9 12 22 16 9 18 3'}
+                fill={'none'}
+                stroke={'#fff9ed'}
+                strokeWidth={'1.2'}
+              />
+              <path d={'M8 9 12 3 16 9Z'} fill={'#fff'} stroke={'none'} />
+            </symbol>
+            <symbol id={'finishGlitter'} viewBox={'0 0 24 24'}>
+              <path d={'M3 6L7 3 11 6 10 11 4 11Z M14 14L19 12 23 16 21 21 15 21Z'} fill={'#fff4dc'} />
+              <path d={'M14 5L17 1 20 5 17 9Z M2 18L6 14 10 18 6 23Z'} fill={'#ffcc83'} />
+              <circle cx={'12.5'} cy={'12'} r={'1.6'} fill={'white'} />
+            </symbol>
+            <linearGradient id={'gold'} x2={'.25'} y2={'1'}>
+              <stop stopColor={'#97541d'} />
+              <stop offset={'.4'} stopColor={'#f8cd79'} />
+              <stop offset={'.65'} stopColor={'#b67124'} />
+              <stop offset={'1'} stopColor={'#e0ac55'} />
+            </linearGradient>
+            <radialGradient id={'opal'} cx={'.3'} cy={'.23'} r={'.84'}>
+              <stop stopColor={'white'} />
+              <stop offset={'.31'} stopColor={'#fae2f1'} />
+              <stop offset={'.56'} stopColor={'#e6c4ea'} />
+              <stop offset={'.8'} stopColor={'#ffbaa9'} />
+              <stop offset={'1'} stopColor={'#b5778d'} />
+            </radialGradient>
+            <path
+              id={'spark'}
+              d={'M0-13 2-3 9 0 2 2 0 13-2 2-9 0-2-3Z'}
+              fill={'url(#gold)'}
+              stroke={'#b67930'}
+              strokeWidth={'.55'}
+            />
+          </defs>
+          <g id={'diamondDivider'}>
+            <g stroke={'#bf843a'} fill={'url(#opal)'}>
+              <path d={'M-54 0Q-29-2 0 8Q29-2 54 0'} fill={'none'} />
+              <circle cx={'-36'} r={'3'} />
+              <circle cx={'36'} r={'3'} />
+              <circle cx={'-21'} cy={'3'} r={'2'} />
+              <circle cx={'21'} cy={'3'} r={'2'} />
+              <path
+                d={'M0-17Q6-5 16 0Q6 5 0 17Q-6 5-16 0Q-6-5 0-17Z'}
+                stroke={'url(#gold)'}
+                strokeWidth={'2'}
               />
             </g>
-          </symbol>
-          <linearGradient id={'finishPrism'} x2={'1'} y2={'.45'}>
-            <stop stopColor={'#66fff6'} />
-            <stop offset={'.36'} stopColor={'#929aff'} />
-            <stop offset={'.65'} stopColor={'#fb86e5'} />
-            <stop offset={'1'} stopColor={'#ffda81'} />
-          </linearGradient>
-          <radialGradient id={'pearlLustre'} cx={'.36'} cy={'.3'} r={'.7'}>
-            <stop stopColor={'#fff'} />
-            <stop offset={'.32'} stopColor={'#fff7e6'} />
-            <stop offset={'.58'} stopColor={'#f8cfdf'} />
-            <stop offset={'.82'} stopColor={'#b8b3e3'} />
-            <stop offset={'1'} stopColor={'#bbece7'} />
-          </radialGradient>
-          <symbol id={'finishPearlescent'} viewBox={'0 0 24 24'}>
-            <circle cx={'12'} cy={'12'} r={'10'} fill={'url(#pearlLustre)'} />
-            <path
-              d={'M5 11Q6 6 11 5'}
-              fill={'none'}
-              stroke={'white'}
-              strokeLinecap={'round'}
-              strokeWidth={'2'}
-            />
-          </symbol>
-          <symbol id={'finishMultichrome'} viewBox={'0 0 24 24'}>
-            <path d={'M1 9 6 3H18L23 9 12 22Z'} fill={'url(#finishPrism)'} />
-            <path
-              d={'M1 9H23M6 3 8 9 12 22 16 9 18 3'}
-              fill={'none'}
-              stroke={'#fff9ed'}
-              strokeWidth={'1.2'}
-            />
-            <path d={'M8 9 12 3 16 9Z'} fill={'#fff'} stroke={'none'} />
-          </symbol>
-          <symbol id={'finishGlitter'} viewBox={'0 0 24 24'}>
-            <path d={'M3 6L7 3 11 6 10 11 4 11Z M14 14L19 12 23 16 21 21 15 21Z'} fill={'#fff4dc'} />
-            <path d={'M14 5L17 1 20 5 17 9Z M2 18L6 14 10 18 6 23Z'} fill={'#ffcc83'} />
-            <circle cx={'12.5'} cy={'12'} r={'1.6'} fill={'white'} />
-          </symbol>
-          <linearGradient id={'gold'} x2={'.25'} y2={'1'}>
-            <stop stopColor={'#97541d'} />
-            <stop offset={'.4'} stopColor={'#f8cd79'} />
-            <stop offset={'.65'} stopColor={'#b67124'} />
-            <stop offset={'1'} stopColor={'#e0ac55'} />
-          </linearGradient>
-          <radialGradient id={'opal'} cx={'.3'} cy={'.23'} r={'.84'}>
-            <stop stopColor={'white'} />
-            <stop offset={'.31'} stopColor={'#fae2f1'} />
-            <stop offset={'.56'} stopColor={'#e6c4ea'} />
-            <stop offset={'.8'} stopColor={'#ffbaa9'} />
-            <stop offset={'1'} stopColor={'#b5778d'} />
-          </radialGradient>
-          <path
-            id={'spark'}
-            d={'M0-13 2-3 9 0 2 2 0 13-2 2-9 0-2-3Z'}
-            fill={'url(#gold)'}
-            stroke={'#b67930'}
-            strokeWidth={'.55'}
-          />
-        </defs>
-        <g id={'diamondDivider'}>
-          <g stroke={'#bf843a'} fill={'url(#opal)'}>
-            <path d={'M-54 0Q-29-2 0 8Q29-2 54 0'} fill={'none'} />
-            <circle cx={'-36'} r={'3'} />
-            <circle cx={'36'} r={'3'} />
-            <circle cx={'-21'} cy={'3'} r={'2'} />
-            <circle cx={'21'} cy={'3'} r={'2'} />
-            <path
-              d={'M0-17Q6-5 16 0Q6 5 0 17Q-6 5-16 0Q-6-5 0-17Z'}
-              stroke={'url(#gold)'}
-              strokeWidth={'2'}
-            />
+            <use href={'#spark'} transform={'scale(.64)'} />
+            <use href={'#spark'} transform={'translate(-47 0) scale(.43)'} />
+            <use href={'#spark'} transform={'translate(47 0) scale(.43)'} />
           </g>
-          <use href={'#spark'} transform={'scale(.64)'} />
-          <use href={'#spark'} transform={'translate(-47 0) scale(.43)'} />
-          <use href={'#spark'} transform={'translate(47 0) scale(.43)'} />
-        </g>
-      </svg>
-    </header>
+        </svg>
+      </header>
+      <BackDialog ref={back} />
+    </>
   )
 }
 
@@ -208,5 +235,45 @@ function ScrollToTop() {
         />
       </svg>
     </button>
+  )
+}
+
+function Wordmark({ playful }: { playful: boolean }) {
+  useEffect(() => {
+    if (!playful) return
+    const title = document.title
+    const icon = document.querySelector<HTMLLinkElement>('#siteIcon')!
+    const original = icon.href
+    const names = Array.from(
+      document.querySelectorAll<HTMLMetaElement>(
+        'meta[name="application-name"],meta[name="apple-mobile-web-app-title"]',
+      ),
+    )
+    const values = names.map((m) => m.content)
+    document.title = title.replace('Auréa', 'Zaloupeau')
+    icon.href = logo
+    names.forEach((m) => (m.content = 'Zaloupeau'))
+    return () => {
+      document.title = title
+      icon.href = original
+      names.forEach((m, i) => (m.content = values[i]))
+    }
+  }, [playful])
+  return (
+    <strong id="wordmark" className={playful ? 'playful' : undefined}>
+      {playful ? (
+        <>
+          <img className="emblem" alt="" src={logo} />
+          Zaloupeau
+        </>
+      ) : (
+        <>
+          <i className="sunWheel" aria-hidden="true">
+            <img className="emblem" src="aurea-rays.webp" alt="" />
+          </i>
+          <span>Auréa</span>
+        </>
+      )}
+    </strong>
   )
 }

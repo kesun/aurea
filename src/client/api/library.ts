@@ -1,6 +1,10 @@
 import { QueryClient, MutationObserver, useQuery } from '@tanstack/react-query'
 import { inventorySchema, type Inventory } from '../../shared/inventory.ts'
 const inventoryKey = ['library'] as const
+const initialInventory: Inventory = { rev: -1, items: [], hairPrefs: {} }
+export function currentInventory() {
+  return client.getQueryData<Inventory>(inventoryKey) ?? initialInventory
+}
 export function publishInventory(data: Inventory) {
   const cached = client.getQueryData<Inventory>(inventoryKey)
   if (data !== cached && (!cached || data.rev >= cached.rev)) client.setQueryData(inventoryKey, data)
@@ -29,7 +33,7 @@ type Result = { response: Response; data?: Inventory }
 async function decode(response: Response): Promise<Result> {
   if (!response.ok || response.status === 204) return { response }
   const data = inventorySchema.parse(await response.json())
-  publishInventory(data)
+  // The synchronization owner accepts the response only if the request is still current.
   return { response, data }
 }
 export async function getLibrary(rev: number, signal: AbortSignal) {

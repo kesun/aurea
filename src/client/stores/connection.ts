@@ -1,10 +1,21 @@
 import { create } from 'zustand'
 interface Connection {
+  offline: boolean
+  preferredMode: boolean
+  busy: boolean
+  connecting: boolean
+  canEnableOffline: boolean
+
   message: string
   progress: string
   hideProgress: boolean
 }
 export const useConnection = create<Connection>(() => ({
+  offline: false,
+  preferredMode: false,
+  busy: false,
+  connecting: false,
+  canEnableOffline: false,
   message: 'Connecting to computer…',
   progress: '',
   hideProgress: true,

@@ -11,14 +11,9 @@ import {
 } from '../../domain/products.ts'
 
 type Elements = {
-  siteIcon: HTMLLinkElement
   hairQuantity: HTMLInputElement
   wearState: HTMLSelectElement
   back: HTMLElementTagNameMap['dialog']
-  enableOffline: HTMLElementTagNameMap['button']
-  download: HTMLElementTagNameMap['button']
-  importBackup: HTMLElementTagNameMap['label']
-  upload: HTMLElementTagNameMap['input']
   batchDialog: HTMLElementTagNameMap['dialog']
   batchForm: HTMLElementTagNameMap['form']
   batchTitle: HTMLElementTagNameMap['h2']
@@ -185,9 +180,6 @@ type Elements = {
   hairStyle: HTMLElementTagNameMap['select']
   hairFilter: HTMLElementTagNameMap['select']
   hairKit: HTMLElementTagNameMap['select']
-  wordmark: HTMLElementTagNameMap['strong']
-  hubbyMode: HTMLElementTagNameMap['button']
-  data: HTMLElementTagNameMap['button']
   add: HTMLElementTagNameMap['button']
   finishMetal: SVGElementTagNameMap['linearGradient']
   finishShimmer: SVGElementTagNameMap['symbol']

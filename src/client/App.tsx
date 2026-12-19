@@ -1,6 +1,8 @@
+import { useEffect } from 'react'
+import { startApp } from './features/sync'
 import { CursorGlow } from './components/Glow'
 import { mount } from './features/mount'
-import { ConnectionStatus, CopyStatus } from './components/Connection'
+import { ConnectionStatus, CopyStatus, OfflineNotice, RecoverProducts } from './components/Connection'
 import { Header } from './views/Header'
 import { ViewNavigation } from './views/ViewNavigation'
 import { Hairstyles } from './views/Hairstyles'
@@ -14,8 +16,12 @@ import { ShadePhotoDialog } from './views/ShadePhotoDialog'
 import { SetViewDialog } from './views/SetViewDialog'
 import { UsedArchiveDialog } from './views/UsedArchiveDialog'
 import { OverviewDialog } from './views/OverviewDialog'
-import { BackDialog } from './views/BackDialog'
 export function App() {
+  useEffect(() => {
+    const controller = new AbortController()
+    startApp(controller.signal)
+    return () => controller.abort()
+  }, [])
   return (
     <>
       <div id={'ambience'} aria-hidden={'true'}>
@@ -23,12 +29,7 @@ export function App() {
       </div>
       <Header />
       <main ref={connectLegacyFeatures}>
-        <p id={'offlineNotice'} hidden style={{ textAlign: 'center', margin: '12px auto 0' }}>
-          {'Offline · View only. Reconnect to your computer to edit. '}
-          <button id={'reconnect'} type={'button'}>
-            {'Retry connection'}
-          </button>
-        </p>
+        <OfflineNotice />
         <CopyStatus />
         <ViewNavigation />
 
@@ -38,9 +39,7 @@ export function App() {
         <Playground />
         <div className={'row connection'} style={{ marginTop: '16px' }}>
           <ConnectionStatus />
-          <button hidden id={'recoverProducts'}>
-            {'Copy earlier browser products'}
-          </button>
+          <RecoverProducts />
         </div>
       </main>
       <BatchDialog />
@@ -50,7 +49,6 @@ export function App() {
       <SetViewDialog />
       <UsedArchiveDialog />
       <OverviewDialog />
-      <BackDialog />
     </>
   )
 }

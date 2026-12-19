@@ -5,10 +5,9 @@ import { session } from './session.ts'
 import { $ } from './controls.ts'
 import { configureCollection } from './wardrobe.ts'
 import { families } from '../../engines/colour.ts'
-import { setHubbyMode } from './preferences.ts'
 import { render, reset } from './collection.ts'
 import { inCollection } from './summary.ts'
-import { syncProgress, statusText } from '.././stores/connection.ts'
+import { useConnection, syncProgress, statusText } from '.././stores/connection.ts'
 import type { Inventory } from '../../shared/inventory.ts'
 import { publishSnapshot } from '.././offline/snapshot.ts'
 import { publishInventory, getLibrary, saveLibrary } from '.././api/library.ts'
@@ -101,14 +100,11 @@ let offlineEnabled = false,
 
 function browsingOnly(value: boolean) {
   if (session.offline === value) return
-  session.offline = value
-  $('hubbyMode').disabled = $('download').disabled = value
-  setHubbyMode(session.preferredMode, false)
+  useConnection.setState({ offline: value })
   $('addHair').hidden = session.hubbyMode
   if (value && !session.playing) render()
   else if (!value && !session.playing && !session.mode)
     $('selectItems').hidden = session.hubbyMode || !session.items.some(inCollection)
-  $('offlineNotice').hidden = !value
   if (copyMessage) progress(copyMessage, connectionDependent)
 }
 
@@ -149,15 +145,7 @@ async function startBrowsing(signal: AbortSignal) {
         localStorage.getItem('aurea-cache') === 'yes' ||
         ('standalone' in navigator && navigator.standalone) === true ||
         window.matchMedia('(display-mode: standalone)').matches
-      $('enableOffline').hidden = offlineEnabled
-      $('enableOffline').onclick = () => {
-        localStorage.setItem('aurea-cache', 'yes')
-        offlineEnabled = true
-        $('enableOffline').hidden = true
-        $('back').close()
-        navigator.storage?.persist?.().catch(() => {})
-        cacheLibrary({ rev: session.revision, items: session.items, hairPrefs: session.hairPrefs })
-      }
+      useConnection.setState({ canEnableOffline: !offlineEnabled })
       navigator.serviceWorker
         .register('/offline-worker.js')
         .catch(() => progress('Offline setup failed · Reload on home Wi-Fi'))
@@ -179,21 +167,18 @@ async function startBrowsing(signal: AbortSignal) {
 }
 
 function applyLibrary(data: Inventory, cached = false) {
+  const initial = session.revision < 0
+  if (data.rev < session.revision) return
   publishInventory(data)
   browsingOnly(cached)
   if (!offlineEnabled) syncProgress('', true)
-  const initial = session.revision < 0
-  session.revision = data.rev
-  session.items = data.items
-  session.hairPrefs = data.hairPrefs || {}
   if (initial) restoreView()
-  $('add').disabled = $('data').disabled = false
   statusText(cached ? 'Offline · View only' : 'Connected · Stored on computer')
   if (!cached) cacheLibrary(data)
   render()
 }
 
-function reconnect() {
+export function reconnect() {
   if (document.hidden) return
   session.reading?.abort()
   session.reading = null
@@ -216,7 +201,7 @@ async function refresh() {
   const request = new AbortController()
   session.reading = request
   const timeout = setTimeout(() => request.abort(), 10000)
-  if (session.offline) $('reconnect').textContent = 'Connecting…'
+  if (session.offline) useConnection.setState({ connecting: true })
   const old = session.revision
   try {
     const { response: r, data } = await getLibrary(old, request.signal)
@@ -257,7 +242,7 @@ async function refresh() {
     clearTimeout(timeout)
     if (session.reading === request) {
       session.reading = null
-      $('reconnect').textContent = 'Retry connection'
+      useConnection.setState({ connecting: false })
     }
   }
 }
@@ -270,10 +255,10 @@ export async function writeShared(
 ) {
   if (session.hubbyMode) return
   if (session.busy || session.revision < 0) return
-  session.busy = true
+  useConnection.setState({ busy: true })
   statusText('Saving to computer…')
   const controls = document.querySelectorAll<HTMLButtonElement>(
-    '#editor button,#saveHair,#batchDialog button,#back button,#recoverProducts,#add,#data',
+    '#editor button,#saveHair,#batchDialog button',
   )
   controls.forEach((b) => (b.disabled = true))
   try {
@@ -300,19 +285,18 @@ export async function writeShared(
     statusText('Save unconfirmed')
     alert('Could not confirm the save. Check your computer and Wi-Fi before trying again.')
   } finally {
-    session.busy = false
+    useConnection.setState({ busy: false })
     controls.forEach((b) => (b.disabled = false))
   }
 }
 
 export function startApp(signal: AbortSignal) {
-  if (location.protocol === 'file:') return void recoverFile()
-  $('add').disabled = $('data').disabled = true
+  if (location.protocol === 'file:') return void recoverFile(signal)
   for (const id of ['editor', 'back', 'overview', 'batchDialog', 'hairDialog'])
     $(id).onclose = () => refresh()
   const timer = setInterval(refresh, 4000)
   signal.addEventListener('abort', () => clearInterval(timer))
-  $('reconnect').onclick = reconnect
+
   document.addEventListener('visibilitychange', reconnect, { signal })
   window.addEventListener?.(
     'pageshow',
@@ -324,68 +308,42 @@ export function startApp(signal: AbortSignal) {
   startBrowsing(signal)
   window.addEventListener?.('online', reconnect, { signal })
   render()
-  // Only offer recovery on origins with earlier browser records.
-  readBrowserProducts()
-    .then((saved) => {
-      if (signal.aborted || !saved.length) return
-      const button = $('recoverProducts')
-      button.hidden = false
-      button.onclick = async () => {
-        if (session.revision < 0 || session.busy || session.hubbyMode) return
-        if (
-          confirm(
-            'Append ' +
-              saved.length +
-              ' earlier products from this browser? Existing products stay in place. Copy only once to avoid duplicates.',
-          )
-        ) {
-          const before = session.revision
-          await writeShared([...(saved as Product[]), ...session.items])
-          if (session.revision > before) button.hidden = true
-        }
-      }
-    })
-    .catch(() => {})
 }
 
 // Read-only recovery. Never create, upgrade, overwrite or delete a browser database.
-async function recoverFile() {
+async function recoverFile(signal: AbortSignal) {
   // A file URL has no server. Keep old records available for browsing and export.
   browsingOnly(true)
-  $('reconnect').hidden = true
-  $('offlineNotice').innerHTML = '<a href="http://127.0.0.1:4782/">Open Auréa on this computer</a>'
+
   statusText('Looking for earlier products...')
   try {
-    session.items = (await readBrowserProducts()) as Product[]
+    const items = (await readBrowserProducts()) as Product[]
+    if (signal.aborted) return
+    let hairPrefs = {}
     try {
-      session.hairPrefs = JSON.parse(localStorage.getItem('aurea-hair') || '{}')
+      hairPrefs = JSON.parse(localStorage.getItem('aurea-hair') || '{}')
     } catch {
-      if (!session.items.length) throw Error('Cannot access previous preferences')
+      if (!items.length) throw Error('Cannot access previous preferences')
     }
-    if (!session.items.length && !Object.keys(session.hairPrefs).length) {
+    if (!items.length && !Object.keys(hairPrefs).length) {
       location.replace('http://127.0.0.1:4782/')
       return
     }
-    publishInventory({ rev: session.revision, items: session.items, hairPrefs: session.hairPrefs })
+    publishInventory({ rev: -1, items, hairPrefs })
     statusText('Earlier browser collection - view only')
-    $('back').querySelector('p')!.textContent =
-      'Export this earlier collection before moving it to the computer. Keep the original export.'
-    $('download').disabled = false
-    $('download').onclick = () => {
-      const a = document.createElement('a')
-      a.download = 'Aurea-recovery.json'
-      a.href = URL.createObjectURL(
-        new Blob([JSON.stringify({ aurea: 1, items: session.items, hairPrefs: session.hairPrefs })], {
-          type: 'application/json',
-        }),
-      )
-      a.click()
-      setTimeout(() => URL.revokeObjectURL(a.href), 60000)
-    }
     render()
   } catch {
     statusText(
       'Could not read the earlier collection. Open this file in the original browser with site storage enabled.',
     )
   }
+}
+
+export function enableOffline() {
+  localStorage.setItem('aurea-cache', 'yes')
+  offlineEnabled = true
+  useConnection.setState({ canEnableOffline: false })
+
+  navigator.storage?.persist?.().catch(() => {})
+  cacheLibrary({ rev: session.revision, items: session.items, hairPrefs: session.hairPrefs })
 }
