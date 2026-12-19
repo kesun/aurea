@@ -1,9 +1,9 @@
 import { test } from 'vitest'
 import assert from 'node:assert/strict'
 import { createCombo, aesthetics } from '../../src/engines/makeup'
-import { scentScore, scentStyles, pairScent } from '../../src/engines/fragrance'
+import { scentScore, scentStyles, pairScent as pair } from '../../src/engines/fragrance'
 import { lashCurl, lashTop, lashMulti, settingKind, scentFamilies, usesPans } from '../../src/domain/products'
-import { playSources } from '../../src/client/features/playground'
+import { playSources as sourcesFor } from '../../src/client/features/playground'
 import { specs, kinds } from '../../src/client/features/controls'
 import { guideFor } from '../../src/client/features/instructions'
 import { choiceGroups, refreshSources } from '../../src/client/features/choices'
@@ -11,6 +11,21 @@ import { useLook } from '../../src/client/stores/look'
 import { cardLabels } from '../../src/client/features/cards'
 import { togglePick, changeLook } from '../../src/client/features/look'
 import { resizePair, amount } from '../../src/client/features/coverage'
+const pairScent = (items, ...args) =>
+  pair(
+    items.map((p, i) => ({ ...p, photos: [], uid: String(i) })),
+    ...args,
+  )
+function fixtureIDs(items) {
+  return items.map((p, i) => ({
+    ...p,
+    photos: [],
+    colourless: !p.shades.length,
+    uid: String(i),
+    shades: p.shades.map((s, j) => ({ ...s, uid: String(j) })),
+  }))
+}
+const playSources = (items) => sourcesFor(fixtureIDs(items))
 const demo = [
   ['Muse', 'Rosewood', 0, 'f3cfb2 d99085 a66560 723a49 c08d76 eab3a3 97555a 542d39'],
   ['Petite', 'Peach Veil', 1, 'e58571'],
@@ -25,13 +40,11 @@ const demo = [
   name,
   kind: kinds[k],
   place: 'Drawer ' + ((i % 3) + 1),
-  shades: c
-    .split(' ')
-    .map((v, j) => ({
-      c: '#' + v,
-      n: k ? 'Shade 1' : 'Row ' + (1 + Math.floor(j / 4)) + ' · ' + ((j % 4) + 1),
-      f: k === 2 ? 'Satin' : j % 3 === 1 ? 'Shimmer' : 'Matte',
-    })),
+  shades: c.split(' ').map((v, j) => ({
+    c: '#' + v,
+    n: k ? 'Shade 1' : 'Row ' + (1 + Math.floor(j / 4)) + ' · ' + ((j % 4) + 1),
+    f: k === 2 ? 'Satin' : j % 3 === 1 ? 'Shimmer' : 'Matte',
+  })),
 }))
 test('six styles, category counts, weights, undo and sparse inventory', () => {
   const combos = (() => {
@@ -178,7 +191,7 @@ test('same-palette brow pairs, depth and undertones', () => {
   })()
   for (const pair of browTest.pairs) {
     assert.equal(pair.length, 2)
-    assert.equal(JSON.parse(pair[0].key)[1], JSON.parse(pair[1].key)[1])
+    assert.equal(pair[0].productKey, pair[1].productKey)
     assert.notEqual(pair[0].c, pair[1].c)
     assert(pair[0].lightness > pair[1].lightness)
     assert.equal(pair[0].weight + pair[1].weight, pair[0].style === 'Goth' ? 7 : 5)
@@ -218,8 +231,7 @@ test('rerolls preserve foundation and avoid repeated brows', () => {
         () => (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296,
       )
       const brow = next.filter((x) => x.kind === 'Eyebrow')
-      if (brow.length !== 2 || JSON.parse(brow[0].key)[1] !== JSON.parse(brow[1].key)[1])
-        throw Error('Mixed brow palettes')
+      if (brow.length !== 2 || brow[0].productKey !== brow[1].productKey) throw Error('Mixed brow palettes')
       if (prior.some((x) => x.key === brow[0].key)) repeats++
       brands.add(next.find((x) => x.kind === 'Blush').name)
       contours.add(next.find((x) => x.kind === 'Contour').c)
@@ -234,7 +246,7 @@ test('rerolls preserve foundation and avoid repeated brows', () => {
   assert.equal(sampling[1], 2)
   assert(sampling[2] < 25)
 })
-test('brow definition and legacy gels', () => {
+test('brow definition and gels', () => {
   const browRoutine = (() => {
     const make = (format, ...colours) => ({
       kind: 'Eyebrow',
@@ -256,10 +268,9 @@ test('brow definition and legacy gels', () => {
       cool: roll([pencil, make('Brow mascara', '#596ba8')]),
       solo: roll([powder, gel], 3, 0.01),
       skip: roll([pencil, gel], 2, 0.99),
-      old: roll([make('Palette', '#987869', '#725445'), make('Gel', '#826655')]),
     }
   })()
-  for (const key of ['powder', 'old', 'pencil']) {
+  for (const key of ['powder', 'pencil']) {
     const xs = browRoutine[key]
     assert.equal(xs.length, key === 'pencil' ? 2 : 3)
     assert.equal(xs.at(-1).role, 'browStyle')
@@ -276,10 +287,11 @@ test('palette and finish fallbacks', () => {
   const paletteCases = (() => {
     function roll(kind, finish, deep, format = 'Palette') {
       const blush = kind === 'Blush'
+      if (kind === 'Eyebrow') format = 'Powder palette'
       const a = {
         kind,
         name: 'A',
-        format: 'Palette',
+        format: kind === 'Eyebrow' ? 'Powder palette' : 'Palette',
         shades: [
           { c: blush ? '#b99785' : '#987864', f: 'Matte' },
           { c: deep || (blush ? '#966f61' : '#785a4a'), f: finish },
@@ -422,7 +434,7 @@ test('mascara ordering and multi-use products', () => {
       top = make(lashTop, null, 'Waterproofing')
     const roll = (ps) => createCombo(playSources(ps), 0, [], () => 0.5)
     const items = [base, main, top, make(lashMulti, '#211411')]
-    refreshSources(items, 1)
+    refreshSources(fixtureIDs(items), 1)
     useLook.setState({ playKind: 'Mascara', look: [] })
     const picks = choiceGroups(useLook.getState()).flatMap((g) => g.pans)
     for (const i of [2, 1, 0]) togglePick(picks[i])
@@ -471,7 +483,7 @@ test('Aegyo sal palettes and shared gel liners', () => {
     })
     const roll = (products, style) => createCombo(playSources(products), style, [], () => 0.5)
     const items = [palette, liner('#fff3df'), liner('#281217')]
-    refreshSources(items, 1)
+    refreshSources(fixtureIDs(items), 1)
     useLook.setState({ playKind: 'Aegyo sal' })
     const pickOptions = choiceGroups(useLook.getState()).flatMap((g) => g.pans)
     const full = roll([palette], 5)
@@ -572,7 +584,7 @@ test('set aside excludes only the matching copy from look and undo', () => {
   const previousLook = [...look]
   items[0].setAside = items[2].setAside = true
   useLook.setState({ look, previousLook })
-  refreshSources(items, 1)
+  refreshSources(fixtureIDs(items), 1)
   const { playRows } = useLook.getState()
   if (playRows.length !== 1 || playRows[0].key !== all[1].key) throw Error('Wrong twin excluded')
   for (const picks of [useLook.getState().look, useLook.getState().previousLook, createCombo(playRows, 0)]) {

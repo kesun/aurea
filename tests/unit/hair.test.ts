@@ -10,11 +10,12 @@ test('all hairstyle tags are searchable and accessory matches respect quantity a
   }
   const pair = hairCatalogue.find((h) => h.id === 25)!
   const clips = {
+    uid: 'a'.repeat(32),
+    seasons: [],
     collection: 'fashion' as const,
     brand: '',
     place: '',
-    cover: '',
-    openPhoto: '',
+    photos: [],
     size: '',
     material: '',
     kind: 'Hair accessories',

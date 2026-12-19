@@ -7,19 +7,16 @@ import { families } from '../../engines/colour.ts'
 import { reconcileFilters, reset } from './collection.ts'
 import { isReadOnly, useConnection, syncProgress, statusText } from '../stores/connection.ts'
 import type { Inventory } from '../../shared/inventory.ts'
-import { publishSnapshot } from '../offline/snapshot.ts'
+import { publishSnapshot, readSnapshot } from '../offline/snapshot.ts'
 import { currentInventory, publishInventory, getLibrary, saveLibrary } from '../api/library.ts'
 import type { Product } from './types.ts'
-import { ensureIDs } from './identity.ts'
-import { readBrowserProducts } from '../api/recovery.ts'
-
 let reading: AbortController | null = null
 // Native dialogs suspend background replacement of the inventory while a draft is open.
 const editing = () => !!document.querySelector(':is(#editor,#back,#setView,#hairDialog,#batchDialog)[open]')
 const loadedBuild =
   document.querySelector?.<HTMLMetaElement>('meta[name="aurea-build"]')?.content || '__AUREA_BUILD__'
 
-const viewKey = 'aurea-reload-view'
+const viewKey = 'aurea-reload-view-2'
 
 function reloadIfChanged(response: Response) {
   const version = response.headers.get('X-Aurea-Build')
@@ -42,8 +39,6 @@ function reloadIfChanged(response: Response) {
     sessionStorage.setItem(
       viewKey,
       JSON.stringify({
-        mode: currentBeautyView(useNavigation.getState()) === 'library',
-        playing: currentBeautyView(useNavigation.getState()) === 'playground',
         fashion: useNavigation.getState().fashion,
         hairView: useNavigation.getState().hairView,
         beautyView: useNavigation.getState().beautyView,
@@ -68,13 +63,7 @@ function restoreView() {
   }
   if (!view?.filters) return
   const beautyView =
-    view.beautyView === 'library' || view.beautyView === 'playground'
-      ? view.beautyView
-      : view.playing
-        ? 'playground'
-        : view.mode
-          ? 'library'
-          : 'collection'
+    view.beautyView === 'library' || view.beautyView === 'playground' ? view.beautyView : 'collection'
   useNavigation.setState({ fashion: !!view.fashion, hairView: !!view.fashion && !!view.hairView, beautyView })
 
   restoreCriteria({
@@ -95,7 +84,7 @@ const canCache =
 
 let offlineEnabled = false,
   syncing = false,
-  cachedRev = -1,
+  cachedCopy = '',
   retryAt = 0
 
 function browsingOnly(value: boolean) {
@@ -118,7 +107,7 @@ async function cacheLibrary(data: Inventory) {
   if (
     !offlineEnabled ||
     syncing ||
-    cachedRev === data.rev ||
+    cachedCopy === data.generation + data.rev ||
     Date.now() < retryAt ||
     useConnection.getState().offline
   )
@@ -128,10 +117,10 @@ async function cacheLibrary(data: Inventory) {
     await navigator.serviceWorker.ready
     await publishSnapshot(
       data,
-      () => currentInventory().rev === data.rev,
+      () => currentInventory() === data,
       progress,
       () => {
-        cachedRev = data.rev
+        cachedCopy = data.generation + data.rev
       },
     )
   } catch {
@@ -155,13 +144,11 @@ async function startBrowsing(signal: AbortSignal) {
         .catch(() => progress('Offline setup failed · Reload on home Wi-Fi'))
       if (offlineEnabled) navigator.storage?.persist?.().catch(() => {})
       if (offlineEnabled) {
-        const cache = await caches.open('aurea-photos-1')
-        const saved = await cache.match('/offline-library')
-        if (saved) {
-          const data = await saved.json()
-          if (signal.aborted) return
-          applyLibrary(data, true)
-          progress('Last saved · ' + new Date(data.saved).toLocaleString())
+        const copy = await readSnapshot()
+        if (signal.aborted) return
+        if (copy) {
+          applyLibrary(copy.inventory, true)
+          progress('Last saved · ' + new Date(copy.saved).toLocaleString())
         } else progress('Preparing offline copy · Keep Auréa open')
       }
     } catch {
@@ -172,7 +159,7 @@ async function startBrowsing(signal: AbortSignal) {
 
 function applyLibrary(data: Inventory, cached = false) {
   const initial = currentInventory().rev < 0
-  if (data.rev < currentInventory().rev) return
+  if (data.generation === currentInventory().generation && data.rev < currentInventory().rev) return
   publishInventory(data)
   browsingOnly(cached)
   if (!offlineEnabled) syncProgress('', true)
@@ -196,9 +183,9 @@ async function refresh() {
   reading = request
   const timeout = setTimeout(() => request.abort(), 10000)
   if (useConnection.getState().offline) useConnection.setState({ connecting: true })
-  const old = currentInventory().rev
+  const old = currentInventory()
   try {
-    const { response: r, data } = await getLibrary(old, request.signal)
+    const { response: r, data } = await getLibrary(old.rev, request.signal)
     if (reading !== request) return
 
     if (r.ok && reloadIfChanged(r)) return
@@ -208,15 +195,10 @@ async function refresh() {
       return statusText('Connected · Stored on computer')
     }
     if (!r.ok) throw Error()
-    if (reading === request && !useConnection.getState().busy && currentInventory().rev === old && !editing())
+    if (reading === request && !useConnection.getState().busy && currentInventory() === old && !editing())
       applyLibrary(data!)
   } catch {
-    if (
-      reading === request &&
-      !useConnection.getState().busy &&
-      currentInventory().rev === old &&
-      !editing()
-    ) {
+    if (reading === request && !useConnection.getState().busy && currentInventory() === old && !editing()) {
       browsingOnly(true)
       if (currentInventory().rev < 0)
         progress('No offline copy yet · Connect to your computer on home Wi-Fi.')
@@ -246,12 +228,17 @@ export async function writeShared(
     const { response: r, data } = await saveLibrary(
       {
         rev: currentInventory().rev,
-        items: ensureIDs(next),
+        items: next,
         hairPrefs: prefs,
       },
       scope,
     )
 
+    if (r.status === 426) {
+      statusText('App update required')
+      alert('This app version cannot save. Note your changes and reload Auréa.')
+      return
+    }
     if (r.status === 409) {
       statusText('Collection changed on another device')
       alert(
@@ -273,7 +260,6 @@ export async function writeShared(
 }
 
 export function startApp(signal: AbortSignal) {
-  if (location.protocol === 'file:') return void recoverFile(signal)
   document.addEventListener(
     'close',
     (e) => {
@@ -299,35 +285,6 @@ export function startApp(signal: AbortSignal) {
   startBrowsing(signal)
   window.addEventListener?.('online', reconnect, { signal })
   reconcileFilters()
-}
-
-// Read-only recovery. Never create, upgrade, overwrite or delete a browser database.
-async function recoverFile(signal: AbortSignal) {
-  // A file URL has no server. Keep old records available for browsing and export.
-  browsingOnly(true)
-
-  statusText('Looking for earlier products...')
-  try {
-    const items = (await readBrowserProducts()) as Product[]
-    if (signal.aborted) return
-    let hairPrefs = {}
-    try {
-      hairPrefs = JSON.parse(localStorage.getItem('aurea-hair') || '{}')
-    } catch {
-      if (!items.length) throw Error('Cannot access previous preferences')
-    }
-    if (!items.length && !Object.keys(hairPrefs).length) {
-      location.replace('http://127.0.0.1:4782/')
-      return
-    }
-    publishInventory({ rev: -1, items, hairPrefs })
-    statusText('Earlier browser collection - view only')
-    reconcileFilters()
-  } catch {
-    statusText(
-      'Could not read the earlier collection. Open this file in the original browser with site storage enabled.',
-    )
-  }
 }
 
 export function enableOffline() {

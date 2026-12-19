@@ -1,3 +1,4 @@
+import { freshID } from './identity'
 import { useShades } from '../stores/shades'
 import type { PanRow, Point } from './types'
 import { whiteTables, adjustHex } from '../../engines/photography'
@@ -30,6 +31,7 @@ export function samplingTip(
 let nextShadeId = 0
 export function makeShade(
   s: {
+    uid?: string
     c: string
     f: string
     n?: string
@@ -43,6 +45,7 @@ export function makeShade(
 ) {
   const row: PanRow = {
     id: ++nextShadeId,
+    uid: s.uid ?? freshID(),
     c: s.c,
     f: s.f,
     n: /^(Pan|Shade) [0-9]+$/.test(s.n || '') ? '' : s.n || '',

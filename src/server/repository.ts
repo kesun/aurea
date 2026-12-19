@@ -1,25 +1,27 @@
-import { records } from './records.ts'
+import { initialize, records, schemaVersion } from './records.ts'
 import fs from 'node:fs'
 import path from 'node:path'
 
 import { DatabaseSync } from 'node:sqlite'
-import { randomBytes, createHash } from 'node:crypto'
+import { randomBytes, createHash, randomUUID } from 'node:crypto'
 import { QueryBuilder } from 'drizzle-orm/sqlite-core'
 import { eq, sql } from 'drizzle-orm'
-import { library, preferences, photos } from './schema.ts'
-import type { Item, HairPrefs } from '../shared/inventory.ts'
+import { preferences, photos } from './schema.ts'
+import { jpeg, type Item, type HairPrefs } from '../shared/inventory.ts'
 import { data, backups } from './config.ts'
 const databasePath = path.join(data, 'inventory.sqlite')
 const fresh = !fs.existsSync(databasePath)
 const db = new DatabaseSync(databasePath)
-db.exec(`CREATE TABLE IF NOT EXISTS library(rev INTEGER, body TEXT);
-INSERT INTO library SELECT 0,'[]' WHERE NOT EXISTS(SELECT 1 FROM library);
-CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY, jpeg BLOB);`)
-db.exec('CREATE TABLE IF NOT EXISTS hair_preferences(id INTEGER PRIMARY KEY, body TEXT NOT NULL)')
+if (fresh) initialize(db)
+const store = records(db)
+export const revision = store.revision
+revision()
+// A raw SQLite restore requires a restart. Even an equal or lower revision
+// then starts a new history for connected clients and offline snapshots.
+export const generation = randomUUID()
 
 // Prepare Drizzle projections once. Node SQLite runs them synchronously inside the save transaction.
 const qb = new QueryBuilder()
-const current = db.prepare(qb.select().from(library).toSQL().sql)
 const prefs = db.prepare(
   qb
     .select({ body: preferences.body })
@@ -35,47 +37,27 @@ const bytes = db.prepare(
     .toSQL().sql,
 )
 export const readHair = (): HairPrefs => JSON.parse(String(prefs.get()?.body ?? '{}'))
-export const read = () => current.get() as typeof library.$inferSelect
 export const photo = (id: string) => bytes.get(id)?.jpeg as Uint8Array | undefined
-// Never migrate an existing inventory at startup. Explicitly converted copies
-// have a committed marker. New installations create these tables from the start.
-const migrated = db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='record_state'").get()
-const store = migrated || fresh ? records(db) : undefined
-if (store && store.revision() !== read().rev) {
-  if (migrated) throw Error('Inventory revisions differ. Rehearse migration again on a fresh copy.')
-  store.replace(JSON.parse(read().body), read().rev)
-}
-export const readItems = (): Item[] => (store ? store.items() : JSON.parse(read().body))
-export const revisions = () => store?.revisions()
+export const readItems = store.items
+export const revisions = store.revisions
 export function snapshot() {
   const date = new Date().toISOString().slice(0, 10)
-  const dest = path.join(backups, date + '.sqlite')
-  if (fs.existsSync(dest) || !read().rev) return
+  const dest = path.join(backups, date + '-v' + schemaVersion + '.sqlite')
+  if (fs.existsSync(dest) || !revision()) return
   const tmp = dest + '.' + randomBytes(6).toString('hex')
   db.prepare('VACUUM INTO ?').run(tmp)
   fs.renameSync(tmp, dest)
 }
-function photoFields(p: Item): [Record<string, unknown>, string][] {
-  const extras = p.extraPhotos ?? []
-  if (!Array.isArray(extras) || extras.some((t) => !t?.src) || (extras.length && !p.openPhoto)) throw Error()
-  return [
-    [p, 'cover'],
-    [p, 'openPhoto'],
-    ...extras.map((t) => [t, 'src'] as [Record<string, unknown>, string]),
-  ]
-}
-export function save(items: Item[], hairPrefs?: HairPrefs) {
+export function save(items: Item[], hairPrefs?: HairPrefs, original?: Item[]) {
   snapshot()
   db.exec('BEGIN IMMEDIATE')
   try {
     const used = new Set<string>()
     for (const p of items) {
-      for (const [owner, key] of photoFields(p)) {
-        const v = owner[key]
-        if (v === '') continue
-        if (typeof v !== 'string') throw Error()
+      for (const photoRef of p.photos) {
+        const v = photoRef.src
         let id
-        if (/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(v)) {
+        if (jpeg.test(v)) {
           const bytes = Buffer.from(v.slice(23), 'base64')
           if (bytes[0] !== 255 || bytes[1] !== 216) throw Error()
           id = createHash('sha256').update(bytes).digest('hex')
@@ -85,14 +67,13 @@ export function save(items: Item[], hairPrefs?: HairPrefs) {
           if (!/^\/photo\/[a-f0-9]{64}$/.test(v) || !db.prepare('SELECT 1 FROM photos WHERE id=?').get(id))
             throw Error()
         }
-        owner[key] = '/photo/' + id
+        photoRef.src = '/photo/' + id
         used.add(id)
       }
     }
-    store?.replace(items, read().rev + 1)
+    store.replace(items, revision() + 1, original)
     for (const { id } of db.prepare('SELECT id FROM photos').all())
       if (!used.has(String(id))) db.prepare('DELETE FROM photos WHERE id=?').run(id)
-    db.prepare('UPDATE library SET rev=rev+1,body=?').run(JSON.stringify(items))
     if (hairPrefs !== undefined)
       db.prepare('INSERT OR REPLACE INTO hair_preferences VALUES(1,?)').run(JSON.stringify(hairPrefs))
     db.exec('COMMIT')
@@ -105,13 +86,10 @@ export function save(items: Item[], hairPrefs?: HairPrefs) {
 export function exportLibrary() {
   const items = readItems()
   for (const p of items)
-    for (const [owner, key] of photoFields(p)) {
-      const ref = owner[key]
-      if (typeof ref === 'string' && ref) {
-        const original = photo(ref.slice(7))
-        if (!original) throw Error('Missing original')
-        owner[key] = 'data:image/jpeg;base64,' + Buffer.from(original).toString('base64')
-      }
+    for (const photoRef of p.photos) {
+      const original = photo(photoRef.src.slice(7))
+      if (!original) throw Error('Missing original')
+      photoRef.src = 'data:image/jpeg;base64,' + Buffer.from(original).toString('base64')
     }
-  return { aurea: 1, items, hairPrefs: readHair() }
+  return { aurea: 2, items, hairPrefs: readHair() }
 }

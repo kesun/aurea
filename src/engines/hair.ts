@@ -637,18 +637,6 @@ export const kitTypes: Record<string, string[]> = {
 export function accessoryType(p: Item) {
   if (p.kind === 'Scarves' && p.attributes?.['Hair friendly'] === 'Yes') return 'Scarf'
   if (p.kind === 'Hair accessories') return p.format
-  if (p.kind === 'Accessories' && p.format === 'Hair accessory')
-    return (
-      {
-        Clip: 'Mini clip',
-        Comb: 'Comb',
-        Elastic: 'Elastic',
-        Pin: 'Hairpin',
-        Band: 'Headband',
-        Stick: 'Hair stick',
-        Tie: 'Ribbon',
-      } as Record<string, string>
-    )[p.attributes?.Attachment || '']
 }
 export function matchKit(style: (typeof hairCatalogue)[number], inventory: Item[], focus = '') {
   const stock = inventory

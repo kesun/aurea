@@ -48,7 +48,7 @@ export function sortResults(rows: ResultRow[], key: string) {
         ? row.s!.f
         : key === 'detail' && isFashion(row.p)
           ? seasonLabel(row.p)
-          : String(row.p[key] ?? '')
+          : String(row.p[key as keyof typeof row.p] ?? '')
       )?.trim() || ''
     const x = value(a),
       y = value(b)

@@ -1,3 +1,4 @@
+import { interiors } from '../../shared/inventory.ts'
 import { currentInventory } from '../api/library'
 import { useNavigation } from '../stores/navigation'
 import { isReadOnly } from '../stores/connection'
@@ -23,7 +24,7 @@ export function edit(p?: Product, j = -1, matches: number[] = [], accessory = fa
     id: p?.setId ?? '',
     name: p?.setName ?? '',
   })
-  const kind = p?.kind ?? (accessory ? 'Hair accessories' : fashion ? 'Clothing' : kinds[0])
+  const kind = p?.kind ?? (accessory ? 'Hair accessories' : fashion ? 'Tops' : kinds[0])
   useEditorDraft.setState({
     ...editorDraft(p),
     open: true,
@@ -34,7 +35,7 @@ export function edit(p?: Product, j = -1, matches: number[] = [], accessory = fa
     colourless: !!p && isClear(p),
   })
   syncDetails(p)
-  const tiers = p?.openPhoto ? [{ src: p.openPhoto, whiteRef: p.whiteRef }, ...(p.extraPhotos ?? [])] : []
+  const tiers = p ? interiors(p) : []
   const rows = p?.shades.map((s, i) => makeShade(s, matches.includes(i))) ?? []
   const tier = tiers[rows[j]?.tier] ? rows[j].tier : 0
   const focus = j >= 0 ? j : rows.findIndex((row) => row.point && row.tier === tier)

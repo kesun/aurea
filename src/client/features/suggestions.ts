@@ -17,7 +17,7 @@ export function suggestions(
   if (field === 'place') source = [...source].sort((a, b) => placeOrder(b) - placeOrder(a))
   for (const p of source) {
     if (brand && p.brand.trim().toLowerCase() !== brand) continue
-    const value = String(p[field] ?? '').trim(),
+    const value = String(p[field as keyof typeof p] ?? '').trim(),
       key = value.toLowerCase()
     if (value && !names.has(key)) names.set(key, value)
   }
@@ -49,8 +49,7 @@ export function historyValues(field: string, query = '') {
     : matches.sort((a, b) => Number(filterKey(b).startsWith(term)) - Number(filterKey(a).startsWith(term)))
 }
 
-// Older products retain their newest-first inventory order until a location is used.
-export const placeOrder = (p: Product) => (Number.isSafeInteger(p.placeOrder) ? p.placeOrder! : 0)
+export const placeOrder = (p: Product) => p.placeOrder ?? 0
 
 export function rememberPlace(p: Product, previous?: Product) {
   if (!p.place) return

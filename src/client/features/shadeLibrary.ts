@@ -1,3 +1,4 @@
+import { interiors } from '../../shared/inventory.ts'
 import type { ShadeGroup } from '../stores/results.ts'
 import type { ResultRow } from './types.ts'
 import { families, oklch, colourFamily, orderGradient, orderBySimilarity } from '../../engines/colour.ts'
@@ -29,7 +30,7 @@ export function shadeLibrary(rows: ResultRow[], target: string, family: string, 
       const { s, p } = rows[index] as ResultRow & { s: Shade }
       const label = [productTitle(p), p.colourLabel].filter(Boolean).join(' \u00b7 ')
       const details = [
-        p.extraPhotos?.length && s.point ? 'Photo ' + ((s.tier ?? 0) + 1) : '',
+        interiors(p).length > 1 && s.point ? 'Photo ' + ((s.tier ?? 0) + 1) : '',
         s.f === 'Unknown' ? '' : s.f,
       ]
         .filter(Boolean)

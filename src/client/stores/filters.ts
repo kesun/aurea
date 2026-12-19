@@ -23,13 +23,7 @@ export function restoreCriteria(saved: Record<string, unknown>) {
   const criteria = { ...emptyFilters }
   for (const key of Object.keys(criteria) as (keyof Criteria)[]) {
     const value = saved[key]
-    if (
-      typeof value === 'string' &&
-      !['All categories', 'All products', 'All finishes', 'All scent families', 'All seasons'].includes(
-        key === 'query' ? '' : value,
-      )
-    )
-      criteria[key] = value
+    if (typeof value === 'string') criteria[key] = value
   }
   useFilters.setState({
     ...criteria,

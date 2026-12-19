@@ -1,4 +1,4 @@
-import type { Item, Shade } from '../../shared/inventory.ts'
+import type { Item, Shade, ProductPhoto } from '../../shared/inventory.ts'
 import type { hairCatalogue } from '../../engines/hair.ts'
 import type { MakeupSource } from '../../engines/makeup.ts'
 import type { locateLumina } from '../../engines/photography.ts'
@@ -9,14 +9,15 @@ export type Product = Item & {
   seasons?: string[]
   size?: string
   material?: string
+  topNotes?: string
+  heartNotes?: string
+  baseNotes?: string
   remaining?: string
   volume?: string
-  whiteRef?: string | null
-  placeOrder?: number
 }
 export type Group = { name: string; id: string; pieces: Product[] }
 export type Hair = (typeof hairCatalogue)[number]
-export type Tier = { [key: string]: unknown; src: string; whiteRef?: string | null }
+export type Tier = Omit<ProductPhoto, 'position'>
 export type ResultRow = {
   p: Product
   i: number
@@ -40,6 +41,7 @@ export type Photo = { photo: Tier; shade?: Shade }
 export type XY = { x: number; y: number }
 export type Point = [number, number]
 export type PanRow = {
+  uid: string
   id: number
   c: string
   n: string

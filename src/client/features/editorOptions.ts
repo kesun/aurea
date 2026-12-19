@@ -40,14 +40,7 @@ export function propertyFor(kind: string, format: string) {
 
 export function syncDetails(p?: Partial<Product>) {
   const { kind } = useEditorDraft.getState()
-  const format =
-    kind === 'Eyebrow'
-      ? p?.format === 'Gel'
-        ? 'Tinted gel'
-        : p?.format === 'Palette' || (p?.format === 'Powder' && (p?.shades?.length ?? 0) > 1)
-          ? 'Powder palette'
-          : p?.format || ''
-      : (p?.format ?? (kind === 'Aegyo sal' ? 'Palette' : ''))
+  const format = p?.format ?? (kind === 'Aegyo sal' ? 'Palette' : '')
   const selected = kind === 'Fragrances' ? scentFamilies({ ...p, kind: 'Fragrances' }) : []
   useEditorDraft.setState({
     format,

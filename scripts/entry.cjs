@@ -12,7 +12,6 @@ const paths = [
   'src/worker',
   'assets',
   'vite.config.ts',
-  'scripts/build-worker.mjs',
   'package-lock.json',
 ].filter((p) => fs.existsSync(p))
 const built = fs.existsSync('dist/index.html') ? fs.statSync('dist/index.html').mtimeMs : 0

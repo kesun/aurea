@@ -1,13 +1,13 @@
 import { DatabaseSync } from 'node:sqlite'
 import { expect, it } from 'vitest'
-import { records } from '../../src/server/records.ts'
+import { records, initialize } from '../../src/server/records.ts'
 import type { Item } from '../../src/shared/inventory.ts'
 it('preserves mixed inventory, stock, set links and shade coordinates across reorder and rollback', () => {
   const db = new DatabaseSync(':memory:')
   try {
-    db.exec('CREATE TABLE photos(id TEXT PRIMARY KEY)')
+    initialize(db)
     const photo = 'a'.repeat(64)
-    db.prepare('INSERT INTO photos VALUES(?)').run(photo)
+    db.prepare('INSERT INTO photos VALUES(?,?)').run(photo, Buffer.of(1))
     const store = records(db)
     const product: Item = {
       uid: '1'.repeat(32),
@@ -17,14 +17,18 @@ it('preserves mixed inventory, stock, set links and shade coordinates across reo
       backupCount: 2,
       refillCount: 1,
       archivedAt: 1000,
-      cover: '',
-      openPhoto: '/photo/' + photo,
-      extraPhotos: [{ src: '/photo/' + photo, whiteRef: '#888888' }],
-      shades: [{ n: 'A', c: '#112233', f: 'Satin', point: [4, 9], tier: 1 }],
+      photos: [
+        { position: 0, src: '/photo/' + photo },
+        { position: 1, src: '/photo/' + photo, whiteRef: '#888888' },
+      ],
+      shades: [
+        { uid: '1'.repeat(32), n: 'A', c: '#112233', f: 'Satin', raw: '#112233', point: [4, 9], tier: 1 },
+      ],
     }
     const fashion: Item = {
       uid: '2'.repeat(32),
       brand: 'Test',
+      seasons: [],
       collection: 'fashion',
       kind: 'Clothing',
       setId: '3'.repeat(32),
@@ -32,8 +36,7 @@ it('preserves mixed inventory, stock, set links and shade coordinates across reo
       size: 'M',
       material: 'Cotton',
       place: 'Hanger',
-      openPhoto: '',
-      cover: '',
+      photos: [],
       shades: [],
     }
     const input = [product, fashion]
@@ -43,7 +46,9 @@ it('preserves mixed inventory, stock, set links and shade coordinates across reo
     expect(Object.values(store.revisions())).toEqual([1, 1])
     db.exec('BEGIN IMMEDIATE')
     try {
-      expect(() => store.replace([{ ...product, cover: '/photo/' + 'b'.repeat(64) }], 3)).toThrow()
+      expect(() =>
+        store.replace([{ ...product, photos: [{ position: 0, src: '/photo/' + 'b'.repeat(64) }] }], 3),
+      ).toThrow()
     } finally {
       db.exec('ROLLBACK')
     }
@@ -52,6 +57,19 @@ it('preserves mixed inventory, stock, set links and shade coordinates across reo
     store.replace([{ ...product, refillCount: 2 }, fashion], 3)
     expect(store.revisions()).toEqual({ [product.uid!]: 3, [fashion.uid!]: 1 })
     expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([])
+  } finally {
+    db.close()
+  }
+})
+
+it('refuses unknown schemas without creating or changing tables', () => {
+  const db = new DatabaseSync(':memory:')
+  try {
+    for (const version of [0, 999]) {
+      db.exec('PRAGMA user_version = ' + version)
+      expect(() => records(db)).toThrow('Unsupported inventory schema')
+      expect(db.prepare('SELECT name FROM sqlite_schema').all()).toEqual([])
+    }
   } finally {
     db.close()
   }

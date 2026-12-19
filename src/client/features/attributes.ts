@@ -3,18 +3,10 @@ import type { Product } from './types.ts'
 import { freshID } from './identity.ts'
 export const commonKeys = ['Formality', 'Visual prominence']
 export const wearKeys = ['Pattern', 'Temperature', 'Intensity', 'Comfort', 'Warmth']
-export function hasQuantity(kind: string, format: string) {
-  return kind === 'Hair accessories' || format === 'Hair accessory'
+export function hasQuantity(kind: string) {
+  return kind === 'Hair accessories'
 }
 export function specificKeys(kind: string, type: string) {
-  if (kind === 'Clothing')
-    kind = ['Blouse', 'Shirt', 'Top', 'T-shirt', 'Knitwear'].includes(type)
-      ? 'Tops'
-      : ['Jeans', 'Skirt', 'Trousers', 'Shorts'].includes(type)
-        ? 'Bottoms'
-        : ['Jacket', 'Coat'].includes(type)
-          ? 'Outerwear'
-          : 'Dresses & one-pieces'
   if (kind === 'Jewellery')
     return [
       'Hardware',
@@ -35,8 +27,8 @@ export function specificKeys(kind: string, type: string) {
       Belts: ['Width', 'Hardware'],
       Scarves: ['Width', 'Hair friendly'],
       Eyewear: ['Frame', 'Frame weight', 'Hardware'],
-      Accessories:
-        type === 'Hair accessory' ? ['Attachment', 'Hold', 'Decoration'] : ['Hardware', 'Decoration'],
+      Accessories: ['Hardware', 'Decoration'],
+      Clothing: ['Fit', 'Length'],
     }[kind] || []
   )
 }
@@ -53,7 +45,7 @@ export function saveStyle(p: Product, previous?: Product) {
     keys.push(...wearKeys, ...specificKeys(kind, format))
     if (colours.length) p.colours = colours
     if (wearState !== 'Available') p.wearState = wearState
-    if (hasQuantity(kind, format) && quantity) p.quantity = Number(quantity)
+    if (hasQuantity(kind) && quantity) p.quantity = Number(quantity)
   }
   const selected = keys.filter((k) => attributes[k])
   if (selected.length) p.attributes = Object.fromEntries(selected.map((k) => [k, attributes[k]]))

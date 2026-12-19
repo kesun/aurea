@@ -1,3 +1,4 @@
+import { interiors, coverOf } from '../../shared/inventory.ts'
 import { useLook } from '../stores/look.ts'
 import { kinds } from './controls.ts'
 import type { Product, Photo } from './types.ts'
@@ -5,24 +6,18 @@ import { isClear, productTitle, surfaceFinish, lashRole, stylingBrow } from '../
 
 export const playKinds = kinds.filter((k) => k !== 'Fragrances')
 
-export const lookKey = 'aurea-playground'
+export const lookKey = 'aurea-playground-2'
 
 export function playSources(list: Product[], photos?: Map<string, Photo>) {
   photos?.clear()
-  const seen = new Map()
   return list
     .filter((p) => playKinds.includes(p.kind) && (p.shades?.length || isClear(p)))
     .map((p) => {
       const name = [p.brand, p.series, productTitle(p), p.colourLabel].filter(Boolean).join(' · ')
-      // Keep existing saved look keys independent of the display fallback.
-      const keyName = [p.brand, p.series, p.name?.trim() || p.kind, p.colourLabel].filter(Boolean).join(' · ')
-      const base = JSON.stringify([p.kind, keyName, p.format, p.place])
-      const copy = (seen.get(base) || 0) + 1
-      seen.set(base, copy)
-      // Reserve the copy number so identical products retain their look keys.
       if (p.archivedAt || p.setAside) return null
-      const exterior = p.cover ? { photo: { src: p.cover } } : null
-      if (photos && exterior) photos.set(JSON.stringify([base, copy]), exterior)
+      const tiers = interiors(p)
+      const exterior = coverOf(p) ? { photo: { src: coverOf(p) } } : null
+      if (photos && exterior) photos.set(p.uid, exterior)
       return {
         kind: p.kind,
         name,
@@ -30,29 +25,30 @@ export function playSources(list: Product[], photos?: Map<string, Photo>) {
         finish: p.detail ?? '',
         surface: surfaceFinish(p),
         place: p.place,
-        key: JSON.stringify([base, copy]),
+        key: p.uid,
         shades: (p.kind === 'Mascara' && !p.shades.length
-          ? [{ c: null, f: surfaceFinish(p), tier: undefined, point: undefined }]
+          ? [{ uid: 'clear', c: null, f: surfaceFinish(p), tier: undefined, point: undefined }]
           : p.shades
-        ).map((s, j) => {
+        ).map((s) => {
+          const key = p.uid + ':' + s.uid
           if (photos) {
-            const photo = s.tier ? p.extraPhotos?.[s.tier - 1] : { src: p.openPhoto, whiteRef: p.whiteRef }
+            const photo = tiers[s.tier ?? 0]
             const source = p.shades.length > 1 ? (photo?.src ? { photo, shade: s } : exterior) : exterior
-            if (source as Photo) photos.set(JSON.stringify([base, copy, j, s.c]), source as Photo)
+            if (source as Photo) photos.set(key, source as Photo)
           }
           if (p.kind === 'Mascara') {
             const format = p.format || 'Regular mascara',
               role = lashRole(format)
             const detail = p.detail || ''
             return {
-              key: JSON.stringify([base, copy, j, s.c]),
+              key: key,
               kind: p.kind,
               name,
               format,
               role,
               detail,
               place: p.place || '',
-              productKey: JSON.stringify([base, copy]),
+              productKey: p.uid,
               effect: p.detail,
               c: s.c,
               label: role === 'lashBase' ? 'Base' : role === 'lashTop' ? 'Top coat' : 'Mascara',
@@ -64,13 +60,13 @@ export function playSources(list: Product[], photos?: Map<string, Photo>) {
             p.kind === 'Face primer' && p.detail,
             stylingBrow(p) && p.detail && p.detail + ' hold',
             finish,
-            p.extraPhotos?.length && s.point ? 'Photo ' + ((s.tier ?? 0) + 1) : '',
+            tiers.length > 1 && s.point ? 'Photo ' + ((s.tier ?? 0) + 1) : '',
           ]
             .filter(Boolean)
             .join(' · ')
           return {
-            key: JSON.stringify([base, copy, j, s.c]),
-            productKey: JSON.stringify([base, copy]),
+            key: key,
+            productKey: p.uid,
             kind: p.kind,
             name,
             detail,

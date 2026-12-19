@@ -1,3 +1,4 @@
+import { coverOf } from '../shared/inventory.ts'
 import type { Item } from '../shared/inventory.ts'
 import { productTitle, scentFamilies } from '../domain/products.ts'
 type Fragrance = Extract<Item, { kind: 'Fragrances' }>
@@ -111,7 +112,7 @@ export function scentScore(p: Fragrance, profile: Profile) {
   return family + (blend ? 2 : 0) + Math.min(3, matches.size) * 1.5
 }
 export function scentId(p: Fragrance) {
-  return JSON.stringify([p.kind, p.brand, p.series, p.name, p.format, p.volume])
+  return p.uid
 }
 export function pairScent(list: Item[], style: string, previous = '', random = Math.random) {
   const profile = scentStyles[style],
@@ -129,7 +130,7 @@ export function pairScent(list: Item[], style: string, previous = '', random = M
     const key = scentId(p)
     const score = scentScore(p, profile)
     const name = [p.brand, p.series, productTitle(p)].filter(Boolean).join(' · ')
-    choices.push({ key, name, place: p.place || '', family: p.detail, cover: p.cover, score, idea })
+    choices.push({ key, name, place: p.place || '', family: p.detail, cover: coverOf(p), score, idea })
   }
   if (!choices.length) return
   const best = Math.max(...choices.map((x) => x.score))

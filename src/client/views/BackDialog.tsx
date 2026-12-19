@@ -6,7 +6,6 @@ import { Dialog } from '../components/Dialog'
 import { CloseButton } from '../components/CloseButton'
 export function BackDialog({ ref }: { ref: Ref<HTMLDialogElement> }) {
   const { busy, offline, preferredMode, canEnableOffline } = useConnection()
-  const recovery = location.protocol === 'file:'
   const locked = offline || preferredMode
   return (
     <Dialog ref={ref} id={'back'}>
@@ -15,9 +14,8 @@ export function BackDialog({ ref }: { ref: Ref<HTMLDialogElement> }) {
         <CloseButton />
       </div>
       <p>
-        {recovery
-          ? 'Export this earlier collection before moving it to the computer. Keep the original export.'
-          : 'One backup includes Beauty and Fashion. Import replaces both collections on all devices. A Beauty-only backup will clear Fashion.'}
+        Importing a version 2 backup replaces both collections and hairstyle preferences on all devices. A
+        Beauty-only backup will clear Fashion.
       </p>
       <div className={'row'}>
         <button
@@ -31,12 +29,7 @@ export function BackDialog({ ref }: { ref: Ref<HTMLDialogElement> }) {
         >
           {'Save for offline browsing'}
         </button>
-        <button
-          className={'primary'}
-          id={'download'}
-          disabled={busy || (offline && !recovery)}
-          onClick={exportLibrary}
-        >
+        <button className={'primary'} id={'download'} disabled={busy || offline} onClick={exportLibrary}>
           {'Export both collections'}
         </button>
         <label className={'file'} id={'importBackup'} hidden={locked}>

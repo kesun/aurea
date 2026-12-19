@@ -6,19 +6,22 @@ it('never replaces a usable offline snapshot after interruption or a stale downl
   const url = '/photo/' + 'a'.repeat(64)
   const data: Inventory = {
     rev: 2,
+    generation: crypto.randomUUID(),
+    hairPrefs: {},
+    itemRevisions: { ['a'.repeat(32)]: 1 },
     items: [
       {
+        uid: 'a'.repeat(32),
         kind: 'Lip',
         place: '',
         brand: '',
-        cover: url,
-        openPhoto: '',
-        shades: [{ f: 'Matte', n: 'Lip', c: '#770022' }],
+        photos: [{ position: -1, src: url }],
+        shades: [{ uid: '1'.repeat(32), f: 'Matte', n: 'Lip', c: '#770022' }],
       },
     ],
   }
   const files = new Map<string, Response>([
-    ['/offline-library', Response.json({ rev: 1 })],
+    ['/offline-library', Response.json({ version: 2, saved: 1, inventory: { ...data, rev: 1 } })],
     ['/photo/previous', new Response('old')],
   ])
   const cache = {
@@ -35,7 +38,7 @@ it('never replaces a usable offline snapshot after interruption or a stale downl
   vi.stubGlobal('fetch', async (p: string) => (p === url ? Response.error() : image()))
   const published = vi.fn()
   const sync = (current: boolean) => publishSnapshot(data, () => current, vi.fn(), published)
-  const revision = async () => (await files.get('/offline-library')!.clone().json()).rev
+  const revision = async () => (await files.get('/offline-library')!.clone().json()).inventory.rev
   await expect(sync(true)).rejects.toThrow()
   expect(await revision()).toBe(1)
   expect(files.has('/photo/previous')).toBe(true)
@@ -51,4 +54,7 @@ it('never replaces a usable offline snapshot after interruption or a stale downl
   data.rev = 1
   await sync(true)
   expect(await revision()).toBe(2)
+  data.generation = crypto.randomUUID()
+  await sync(true)
+  expect(await revision()).toBe(1)
 })

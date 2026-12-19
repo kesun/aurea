@@ -8,8 +8,7 @@ interface ProductLabel {
 export const settingKind = 'Setting & Finishing'
 export const browDefinition = ['Pen', 'Pencil', 'Pomade', 'Powder', 'Powder palette']
 export const browStyling = ['Brow mascara', 'Clear gel', 'Tinted gel', 'Wax']
-export const stylingBrow = (p: ProductLabel) =>
-  p.kind === 'Eyebrow' && (browStyling.includes(p.format || '') || p.format === 'Gel')
+export const stylingBrow = (p: ProductLabel) => p.kind === 'Eyebrow' && browStyling.includes(p.format || '')
 export const lashBase = 'Lash primer / mascara base',
   lashCurl = 'Curl-holding base',
   lashTop = 'Mascara top coat',
@@ -23,14 +22,10 @@ export const optionalShade = (kind: string, format?: string) =>
   (kind === 'Eyebrow' && ['Clear gel', 'Wax'].includes(format || ''))
 export const clearFormat = (kind: string, format?: string) =>
   (kind === 'Eyebrow' && format === 'Clear gel') || (kind === 'Mascara' && format === 'Clear mascara')
-export const isClear = (p: Item) =>
-  !p.shades.length && (p.colourless === true || optionalShade(p.kind, p.format))
+export const isClear = (p: Item) => p.colourless === true
 export const surfaceFinish = (p: Item) => (p.kind === settingKind ? p.detail || '' : p.colourlessFinish || '')
 export function browPans(kind: string, format?: string) {
-  return (
-    kind === 'Eyebrow' &&
-    (!format || format === 'Powder' || format === 'Palette' || format === 'Powder palette')
-  )
+  return kind === 'Eyebrow' && (!format || format === 'Powder' || format === 'Powder palette')
 }
 export function usesPans(kind: string, format?: string) {
   if (kind === settingKind) return false
@@ -47,7 +42,5 @@ export function productTitle(p: ProductLabel) {
   return p.name?.trim() || productType(p) || p.kind
 }
 export function productType(p: ProductLabel) {
-  if (p.kind === 'Eyebrow' && p.format === 'Palette') return 'Powder palette'
-  if (p.kind === 'Eyebrow' && p.format === 'Gel') return 'Tinted gel'
   return p.format?.trim()
 }

@@ -1,6 +1,30 @@
 import sharp from 'sharp'
-import { test, expect } from '@playwright/test'
+import { test, expect, type APIRequestContext } from '@playwright/test'
 
+async function put(
+  request: APIRequestContext,
+  path: string,
+  {
+    data,
+  }: {
+    data: {
+      items?: { uid?: string; shades: object[] }[]
+      item?: { shades: object[] }
+      revision?: number
+      rev?: number
+      hairPrefs?: object
+    }
+  },
+) {
+  const { generation } = await (await request.get('/library')).json()
+  const items = data.items ?? (data.item ? [data.item] : [])
+  for (const [i, p] of items.entries()) {
+    if (!('uid' in p)) Object.assign(p, { uid: i.toString(16).padStart(32, '0') })
+    for (const [j, s] of p.shades.entries())
+      if (!('uid' in s)) Object.assign(s, { uid: j.toString(16).padStart(32, '0') })
+  }
+  return request.put(path, { data, headers: { 'X-Aurea-Protocol': '2', 'X-Aurea-Generation': generation } })
+}
 test('collection, archive, library, playground and hairstyles', async ({ page, request }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -11,15 +35,14 @@ test('collection, archive, library, playground and hairstyles', async ({ page, r
     brand: 'Studio',
     name: 'Palette ' + i,
     place: 'Drawer ' + ((i % 3) + 1),
-    cover: '',
-    openPhoto: '',
+    photos: [],
     shades: ['#d3a487', '#784f5b', '#e8a698', '#9c78b3'].map((c, j) => ({
       c,
       n: 'Shade ' + j,
       f: j ? 'Matte' : 'Shimmer',
     })),
   }))
-  expect((await request.put('/library', { data: { rev, items, hairPrefs: {} } })).ok()).toBeTruthy()
+  expect((await put(request, '/library', { data: { rev, items, hairPrefs: {} } })).ok()).toBeTruthy()
   await page.goto('/')
   const ui = (id: string) => page.locator('#' + id)
   await expect(ui('collectionStats')).toContainText('30')
@@ -103,11 +126,26 @@ test('an installed copy opens offline, blocks edits and reconnects', async ({ pa
     format: 'Lipstick',
     name: 'Offline Rose',
     place: 'Drawer',
-    cover: 'data:image/jpeg;base64,' + jpeg.toString('base64'),
-    openPhoto: '',
+    photos: [{ position: -1, src: 'data:image/jpeg;base64,' + jpeg.toString('base64') }],
     shades: [{ n: 'Rose', c: '#ad5577', f: 'Gloss' }],
   }
-  expect((await request.put('/library', { data: { rev, items: [item] } })).ok()).toBeTruthy()
+  expect((await put(request, '/library', { data: { rev, items: [item] } })).ok()).toBeTruthy()
+  // Rehearse upgrading an installed copy without clearing its original photo.
+  const photo = (await (await request.get('/library')).json()).items[0].photos[0].src
+  await page.route('**/old-install', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<title>Old installation</title>' }),
+  )
+  await page.goto('/old-install')
+  await page.evaluate(async (src) => {
+    await caches.open('aurea-shell-1')
+    const cache = await caches.open('aurea-photos-1')
+    await cache.put('/offline-library', Response.json({ rev: 999999, items: [] }))
+    await cache.put(src, await fetch(src))
+  }, photo)
+  let downloaded = false
+  page.on('request', (req) => {
+    if (new URL(req.url()).pathname === photo) downloaded = true
+  })
   await page.goto('/')
   await page.locator('#data').click()
   await page.locator('#enableOffline').click()
@@ -115,6 +153,8 @@ test('an installed copy opens offline, blocks edits and reconnects', async ({ pa
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready
   })
+  expect(downloaded).toBe(false)
+  await expect.poll(() => page.evaluate(() => caches.has('aurea-shell-1'))).toBe(false)
   await context.setOffline(true)
   await page.reload()
   await expect(page.locator('#grid')).toContainText('Offline Rose')
@@ -146,8 +186,7 @@ for (const kind of ['Eyeshadow', 'Fragrances'])
               format: 'Eau de Parfum',
               name: 'Rose',
               place: 'Drawer',
-              cover: '',
-              openPhoto: '',
+              photos: [],
               shades: [],
               detail: 'Floral',
             }
@@ -157,11 +196,10 @@ for (const kind of ['Eyeshadow', 'Fragrances'])
               format: 'Palette',
               name: 'Rose',
               place: 'Drawer',
-              cover: '',
-              openPhoto: '',
+              photos: [],
               shades: [{ n: 'Rose', c: '#ad5577', f: 'Matte' }],
             }
-      expect((await request.put('/library', { data: { rev, items: [item] } })).ok()).toBeTruthy()
+      expect((await put(request, '/library', { data: { rev, items: [item] } })).ok()).toBeTruthy()
       await page.goto('/')
       const ui = (id: string) => page.locator('#' + id)
       await expect(ui('collectionStats')).toContainText(kind === 'Eyeshadow' ? '1shade' : '0shades')
@@ -229,11 +267,10 @@ test('autocomplete and concurrent edits keep independent product changes', async
     format: 'Lipstick',
     name: 'Test',
     place: 'Drawer',
-    cover: '',
-    openPhoto: '',
+    photos: [],
     shades: [{ n: 'Lip', c: '#992255', f: 'Gloss' }],
   }))
-  const initial = await request.put('/library', { data: { rev: (await library()).rev, items } })
+  const initial = await put(request, '/library', { data: { rev: (await library()).rev, items } })
   expect(initial.ok()).toBeTruthy()
   const { itemRevisions } = await initial.json()
   await page.goto('/')
@@ -246,13 +283,13 @@ test('autocomplete and concurrent edits keep independent product changes', async
   await expect(brand).toHaveValue('Rose')
   const second = items[1]
   const edit = { revision: itemRevisions[second.uid], item: { ...second, place: 'Travel' } }
-  expect((await request.put('/library/' + second.uid, { data: edit })).ok()).toBeTruthy()
+  expect((await put(request, '/library/' + second.uid, { data: edit })).ok()).toBeTruthy()
   const saved = page.waitForResponse((r) => r.request().method() === 'PUT')
   await page.locator('#save').click()
   const result = await saved
   expect(result.url()).toContain('/library/' + items[0].uid)
   expect(result.status()).toBe(200)
-  expect((await request.put('/library/' + second.uid, { data: edit })).status()).toBe(409)
+  expect((await put(request, '/library/' + second.uid, { data: edit })).status()).toBe(409)
   const data = await library()
   expect(data.items[0].brand).toBe('Rose')
   expect(data.items[1].place).toBe('Travel')
@@ -269,8 +306,7 @@ test('summary groups brands, excludes archived items and ignores active filters'
     brand: 'A & B',
     place: 'Top drawer',
     name: 'Rose',
-    cover: '',
-    openPhoto: '',
+    photos: [],
     shades: [{ n: 'Red', c: '#ff0000', f: 'Matte' }],
   }
   const items = [
@@ -284,11 +320,11 @@ test('summary groups brands, excludes archived items and ignores active filters'
       material: '',
       kind: 'Shoes',
       format: 'Boots',
-      detail: 'Winter',
+      seasons: ['Winter'],
       shades: [],
     },
   ]
-  expect((await request.put('/library', { data: { rev, items } })).ok()).toBeTruthy()
+  expect((await put(request, '/library', { data: { rev, items } })).ok()).toBeTruthy()
   await page.goto('/')
   const stats = page.locator('#collectionStats')
   await expect(stats).toContainText('2shades')
@@ -363,12 +399,11 @@ test('mouse glow follows cards and respects touch and reduced motion', async ({ 
       name: 'Glow',
       brand: 'Studio',
       place: 'Drawer',
-      cover: '',
-      openPhoto: '',
+      photos: [],
       shades: [{ n: 'Rose', c: '#ad5577', f: 'Matte' }],
     },
   ]
-  expect((await request.put('/library', { data: { rev, items } })).ok()).toBeTruthy()
+  expect((await put(request, '/library', { data: { rev, items } })).ok()).toBeTruthy()
 
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
@@ -426,11 +461,10 @@ test.describe('grid without service worker interception', () => {
       name: 'Rose ' + i,
       brand: 'Studio',
       place: 'Top',
-      cover: i === 119 ? 'data:image/jpeg;base64,' + jpeg.toString('base64') : '',
-      openPhoto: '',
+      photos: i === 119 ? [{ position: -1, src: 'data:image/jpeg;base64,' + jpeg.toString('base64') }] : [],
       shades: [{ n: 'Rose', c: '#af6688', f: 'Gloss' }],
     }))
-    expect((await request.put('/library', { data: { rev, items } })).ok()).toBeTruthy()
+    expect((await put(request, '/library', { data: { rev, items } })).ok()).toBeTruthy()
     await page.route('**/thumb/**', (route) => route.abort())
     await page.goto('/')
     const cards = page.locator('#grid .card')
@@ -474,10 +508,9 @@ test('one selected item uses a collection revision and keeps the draft on confli
     brand: 'Test',
     place: 'Drawer',
     shades: [],
-    openPhoto: '',
-    cover: '',
+    photos: [],
   }))
-  expect((await request.put('/library', { data: { rev, items } })).ok()).toBeTruthy()
+  expect((await put(request, '/library', { data: { rev, items } })).ok()).toBeTruthy()
   await page.goto('/')
   await page.locator('#selectItems').click()
   await page.locator('#grid .card').first().click()
@@ -504,7 +537,7 @@ test('one selected item uses a collection revision and keeps the draft on confli
 
 test('hairstyle preferences survive reload and filter the catalogue', async ({ page, request }) => {
   const { rev } = await (await request.get('/library')).json()
-  expect((await request.put('/library', { data: { rev, items: [], hairPrefs: {} } })).ok()).toBeTruthy()
+  expect((await put(request, '/library', { data: { rev, items: [], hairPrefs: {} } })).ok()).toBeTruthy()
   async function openHair() {
     await page.goto('/')
     await page.locator('#fashionTab').click()
@@ -541,13 +574,12 @@ test('wardrobe set members, seasons and standalone edits', async ({ request, pag
     size: '',
     material: '',
     seasons: ['Spring'],
-    cover: '',
-    openPhoto: '',
+    photos: [],
     shades: [],
     setId: 'a'.repeat(32),
     setName: 'Meadow',
   }))
-  expect((await request.put('/library', { data: { rev, items } })).ok()).toBeTruthy()
+  expect((await put(request, '/library', { data: { rev, items } })).ok()).toBeTruthy()
   await page.goto('/')
   await page.locator('#fashionTab').click()
   await page.locator('.setBadge').first().click()
@@ -583,12 +615,11 @@ test('shade drafts retain pan names and apply finish only to marked shades', asy
       brand: 'Test',
       name: 'Rose',
       place: 'Shelf',
-      cover: '',
-      openPhoto: '',
+      photos: [],
       shades: [{ n: 'Petal', f: 'Matte', c: '#eaaaba' }],
     },
   ]
-  expect((await request.put('/library', { data: { rev, items } })).ok()).toBeTruthy()
+  expect((await put(request, '/library', { data: { rev, items } })).ok()).toBeTruthy()
   await page.goto('/')
   await page.locator('#grid .card').first().click()
   await page.locator('#more').click()
@@ -616,7 +647,7 @@ test('Playground keeps picks, coverage, guidance and scent pairing independent o
   request,
 }) => {
   const { rev } = await (await request.get('/library')).json()
-  const base = { brand: 'House', place: 'Vanity', cover: '', openPhoto: '' }
+  const base = { brand: 'House', place: 'Vanity', photos: [] }
   const items = [
     {
       ...base,
@@ -627,7 +658,7 @@ test('Playground keeps picks, coverage, guidance and scent pairing independent o
     },
     { ...base, kind: 'Fragrances', name: 'Night', detail: 'Amber', baseNotes: 'Incense', shades: [] },
   ]
-  expect((await request.put('/library', { data: { rev, items } })).ok()).toBeTruthy()
+  expect((await put(request, '/library', { data: { rev, items } })).ok()).toBeTruthy()
   await page.goto('/')
   await page.locator('#playground').click()
   const picks = page.locator('#lookChoices button')
@@ -669,7 +700,7 @@ test('photo sampling, calibration, grid review and tier switching preserve shade
   request,
 }) => {
   const { rev } = await (await request.get('/library')).json()
-  expect((await request.put('/library', { data: { rev, items: [] } })).ok()).toBeTruthy()
+  expect((await put(request, '/library', { data: { rev, items: [] } })).ok()).toBeTruthy()
   const upload = async (background: string) => {
     const buffer = await sharp({ create: { width: 360, height: 240, channels: 3, background } })
       .jpeg()
@@ -709,7 +740,7 @@ test('photo sampling, calibration, grid review and tier switching preserve shade
   await expect(page.locator('#editor')).toBeHidden()
   const saved = (await (await request.get('/library')).json()).items[0]
   expect(saved.shades.map((x: { tier: number }) => x.tier)).toEqual([0, 1, 1])
-  expect(saved.extraPhotos).toHaveLength(1)
+  expect(saved.photos.map((p: { position: number }) => p.position)).toEqual([0, 1])
   await page.locator('#playground').click()
   await page.locator('#lookChoices button').last().click()
   if (!(await page.locator('#lookList').isVisible())) await page.locator('#lookDetails > summary').click()

@@ -125,7 +125,7 @@ export function StyleFields({ fashion }: { fashion: boolean }) {
           </div>
           <div id="cutFields" className="styleFields">
             <Attributes names={specificKeys(kind, format)} />
-            {hasQuantity(kind, format) && (
+            {hasQuantity(kind) && (
               <label>
                 Pieces owned
                 <input

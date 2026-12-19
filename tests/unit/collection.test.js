@@ -6,6 +6,7 @@ import { cardLabels } from '../../src/client/features/cards'
 import { playSources } from '../../src/client/features/playground'
 import { photoFor } from '../../src/client/features/lookPhotos'
 const palette = {
+  photos: [],
   brand: 'Muse',
   place: 'Drawer 1',
   name: 'Gloss',
@@ -69,19 +70,23 @@ test('Playground photos follow interior tiers, exterior fallback, and identical 
   const photos = new Map()
   const item = {
     ...palette,
-    cover: '/photo/case',
-    openPhoto: '/photo/one',
-    extraPhotos: [{ src: '/photo/two' }],
-    shades: palette.shades.map((s, tier) => ({ ...s, tier })),
+    uid: 'a',
+    photos: ['case', 'one', 'two'].map((v, i) => ({ position: i - 1, src: '/photo/' + v })),
+    shades: palette.shades.map((s, tier) => ({ ...s, tier, uid: String(tier) })),
   }
-  const [a, b] = playSources([item, item], photos)
+  const [a, b] = playSources([item, { ...item, uid: 'b' }], photos)
   expect(a.key).not.toBe(b.key)
   expect(a.shades.map((x) => photoFor(x, photos).photo.src)).toEqual([
     '/photo/one',
     '/photo/two',
     '/photo/case',
   ])
-  expect(playSources([{ ...item, archivedAt: 1000 }, item])[0].key).toBe(b.key)
+  expect(
+    playSources([
+      { ...item, archivedAt: 1000 },
+      { ...item, uid: 'b', name: 'renamed' },
+    ])[0].key,
+  ).toBe(b.key)
   const [single] = playSources([{ ...item, shades: item.shades.slice(0, 1) }], photos)
   expect(photoFor(single.shades[0], photos).photo.src).toBe('/photo/case')
 })

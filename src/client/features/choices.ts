@@ -10,7 +10,7 @@ export function refreshSources(items: Product[], revision: number) {
   const photos = new Map<string, Photo>()
   const playRows = playSources(items, photos)
   let { look, previousLook, playKind } = useLook.getState()
-  // Refresh the display details of a look restored from an older session.
+  // Refresh picks by stable IDs after edits or a reload.
   const currentShades = new Map<string, LookPick>()
   for (const p of playRows) {
     if (!p.shades.length) currentShades.set(p.key, clearPick(p))
@@ -20,7 +20,10 @@ export function refreshSources(items: Product[], revision: number) {
   const availableKeys = new Set(playRows.map((p) => p.key))
   function availablePicks(picks: LookPick[]) {
     return picks
-      .filter((x) => currentShades.has(x.key) || currentShades.has(x.key?.replace(/-(base|top)$/, '')))
+      .filter((x) => {
+        const source = currentShades.get(x.key) ?? currentShades.get(x.key.replace(/-(base|top)$/, ''))
+        return source && (source.kind === x.kind || (x.kind === 'Aegyo sal' && aegyoLiner(source)))
+      })
       .map((x) => {
         if (x.clearFinish && !availableKeys.has(x.clearFinish!.key)) {
           x = { ...x }
@@ -46,6 +49,8 @@ export function refreshSources(items: Product[], revision: number) {
     if (saved) {
       const source = x.kind === 'Aegyo sal' ? asAegyo(saved) : saved
       x.productKey = source.productKey
+      x.c = source.c
+      x.format = source.format
       x.name = source.name
       x.place = source.place
       x.purpose = source.purpose

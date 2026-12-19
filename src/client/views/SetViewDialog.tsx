@@ -1,3 +1,4 @@
+import { coverOf } from '../../shared/inventory.ts'
 import { useRef, useLayoutEffect } from 'react'
 import { Dialog } from '../components/Dialog'
 import { DialogHeader } from '../components/DialogHeader'
@@ -22,8 +23,8 @@ function Pieces({ pieces, onPick }: { pieces: Product[]; onPick?: (p: Product) =
     const body = (
       <>
         <span className="piecePhoto">
-          {p.cover ? (
-            <img loading="lazy" alt="" src={gridPhoto(p.cover)} />
+          {coverOf(p) ? (
+            <img loading="lazy" alt="" src={gridPhoto(coverOf(p))} />
           ) : (
             <WardrobeArt path={wardrobeShape(p.kind)} />
           )}

@@ -2,9 +2,18 @@ import Fastify from 'fastify'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { addresses, homeDir, home, port, project } from './config.ts'
-import { readItems, revisions, read, photo, readHair, exportLibrary, save } from './repository.ts'
+import {
+  readItems,
+  revisions,
+  revision,
+  generation,
+  photo,
+  readHair,
+  exportLibrary,
+  save,
+} from './repository.ts'
 import { thumbnail, warmPreviews } from './thumbnails.ts'
-import { inventorySchema } from '../shared/inventory.ts'
+import { collectionSchema, protocol } from '../shared/inventory.ts'
 
 export const app = Fastify({ bodyLimit: 512 * 1024 * 1024, exposeHeadRoutes: false })
 const dist = join(project, 'dist')
@@ -30,6 +39,10 @@ app.addHook('onRequest', async (request, reply) => {
     return reply.code(403).send()
   if (request.method === 'PUT' && request.headers['content-type'] !== 'application/json')
     return reply.code(415).send()
+  if (request.method === 'PUT') {
+    if (request.headers['x-aurea-protocol'] !== protocol) return reply.code(426).send()
+    if (request.headers['x-aurea-generation'] !== generation) return reply.code(409).send()
+  }
 })
 app.setErrorHandler((error, _, reply) => {
   const status = error instanceof Error && 'statusCode' in error ? Number(error.statusCode) : 500
@@ -88,22 +101,32 @@ app.get('/export', (_, reply) =>
 )
 app.get('/library', (req, reply) => {
   reply.header('X-Aurea-Build', page().version)
-  const { rev } = read()
-  if (req.headers['x-revision'] === String(rev)) return reply.code(204).send()
-  return reply.send({ rev, items: readItems(), itemRevisions: revisions(), hairPrefs: readHair() })
+  // Older tabs understand the build header but cannot parse the new inventory.
+  if (req.headers['x-revision'] !== undefined && req.headers['x-aurea-protocol'] !== protocol)
+    return reply.code(204).send()
+  const rev = revision()
+  if (req.headers['x-aurea-generation'] === generation && req.headers['x-revision'] === String(rev))
+    return reply.code(204).send()
+  return reply.send({
+    rev,
+    items: readItems(),
+    generation,
+    itemRevisions: revisions(),
+    hairPrefs: readHair(),
+  })
 })
 app.put('/library', (req, reply) => {
-  const payload = inventorySchema.safeParse(req.body)
+  const payload = collectionSchema.safeParse(req.body)
   if (!payload.success) return reply.code(400).send()
   const { items, hairPrefs, rev } = payload.data
-  if (rev !== read().rev) return reply.code(409).send()
+  if (rev !== revision()) return reply.code(409).send()
   try {
     save(items, hairPrefs)
   } catch {
     return reply.code(400).send()
   }
   warmPreviews(items).catch(console.error)
-  return reply.send({ rev: rev + 1, items, itemRevisions: revisions(), hairPrefs: readHair() })
+  return reply.send({ rev: rev + 1, items, generation, itemRevisions: revisions(), hairPrefs: readHair() })
 })
 
 app.put<{ Params: { id: string } }>('/library/:id', (req, reply) => {
@@ -112,17 +135,17 @@ app.put<{ Params: { id: string } }>('/library/:id', (req, reply) => {
     return reply.code(400).send()
   const id = req.params.id
   if (!/^[a-f0-9]{32}$/.test(id)) return reply.code(400).send()
-  const { rev } = read()
+  const rev = revision()
   const items = readItems()
   const index = items.findIndex((p) => p.uid === id)
-  if (index < 0 || revisions()?.[id] !== body.revision) return reply.code(409).send()
-  const result = inventorySchema.safeParse({
+  if (index < 0 || revisions()[id] !== body.revision) return reply.code(409).send()
+  const result = collectionSchema.safeParse({
     rev,
     items: items.map((item, i) => (i === index ? body.item : item)),
   })
   if (!result.success || result.data.items[index].uid !== id) return reply.code(400).send()
   try {
-    save(result.data.items)
+    save(result.data.items, undefined, items)
   } catch {
     return reply.code(400).send()
   }
@@ -130,6 +153,7 @@ app.put<{ Params: { id: string } }>('/library/:id', (req, reply) => {
   return reply.send({
     rev: rev + 1,
     items: result.data.items,
+    generation,
     itemRevisions: revisions(),
     hairPrefs: readHair(),
   })

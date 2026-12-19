@@ -1,3 +1,4 @@
+import { coverOf } from '../../shared/inventory.ts'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Dialog } from '../components/Dialog'
 import { DialogHeader } from '../components/DialogHeader'
@@ -67,7 +68,7 @@ function Details({ h, focus, close }: { h: Hair; focus: string; close: () => voi
         <p>As illustrated · {h.kit}</p>
         {matched.map(({ p, count, optional }, i) => (
           <div className="hairMatch" key={i}>
-            {p.cover && <img alt="" src={gridPhoto(p.cover)} />}
+            {coverOf(p) && <img alt="" src={gridPhoto(coverOf(p))} />}
             <div>
               <Location place={p.place || 'No location'} />{' '}
               {[p.brand, p.name, p.format, p.colourLabel].filter(Boolean).join(' · ')}

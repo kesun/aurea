@@ -13,8 +13,7 @@ export const seasons = ['All year', 'Spring', 'Summer', 'Autumn', 'Winter']
 export const quarters = seasons.slice(1)
 
 export function wornIn(p: Product) {
-  if (Array.isArray(p.seasons)) return p.seasons
-  return p.detail === 'All year' ? quarters : quarters.filter((v) => v === p.detail)
+  return p.seasons ?? []
 }
 
 export function seasonLabel(p: Product) {

@@ -4,25 +4,35 @@ import { isDeepStrictEqual } from 'node:util'
 import type { DatabaseSync } from 'node:sqlite'
 import type { Item } from '../shared/inventory.ts'
 
-// One revision number for a collection change, also stamped on each changed product.
-// Migrated clients can compare individual stamps without rewriting unrelated rows.
-export function records(db: DatabaseSync) {
-  db.exec(`
- CREATE TABLE IF NOT EXISTS item_sets(id TEXT PRIMARY KEY, name TEXT NOT NULL);
- CREATE TABLE IF NOT EXISTS products(
+export const schemaVersion = 1
+export function initialize(db: DatabaseSync) {
+  db.exec(`BEGIN IMMEDIATE;
+ CREATE TABLE photos(id TEXT PRIMARY KEY, jpeg BLOB NOT NULL);
+ CREATE TABLE hair_preferences(id INTEGER PRIMARY KEY, body TEXT NOT NULL);
+ CREATE TABLE item_sets(id TEXT PRIMARY KEY, name TEXT NOT NULL);
+ CREATE TABLE products(
  id TEXT PRIMARY KEY, position INTEGER NOT NULL, revision INTEGER NOT NULL,
  kind TEXT NOT NULL, brand TEXT NOT NULL, place TEXT NOT NULL,
  set_id TEXT REFERENCES item_sets(id), attributes TEXT NOT NULL);
- CREATE TABLE IF NOT EXISTS shades(
+ CREATE TABLE shades(
  product TEXT REFERENCES products(id) ON DELETE CASCADE, position INTEGER NOT NULL,
  colour TEXT NOT NULL, finish TEXT NOT NULL, attributes TEXT NOT NULL, PRIMARY KEY(product,position));
- CREATE TABLE IF NOT EXISTS stock(
+ CREATE TABLE stock(
  product TEXT PRIMARY KEY REFERENCES products(id) ON DELETE CASCADE, backups INTEGER, refills INTEGER);
- CREATE TABLE IF NOT EXISTS product_photos(
+ CREATE TABLE product_photos(
  product TEXT REFERENCES products(id) ON DELETE CASCADE, position INTEGER NOT NULL,
  photo TEXT NOT NULL REFERENCES photos(id), attributes TEXT NOT NULL, PRIMARY KEY(product,position));
- CREATE TABLE IF NOT EXISTS record_state(singleton INTEGER PRIMARY KEY CHECK(singleton=1), rev INTEGER NOT NULL);
- `)
+ CREATE TABLE record_state(singleton INTEGER PRIMARY KEY CHECK(singleton=1), rev INTEGER NOT NULL);
+ INSERT INTO record_state VALUES(1,0);
+ PRAGMA user_version = ${schemaVersion};
+ COMMIT;`)
+}
+
+export function records(db: DatabaseSync) {
+  if (db.prepare('PRAGMA user_version').get()?.user_version !== schemaVersion)
+    throw Error(
+      'Unsupported inventory schema. Install the matching Data/inventory.sqlite before starting Auréa.',
+    )
   const all = db.prepare(
     'SELECT p.*,s.name AS set_name,b.backups,b.refills FROM products p LEFT JOIN item_sets s ON p.set_id=s.id LEFT JOIN stock b ON p.id=b.product ORDER BY p.position',
   )
@@ -34,12 +44,12 @@ export function records(db: DatabaseSync) {
     for (const r of all.all()) {
       const item = {
         ...JSON.parse(String(r.attributes)),
+        uid: String(r.id),
         kind: r.kind,
         brand: r.brand,
         place: r.place,
         shades: [],
-        cover: '',
-        openPhoto: '',
+        photos: [],
       }
       if (r.set_id !== null) Object.assign(item, { setId: r.set_id, setName: r.set_name })
       if (r.backups !== null) item.backupCount = r.backups
@@ -53,9 +63,7 @@ export function records(db: DatabaseSync) {
     for (const r of images.all()) {
       const p = byID.get(String(r.product))!,
         src = '/photo/' + r.photo
-      if (r.position === -1) p.cover = src
-      else if (r.position === 0) p.openPhoto = src
-      else (p.extraPhotos ??= []).push({ ...JSON.parse(String(r.attributes)), src })
+      p.photos.push({ ...JSON.parse(String(r.attributes)), position: Number(r.position), src })
     }
     return byID
   }
@@ -66,11 +74,11 @@ export function records(db: DatabaseSync) {
   const shade = db.prepare('INSERT INTO shades VALUES(?,?,?,?,?)')
   const stock = db.prepare('INSERT INTO stock VALUES(?,?,?)')
   const image = db.prepare('INSERT INTO product_photos VALUES(?,?,?,?)')
-  function replace(items: Item[], rev: number) {
-    const previous = read()
+  function replace(items: Item[], rev: number, original?: Item[]) {
+    const previous = original ? new Map(original.map((p) => [p.uid, p])) : read()
     const positions = new Map([...previous.keys()].map((id, i) => [id, i]))
     items.forEach((item, index) => {
-      const id = item.uid ?? 'legacy-' + index
+      const id = item.uid
       const old = previous.get(id)
       previous.delete(id)
       if (old && isDeepStrictEqual(old, item)) {
@@ -78,44 +86,22 @@ export function records(db: DatabaseSync) {
         return
       }
       if (old) remove.run(id)
-      const {
-        kind,
-        brand,
-        place,
-        shades,
-        backupCount,
-        refillCount,
-        cover,
-        openPhoto,
-        extraPhotos,
-        ...attributes
-      } = item
+      const { uid, kind, brand, place, shades, backupCount, refillCount, photos, ...attributes } = item
       const setID = item.collection === 'fashion' ? item.setId : undefined
       if (setID && item.collection === 'fashion') {
         set.run(setID, item.setName!)
         Reflect.deleteProperty(attributes, 'setId')
         Reflect.deleteProperty(attributes, 'setName')
       }
-      insert.run(
-        id,
-        index,
-        rev,
-        kind,
-        brand,
-        place,
-        setID ?? null,
-        JSON.stringify(extraPhotos ? { ...attributes, extraPhotos: [] } : attributes),
-      )
+      insert.run(uid, index, rev, kind, brand, place, setID ?? null, JSON.stringify(attributes))
       if (backupCount !== undefined || refillCount !== undefined)
         stock.run(id, backupCount ?? null, refillCount ?? null)
       shades.forEach(({ c, f, ...rest }, i) => shade.run(id, i, c, f, JSON.stringify(rest)))
-      if (cover) image.run(id, -1, cover.slice(7), '{}')
-      if (openPhoto) image.run(id, 0, openPhoto.slice(7), '{}')
-      extraPhotos?.forEach(({ src, ...rest }, i) => image.run(id, i + 1, src.slice(7), JSON.stringify(rest)))
+      for (const { position, src, ...meta } of photos)
+        image.run(id, position, src.slice(7), JSON.stringify(meta))
     })
     for (const id of previous.keys()) remove.run(id)
     db.exec('DELETE FROM item_sets WHERE NOT EXISTS(SELECT 1 FROM products WHERE set_id=item_sets.id)')
-    if (!isDeepStrictEqual(items, [...read().values()])) throw Error('Inventory round trip mismatch')
     db.prepare('INSERT OR REPLACE INTO record_state VALUES(1,?)').run(rev)
   }
   const stamps = db.prepare(
@@ -123,7 +109,11 @@ export function records(db: DatabaseSync) {
   )
   return {
     items: () => [...read().values()],
-    revision: () => revision.get()?.rev,
+    revision: () => {
+      const rev = revision.get()?.rev
+      if (typeof rev !== 'number') throw Error('Missing inventory revision')
+      return rev
+    },
     replace,
     revisions: () => Object.fromEntries(stamps.all().map((r) => [String(r.id), Number(r.revision)])),
   }

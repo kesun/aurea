@@ -22,7 +22,7 @@ export const styleTags = [
   'Y2K',
 ]
 export const wardrobeTypes = {
-  Tops: 'Blouse|Camisole|Crop top|Halter top|Polo|Shirt|Sweater|T-shirt|Tank top|Tunic|Turtleneck|Vest',
+  Tops: 'Top|Knitwear|Blouse|Camisole|Crop top|Halter top|Polo|Shirt|Sweater|T-shirt|Tank top|Tunic|Turtleneck|Vest',
   Bottoms: 'Culottes|Jeans|Leggings|Shorts|Skirt|Skort|Trousers',
   'Dresses & one-pieces': 'Dress|Jumpsuit|Playsuit|Romper',
   Outerwear: 'Blazer|Cape|Cardigan|Coat|Jacket|Parka|Trench coat',
@@ -36,9 +36,8 @@ export const wardrobeTypes = {
   Belts: 'Chain belt|Corset belt|Hip belt|Waist belt',
   Scarves: 'Neck scarf|Shawl|Silk scarf|Winter scarf',
   Eyewear: 'Glasses|Sunglasses',
-  Accessories: 'Belt|Brooch|Detachable collar|Glasses|Gloves|Hair accessory|Hat|Scarf|Socks|Sunglasses|Tie',
-  Clothing:
-    'Blouse|Coat|Dress|Jacket|Jeans|Jumpsuit|Knitwear|Lingerie|Loungewear|Shirt|Shorts|Skirt|Suit|Swimwear|Top|Trousers|T-shirt',
+  Accessories: 'Detachable collar|Gloves|Tie',
+  Clothing: 'Lingerie|Loungewear|Suit|Swimwear',
 }
 export const fashionTypes = Object.fromEntries(
   Object.entries(wardrobeTypes).map(([k, v]) => [k, [...v.split('|'), 'Other']]),

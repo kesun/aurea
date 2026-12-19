@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { startApp } from './features/sync'
 import { CursorGlow } from './components/Glow'
 import { restorePreferences, setHubbyMode } from './features/preferences'
-import { ConnectionStatus, CopyStatus, OfflineNotice, RecoverProducts } from './components/Connection'
+import { ConnectionStatus, CopyStatus, OfflineNotice } from './components/Connection'
 import { Header } from './views/Header'
 import { ViewNavigation } from './views/ViewNavigation'
 import { Hairstyles } from './views/Hairstyles'
@@ -43,7 +43,6 @@ export function App() {
         <Playground />
         <div className={'row connection'} style={{ marginTop: '16px' }}>
           <ConnectionStatus />
-          <RecoverProducts />
         </div>
       </main>
       <EditorDialog />

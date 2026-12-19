@@ -1,3 +1,4 @@
+import { coverOf } from '../../shared/inventory.ts'
 import { selectionId } from '../stores/selection.ts'
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { type CardData } from '../stores/results.ts'
@@ -71,9 +72,9 @@ function Photo({ src, original }: { src: string; original: string }) {
 }
 function Artwork({ card, compact }: { card: CardData; compact: boolean }) {
   const { p, s, matches } = card.row
-  const original = p.cover || p.openPhoto
+  const original = p.photos[0]?.src
   if (
-    (p.kind === 'Fragrances' && !p.cover) ||
+    (p.kind === 'Fragrances' && !coverOf(p)) ||
     (!original &&
       !s &&
       (['Eyebrow', 'Mascara'].includes(p.kind) || (p.kind === settingKind && /spray/i.test(p.format || ''))))
@@ -205,7 +206,7 @@ function Content({ card, compact, measuring }: { card: CardData; compact: boolea
     <>
       {measuring ? (
         <div className="art" />
-      ) : isClear(p) && !p.cover ? (
+      ) : isClear(p) && !coverOf(p) ? (
         <div className="art clearChip">
           <Crystal finish={surfaceFinish(p)} />
         </div>

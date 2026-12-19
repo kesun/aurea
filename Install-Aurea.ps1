@@ -39,13 +39,7 @@ if(Test-Path $config){
   $key.Dispose()
  }
 }
-$startup=[Environment]::GetFolderPath('Startup')
-$link=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $startup 'Aurea.lnk'))
-$link.TargetPath=(Get-Command node.exe).Source
-$link.WorkingDirectory=$PSScriptRoot
-$link.Arguments='"'+(Join-Path $PSScriptRoot 'serve.cjs')+'"'
-$link.Description='Aurea home collection server'
-$link.WindowStyle=7
-$link.Save()
+& node.exe (Join-Path $PSScriptRoot 'scripts/startup.mjs')
+if ($LASTEXITCODE -ne 0) { throw 'Could not create the startup shortcut.' }
 Get-Content $config
 Get-FileHash (Join-Path $folder 'Aurea.cer') | Select-Object -ExpandProperty Hash

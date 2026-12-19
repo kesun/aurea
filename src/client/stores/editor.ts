@@ -1,3 +1,4 @@
+import { coverOf } from '../../shared/inventory.ts'
 import { create } from 'zustand'
 import type { Product } from '../features/types'
 
@@ -8,7 +9,7 @@ export function editorDraft(p?: Product) {
     current: -1,
     placePicked: false,
     styleOpen: false,
-    cover: p?.cover ?? '',
+    cover: p ? coverOf(p) : '',
     brand: p?.brand ?? '',
     name: p?.name ?? '',
     place: p?.place ?? '',

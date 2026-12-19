@@ -1,6 +1,26 @@
-# Auréa migration and maintenance
+# Auréa database replacement and maintenance
 
-The reference baseline is commit `23fe81c`. The migration retains the Windows launcher, PC and phone URLs, portable exports, local artwork and offline browsing.
+## One-time Windows transfer
+
+The application and SQLite file must be updated together. Keep the original PC database and the previous Git revision until the new installation and phone have been checked. The Windows transfer file is private and excluded from Git.
+
+1. Finish edits on every device. Confirm the PC still matches the source copy. The prepared file was built from revision 296. If the PC has changed, pause before replacing anything.
+2. Stop the PC server. Close the old minimized watcher window if present. Confirm that the app is no longer serving on port 4782. Do not replace a database with an active journal or WAL.
+3. Record the previous Git revision with `git rev-parse HEAD`. Update the repository to the matching release and run `npm ci` with Node.js 24 or newer.
+4. Copy `windows-r297.sqlite` into `Backups` on the PC. From the repository root run `npm run verify:inventory -- Backups/windows-r297.sqlite`. Expect schema 1, revision 297, 192 products, 419 shades and 356 photos.
+5. Move the old `Data/inventory.sqlite` to a unique backup location. Copy the verified file to `Data/inventory.sqlite`. Keep the existing home configuration, certificates and phone URL. Thumbnails are rebuildable.
+6. Run `npm run verify:inventory`, then `npm run startup:windows` to refresh the sign-in shortcut. Open `shell:startup` with Win+R and double-click `Aurea.lnk` to start it immediately. Use only one server instance.
+7. Check the collection, photos and Playground at http://127.0.0.1:4782/. Export a new version 2 backup.
+
+## Installed phone
+
+Open the existing Home Screen icon on home Wi-Fi. Close and reopen it if the previous interface is still visible. Keep it open until **Connected · Synced**. The first upgrade requires a connection to the PC. The new worker removes the old shell cache and reuses existing photos. A complete version 2 inventory replaces the old offline snapshot only after the required images are available.
+
+Reopen in airplane mode and check browsing, search, photos, Playground and read-only controls. Reconnect and check a new inventory change. Keep the app installed and retain its website data during the upgrade.
+
+## Recovery
+
+For a current snapshot, stop the server, verify the snapshot with `npm run verify:inventory -- <file>`, preserve the existing database separately and copy the verified file to `Data/inventory.sqlite`. Restart and let each device sync. For rollback to the old layout restore the old code and database together, then reinstall the matching dependencies. Reconcile any later edits first. There is no automatic historical converter.
 
 ## Architecture
 
@@ -13,20 +33,8 @@ The reference baseline is commit `23fe81c`. The migration retains the Windows la
 
 ## Storage and concurrency
 
-Products have an ordered position, a revision and category attributes. Stock, set names, shade positions and finish, and photo associations are separate records. Position -1 means the exterior, 0 the first interior and positive positions additional interiors. Photos remain content-addressed. The server verifies a lossless reconstruction before committing. A whole-collection JSON snapshot and the hair preferences remain available for compatibility.
+The server initializes schema 1 only on a new file. Existing files must match SQLite `user_version`. Increment this number for future incompatible changes and provide an explicit upgrade plan. `record_state` holds the collection revision. Products and shades have permanent IDs. Photos use ordered positions, with −1 for the exterior and 0 onward for interior photos. White balance belongs to each interior photo.
 
-A connected client sends a single changed item with its previous revision to `PUT /library/:id` when the item ID, order and preferences are stable. The server validates the resulting inventory and rejects a stale item with HTTP 409. Other changes use the revision on `PUT /library`. Never automatically retry a conflict. A disconnected client publishes its local snapshot only after all referenced media is available.
+A new server generation on every start invalidates stale writers and forces a full refresh even when a restored revision is lower. Protocol 2 writes require the current generation. A single in-place edit uses `PUT /library/:id` with the item revision. Other operations use `PUT /library` with the collection revision. A stale write returns HTTP 409. Never retry it automatically.
 
-## Verification and recovery
-
-Run from the repository root with the Node version described in README.
-
-1. Run `npm run typecheck`, `npm run lint`, `npm run build`, `npm test` and `npm run test:e2e`. The Lumina test uses synthetic markers by default. Run `node card-test.cjs <reference-photo>` for the original reference layout. The server tests use disposable directories. Chrome checks the desktop and 430 × 932 layouts against synthetic baselines, including offline images, archive restoration and concurrent editing.
-2. For an older installation, stop the server and retain the original SQLite database and a portable export. `node scripts/migrate-copy.mjs` reads the current database and emits a newly verified SQLite copy in Backups. It never activates the copy.
-3. Run `node scripts/verify-migration.mjs <copy>` to check original photo hashes, item reconstruction, preferences and portable import. On an inventory containing at least two products with IDs, `node scripts/check-cutover.mjs <copy>` also rehearses conflicting and independent changes on an isolated duplicate.
-4. Before activating, ensure the live database has not changed since copying. With the server stopped and no pending SQLite journals, retain the complete old database and put the verified copy at `Data/inventory.sqlite`. Restart and check the revision, inventory, photos and phone connection.
-5. To roll back, stop the app and save the latest database separately. Reconcile later edits before restoring a matching database and code version. Rebuild with the corresponding lockfile. Avoid opening the converted file with an older writer that only updates the compatibility snapshot.
-
-The December cutover verified 192 products, 419 shades and 356 original photos at revision 275. The PC verified the phone HTTPS listener using the configured certificate. Physical Safari testing of an installed copy and its cache upgrade remains a separate device check.
-
-Fashion Playground and the cross-collection style concierge are future product features outside this migration.
+Run `npm run typecheck`, `npm run lint`, `npm run build`, `npm test` and `npm run test:e2e` for local verification. The isolated browser tests rehearse a cache upgrade and offline reconnect. Check an actual installed phone separately during deployment.

@@ -123,7 +123,7 @@ function ArchiveSearch() {
           </p>
         ) : (
           archived.map((p, i) => {
-            const src = p.cover || p.openPhoto
+            const src = p.photos[0]?.src
             return (
               <button
                 type="button"

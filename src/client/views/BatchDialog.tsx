@@ -36,7 +36,7 @@ export function BatchDialog({ grid }: { grid: GridData }) {
   }
   const changed = [...selected].filter((p) =>
     Object.entries(patch).some(
-      ([key, value]) => value !== (key === 'setAside' ? !!p.setAside : p[key] || ''),
+      ([key, value]) => value !== (key === 'setAside' ? !!p.setAside : p[key as keyof typeof p] || ''),
     ),
   ).length
   function valid() {

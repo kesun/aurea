@@ -37,7 +37,7 @@ export async function warmPreviews(items: Item[]) {
   const batch = ++generation
   gridPhotos = new Set(
     items
-      .map((p) => p.cover || p.openPhoto)
+      .map((p) => p.photos[0]?.src)
       .filter(Boolean)
       .map((url) => url.slice(7)),
   )

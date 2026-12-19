@@ -35,6 +35,8 @@
   "scripts": {
     "build": "vite build",
     "start": "node serve.cjs",
+    "startup:windows": "node scripts/startup.mjs",
+    "verify:inventory": "node scripts/verify-inventory.mjs",
     "stop": "node scripts/stop.mjs",
     "dev": "node --watch serve.cjs",
     "typecheck": "tsc && tsc -p tsconfig.worker.json",

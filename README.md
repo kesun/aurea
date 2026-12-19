@@ -16,7 +16,7 @@ For manually configured HTTPS on either platform, place `{"address":"192.168.1.4
 
 ## Windows startup
 
-The Windows installer creates a minimized sign-in shortcut in the current user's Startup folder. **For an older shortcut**, close the old watcher window and rerun `Install-Aurea.ps1` with the same address on the saved home network. This updates the shortcut and preserves matching certificates. The server checks the saved Windows network profile and address every 30 seconds.
+The Windows installer creates a minimized sign-in shortcut in the current user's Startup folder. To create or refresh only the shortcut, close any old watcher window and run `npm run startup:windows` from Git Bash or Command Prompt. This uses the built-in Windows PowerShell and leaves certificates and network settings untouched. The server checks the saved Windows network profile and address every 30 seconds.
 
 Use `Start Aurea.cmd` and `Stop Aurea.cmd` for manual control. Remove `Aurea.lnk` from `shell:startup` to disable automatic startup.
 
@@ -30,13 +30,9 @@ Use `Start Aurea.cmd` and `Stop Aurea.cmd` for manual control. Remove `Aurea.lnk
 
 For a fresh installation use PowerShell 7 with `.\Install-Aurea.ps1 -Address YOUR-PC-IP` on your trusted home network and restart the server. For a new address or certificate, remove the old iPhone trust profile, move the existing local Aurea configuration folder to a private location, then repeat setup. Do not remove the inventory in Data.
 
-## Moving earlier products
+## Updating an existing installation
 
-The computer's SQLite database is the only writable collection. The browser cache used for offline browsing is independent of earlier browser-only collections.
-
-If an older collection exists at the same browser address, use **Copy earlier browser products** once to append its products. Repeating the copy can create duplicates.
-
-Opening `index.html` directly in the original browser lets you view and export an earlier file-based collection. With no earlier data, the file opens the local server. To recover file-based data, use **Backups** to export a JSON file. Keep the original export. Importing JSON replaces the computer's entire inventory and hairstyle preferences. Only import into an empty collection or when deliberately restoring a full backup.
+This release requires a matching schema 1 database. Follow the [Windows transfer and phone refresh procedure](MIGRATION.md) before starting an upgraded server. A new installation with no database starts empty.
 
 ## Collection thumbnails
 
@@ -44,20 +40,17 @@ On a fresh installation, run `npm ci` in this folder before starting the app to 
 
 ## Storage
 
-Auréa uses relational tables for products, shades, sets, stock and photo links. The photos table holds the original stored JPEGs. Each successful save updates the relational tables and a compatibility snapshot in the same transaction. New installations use this layout automatically. Earlier databases remain readable. See [MIGRATION.md](MIGRATION.md) for the copy and recovery procedure.
+Auréa stores products, shades, wardrobe sets, stock, photo links, original JPEGs and hairstyle preferences in `Data/inventory.sqlite`. Run `npm run verify:inventory` to check the database and original photo hashes without making changes.
 
-Single-product edits use product revisions. If another device edited the same product, reopen it before trying again. Bulk changes, imports, preference changes, additions and deletions check the collection revision. Offline copies are read-only.
+The server creates a daily `Backups/YYYY-MM-DD-v1.sqlite` snapshot on startup, hourly or before a save, at most once per UTC date when saved data exists. Copy backups to a separate drive. The Backups menu also exports a portable version 2 JSON file with embedded JPEGs. Import replaces both collections and hairstyle preferences. Historical JSON and unversioned SQLite files are unsupported.
 
-
-Data/inventory.sqlite contains products and compressed photos. Daily snapshots in Backups are taken at startup, hourly or before a save, once per UTC date when a saved database exists. These snapshots accumulate on the same disk. Periodically export a JSON backup to a separate drive. To restore a SQLite snapshot, stop the Auréa server, move the existing database to a safe location and copy the snapshot to Data/inventory.sqlite before restarting.
-
-If another device saved while you were editing, note your changes, close the editor and reopen the product to apply them again. No offline edits are queued.
+Single-product edits check the product revision. Bulk changes, imports, preference changes, additions and deletions check the collection revision. If another device changed the same data or the server restarted, note any unsaved edits, close the editor and reopen the refreshed product. Offline copies are read-only.
 
 ## White balance
 
 Place a neutral matte grey card in the same light as the open palette. In the editor select Set white balance, tap the reference in the photo, then choose Apply balance. Save the product. Reset balance restores the uncorrected samples. A white patch may also work if it is evenly lit and retains detail. A reference improves colour consistency but cannot compensate for different lighting across the palette.
 
-Earlier versions did not track manual edits to photo samples. For older palettes, check any customized swatches after applying calibration and before saving.
+Manual colours are preserved when applying or resetting white balance.
 New open-product photos are scanned locally for the Lumina card. Keep it flat beside the palette with the entire printed grid visible. Check the preview ring sits inside the large grey square. Use Show original to compare, then Apply balance. For saved photos choose Find Lumina card. If detection fails, use Manual balance on the large grey square. The coloured patches verify the layout only.
 
 ## Scanning a palette
@@ -72,6 +65,6 @@ Use Node.js 24 or newer and run `npm ci` from the repository root. Windows launc
 - `src/client` contains React views, shared controls, design tokens, Zustand stores, the TanStack Query client and typed feature modules. React owns the collection, product editor, photo review, wardrobe and Playground. Components use refs for canvas drawing, native dialogs and grid measurements.
 - `src/domain` and `src/engines` hold the styling, colour and photography rules. The browser and server share Zod validation in `src/shared`.
 - `src/server` contains Fastify routes, SQLite storage, Drizzle table definitions and thumbnail generation. Keep private inventory files outside the build.
-- Vite builds the client, artwork from `assets/` and the Workbox worker from `src/worker` into `dist/`. Run `npm run build` before opening the standalone recovery page on a fresh checkout.
+- Vite builds the client, artwork from `assets/` and the Workbox worker from `src/worker` into `dist/`.
 
 Run `npm run typecheck`, `npm run lint`, `npm run build`, `npm test` and `npm run test:e2e` before release. Playwright uses Chrome with synthetic data and a separate test server. Its phone viewport checks layout and does not replace testing on iOS.

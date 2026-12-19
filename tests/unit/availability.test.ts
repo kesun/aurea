@@ -4,14 +4,14 @@ import type { Product } from '../../src/client/features/types'
 import { expect, it } from 'vitest'
 import { matchesAvailability, setAvailability, useAvailability } from '../../src/client/stores/availability'
 it('filters makeup and fragrances without altering the inventory', () => {
-  const base = { brand: 'Test', place: 'Drawer', cover: '', openPhoto: '' }
+  const base = { uid: 'a'.repeat(32), brand: 'Test', place: 'Drawer', photos: [] }
   const palette: Product = {
     ...base,
     kind: 'Eyeshadow',
     format: 'Palette',
     shades: [
-      { n: 'One', c: '#aa0000', f: 'Matte' },
-      { n: 'Two', c: '#bb1122', f: 'Gloss' },
+      { uid: '1'.repeat(32), n: 'One', c: '#aa0000', f: 'Matte' },
+      { uid: '2'.repeat(32), n: 'Two', c: '#bb1122', f: 'Gloss' },
     ],
   }
   const scent: Product = { ...base, kind: 'Fragrances', shades: [] }

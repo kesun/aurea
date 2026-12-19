@@ -9,7 +9,7 @@ import { clearFormat, settingKind, optionalShade } from '../../domain/products.t
 import { editorPans, unitLabel } from './editorOptions.ts'
 import type { Product } from './types.ts'
 import { readStock, validStock, stockFields, stockLabel } from './stock.ts'
-import { assignSet, isFashion, startPiece } from './wardrobe.ts'
+import { assignSet, startPiece } from './wardrobe.ts'
 import { scentKeys, useEditorDraft } from '../stores/editor.ts'
 import { saveStyle } from './attributes.ts'
 import { rememberPlace } from './suggestions.ts'
@@ -24,7 +24,8 @@ export function saveProduct(submitter: HTMLElement | null) {
   const clearBrow = draft.kind === 'Eyebrow' && draft.format === 'Clear gel'
   const clear = !fashion && !scent && (draft.colourless || clearFormat(draft.kind, draft.format))
   if (!fashion && !scent && !clear && choosing) return alert('Apply or cancel white balance before saving.')
-  let shades = Array.from(rows, ({ c, f, point, raw, manual, tier, area, n }, i) => ({
+  let shades = Array.from(rows, ({ uid, c, f, point, raw, manual, tier, area, n }, i) => ({
+    uid,
     tier,
     area,
     raw,
@@ -49,12 +50,15 @@ export function saveProduct(submitter: HTMLElement | null) {
     colourLabel: draft.colourLabel.trim(),
     series: draft.series.trim(),
     shades,
-    cover: draft.cover,
-    format: draft.format,
+    photos: [
+      ...(draft.cover ? [{ position: -1, src: draft.cover }] : []),
+      ...(fashion || scent ? [] : tiers.map(({ src, whiteRef }, position) => ({ src, whiteRef, position }))),
+    ],
+    format:
+      draft.kind === 'Eyebrow' && draft.format === 'Powder' && shades.length > 1
+        ? 'Powder palette'
+        : draft.format,
     detail: scent ? draft.families.join(', ') : draft.detail,
-    openPhoto: tiers[0]?.src || '',
-    whiteRef: tiers[0]?.whiteRef ?? null,
-    extraPhotos: tiers.slice(1),
   } as Product
 
   if (!fashion) {
@@ -86,10 +90,8 @@ export function saveProduct(submitter: HTMLElement | null) {
       size: draft.itemSize.trim(),
       material: draft.material.trim(),
       shades: [],
-      openPhoto: '',
-      extraPhotos: [],
     })
-  } else if (clear) {
+  } else if (clear || (!scent && !shades.length)) {
     p.colourless = true
     if (p.kind !== settingKind && draft.clearTexture)
       p.colourlessFinish = draft.clearTexture as Product['colourlessFinish']
@@ -101,7 +103,7 @@ export function saveProduct(submitter: HTMLElement | null) {
       !confirm('Changing to Fragrances removes the saved makeup shades and product photos. Continue?')
     )
       return
-    Object.assign(p, { shades: [], openPhoto: '', whiteRef: null, extraPhotos: [], colourLabel: '' })
+    Object.assign(p, { shades: [], colourLabel: '' })
     for (const key of scentKeys) p[key] = draft[key].trim()
   } else if (
     draft.current >= 0 &&
@@ -115,7 +117,7 @@ export function saveProduct(submitter: HTMLElement | null) {
   if (!itemSchema.safeParse(p).success)
     return alert('Could not save this product. Check its category, shades and details.')
   const next = items.map((item) =>
-    p.setId && isFashion(item) && item.setId === p.setId && item.setName !== p.setName
+    p.setId && item.collection === 'fashion' && item.setId === p.setId && item.setName !== p.setName
       ? { ...item, setName: p.setName }
       : item,
   )

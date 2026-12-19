@@ -1,10 +1,21 @@
-import type { Inventory, Item } from '../../shared/inventory.ts'
+import { z } from 'zod'
+import { inventorySchema, type Inventory, type Item } from '../../shared/inventory.ts'
+const snapshotSchema = z.strictObject({
+  version: z.literal(2),
+  saved: z.int().positive(),
+  inventory: inventorySchema,
+})
+export async function readSnapshot(cache?: Cache) {
+  const store = cache ?? (await caches.open('aurea-photos-1'))
+  const saved = await store.match('/offline-library')
+  if (!saved) return
+  return snapshotSchema.safeParse(await saved.json().catch(() => null)).data
+}
 export function offlineFiles(list: Item[]) {
   const files = new Set<string>()
   for (const p of list) {
-    for (const url of [p.cover, p.openPhoto, ...(p.extraPhotos || []).map((t) => t.src)])
-      if (/^\/photo\/[0-9a-f]{64}$/.test(url)) files.add(url)
-    const grid = p.cover || p.openPhoto
+    for (const { src: url } of p.photos) if (/^\/photo\/[0-9a-f]{64}$/.test(url)) files.add(url)
+    const grid = p.photos[0]?.src
     if (grid?.startsWith('/photo/'))
       for (const size of [400, 600]) files.add(grid.replace('/photo/', '/thumb/' + size + '/'))
   }
@@ -39,9 +50,9 @@ export async function publishSnapshot(
     const results = await Promise.allSettled(workers)
     if (results.some((r) => r.status === 'rejected')) throw Error()
     if (!isCurrent()) return
-    const previous = await cache.match('/offline-library')
-    if (previous && (await previous.json()).rev > data.rev) return
-    await cache.put('/offline-library', new Response(JSON.stringify({ ...data, saved: Date.now() })))
+    const previous = (await readSnapshot(cache))?.inventory
+    if (!isCurrent() || (previous?.generation === data.generation && previous.rev > data.rev)) return
+    await cache.put('/offline-library', Response.json({ version: 2, inventory: data, saved: Date.now() }))
     onPublished()
     progress('Connected · Synced', true)
     for (const path of existing) if (path !== '/offline-library' && !files.has(path)) await cache.delete(path)

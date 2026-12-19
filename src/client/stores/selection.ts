@@ -8,16 +8,7 @@ export const useSelection = create<Selection>(() => ({ library: null, ids: new S
 export function endSelection() {
   useSelection.setState({ library: null, ids: new Set() })
 }
-// Legacy products have no persisted UID until their next successful write.
-// Temporary keys follow the original object across filters and sort changes.
-const legacyIds = new WeakMap<Product, string>()
-let nextLegacyId = 0
-export function selectionId(p: Product) {
-  if (p.uid) return p.uid
-  const key = legacyIds.get(p) ?? 'legacy-' + nextLegacyId++
-  legacyIds.set(p, key)
-  return key
-}
+export const selectionId = (p: Product) => p.uid
 export function toggleSelected(p: Product) {
   const id = selectionId(p)
   const ids = new Set(useSelection.getState().ids)

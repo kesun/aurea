@@ -8,12 +8,12 @@ it('uses an item stamp only for a single in-place edit', () => {
     kind: 'Fragrances',
     brand: 'Test',
     place: 'Drawer',
-    cover: '',
-    openPhoto: '',
+    photos: [],
     shades: [],
   }
   const other = { ...item, uid: 'b'.repeat(32) }
   const previous: Inventory = {
+    generation: crypto.randomUUID(),
     rev: 10,
     items: [item, other],
     itemRevisions: { [item.uid!]: 7 },
@@ -37,11 +37,14 @@ it('uses an item stamp only for a single in-place edit', () => {
   }
 })
 it('keeps the accepted inventory and revision together when older reads arrive', () => {
-  const latest = { rev: 5, items: [], hairPrefs: {} }
+  const latest = { generation: crypto.randomUUID(), itemRevisions: {}, rev: 5, items: [], hairPrefs: {} }
   try {
     publishInventory(latest)
-    publishInventory({ rev: 4, items: [] })
+    publishInventory({ ...latest, rev: 4 })
     expect(currentInventory()).toBe(latest)
+    const restored = { ...latest, generation: crypto.randomUUID(), rev: 2 }
+    publishInventory(restored)
+    expect(currentInventory()).toBe(restored)
   } finally {
     client.clear()
   }
