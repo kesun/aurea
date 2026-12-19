@@ -8,23 +8,23 @@ export const data = path.join(root, 'Data'),
 for (const folder of [data, backups]) fs.mkdirSync(folder, { recursive: true })
 export const port = process.env.AUREA_TEST_DIR ? 14782 : 4782
 export const homeDir =
-  !process.env.AUREA_TEST_DIR && process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Aurea')
+  process.platform === 'win32' &&
+  !process.env.AUREA_TEST_DIR &&
+  process.env.LOCALAPPDATA &&
+  path.join(process.env.LOCALAPPDATA, 'Aurea')
 export const home: { network: string; address: string } | undefined =
   homeDir && fs.existsSync(path.join(homeDir, 'home.json'))
     ? JSON.parse(fs.readFileSync(path.join(homeDir, 'home.json'), 'utf8'))
     : undefined
-export const addresses = home
+const localOnly =
+  home || process.env.AUREA_TEST_DIR || (process.platform !== 'win32' && process.env.AUREA_LAN !== '1')
+export const addresses = localOnly
   ? ['127.0.0.1']
   : [
       '127.0.0.1',
       ...Object.values(os.networkInterfaces())
         .flat()
         .filter((i) => i !== undefined)
-        .filter(
-          (i) =>
-            !process.env.AUREA_TEST_DIR &&
-            i.family === 'IPv4' &&
-            /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(i.address),
-        )
+        .filter((i) => i.family === 'IPv4' && /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(i.address))
         .map((i) => i.address),
     ]

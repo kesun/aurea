@@ -1,5 +1,13 @@
 # Auréa at home
 
+## Local startup on macOS and Windows
+
+With Node.js 24 or newer, run `npm ci` once and `npm start` from the repository root. Open http://127.0.0.1:4782/ and keep the terminal open. Press Ctrl+C to stop. Both platforms use the same build, server and Data folder.
+
+On macOS the server listens only on loopback by default. On trusted Wi-Fi, `AUREA_LAN=1 npm start` also enables unencrypted HTTP on private IPv4 interfaces. Anyone with access can edit your collection. The network profile and certificate installer below is Windows-specific.
+
+## Windows startup
+
 Windows starts the server at sign-in using Aurea.lnk in the current user's Startup folder. It opens Node minimized. Leave it running to edit or refresh other devices. Stop Aurea.cmd stops the automatic launcher. To disable sign-in startup, remove Aurea.lnk from shell:startup. Start Aurea.cmd still works for manual starts.
 
 Open http://127.0.0.1:4782/ on the PC. The configured server checks the home network profile and address every 30 seconds. Keep this network trusted. **Anyone who can reach the app can read and edit the collection.** The original HTTP address remains unencrypted. Never forward these ports. Without a home configuration, manual starts use the original private IPv4 interfaces.
