@@ -1,3 +1,4 @@
+import { useNavigation } from '../stores/navigation'
 import { useHairstyles } from '../stores/hairstyles'
 function HairResults() {
   const { rows, accessories, total } = useHairstyles()
@@ -49,7 +50,7 @@ function HairResults() {
 }
 export function Hairstyles() {
   return (
-    <section id={'hairRoom'} hidden>
+    <section id={'hairRoom'} hidden={useNavigation((state) => !state.hairView)}>
       <div className={'searchBar'}>
         <button id={'hairToggle'} type={'button'} aria-controls={'hairPanel'} aria-expanded={'true'}>
           <svg

@@ -30,10 +30,7 @@ export function App() {
         </p>
         <CopyStatus />
         <ViewNavigation />
-        <div id={'wardrobeNav'} className={'worlds'} role={'group'} aria-label={'Fashion views'} hidden>
-          <button id={'wardrobeHome'}>{'Wardrobe'}</button>
-          <button id={'hairHome'}>{'Hairstyles'}</button>
-        </div>
+
         <Hairstyles />
         <HairstyleDialog />
         <Collection />

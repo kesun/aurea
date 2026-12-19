@@ -3,7 +3,7 @@ import { present } from '../stores/results.ts'
 import { session } from './session.ts'
 import { endSelection, paintSelection, selectedItems } from './bulk.ts'
 import { $ } from './controls.ts'
-import { inCollection, openArchive, drawArchive } from './summary.ts'
+import { inCollection, drawArchive } from './summary.ts'
 import { showHairList } from './hairstyles.ts'
 import { renderPlayground } from './choices.ts'
 import { lab, colourFamily, distance, matchLimit, rgb, families } from '../../engines/colour.ts'
@@ -18,7 +18,6 @@ import { syncGallery } from './gallery.ts'
 import { shadeLibrary } from './shadeLibrary.ts'
 import { showProducts } from './grid.ts'
 import { edit } from './editor.ts'
-import { navigate } from './navigation.ts'
 
 export function render() {
   if (session.selecting && (session.hubbyMode || session.items !== session.batchLibrary)) endSelection()
@@ -32,35 +31,8 @@ export function render() {
     !session.items.some(inCollection)
   session.productWindow?.dispose()
   session.productWindow = null
-  $('beautyTab').setAttribute('aria-pressed', String(!session.fashion))
-  $('fashionTab').setAttribute('aria-pressed', String(session.fashion))
-  $('beautyNav').hidden = session.fashion
-  const currentView = session.playing ? 'playground' : session.mode ? 'library' : 'collection'
-  const views = ['collection', 'library', 'playground']
-  views.forEach((id, i) => {
-    $(id).setAttribute('aria-current', !session.fashion && id === currentView ? 'page' : 'false')
-    $(id).setAttribute('data-side', ['centre', 'next', 'prev'][(i - views.indexOf(currentView) + 3) % 3])
-  })
-  $('viewGlyph').setAttribute('href', '#' + currentView + 'Icon')
-  $('wardrobeNav').hidden = !session.fashion
-  $('wardrobeHome').setAttribute('aria-pressed', String(!session.hairView))
-  $('hairHome').setAttribute('aria-pressed', String(session.hairView))
-  $('hairRoom').hidden = !session.hairView
-  $('browse').hidden = session.playing || session.hairView
-  if (session.hairView) {
-    $('studio').hidden = true
-    $('summary').innerHTML = ''
-    $('title').textContent = 'Hairstyles'
-    showHairList()
-    return
-  }
-  $('studio').hidden = !session.playing
-  $('playground').className = session.playing ? 'active' : ''
-  if (session.playing) {
-    $('collection').className = $('library').className = ''
-    renderPlayground()
-    return
-  }
+  if (session.hairView) return showHairList()
+  if (session.playing) return renderPlayground()
   const reference = session.target ? lab(session.target) : null
   const totals = new Map()
   let list = session.items.filter(inCollection),
@@ -78,7 +50,6 @@ export function render() {
   const scentOption = Array.from($('category').options || []).find((o) => o.value === 'Fragrances')
   if (scentOption) scentOption.hidden = session.mode
   $('seasonFilter').hidden = !session.fashion
-  $('availabilityFilter').hidden = session.fashion
   $('wearFilter').hidden = !session.fashion
   const aesthetic = $('aestheticFilter').value,
     wear = session.fashion && $('wearFilter').value
@@ -112,9 +83,6 @@ export function render() {
         ? activeCount + ' active'
         : ''
   $('clearFilters').hidden = !$('filterPanel').hidden || !activeCount
-  $('collection').className = session.mode || session.fashion ? '' : 'active'
-  $('library').className = session.mode ? 'active' : ''
-  $('title').textContent = session.fashion ? 'My wardrobe' : session.mode ? 'Shade library' : 'My collection'
 
   list.forEach((p, i) => {
     if (aesthetic && !p.aesthetics?.includes(aesthetic)) return
@@ -271,7 +239,6 @@ export function render() {
     : rows.reduce((n, row) => n + (row.matches.length || row.p.shades.length), 0)
   const products = productCount + (session.fashion ? ' item' : ' product') + (productCount === 1 ? '' : 's')
   const shades = shadeCount + (shadeCount === 1 ? ' shade' : ' shades')
-  $('summary').innerHTML = ''
   $('count').textContent = !activeCount
     ? ''
     : (session.mode
@@ -279,14 +246,6 @@ export function render() {
         : !shadeCount
           ? products
           : products + ' \u00b7 ' + shades) + (session.target ? ' near ' + session.target : '')
-  if (!session.fashion && !session.mode) {
-    const count = session.items.filter((p) => p.archivedAt).length
-    if (count) {
-      $('summary').innerHTML =
-        '<button id=archiveOpen type=button aria-haspopup=dialog>Used up archive (' + count + ')</button>'
-      $('archiveOpen').onclick = openArchive
-    }
-  }
   if ($('usedArchive').open) drawArchive()
   syncGallery()
 
@@ -461,19 +420,6 @@ export function bindCollection(signal: AbortSignal) {
     session.target = (e.target as HTMLInputElement).value
     ;(e.target as HTMLInputElement).parentElement?.style.setProperty('--picked', session.target)
     render()
-  }
-
-  $('collection').onclick = () => navigate(false)
-
-  $('library').onclick = () => navigate(false, true)
-
-  $('beautyTab').onclick = () => {
-    if (session.fashion)
-      navigate(false, session.beautyView === 'library', session.beautyView === 'playground')
-  }
-
-  $('fashionTab').onclick = () => {
-    if (!session.fashion) navigate(true)
   }
 
   for (let id of ['query', 'finish', 'category', 'scentFilter', 'seasonFilter', 'setFilter'])

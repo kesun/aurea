@@ -1,13 +1,20 @@
+import { useNavigation, currentBeautyView } from '../stores/navigation.ts'
 import type { HairPrefs } from '../../shared/inventory.ts'
 import type { Hair, Group, Product, ResultRow, LookPick, Tier } from './types.ts'
 import type { MakeupSource } from '../../engines/makeup.ts'
 class Session {
-  hairView = false
+  get hairView() {
+    return useNavigation.getState().hairView
+  }
   hairPrefs: HairPrefs = {}
   hairActive: Hair | null = null
   wardrobeSets = new Map<string, Group>()
-  fashion = false
-  beautyView = 'collection'
+  get fashion() {
+    return useNavigation.getState().fashion
+  }
+  get beautyView() {
+    return useNavigation.getState().beautyView
+  }
   hubbyMode = false
   offline = false
   preferredMode = false
@@ -15,7 +22,9 @@ class Session {
   busy = false
   reading: AbortController | null = null
   items: Product[] = []
-  mode = false
+  get mode() {
+    return currentBeautyView(useNavigation.getState()) === 'library'
+  }
   target = ''
   current!: number
   cover = ''
@@ -26,7 +35,9 @@ class Session {
   selecting = false
   batchRows: ResultRow[] = []
   batchLibrary!: Product[] | null
-  playing = false
+  get playing() {
+    return currentBeautyView(useNavigation.getState()) === 'playground'
+  }
   playKind = 'Eyeshadow'
   playRows: MakeupSource[] = []
   look: LookPick[] = []

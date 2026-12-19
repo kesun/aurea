@@ -1,7 +1,11 @@
+import { useNavigation } from '../stores/navigation'
 import { PrepGroups, ScentPair } from '../components/Results'
 export function Playground() {
   return (
-    <section id={'studio'} hidden>
+    <section
+      id={'studio'}
+      hidden={useNavigation((state) => state.fashion || state.beautyView !== 'playground')}
+    >
       <div className={'lookBar'}>
         <div className={'lookActions'}>
           <b id={'lookCount'} aria-live={'polite'} />

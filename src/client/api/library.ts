@@ -1,6 +1,18 @@
-import { QueryClient, MutationObserver } from '@tanstack/react-query'
+import { QueryClient, MutationObserver, useQuery } from '@tanstack/react-query'
 import { inventorySchema, type Inventory } from '../../shared/inventory.ts'
 const inventoryKey = ['library'] as const
+export function publishInventory(data: Inventory) {
+  client.setQueryData(inventoryKey, data)
+}
+export function useArchivedCount() {
+  return (
+    useQuery<Inventory, Error, number>({
+      queryKey: inventoryKey,
+      enabled: false,
+      select: (data) => data.items.filter((item) => item.archivedAt).length,
+    }).data ?? 0
+  )
+}
 // A home LAN can work when the browser reports no internet connection.
 // Never queue inventory writes or automatically retry a stale revision.
 export const client = new QueryClient({

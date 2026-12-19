@@ -1,3 +1,4 @@
+import { useNavigation } from '../stores/navigation.ts'
 import { useAvailability, setAvailability } from '../stores/availability.ts'
 import { session } from './session.ts'
 import { $ } from './controls.ts'
@@ -11,7 +12,7 @@ import { inCollection } from './summary.ts'
 import { syncProgress, statusText } from '.././stores/connection.ts'
 import type { Inventory } from '../../shared/inventory.ts'
 import { publishSnapshot } from '.././offline/snapshot.ts'
-import { getLibrary, saveLibrary } from '.././api/library.ts'
+import { publishInventory, getLibrary, saveLibrary } from '.././api/library.ts'
 import type { Product } from './types.ts'
 import { ensureIDs } from './identity.ts'
 import { readBrowserProducts } from '.././api/recovery.ts'
@@ -79,14 +80,17 @@ function restoreView() {
     return
   }
   if (!view?.filters) return
-  session.fashion = !!view.fashion
-  session.hairView = session.fashion && !!view.hairView
+  const beautyView =
+    view.beautyView === 'library' || view.beautyView === 'playground'
+      ? view.beautyView
+      : view.playing
+        ? 'playground'
+        : view.mode
+          ? 'library'
+          : 'collection'
+  useNavigation.setState({ fashion: !!view.fashion, hairView: !!view.fashion && !!view.hairView, beautyView })
   configureCollection()
   for (const id of ['aestheticFilter', 'wearFilter']) $(id).value = view.filters[id] || ''
-  session.mode = !!view.mode
-  session.playing = !!view.playing
-  session.beautyView =
-    view.beautyView || (session.playing ? 'playground' : session.mode ? 'library' : 'collection')
   session.family = Object.hasOwn(families, view.family) ? view.family : ''
   session.target = /^#[a-f0-9]{6}$/i.test(view.target) ? view.target : ''
   for (const id of ['query', 'category', 'finish', 'scentFilter', 'seasonFilter', 'custom'])
@@ -197,6 +201,7 @@ async function startBrowsing(signal: AbortSignal) {
 }
 
 function applyLibrary(data: Inventory, cached = false) {
+  publishInventory(data)
   browsingOnly(cached)
   if (!offlineEnabled) syncProgress('', true)
   const initial = session.revision < 0
@@ -383,6 +388,7 @@ async function recoverFile() {
       location.replace('http://127.0.0.1:4782/')
       return
     }
+    publishInventory({ rev: session.revision, items: session.items, hairPrefs: session.hairPrefs })
     statusText('Earlier browser collection - view only')
     $('back').querySelector('p')!.textContent =
       'Export this earlier collection before moving it to the computer. Keep the original export.'

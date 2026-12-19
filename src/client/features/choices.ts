@@ -11,8 +11,6 @@ import { colourFamily } from '../../engines/colour.ts'
 import { esc } from './catalog.ts'
 
 export function renderPlayground() {
-  $('title').textContent = 'Playground'
-  $('summary').textContent = ''
   session.playRows = playSources(
     session.items.filter((p) => !isFashion(p)),
     shadePhotos,

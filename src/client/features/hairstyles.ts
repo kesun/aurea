@@ -11,8 +11,6 @@ import { hairFlags } from '../../domain/style.ts'
 import { setsFor, isFashion } from './wardrobe.ts'
 import { edit } from './editor.ts'
 import { writeShared } from './sync.ts'
-import { endSelection } from './bulk.ts'
-import { render } from './collection.ts'
 
 export const cardDivider =
   '<svg class="cardDivider" viewBox="-54 -24 108 48" aria-hidden="true"><use href="#diamondDivider"/></svg>'
@@ -144,16 +142,5 @@ export function bindHairstyles() {
     $('hairQuery').value = ''
     for (const id of hairFilters) $(id).value = ''
     showHairList()
-  }
-
-  $('hairHome').onclick = () => {
-    if (session.selecting) endSelection()
-    session.hairView = true
-    render()
-  }
-
-  $('wardrobeHome').onclick = () => {
-    session.hairView = false
-    render()
   }
 }

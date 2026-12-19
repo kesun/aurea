@@ -1,4 +1,7 @@
+import { useNavigation } from '../stores/navigation'
+import { switchView } from '../features/navigation'
 export function Header() {
+  const { fashion, beautyView } = useNavigation()
   return (
     <header>
       <strong id={'wordmark'}>
@@ -8,10 +11,10 @@ export function Header() {
         <span>{'Auréa'}</span>
       </strong>
       <div className={'worlds'} role={'group'} aria-label={'Collections'}>
-        <button id={'beautyTab'} aria-pressed={'true'}>
+        <button id={'beautyTab'} aria-pressed={!fashion} onClick={() => fashion && switchView(beautyView)}>
           {'Beauty'}
         </button>
-        <button id={'fashionTab'} aria-pressed={'false'}>
+        <button id={'fashionTab'} aria-pressed={fashion} onClick={() => !fashion && switchView('wardrobe')}>
           {'Fashion'}
         </button>
       </div>

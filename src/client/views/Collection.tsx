@@ -1,10 +1,12 @@
+import { useNavigation } from '../stores/navigation'
 import { useAvailability, setAvailability } from '../stores/availability'
 import { render } from '../features/collection'
 import { Grid, CollectionStats } from '../components/Results'
 export function Collection() {
+  const { fashion, hairView, beautyView } = useNavigation()
   const availability = useAvailability((state) => state.value)
   return (
-    <div id={'browse'}>
+    <div id={'browse'} hidden={hairView || (!fashion && beautyView === 'playground')}>
       <span id={'count'} role={'status'} />
       <div className={'searchBar'}>
         <button id={'filterToggle'} type={'button'} aria-controls={'filterPanel'} aria-expanded={'true'}>
@@ -104,6 +106,7 @@ export function Collection() {
           </select>
           <select
             id={'availabilityFilter'}
+            hidden={fashion}
             aria-label={'Availability'}
             value={availability}
             onChange={(event) => {

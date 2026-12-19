@@ -9,7 +9,6 @@ import { drawChoices } from './choices.ts'
 import { finishIcon } from './controls.ts'
 import { lookSwatch, openShadePhoto } from './lookPhotos.ts'
 import { esc } from './catalog.ts'
-import { navigate } from './navigation.ts'
 
 export function drawLook() {
   const scent = currentScent()
@@ -213,6 +212,4 @@ export function bindLook() {
   }
 
   $('lookQuery').oninput = $('lookFamily').onchange = drawChoices
-
-  $('playground').onclick = () => navigate(false, false, true)
 }
