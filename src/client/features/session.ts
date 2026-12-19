@@ -1,9 +1,10 @@
+import { useSelection } from '../stores/selection.ts'
 import { currentInventory } from '../api/library.ts'
 import { useConnection } from '../stores/connection.ts'
 import { useFilters } from '../stores/filters.ts'
 import { useNavigation, currentBeautyView } from '../stores/navigation.ts'
 import type { HairPrefs } from '../../shared/inventory.ts'
-import type { Hair, Group, Product, ResultRow, LookPick, Tier } from './types.ts'
+import type { Hair, Group, Product, LookPick, Tier } from './types.ts'
 import type { MakeupSource } from '../../engines/makeup.ts'
 class Session {
   get hairView() {
@@ -52,9 +53,9 @@ class Session {
   get family() {
     return useFilters.getState().family
   }
-  selecting = false
-  batchRows: ResultRow[] = []
-  batchLibrary!: Product[] | null
+  get selecting() {
+    return !!useSelection.getState().library
+  }
   get playing() {
     return currentBeautyView(useNavigation.getState()) === 'playground'
   }

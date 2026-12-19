@@ -8,8 +8,6 @@ import { bindPreferences } from './preferences.ts'
 import { bindEditorOptions } from './editorOptions.ts'
 import { bindStock } from './stock.ts'
 import { bindGrid } from './grid.ts'
-import { bindBulk } from './bulk.ts'
-import { bindGallery } from './gallery.ts'
 import { bindPlayground } from './playground.ts'
 import { bindLookPhotos } from './lookPhotos.ts'
 import { bindInstructions } from './instructions.ts'
@@ -33,8 +31,6 @@ export function mount() {
   bindEditorOptions(signal)
   bindStock()
   bindGrid()
-  bindBulk()
-  bindGallery()
   bindPlayground()
   bindLookPhotos(signal)
   bindInstructions()

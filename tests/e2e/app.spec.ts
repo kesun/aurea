@@ -434,3 +434,44 @@ test.describe('grid without service worker interception', () => {
     await expect(cards.first()).not.toHaveAttribute('aria-pressed', 'true')
   })
 })
+
+test('one selected item uses a collection revision and keeps the draft on conflict', async ({
+  page,
+  request,
+}) => {
+  const { rev } = await (await request.get('/library')).json()
+  const items = ['One', 'Two'].map((name, index) => ({
+    uid: String(index + 1).repeat(32),
+    name,
+    kind: 'Fragrances',
+    format: 'Eau de Parfum',
+    brand: 'Test',
+    place: 'Drawer',
+    shades: [],
+    openPhoto: '',
+    cover: '',
+  }))
+  expect((await request.put('/library', { data: { rev, items } })).ok()).toBeTruthy()
+  await page.goto('/')
+  await page.locator('#selectItems').click()
+  await page.locator('#grid .card').first().click()
+  await page.locator('#batchEdit').click()
+  const place = page.locator('#batchFields [data-field=place]')
+  await place.fill('Shelf')
+  await page.locator('#batchFields [data-field=setAside]').selectOption('pause')
+  await expect(page.locator('#batchChanges')).toHaveText('1 will change')
+  await page.route('**/library', async (route) => {
+    if (route.request().method() === 'PUT') return route.fulfill({ status: 409 })
+    return route.continue()
+  })
+  page.once('dialog', (d) => d.accept())
+  await page.locator('#batchApply').click()
+  await expect(page.locator('#state')).toContainText('changed on another device')
+  await expect(place).toHaveValue('Shelf')
+  await page.unroute('**/library')
+  await page.locator('#batchApply').click()
+  await expect(page.locator('#batchDialog')).toBeHidden()
+  const data = await (await request.get('/library')).json()
+  expect(data.items[0]).toMatchObject({ place: 'Shelf', setAside: true })
+  expect(data.items[1].place).toBe('Drawer')
+})

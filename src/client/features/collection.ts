@@ -1,7 +1,8 @@
 import { selectRows, filterKey } from './collectionSelectors.ts'
-import { present, useResults } from '../stores/results.ts'
+import { present } from '../stores/results.ts'
 import { session } from './session.ts'
-import { endSelection, paintSelection, selectedItems } from './bulk.ts'
+import { useSelection, endSelection, toggleSelected } from '../stores/selection.ts'
+import type { ResultRow } from './types.ts'
 import { $ } from './controls.ts'
 import { inCollection } from './summary.ts'
 import { showHairList } from './hairstyles.ts'
@@ -12,23 +13,14 @@ import { useAvailability, setAvailability } from '../stores/availability.ts'
 import { suggestions } from './suggestions.ts'
 import { setsFor, wardrobeShape, showSet } from './wardrobe.ts'
 import { sortResults, currentSort } from './ordering.ts'
-import { syncGallery } from './gallery.ts'
 import { shadeLibrary } from './shadeLibrary.ts'
 import { cardLabels } from './cards.ts'
 import { isFashion } from './wardrobe.ts'
-import { galleryViews } from './grid.ts'
 import { edit } from './editor.ts'
 
 export function render() {
-  if (session.selecting && (session.hubbyMode || session.items !== session.batchLibrary)) endSelection()
-  $('batchBar').hidden = !session.selecting
-  $('galleryToggle').hidden = session.selecting
-  $('selectItems').hidden =
-    session.selecting ||
-    session.hubbyMode ||
-    session.mode ||
-    session.playing ||
-    !session.items.some(inCollection)
+  if (session.selecting && (session.hubbyMode || session.items !== useSelection.getState().library))
+    endSelection()
   if (session.hairView) return showHairList()
   if (session.playing) return renderPlayground()
   const list = session.items.filter(inCollection)
@@ -97,7 +89,6 @@ export function render() {
         : !shadeCount
           ? products
           : products + ' \u00b7 ' + shades) + (session.target ? ' near ' + session.target : '')
-  syncGallery()
 
   if (session.fashion && !list.length && session.revision >= 0) {
     present('grid', {
@@ -119,12 +110,8 @@ export function render() {
               ? 'No matches. Try changing your filters.'
               : 'Add your first product to start your library.',
     })
-  } else if (session.mode) present('grid', { kind: 'shades', groups: shadeLibrary(rows) })
+  } else if (session.mode) present('grid', { kind: 'shades', rows, groups: shadeLibrary(rows) })
   else {
-    useResults.setState({
-      compact: session.selecting || galleryViews[session.fashion ? 2 : 0],
-      selected: session.selecting ? new Set(selectedItems) : null,
-    })
     present('grid', {
       kind: 'products',
       cards: rows.map((row) => {
@@ -145,33 +132,12 @@ export function render() {
       }),
     })
   }
-  if (session.selecting) {
-    session.batchRows = rows
-    paintSelection()
-  }
-  $('grid').onkeydown = (e) => {
-    if ((e.target as HTMLElement).matches('.setBadge') && ['Enter', ' '].includes(e.key)) {
-      e.preventDefault()
-      ;(e.target as HTMLElement).click()
-    }
-  }
-  $('grid').onclick = (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>('button')
-    if (b) {
-      const { p, j, matches } = rows[Number(b.dataset.row)]
-      if (session.selecting) {
-        if (selectedItems.has(p)) selectedItems.delete(p)
-        else selectedItems.add(p)
-        paintSelection()
-        return
-      }
-      if (session.fashion && (e.target as HTMLElement).closest<HTMLElement>('.setBadge')) showSet(p)
-      else edit(p, j, matches)
-      return
-    }
-  }
 }
-
+export function activateRow({ p, j, matches }: ResultRow, set = false) {
+  if (session.selecting) toggleSelected(p)
+  else if (set && session.fashion) showSet(p)
+  else edit(p, j, matches)
+}
 export function reset() {
   useFilters.setState(emptyFilters)
   setAvailability('all')

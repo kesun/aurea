@@ -1,6 +1,6 @@
 import { useNavigation, type BeautyView } from '../stores/navigation.ts'
 import { session } from './session.ts'
-import { endSelection } from './bulk.ts'
+import { endSelection } from '../stores/selection.ts'
 import { configureCollection } from './wardrobe.ts'
 import { reset, render } from './collection.ts'
 

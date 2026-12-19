@@ -9,7 +9,6 @@ import { Hairstyles } from './views/Hairstyles'
 import { HairstyleDialog } from './views/HairstyleDialog'
 import { Collection } from './views/Collection'
 import { Playground } from './views/Playground'
-import { BatchDialog } from './views/BatchDialog'
 import { EditorDialog } from './views/EditorDialog'
 import { ReviewDialog } from './views/ReviewDialog'
 import { ShadePhotoDialog } from './views/ShadePhotoDialog'
@@ -42,7 +41,6 @@ export function App() {
           <RecoverProducts />
         </div>
       </main>
-      <BatchDialog />
       <EditorDialog />
       <ReviewDialog />
       <ShadePhotoDialog />

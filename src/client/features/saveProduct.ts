@@ -129,7 +129,13 @@ export function bindSaveProduct() {
     )
     if (session.current < 0) next.unshift(p)
     else next[session.current] = p
-    writeShared(next, e.submitter === $('saveNext') && p.setId ? () => startPiece(p) : undefined)
+    writeShared(
+      next,
+      e.submitter === $('saveNext') && p.setId ? () => startPiece(p) : undefined,
+      false,
+      session.hairPrefs,
+      'item',
+    )
   }
 
   $('remove').onclick = () => {

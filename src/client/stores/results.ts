@@ -1,4 +1,4 @@
-import type { ResultRow, Product } from '../features/types.ts'
+import type { ResultRow } from '../features/types.ts'
 import { create } from 'zustand'
 import type { Scent } from '../features/types.ts'
 
@@ -23,19 +23,15 @@ export type CardData = {
 }
 type GridData =
   | { kind: 'products'; cards: CardData[] }
-  | { kind: 'shades'; groups: ShadeGroup[] }
+  | { kind: 'shades'; rows: ResultRow[]; groups: ShadeGroup[] }
   | { kind: 'empty'; message: string; art?: string }
 interface Panels {
-  compact: boolean
-  selected: Set<Product> | null
   grid: GridData
 
   prepGroups: PrepGroup[]
   scentPair: { scent: NonNullable<Scent>; families: string[]; style: string; photo: string } | null
 }
 export const useResults = create<Panels>(() => ({
-  compact: false,
-  selected: null,
   grid: { kind: 'empty', message: '' },
   prepGroups: [],
   scentPair: null,

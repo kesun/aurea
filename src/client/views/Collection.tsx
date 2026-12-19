@@ -1,3 +1,9 @@
+import { useSelection, useGallery, toggleGallery, gridClass } from '../stores/selection'
+import { useConnection } from '../stores/connection'
+import { useInventory } from '../api/library'
+import { isFashion } from '../features/wardrobe'
+import { activateRow } from '../features/collection'
+import { BatchDialog } from './BatchDialog'
 import { CollectionFilters } from './CollectionFilters'
 import { useCardGlow } from '../components/Glow'
 import { CollectionStats } from './OverviewDialog'
@@ -5,6 +11,19 @@ import { useNavigation } from '../stores/navigation'
 import { Grid } from '../components/Results'
 export function Collection() {
   const { fashion, hairView, beautyView } = useNavigation()
+  const items = useInventory()?.items
+  const { offline, preferredMode, busy } = useConnection()
+  const { library, ids } = useSelection()
+  const selecting = !!library
+  const shades = !fashion && beautyView === 'library'
+  const index = fashion ? 2 : Number(shades)
+  const compact = useGallery((s) => s.views[index]) || selecting
+  const canSelect =
+    !offline &&
+    !preferredMode &&
+    !selecting &&
+    !shades &&
+    items?.some((p) => !p.archivedAt && isFashion(p) === fashion)
   return (
     <div id={'browse'} hidden={hairView || (!fashion && beautyView === 'playground')}>
       <span id={'count'} role={'status'} />
@@ -38,7 +57,11 @@ export function Collection() {
             type={'button'}
             title={'Select products to edit'}
             aria-label={'Select products to edit'}
-            hidden
+            hidden={!canSelect}
+            disabled={busy}
+            onClick={() => {
+              if (items) useSelection.setState({ library: items, ids: new Set() })
+            }}
           >
             <svg
               width={'20'}
@@ -56,10 +79,20 @@ export function Collection() {
           <button
             type={'button'}
             id={'galleryToggle'}
-            aria-label={'Photo grid'}
+            hidden={selecting}
+            onClick={() => toggleGallery(index)}
+            aria-label={shades ? 'Compact shade grid' : 'Photo grid'}
             aria-controls={'grid'}
-            aria-pressed={'false'}
-            title={'Show photos only'}
+            aria-pressed={compact}
+            title={
+              shades
+                ? compact
+                  ? 'Show shade details'
+                  : 'Show swatches only'
+                : compact
+                  ? 'Show product details'
+                  : 'Show photos only'
+            }
           >
             <svg width={'18'} height={'18'} viewBox={'0 0 18 18'} fill={'currentColor'} aria-hidden={'true'}>
               <path
@@ -74,20 +107,9 @@ export function Collection() {
       <section className={'panel'} id={'filterPanel'}>
         <CollectionFilters />
       </section>
-      <div id={'batchBar'} hidden>
-        <span id={'batchCount'} role={'status'} />
-        <button id={'batchAll'}>{'Select all'}</button>
-        <button id={'batchClear'}>{'Clear'}</button>
-        <button id={'batchCancel'}>{'Cancel'}</button>
-        <button id={'batchDelete'} type={'button'} disabled>
-          {'Delete'}
-        </button>
-        <button className={'primary'} id={'batchEdit'}>
-          {'Edit'}
-        </button>
-      </div>
-      <section id="grid" {...useCardGlow()}>
-        <Grid />
+      <BatchDialog />
+      <section className={gridClass(shades, compact)} id="grid" {...useCardGlow()}>
+        <Grid activate={activateRow} compact={compact} selected={selecting ? ids : undefined} />
       </section>
     </div>
   )

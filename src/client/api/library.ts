@@ -74,8 +74,8 @@ export function writeRequest(previous: Inventory | undefined, next: Inventory) {
   }
   return { url: '/library', payload: next }
 }
-export async function saveLibrary(snapshot: Inventory) {
-  const { url, payload } = writeRequest(client.getQueryData<Inventory>(inventoryKey), snapshot)
+export async function saveLibrary(snapshot: Inventory, scope: 'item' | 'collection') {
+  const { url, payload } = writeRequest(scope === 'item' ? currentInventory() : undefined, snapshot)
   const mutation = new MutationObserver(client, {
     mutationFn: async () =>
       decode(

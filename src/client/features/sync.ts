@@ -6,7 +6,6 @@ import { $ } from './controls.ts'
 import { configureCollection } from './wardrobe.ts'
 import { families } from '../../engines/colour.ts'
 import { render, reset } from './collection.ts'
-import { inCollection } from './summary.ts'
 import { useConnection, syncProgress, statusText } from '.././stores/connection.ts'
 import type { Inventory } from '../../shared/inventory.ts'
 import { publishSnapshot } from '.././offline/snapshot.ts'
@@ -103,8 +102,6 @@ function browsingOnly(value: boolean) {
   useConnection.setState({ offline: value })
   $('addHair').hidden = session.hubbyMode
   if (value && !session.playing) render()
-  else if (!value && !session.playing && !session.mode)
-    $('selectItems').hidden = session.hubbyMode || !session.items.some(inCollection)
   if (copyMessage) progress(copyMessage, connectionDependent)
 }
 
@@ -252,21 +249,23 @@ export async function writeShared(
   afterSave?: (() => void) | null,
   keepFilters = false,
   prefs = session.hairPrefs,
+  scope: 'collection' | 'item' = 'collection',
 ) {
   if (session.hubbyMode) return
   if (session.busy || session.revision < 0) return
   useConnection.setState({ busy: true })
   statusText('Saving to computer…')
-  const controls = document.querySelectorAll<HTMLButtonElement>(
-    '#editor button,#saveHair,#batchDialog button',
-  )
+  const controls = document.querySelectorAll<HTMLButtonElement>('#editor button,#saveHair')
   controls.forEach((b) => (b.disabled = true))
   try {
-    const { response: r, data } = await saveLibrary({
-      rev: session.revision,
-      items: ensureIDs(next),
-      hairPrefs: prefs,
-    })
+    const { response: r, data } = await saveLibrary(
+      {
+        rev: session.revision,
+        items: ensureIDs(next),
+        hairPrefs: prefs,
+      },
+      scope,
+    )
 
     if (r.status === 409) {
       statusText('Collection changed on another device')

@@ -1,3 +1,4 @@
+import type { ResultRow } from '../features/types.ts'
 import { ProductCards, FinishIcon, WardrobeArt } from './ProductCards'
 import type { CSSProperties } from 'react'
 import { useResults } from '../stores/results.ts'
@@ -73,7 +74,15 @@ export function ScentPair() {
     </>
   )
 }
-export function Grid() {
+export function Grid({
+  activate,
+  compact = false,
+  selected,
+}: {
+  activate?: (row: ResultRow, set?: boolean) => void
+  compact?: boolean
+  selected?: Set<string>
+}) {
   const model = useResults((s) => s.grid)
   if (model.kind === 'empty')
     return model.art ? (
@@ -87,7 +96,8 @@ export function Grid() {
     ) : (
       <p>{model.message}</p>
     )
-  if (model.kind === 'products') return <ProductCards cards={model.cards} />
+  if (model.kind === 'products')
+    return <ProductCards cards={model.cards} activate={activate} compact={compact} selected={selected} />
   return model.groups.map(({ name, count, tiles }) => (
     <section className="shadeGroup" key={name}>
       {name && (
@@ -98,7 +108,12 @@ export function Grid() {
       )}
       <div className="shadeTiles" style={{ '--tiles': tiles.length } as CSSProperties}>
         {tiles.map(({ index, colour, finish, brand, title, detail }) => (
-          <button className="shadeTile" data-row={index} key={index}>
+          <button
+            onClick={() => activate?.(model.rows[index])}
+            className="shadeTile"
+            data-row={index}
+            key={index}
+          >
             <span className="shadePaint" style={{ '--paint': colour } as CSSProperties}>
               <FinishIcon finish={finish} />
             </span>

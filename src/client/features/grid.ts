@@ -10,16 +10,6 @@ function setSearchOpen(open: boolean, hair = false) {
   } catch {}
 }
 
-export const galleryKeys = ['aurea-gallery', 'aurea-shade-gallery', 'aurea-fashion-gallery']
-
-export const galleryViews = galleryKeys.map((key) => {
-  try {
-    return localStorage.getItem(key) === 'true'
-  } catch {
-    return false
-  }
-})
-
 export function bindGrid() {
   $('hairToggle').onclick = () => setSearchOpen($('hairPanel').hidden, true)
 

@@ -1,5 +1,6 @@
+import { selectionId } from '../stores/selection.ts'
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { useResults, type CardData } from '../stores/results.ts'
+import { type CardData } from '../stores/results.ts'
 import { isClear, surfaceFinish, usesPans, settingKind } from '../../domain/products.ts'
 import { reflectiveFinishes } from '../../engines/makeup.ts'
 import { colourFamily } from '../../engines/colour.ts'
@@ -245,9 +246,17 @@ function Content({ card, compact, measuring }: { card: CardData; compact: boolea
 
 // Keep focusable buttons in grid order. Measure labels before loading photos,
 // then mount artwork only within the viewport and its overscan margin.
-export function ProductCards({ cards }: { cards: CardData[] }) {
-  const compact = useResults((s) => s.compact)
-  const selected = useResults((s) => s.selected)
+export function ProductCards({
+  cards,
+  compact,
+  selected,
+  activate,
+}: {
+  cards: CardData[]
+  compact: boolean
+  selected?: Set<string>
+  activate?: (row: CardData['row'], set?: boolean) => void
+}) {
   const virtual =
     cards.length >= 24 && typeof IntersectionObserver !== 'undefined' && typeof ResizeObserver !== 'undefined'
   const nodes = useRef(new Map<number, HTMLButtonElement>())
@@ -307,7 +316,14 @@ export function ProductCards({ cards }: { cards: CardData[] }) {
           if (node) nodes.current.set(i, node)
           else nodes.current.delete(i)
         }}
-        aria-pressed={selected?.has(card.row.p)}
+        aria-pressed={selected?.has(selectionId(card.row.p))}
+        onClick={(e) => activate?.(card.row, !!(e.target as HTMLElement).closest('.setBadge'))}
+        onKeyDown={(e) => {
+          if ((e.target as HTMLElement).matches('.setBadge') && ['Enter', ' '].includes(e.key)) {
+            e.preventDefault()
+            activate?.(card.row, true)
+          }
+        }}
         aria-label={mounted ? undefined : card.label}
         style={
           measuring
