@@ -1,10 +1,8 @@
 import { session } from './session.ts'
 import './controls.ts'
 import { bindAttributes } from './attributes.ts'
-import { bindOptions } from './options.ts'
 import { bindPreferences } from './preferences.ts'
 import { bindEditorOptions } from './editorOptions.ts'
-import { bindStock } from './stock.ts'
 import { bindPlayground } from './playground.ts'
 import { bindLookPhotos } from './lookPhotos.ts'
 import { bindInstructions } from './instructions.ts'
@@ -16,15 +14,12 @@ import { bindPhotos } from './photos.ts'
 import { bindSuggestions } from './suggestions.ts'
 import { bindEditor } from './editor.ts'
 import { bindDetection } from './detection.ts'
-import { bindSaveProduct } from './saveProduct.ts'
 export function mount() {
   const controller = new AbortController()
   const signal = controller.signal
   bindAttributes()
-  bindOptions()
   bindPreferences()
   bindEditorOptions(signal)
-  bindStock()
   bindPlayground()
   bindLookPhotos(signal)
   bindInstructions()
@@ -36,7 +31,6 @@ export function mount() {
   bindSuggestions(signal)
   bindEditor()
   bindDetection()
-  bindSaveProduct()
   return () => {
     controller.abort()
     session.reading?.abort()

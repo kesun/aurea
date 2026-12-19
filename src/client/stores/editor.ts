@@ -1,0 +1,24 @@
+import { create } from 'zustand'
+import type { Product } from '../features/types'
+
+export const scentKeys = ['volume', 'remaining', 'topNotes', 'heartNotes', 'baseNotes'] as const
+export function editorDraft(p?: Product) {
+  return {
+    existing: !!p,
+    archived: !!p?.archivedAt,
+    usedUp: !!p?.archivedAt,
+    setAside: !!p?.setAside,
+    backupCount: String(p?.backupCount || ''),
+    refillCount: String(p?.refillCount || ''),
+    itemSize: p?.size ?? '',
+    material: p?.material ?? '',
+    clearTexture: String(p?.colourlessFinish ?? ''),
+    volume: String(p?.volume ?? ''),
+    remaining: String(p?.remaining ?? ''),
+    topNotes: String(p?.topNotes ?? ''),
+    heartNotes: String(p?.heartNotes ?? ''),
+    baseNotes: String(p?.baseNotes ?? ''),
+    families: [] as string[],
+  }
+}
+export const useEditorDraft = create<ReturnType<typeof editorDraft>>(() => editorDraft())

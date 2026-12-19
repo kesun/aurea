@@ -1,3 +1,4 @@
+import { FinishGuide } from '../components/FinishGuide'
 import { Dialog } from '../components/Dialog'
 export function ReviewDialog() {
   return (
@@ -51,7 +52,7 @@ export function ReviewDialog() {
           {'Finish for new shades'}
           <select id={'scanFinish'} />
         </label>
-        <details className={'finishHelp'} id={'scanHelp'} />
+        <FinishGuide id={'scanHelp'} />
         <div id={'scanChips'} />
         <small>
           {

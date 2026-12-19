@@ -1,19 +1,54 @@
+import { useEditorDraft } from '../stores/editor'
+import { saveProduct, removeProduct } from '../features/saveProduct'
+import { readStock, validStock, stockLabel } from '../features/stock'
+import { FinishGuide } from '../components/FinishGuide'
+import { FinishIcon } from '../components/ProductCards'
+import type { ChangeEvent } from 'react'
 import { SeasonChoices, SetFields } from './SetViewDialog'
 import { useNavigation } from '../stores/navigation'
-import { categoryOptions } from '../features/controls'
+import { categoryOptions, finishEffects, specs } from '../features/controls'
 import { fashionKinds } from '../features/wardrobe'
 import { useConnection } from '../stores/connection'
 import { Dialog } from '../components/Dialog'
 import { HistoryField } from '../components/HistoryField'
 import { DialogHeader } from '../components/DialogHeader'
 export function EditorDialog() {
+  const draft = useEditorDraft()
+  const counts = readStock(draft)
+  const label = validStock(counts) && stockLabel(counts)
+  const values = draft.families
+  function field(
+    key:
+      | 'volume'
+      | 'remaining'
+      | 'topNotes'
+      | 'heartNotes'
+      | 'baseNotes'
+      | 'backupCount'
+      | 'refillCount'
+      | 'itemSize'
+      | 'material'
+      | 'clearTexture',
+  ) {
+    return {
+      value: draft[key],
+      onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+        useEditorDraft.setState({ [key]: e.target.value }),
+    }
+  }
   const fashion = useNavigation((s) => s.fashion)
   return (
     <Dialog
       className={useConnection((s) => s.offline || s.preferredMode) ? 'locked' : undefined}
       id={'editor'}
     >
-      <form id={'product'}>
+      <form
+        id="product"
+        onSubmit={(e) => {
+          e.preventDefault()
+          saveProduct((e.nativeEvent as SubmitEvent).submitter)
+        }}
+      >
         <DialogHeader id="heading" />
         <div id={'editorBody'}>
           <div className={'row'}>
@@ -58,20 +93,42 @@ export function EditorDialog() {
               <span id={'scentLabel'}>{'Scent families'}</span>
               <details id={'scentMenu'}>
                 <summary aria-labelledby={'scentLabel scentSummary'}>
-                  <span id={'scentSummary'}>{'Not specified'}</span>
+                  <span id="scentSummary" title={values.join(', ')}>
+                    {values.length > 2
+                      ? values[0] + ' +' + (values.length - 1)
+                      : values.join(', ') || 'Not specified'}
+                  </span>
                 </summary>
-                <div id={'scentChoices'} />
+                <div id="scentChoices">
+                  {specs.Fragrances.values.map((v) => (
+                    <label key={v}>
+                      <input
+                        type="checkbox"
+                        value={v}
+                        checked={values.includes(v)}
+                        onChange={(e) =>
+                          useEditorDraft.setState({
+                            families: specs.Fragrances.values.filter((x) =>
+                              x === v ? e.target.checked : values.includes(x),
+                            ),
+                          })
+                        }
+                      />
+                      {v}
+                    </label>
+                  ))}
+                </div>
               </details>
             </div>
           </div>
           <div className={'row'} id={'fashionFields'} hidden>
             <label>
               {'Size'}
-              <input id={'itemSize'} placeholder={'S, EU 38, one size'} />
+              <input id={'itemSize'} {...field('itemSize')} placeholder={'S, EU 38, one size'} />
             </label>
             <label>
               {'Material'}
-              <input id={'material'} placeholder={'Silk, leather…'} />
+              <input id={'material'} {...field('material')} placeholder={'Silk, leather…'} />
             </label>
           </div>
           <section id={'wardrobeOptions'} hidden>
@@ -110,6 +167,7 @@ export function EditorDialog() {
                 {'Bottle size (ml)'}
                 <input
                   id={'volume'}
+                  {...field('volume')}
                   type={'number'}
                   inputMode={'decimal'}
                   min={'0.01'}
@@ -121,6 +179,7 @@ export function EditorDialog() {
                 {'Remaining (%)'}
                 <input
                   id={'remaining'}
+                  {...field('remaining')}
                   type={'number'}
                   inputMode={'numeric'}
                   min={'0'}
@@ -131,15 +190,15 @@ export function EditorDialog() {
             </div>
             <label>
               {'Top notes'}
-              <input id={'topNotes'} placeholder={'Bergamot, pear'} />
+              <input id={'topNotes'} {...field('topNotes')} placeholder={'Bergamot, pear'} />
             </label>
             <label>
               {'Heart notes'}
-              <input id={'heartNotes'} placeholder={'Jasmine, rose'} />
+              <input id={'heartNotes'} {...field('heartNotes')} placeholder={'Jasmine, rose'} />
             </label>
             <label>
               {'Base notes'}
-              <input id={'baseNotes'} placeholder={'Sandalwood, vanilla'} />
+              <input id={'baseNotes'} {...field('baseNotes')} placeholder={'Sandalwood, vanilla'} />
             </label>
           </fieldset>
           <label id={'clearField'}>
@@ -148,24 +207,37 @@ export function EditorDialog() {
               <svg viewBox={'0 0 32 32'} preserveAspectRatio={'none'} aria-hidden={'true'}>
                 <use href={'#clearCrystal'} />
               </svg>
+              <FinishIcon finish={draft.clearTexture} />
             </i>
             {'Clear / colourless'}
           </label>
           <div id={'clearOptions'} hidden>
             <label>
               {'Finish (optional)'}
-              <select id={'clearTexture'} />
+              <select id={'clearTexture'} {...field('clearTexture')}>
+                <option value="">Not specified</option>
+                {Object.keys(finishEffects)
+                  .sort()
+                  .map((v) => (
+                    <option key={v}>{v}</option>
+                  ))}
+              </select>
             </label>
-            <details className={'finishHelp'} id={'clearHelp'} />
+            <FinishGuide id={'clearHelp'} />
           </div>
-          <label id={'pauseField'}>
-            <input type={'checkbox'} id={'setAside'} />
+          <label id={'pauseField'} hidden={fashion}>
+            <input
+              type={'checkbox'}
+              id={'setAside'}
+              checked={draft.setAside}
+              onChange={(e) => useEditorDraft.setState({ setAside: e.target.checked })}
+            />
             {'Set aside · Exclude from Playground and Surprise me'}
           </label>
-          <details id={'stock'}>
+          <details id={'stock'} hidden={fashion}>
             <summary>
               {'Backups & refills'}
-              <span id={'stockSummary'} />
+              <span id="stockSummary">{label ? ' · ' + label : ''}</span>
             </summary>
             <small>{'Count only extras. The main product and its shades are already included.'}</small>
             <div className={'row'}>
@@ -173,6 +245,7 @@ export function EditorDialog() {
                 {'Full backups'}
                 <input
                   id={'backupCount'}
+                  {...field('backupCount')}
                   type={'number'}
                   min={'0'}
                   step={'1'}
@@ -184,6 +257,7 @@ export function EditorDialog() {
                 {'Refills'}
                 <input
                   id={'refillCount'}
+                  {...field('refillCount')}
                   type={'number'}
                   min={'0'}
                   step={'1'}
@@ -193,12 +267,21 @@ export function EditorDialog() {
               </label>
             </div>
           </details>
-          <div id={'usedField'} hidden>
+          <div id={'usedField'} hidden={fashion || !draft.existing}>
             <label>
-              <input id={'usedUp'} type={'checkbox'} />
+              <input
+                id={'usedUp'}
+                checked={draft.usedUp}
+                onChange={(e) => useEditorDraft.setState({ usedUp: e.target.checked })}
+                type={'checkbox'}
+              />
               {'Used up'}
             </label>
-            <small id={'usedHelp'} />
+            <small id="usedHelp">
+              {draft.archived
+                ? 'In the archive. Untick and save to restore this product.'
+                : 'Move to the archive on save. Photos and shades are kept, but excluded from your collection and looks.'}
+            </small>
           </div>
           <div id={'productPhotos'}>
             <small id={'categoryHelp'} />
@@ -280,7 +363,7 @@ export function EditorDialog() {
               <small id={'quality'} role={'status'} />
             </section>
             <div id={'shadeEdits'}>
-              <details className={'finishHelp'} id={'finishHelp'} />
+              <FinishGuide id={'finishHelp'} />
               <details id={'bulkFinish'} hidden>
                 <summary>{'Bulk apply finish'}</summary>
                 <div className={'row'}>
@@ -313,11 +396,17 @@ export function EditorDialog() {
           </div>
         </div>
         <footer className={'row'}>
-          <button type={'button'} id={'remove'}>
-            {'Delete product'}
+          <button type={'button'} id={'remove'} hidden={!draft.existing} onClick={removeProduct}>
+            {fashion ? 'Delete item' : 'Delete product'}
           </button>
           <button className={'primary right'} id={'save'}>
-            {'Save product'}
+            {fashion
+              ? 'Save item'
+              : draft.archived === draft.usedUp
+                ? 'Save product'
+                : draft.usedUp
+                  ? 'Archive'
+                  : 'Restore'}
           </button>
           <button type={'submit'} hidden id={'saveNext'} style={{ display: 'none' }} />
         </footer>

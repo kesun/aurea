@@ -3,11 +3,11 @@ import type { Product } from './types.ts'
 import { session } from './session.ts'
 import { $, kinds } from './controls.ts'
 import { useWardrobeDraft } from '../stores/wardrobe.ts'
-import { stockFields, updateStockSummary } from './stock.ts'
+import { editorDraft, useEditorDraft } from '../stores/editor.ts'
 import { isClear, clearFormat } from '../../domain/products.ts'
 import { syncDetails, editorPans } from './editorOptions.ts'
 import { loadStyle } from './attributes.ts'
-import { scentKeys, editingBrowPans } from './options.ts'
+import { editingBrowPans } from './options.ts'
 import { showCover, switchTier } from './photos.ts'
 import { entry, canvas, chooseWhite, balanceSelection, selectShade, shadeControls } from './sampling.ts'
 
@@ -22,13 +22,10 @@ export function edit(p?: Product, j = -1, matches: number[] = []) {
   $('entries').replaceChildren()
   session.focusIndex = j
   $('heading').textContent = session.hubbyMode ? 'View only' : p ? 'Edit product' : 'New product'
-  $('remove').hidden = session.current < 0
-  $('save').textContent = 'Save product'
   for (let k of ['name', 'brand', 'place', 'kind', 'colourLabel', 'series'])
     $(k).value = String(p?.[k] ?? (k === 'kind' ? (session.fashion ? 'Clothing' : kinds[0]) : ''))
   if (session.fashion) {
     $('heading').textContent = session.hubbyMode ? 'View only' : p ? 'Edit fashion item' : 'New fashion item'
-    $('save').textContent = 'Save item'
     $('series').value = ''
     useWardrobeDraft.setState({
       product: p,
@@ -38,37 +35,14 @@ export function edit(p?: Product, j = -1, matches: number[] = []) {
     })
     $('setDetails').open = !!p?.setId
   }
-  $('remove').textContent = session.fashion ? 'Delete item' : 'Delete product'
-  $('usedField').hidden = session.fashion || session.current < 0
-  $('usedUp').checked = !!p?.archivedAt
-  $('usedHelp').textContent = p?.archivedAt
-    ? 'In the archive. Untick and save to restore this product.'
-    : 'Move to the archive on save. Photos and shades are kept, but excluded from your collection and looks.'
-  if (p?.archivedAt) {
-    $('heading').textContent = 'Archived product'
-  }
-  $('usedUp').onchange = () => {
-    $('save').textContent =
-      $('usedUp').checked && !p?.archivedAt
-        ? 'Archive'
-        : !$('usedUp').checked && p?.archivedAt
-          ? 'Restore'
-          : 'Save product'
-  }
-  $('stock').hidden = session.fashion
+  useEditorDraft.setState(editorDraft(p))
+  if (p?.archivedAt) $('heading').textContent = 'Archived product'
   $('stock').open = false
-  for (const key of stockFields) $(key).value = String(p?.[key] || '')
-  updateStockSummary()
-  $('itemSize').value = p?.size || ''
-  $('material').value = p?.material || ''
   session.dismissHistory()
-  $('setAside').checked = p?.setAside === true
   $('colourless').checked = !!p && isClear(p)
-  $('clearTexture').value = p?.colourlessFinish || ''
   $('clearHelp').open = false
   syncDetails(p)
   loadStyle(p)
-  for (const key of scentKeys) $(key).value = String(p?.[key] ?? '')
   session.editVersion++
   session.cover = p?.cover || ''
   showCover()

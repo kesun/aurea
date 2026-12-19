@@ -44,11 +44,7 @@ type Elements = {
   scentPicker: HTMLElementTagNameMap['div']
   scentLabel: HTMLElementTagNameMap['span']
   scentMenu: HTMLElementTagNameMap['details']
-  scentSummary: HTMLElementTagNameMap['span']
-  scentChoices: HTMLElementTagNameMap['div']
   fashionFields: HTMLElementTagNameMap['div']
-  itemSize: HTMLElementTagNameMap['input']
-  material: HTMLElementTagNameMap['input']
   wardrobeOptions: HTMLElementTagNameMap['section']
   wearSeasons: HTMLElementTagNameMap['fieldset']
   setDetails: HTMLElementTagNameMap['details']
@@ -63,26 +59,11 @@ type Elements = {
   wearFields: HTMLElementTagNameMap['div']
   cutFields: HTMLElementTagNameMap['div']
   scentFields: HTMLElementTagNameMap['fieldset']
-  volume: HTMLElementTagNameMap['input']
-  remaining: HTMLElementTagNameMap['input']
-  topNotes: HTMLElementTagNameMap['input']
-  heartNotes: HTMLElementTagNameMap['input']
-  baseNotes: HTMLElementTagNameMap['input']
   clearField: HTMLElementTagNameMap['label']
   colourless: HTMLElementTagNameMap['input']
-  clearSample: HTMLElementTagNameMap['i']
   clearOptions: HTMLElementTagNameMap['div']
-  clearTexture: HTMLElementTagNameMap['select']
   clearHelp: HTMLElementTagNameMap['details']
-  pauseField: HTMLElementTagNameMap['label']
-  setAside: HTMLElementTagNameMap['input']
   stock: HTMLElementTagNameMap['details']
-  stockSummary: HTMLElementTagNameMap['span']
-  backupCount: HTMLElementTagNameMap['input']
-  refillCount: HTMLElementTagNameMap['input']
-  usedField: HTMLElementTagNameMap['div']
-  usedUp: HTMLElementTagNameMap['input']
-  usedHelp: HTMLElementTagNameMap['small']
   productPhotos: HTMLElementTagNameMap['div']
   categoryHelp: HTMLElementTagNameMap['small']
   caseAdd: HTMLElementTagNameMap['label']
@@ -126,7 +107,6 @@ type Elements = {
   bulkNote: HTMLElementTagNameMap['small']
   entries: PanList
   more: HTMLElementTagNameMap['button']
-  remove: HTMLElementTagNameMap['button']
   save: HTMLElementTagNameMap['button']
   saveNext: HTMLElementTagNameMap['button']
   hairDialog: HTMLElementTagNameMap['dialog']
@@ -421,4 +401,9 @@ export function finishIcon(finish: string) {
     finish +
     '"/></svg>'
   )
+}
+
+for (const spec of Object.values(specs)) {
+  spec.forms = alphabetical(spec.forms)
+  if (['Scent family', 'Undertone', 'Wear'].includes(spec.detail)) spec.values = alphabetical(spec.values)
 }

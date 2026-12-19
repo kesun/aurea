@@ -1,3 +1,4 @@
+import { useEditorDraft } from '../stores/editor.ts'
 import { seasons } from './collectionSelectors.ts'
 import {
   usesPans,
@@ -44,20 +45,6 @@ function propertyFor(kind: string, format: string) {
   return specs[kind as keyof typeof specs] || specs.Other
 }
 
-export function selectedScents() {
-  return Array.from(
-    $('scentChoices').querySelectorAll?.<HTMLInputElement>('input:checked') || [],
-    (el) => el.value,
-  )
-}
-
-function summarizeScents() {
-  const values = selectedScents()
-  $('scentSummary').textContent =
-    values.length > 2 ? values[0] + ' +' + (values.length - 1) : values.join(', ') || 'Not specified'
-  $('scentSummary').title = values.join(', ')
-}
-
 export function syncDetails(p?: Partial<Product>) {
   const spec = session.fashion
     ? { forms: alphabetical(fashionTypes[$('kind').value as keyof typeof fashionTypes]) }
@@ -89,19 +76,7 @@ export function syncDetails(p?: Partial<Product>) {
   $('scentMenu').open = false
   if (fragrance) {
     const selected = scentFamilies({ ...p, kind: 'Fragrances' })
-    $('scentChoices').innerHTML = specs.Fragrances.values
-      .map(
-        (v) =>
-          '<label><input type=checkbox value="' +
-          v +
-          '"' +
-          (selected.includes(v) ? ' checked' : '') +
-          '>' +
-          v +
-          '</label>',
-      )
-      .join('')
-    summarizeScents()
+    useEditorDraft.setState({ families: specs.Fragrances.values.filter((v) => selected.includes(v)) })
   }
   syncFormat()
 }
@@ -114,7 +89,6 @@ export function syncFormat() {
   const clearBrow = $('kind').value === 'Eyebrow' && $('format').value === 'Clear gel'
   const fixed = clearFormat($('kind').value, $('format').value)
   $('clearField').hidden = scent || session.fashion
-  $('pauseField').hidden = session.fashion
   if (fixed) $('colourless').checked = true
   $('colourless').disabled = session.hubbyMode || fixed
   const clear = !scent && !session.fashion && $('colourless').checked
@@ -135,7 +109,6 @@ export function syncFormat() {
   $('interiorText').textContent = '+ Interior photo'
   const setting = $('kind').value === settingKind
   $('clearOptions').hidden = !clear || setting
-  $('clearTexture').onchange!(new Event('change'))
   $('shadeEdits').classList.toggle('productFinish', setting)
   $('finishHelp').hidden = setting
   if (setting) $('bulkFinish').open = false
@@ -170,8 +143,6 @@ function refreshFormat() {
 
 export const allFinishes = alphabetical(new Set([...finishes, ...specs[settingKind].values]))
 export function bindEditorOptions(signal: AbortSignal) {
-  $('scentChoices').onchange = summarizeScents
-
   $('scentMenu').onkeydown = (e) => {
     if (e.key === 'Escape' && $('scentMenu').open) {
       e.preventDefault()
@@ -192,7 +163,7 @@ export function bindEditorOptions(signal: AbortSignal) {
 
   $('kind').onchange = () => {
     $('colourless').checked = false
-    $('clearTexture').value = ''
+    useEditorDraft.setState({ clearTexture: '' })
     syncDetails()
     if (session.fashion) updateCut()
     refreshFormat()

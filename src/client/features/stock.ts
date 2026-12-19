@@ -1,7 +1,7 @@
 import type { Product } from './types.ts'
-import { $ } from './controls.ts'
+import type { editorDraft } from '../stores/editor.ts'
 
-export const stockFields = ['backupCount', 'refillCount']
+export const stockFields = ['backupCount', 'refillCount'] as const
 
 export function validStock(p: Partial<Product>) {
   return stockFields.every(
@@ -19,15 +19,6 @@ export function stockLabel(p: Partial<Product>) {
     .join(' · ')
 }
 
-export function readStock() {
-  return Object.fromEntries(stockFields.map((key) => [key, Number($(key).value)]))
-}
-
-export function updateStockSummary() {
-  const counts = readStock()
-  const label = validStock(counts) && stockLabel(counts)
-  $('stockSummary').textContent = label ? ' · ' + label : ''
-}
-export function bindStock() {
-  for (const key of stockFields) $(key).oninput = updateStockSummary
+export function readStock(draft: ReturnType<typeof editorDraft>) {
+  return { backupCount: Number(draft.backupCount), refillCount: Number(draft.refillCount) }
 }
