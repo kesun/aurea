@@ -1,8 +1,13 @@
+import { SeasonChoices, SetFields } from './SetViewDialog'
+import { useNavigation } from '../stores/navigation'
+import { categoryOptions } from '../features/controls'
+import { fashionKinds } from '../features/wardrobe'
 import { useConnection } from '../stores/connection'
 import { Dialog } from '../components/Dialog'
 import { HistoryField } from '../components/HistoryField'
 import { DialogHeader } from '../components/DialogHeader'
 export function EditorDialog() {
+  const fashion = useNavigation((s) => s.fashion)
   return (
     <Dialog
       className={useConnection((s) => s.offline || s.preferredMode) ? 'locked' : undefined}
@@ -32,7 +37,11 @@ export function EditorDialog() {
           <div className={'row'}>
             <label>
               {'Category'}
-              <select id={'kind'} />
+              <select id="kind">
+                {(fashion ? fashionKinds : categoryOptions).map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
             </label>
             <HistoryField id="place" label="Where it's stored" placeholder="Top drawer" />
           </div>
@@ -68,26 +77,9 @@ export function EditorDialog() {
           <section id={'wardrobeOptions'} hidden>
             <fieldset id={'wearSeasons'}>
               <legend>{'Seasons'}</legend>
-              <div id={'seasonChoices'} />
+              <SeasonChoices />
             </fieldset>
-            <details id={'setDetails'}>
-              <summary>
-                {'Part of a set'}
-                <span id={'setCaption'} />
-              </summary>
-              <label>
-                {'Set'}
-                <select id={'setChoice'} />
-              </label>
-              <label id={'setNameField'} hidden>
-                <span id={'setNameLabel'}>{'Set name'}</span>
-                <input id={'setName'} maxLength={80} placeholder={'e.g. Rose Garden'} />
-              </label>
-              <div id={'relatedPieces'} className={'pieces'} />
-              <button type={'button'} id={'addPiece'} hidden>
-                {'Save & add another piece'}
-              </button>
-            </details>
+            <SetFields />
           </section>
           <details id={'styleEditor'} className={'styleBox'}>
             <summary>

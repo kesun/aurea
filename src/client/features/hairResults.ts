@@ -1,4 +1,3 @@
-import { create } from 'zustand'
 import { hairCatalogue, accessoryType, matchKit } from '../../engines/hair.ts'
 import type { Item, HairPrefs } from '../../shared/inventory.ts'
 
@@ -11,7 +10,11 @@ type Filters = {
   shape: string
   time: string
 }
-function results(items: Item[], prefs: HairPrefs, { focus, flag, kit, query, level, shape, time }: Filters) {
+export function hairResults(
+  items: Item[],
+  prefs: HairPrefs,
+  { focus, flag, kit, query, level, shape, time }: Filters,
+) {
   const inventory = items.filter(accessoryType)
   const rows = hairCatalogue
     .filter(
@@ -27,12 +30,4 @@ function results(items: Item[], prefs: HairPrefs, { focus, flag, kit, query, lev
     .filter((r) => !kit || (kit === 'ready' ? !r.missing.length : r.missing.length))
     .sort((a, b) => a.h.time - b.h.time || a.h.id - b.h.id)
   return { rows, accessories: inventory.length, total: hairCatalogue.length }
-}
-export const useHairstyles = create<ReturnType<typeof results>>(() => ({
-  rows: [],
-  accessories: 0,
-  total: hairCatalogue.length,
-}))
-export function updateHairstyles(...args: Parameters<typeof results>) {
-  useHairstyles.setState(results(...args))
 }

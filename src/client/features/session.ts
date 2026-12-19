@@ -4,7 +4,7 @@ import { useConnection } from '../stores/connection.ts'
 import { useFilters } from '../stores/filters.ts'
 import { useNavigation, currentBeautyView } from '../stores/navigation.ts'
 import type { HairPrefs } from '../../shared/inventory.ts'
-import type { Hair, Group, Product, LookPick, Tier } from './types.ts'
+import type { Product, LookPick, Tier } from './types.ts'
 import type { MakeupSource } from '../../engines/makeup.ts'
 class Session {
   get hairView() {
@@ -13,8 +13,6 @@ class Session {
   get hairPrefs(): HairPrefs {
     return currentInventory().hairPrefs ?? {}
   }
-  hairActive: Hair | null = null
-  wardrobeSets = new Map<string, Group>()
   get fashion() {
     return useNavigation.getState().fashion
   }

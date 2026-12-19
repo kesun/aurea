@@ -19,7 +19,7 @@ test('collection, archive, library, playground and hairstyles', async ({ page, r
       f: j ? 'Matte' : 'Shimmer',
     })),
   }))
-  expect((await request.put('/library', { data: { rev, items } })).ok()).toBeTruthy()
+  expect((await request.put('/library', { data: { rev, items, hairPrefs: {} } })).ok()).toBeTruthy()
   await page.goto('/')
   const ui = (id: string) => page.locator('#' + id)
   await expect(ui('collectionStats')).toContainText('30')
@@ -482,4 +482,68 @@ test('one selected item uses a collection revision and keeps the draft on confli
   const data = await (await request.get('/library')).json()
   expect(data.items[0]).toMatchObject({ place: 'Shelf', setAside: true })
   expect(data.items[1].place).toBe('Drawer')
+})
+
+test('hairstyle preferences survive reload and filter the catalogue', async ({ page, request }) => {
+  const { rev } = await (await request.get('/library')).json()
+  expect((await request.put('/library', { data: { rev, items: [], hairPrefs: {} } })).ok()).toBeTruthy()
+  async function openHair() {
+    await page.goto('/')
+    await page.locator('#fashionTab').click()
+    await page.locator('#hairHome').click()
+  }
+  await openHair()
+  const cards = page.locator('#hairGrid button')
+  await cards.first().click()
+  const first = page.locator('#hairFlags input').first()
+  const flag = await first.inputValue()
+  await first.check()
+  await page.locator('#saveHair').click()
+  await expect(page.locator('#hairDialog')).toBeHidden()
+  await openHair()
+  await page.locator('#hairFilter').selectOption(flag)
+  await expect(cards).toHaveCount(1)
+  await cards.first().click()
+  await expect(first).toBeChecked()
+  await page.keyboard.press('Escape')
+  await page.locator('#hairToggle').click()
+  await page.locator('#hairClear').click()
+  await expect(cards).toHaveCount(36)
+})
+
+test('wardrobe set members, seasons and standalone edits', async ({ request, page }) => {
+  const { rev } = await (await request.get('/library')).json()
+  const items = ['Tote', 'Clutch'].map((format) => ({
+    collection: 'fashion',
+    brand: 'House',
+    name: format,
+    place: 'Shelf',
+    kind: 'Bags',
+    format,
+    size: '',
+    material: '',
+    seasons: ['Spring'],
+    cover: '',
+    openPhoto: '',
+    shades: [],
+    setId: 'a'.repeat(32),
+    setName: 'Meadow',
+  }))
+  expect((await request.put('/library', { data: { rev, items } })).ok()).toBeTruthy()
+  await page.goto('/')
+  await page.locator('#fashionTab').click()
+  await page.locator('.setBadge').first().click()
+  await expect(page.locator('#setPieces button')).toHaveCount(2)
+  await page.locator('#setPieces button').first().click()
+  await expect(page.locator('#relatedPieces figure')).toHaveCount(1)
+  await expect(page.locator('#wear1')).toBeChecked()
+  await page.locator('#wear0').check()
+  await expect(page.locator('#seasonChoices input:checked')).toHaveCount(5)
+  await page.locator('#setChoice').selectOption('')
+  await page.locator('#save').click()
+  await expect(page.locator('#editor')).toBeHidden()
+  const saved = (await (await request.get('/library')).json()).items
+  expect(saved[0].seasons).toHaveLength(4)
+  expect(saved[0].setId).toBeUndefined()
+  expect(saved[1].setName).toBe('Meadow')
 })

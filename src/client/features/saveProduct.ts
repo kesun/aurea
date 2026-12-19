@@ -1,3 +1,4 @@
+import { useWardrobeDraft } from '../stores/wardrobe.ts'
 import { itemSchema } from '../../shared/inventory.ts'
 import { $ } from './controls.ts'
 import { session } from './session.ts'
@@ -5,7 +6,7 @@ import { clearFormat, settingKind, optionalShade } from '../../domain/products.t
 import { editorPans, unitLabel, selectedScents } from './editorOptions.ts'
 import type { Product } from './types.ts'
 import { readStock, validStock, stockFields, stockLabel } from './stock.ts'
-import { selectedSeasons, assignSet, isFashion, startPiece } from './wardrobe.ts'
+import { assignSet, isFashion, startPiece } from './wardrobe.ts'
 import { scentKeys } from './options.ts'
 import { saveStyle } from './attributes.ts'
 import { rememberPlace } from './suggestions.ts'
@@ -87,7 +88,7 @@ export function bindSaveProduct() {
     if (session.fashion) {
       delete p.series
       delete p.detail
-      p.seasons = selectedSeasons()
+      p.seasons = useWardrobeDraft.getState().seasons
       if (!assignSet(p)) return
       Object.assign(p, {
         collection: 'fashion',

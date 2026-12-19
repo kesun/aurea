@@ -51,15 +51,8 @@ type Elements = {
   material: HTMLElementTagNameMap['input']
   wardrobeOptions: HTMLElementTagNameMap['section']
   wearSeasons: HTMLElementTagNameMap['fieldset']
-  seasonChoices: HTMLElementTagNameMap['div']
   setDetails: HTMLElementTagNameMap['details']
-  setCaption: HTMLElementTagNameMap['span']
-  setChoice: HTMLElementTagNameMap['select']
-  setNameField: HTMLElementTagNameMap['label']
-  setNameLabel: HTMLElementTagNameMap['span']
   setName: HTMLElementTagNameMap['input']
-  relatedPieces: HTMLElementTagNameMap['div']
-  addPiece: HTMLElementTagNameMap['button']
   styleEditor: HTMLElementTagNameMap['details']
   tagCount: HTMLElementTagNameMap['small']
   tagPicker: HTMLElementTagNameMap['details']
@@ -137,27 +130,6 @@ type Elements = {
   save: HTMLElementTagNameMap['button']
   saveNext: HTMLElementTagNameMap['button']
   hairDialog: HTMLElementTagNameMap['dialog']
-  hairTitle: HTMLElementTagNameMap['h2']
-  hairClose: HTMLElementTagNameMap['button']
-  hairBody: HTMLElementTagNameMap['div']
-  hairContents: HTMLElementTagNameMap['div']
-  hairFlags: HTMLElementTagNameMap['div']
-  saveHair: HTMLElementTagNameMap['button']
-  hairCount: HTMLElementTagNameMap['p']
-  hairGrid: HTMLElementTagNameMap['div']
-  hairToggle: HTMLElementTagNameMap['button']
-  hairActive: HTMLElementTagNameMap['span']
-  hairClear: HTMLElementTagNameMap['button']
-  addHair: HTMLElementTagNameMap['button']
-  hairPanel: HTMLElementTagNameMap['section']
-  hairQuery: HTMLElementTagNameMap['input']
-  hairReset: HTMLElementTagNameMap['button']
-  hairLevel: HTMLElementTagNameMap['select']
-  hairTime: HTMLElementTagNameMap['select']
-  hairShape: HTMLElementTagNameMap['select']
-  hairStyle: HTMLElementTagNameMap['select']
-  hairFilter: HTMLElementTagNameMap['select']
-  hairKit: HTMLElementTagNameMap['select']
   add: HTMLElementTagNameMap['button']
   finishMetal: SVGElementTagNameMap['linearGradient']
   finishShimmer: SVGElementTagNameMap['symbol']
@@ -216,9 +188,6 @@ type Elements = {
   scanHelp: HTMLElementTagNameMap['details']
   scanChips: HTMLElementTagNameMap['div']
   setView: HTMLElementTagNameMap['dialog']
-  setTitle: HTMLElementTagNameMap['h2']
-  setPieces: HTMLElementTagNameMap['div']
-  joinSet: HTMLElementTagNameMap['button']
   shadePhoto: HTMLElementTagNameMap['dialog']
   shadeCanvas: HTMLElementTagNameMap['canvas']
   usedArchive: HTMLElementTagNameMap['dialog']
@@ -246,8 +215,6 @@ export const finishEffects = {
   Multichrome: 'Colour shifts as the viewing angle changes.',
   Gloss: 'A wet, glassy shine.',
 }
-
-export const finishes = [...Object.keys(finishEffects), 'Unknown']
 
 export const opts = (a: string[]) => a.map((x) => '<option>' + x + '</option>').join('')
 
@@ -439,6 +406,7 @@ export const specs = {
 export const kinds = Object.keys(specs)
 
 export const byName = new Intl.Collator('en', { sensitivity: 'base', numeric: true }).compare
+export const finishes = [...Object.keys(finishEffects), 'Unknown'].sort(byName)
 
 export function alphabetical(values: Iterable<string>) {
   return [...values].sort((a, b) => Number(a === 'Other') - Number(b === 'Other') || byName(a, b))

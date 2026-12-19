@@ -2,7 +2,7 @@ import { wornIn } from './collectionSelectors.ts'
 import type { Product } from './types.ts'
 import { session } from './session.ts'
 import { $, kinds } from './controls.ts'
-import { setSeasons, setOptions, updateSetChoice } from './wardrobe.ts'
+import { useWardrobeDraft } from '../stores/wardrobe.ts'
 import { stockFields, updateStockSummary } from './stock.ts'
 import { isClear, clearFormat } from '../../domain/products.ts'
 import { syncDetails, editorPans } from './editorOptions.ts'
@@ -30,11 +30,13 @@ export function edit(p?: Product, j = -1, matches: number[] = []) {
     $('heading').textContent = session.hubbyMode ? 'View only' : p ? 'Edit fashion item' : 'New fashion item'
     $('save').textContent = 'Save item'
     $('series').value = ''
-    setSeasons(p ? wornIn(p) : [])
-    setOptions($('setChoice'), session.wardrobeSets)
-    $('setChoice').value = p?.setId || ''
+    useWardrobeDraft.setState({
+      product: p,
+      seasons: p ? wornIn(p) : [],
+      id: p?.setId ?? '',
+      name: p?.setName ?? '',
+    })
     $('setDetails').open = !!p?.setId
-    updateSetChoice()
   }
   $('remove').textContent = session.fashion ? 'Delete item' : 'Delete product'
   $('usedField').hidden = session.fashion || session.current < 0

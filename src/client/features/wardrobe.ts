@@ -1,113 +1,43 @@
-import { seasons, quarters, filterKey } from './collectionSelectors.ts'
-import { alphabetical, $, byName, categoryOptions, opts, finishes } from './controls.ts'
+import { filterKey } from './collectionSelectors.ts'
+import { alphabetical, $ } from './controls.ts'
 import { fashionTypes } from '../../domain/style.ts'
 import type { Product, Group } from './types.ts'
-import { esc, gridPhoto } from './catalog.ts'
-import { productTitle } from '../../domain/products.ts'
+import { useWardrobeDraft, useSetView } from '../stores/wardrobe.ts'
 import { session } from './session.ts'
 import { edit } from './editor.ts'
 
 export const fashionKinds = alphabetical(Object.keys(fashionTypes))
 
-export const selectedSeasons = () => quarters.filter((v, i) => $('wear' + (i + 1)).checked)
-
-export function setSeasons(values: string[]) {
-  quarters.forEach((v, i) => ($('wear' + (i + 1)).checked = values.includes(v)))
-  $('wear0').checked = values.length === 4
-}
-
 export function setsFor(list: Product[]) {
-  const sets = new Map()
+  const sets = new Map<string, Group>()
   for (const p of list)
     if (isFashion(p) && p.setId) {
-      if (!sets.has(p.setId)) sets.set(p.setId, { id: p.setId, name: p.setName, pieces: [] })
-      sets.get(p.setId).pieces.push(p)
+      if (!sets.has(p.setId)) sets.set(p.setId, { id: p.setId, name: p.setName ?? '', pieces: [] })
+      sets.get(p.setId)!.pieces.push(p)
     }
   return sets
 }
 
-export function setOptions(select: HTMLSelectElement, sets: Map<string, Group>) {
-  const previous = select.value
-  const options = [
-    ['', 'Standalone item'],
-    ['new', '＋ Create a set'],
-  ]
-  for (const { id, name } of [...sets.values()].sort((a, b) => byName(a.name, b.name)))
-    options.push([id, name])
-  select.innerHTML = options
-    .map(([id, label]) => '<option value="' + id + '">' + esc(label) + '</option>')
-    .join('')
-  select.value = options.some(([id]) => id === previous) ? previous : ''
-  return select.value
-}
-
-function piecesMarkup(pieces: Product[], interactive: boolean) {
-  return pieces
-    .map((p, i) => {
-      const photo = p.cover
-        ? '<img loading=lazy alt="" src="' + gridPhoto(p.cover) + '">'
-        : wardrobeCard(p.kind)
-      const body =
-        '<span class=piecePhoto>' +
-        photo +
-        '</span>' +
-        esc([productTitle(p), p.colourLabel].filter(Boolean).join(' · '))
-      return interactive
-        ? '<button type=button data-piece="' + i + '">' + body + '</button>'
-        : '<figure>' + body + '</figure>'
-    })
-    .join('')
-}
-
 export function showSet(p: Product) {
-  const set = session.wardrobeSets.get(p.setId || '')
-  if (!set) return
-  $('setTitle').textContent = set.name
-  $('setPieces').innerHTML = piecesMarkup(set.pieces, true)
-  $('setPieces').onclick = (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-piece]')
-    if (b) {
-      $('setView').close()
-      edit(set.pieces[Number(b.dataset.piece)])
-    }
-  }
-  $('joinSet').hidden = session.hubbyMode
-  $('joinSet').onclick = () => {
-    $('setView').close()
-    startPiece(p)
-  }
-  $('setView').showModal()
-  $('setView').scrollTop = 0
-}
-
-export function updateSetChoice() {
-  const id = $('setChoice').value,
-    set = session.wardrobeSets.get(id)
-  $('setNameField').hidden = $('addPiece').hidden = !id
-  $('setName').value = set?.name || ''
-  $('setNameLabel').textContent = set ? 'Set name (renames all pieces)' : 'Set name'
-  $('setCaption').textContent = id ? ' · ' + (set?.name || 'New set') : ''
-  $('relatedPieces').innerHTML = piecesMarkup(
-    (set?.pieces || []).filter((p) => p !== session.items[session.current]),
-    false,
-  )
+  if (p.setId) useSetView.setState({ id: p.setId })
 }
 
 export function startPiece(p: Product) {
   edit()
   $('brand').value = p.brand || ''
-  $('setChoice').value = p.setId!
-  updateSetChoice()
+  useWardrobeDraft.setState({ id: p.setId!, name: p.setName ?? '' })
   $('setDetails').open = true
 }
 
 export function assignSet(p: Product) {
-  const id = $('setChoice').value
+  const { id, name: raw } = useWardrobeDraft.getState()
   if (!id) return true
-  const name = $('setName').value.trim()
+  const name = raw.trim()
   if (
     !name ||
-    [...session.wardrobeSets.values()].some((set) => set.id !== id && filterKey(set.name) === filterKey(name))
+    [...setsFor(session.items).values()].some(
+      (set) => set.id !== id && filterKey(set.name) === filterKey(name),
+    )
   ) {
     $('setDetails').open = true
     $('setName').focus()
@@ -131,8 +61,6 @@ export function configureCollection() {
   $('wardrobeOptions').hidden = !session.fashion
   $('itemNameLabel').textContent = session.fashion ? 'Item name (optional)' : 'Product name (optional)'
   $('colourLabel').placeholder = session.fashion ? 'e.g. Dusty rose' : 'e.g. 012 Rosewood'
-  const choices = session.fashion ? fashionKinds : categoryOptions
-  $('kind').innerHTML = opts(choices)
   $('add').title = session.fashion ? 'Add fashion item' : 'Add product'
   $('add').setAttribute('aria-label', $('add').title)
 }
@@ -153,26 +81,4 @@ export function wardrobeShape(kind: string) {
       ['Tops', 'Bottoms', 'Outerwear', 'Dresses & one-pieces'].includes(kind) ? 'Clothing' : 'Accessories'
     ]
   )
-}
-export function wardrobeCard(kind: string) {
-  return (
-    '<svg aria-hidden="true" width="55%" height="55%" viewBox="0 0 90 90" fill="#fff8ef99" stroke="#aa7159" stroke-width="2.2" stroke-linejoin="round"><path d="' +
-    wardrobeShape(kind) +
-    '"/></svg>'
-  )
-}
-export function bindWardrobe() {
-  $('seasonChoices').innerHTML = seasons
-    .map((name, i) => '<label><input type=checkbox id=wear' + i + '>' + name + '</label>')
-    .join('')
-
-  $('wear0').onchange = () => setSeasons($('wear0').checked ? quarters : [])
-
-  quarters.forEach((v, i) => ($('wear' + (i + 1)).onchange = () => setSeasons(selectedSeasons())))
-
-  $('addPiece').onclick = () => $('product').requestSubmit($('saveNext'))
-
-  $('setChoice').onchange = updateSetChoice
-
-  finishes.sort(byName)
 }

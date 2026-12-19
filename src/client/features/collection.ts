@@ -5,7 +5,7 @@ import { useSelection, endSelection, toggleSelected } from '../stores/selection.
 import type { ResultRow } from './types.ts'
 import type { Product } from './types.ts'
 import { inCollection } from './summary.ts'
-import { showHairList } from './hairstyles.ts'
+
 import { renderPlayground } from './choices.ts'
 import { useFilters, emptyFilters, type Criteria } from '../stores/filters.ts'
 import { type Availability, setAvailability } from '../stores/availability.ts'
@@ -21,11 +21,10 @@ import { edit } from './editor.ts'
 export function render() {
   if (session.selecting && (session.hubbyMode || session.items !== useSelection.getState().library))
     endSelection()
-  if (session.hairView) return showHairList()
+  if (session.hairView) return
   if (session.playing) return renderPlayground()
   const list = session.items.filter(inCollection)
   const f = useFilters.getState()
-  if (session.fashion) session.wardrobeSets = setsFor(list)
   const valid = (value: string, field: string, brand = '') =>
     value && suggestions(field, brand, list).some((option) => filterKey(option) === value) ? value : ''
   const brand = valid(f.brandFilter, 'brand')
@@ -34,7 +33,7 @@ export function render() {
   const category = session.mode && f.category === 'Fragrances' ? '' : f.category
   const scentOnly = category === 'Fragrances'
   const setFilter =
-    session.fashion && (['sets', 'solo'].includes(f.setFilter) || session.wardrobeSets.has(f.setFilter))
+    session.fashion && (['sets', 'solo'].includes(f.setFilter) || setsFor(list).has(f.setFilter))
       ? f.setFilter
       : ''
   const filters = {

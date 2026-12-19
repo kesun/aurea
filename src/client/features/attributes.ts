@@ -159,6 +159,4 @@ export function saveStyle(p: Product, previous?: Product) {
 }
 export function bindAttributes() {
   $('styleTags').onchange = tagSummary
-
-  $('hairStyle').innerHTML = '<option value="">All aesthetics</option>' + opts(styleTags)
 }

@@ -1,13 +1,10 @@
 import { session } from './session.ts'
 import './controls.ts'
 import { bindAttributes } from './attributes.ts'
-import { bindHairstyles } from './hairstyles.ts'
-import { bindWardrobe } from './wardrobe.ts'
 import { bindOptions } from './options.ts'
 import { bindPreferences } from './preferences.ts'
 import { bindEditorOptions } from './editorOptions.ts'
 import { bindStock } from './stock.ts'
-import { bindGrid } from './grid.ts'
 import { bindPlayground } from './playground.ts'
 import { bindLookPhotos } from './lookPhotos.ts'
 import { bindInstructions } from './instructions.ts'
@@ -24,13 +21,10 @@ export function mount() {
   const controller = new AbortController()
   const signal = controller.signal
   bindAttributes()
-  bindHairstyles()
-  bindWardrobe()
   bindOptions()
   bindPreferences()
   bindEditorOptions(signal)
   bindStock()
-  bindGrid()
   bindPlayground()
   bindLookPhotos(signal)
   bindInstructions()

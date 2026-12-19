@@ -6,7 +6,6 @@ import { byName, $ } from './controls.ts'
 
 import type { Product } from './types.ts'
 import { setHubbyMode } from './preferences.ts'
-import { showHair } from './hairstyles.ts'
 import { render } from './collection.ts'
 import { syncFormat } from './editorOptions.ts'
 import { draw } from './sampling.ts'
@@ -75,7 +74,6 @@ export function bindSuggestions(signal: AbortSignal) {
       (event) => {
         if (event.key !== 'aurea-hubby-mode') return
         setHubbyMode(event.newValue === 'true')
-        if ($('hairDialog').open) showHair(session.hairActive!)
         render()
         if ($('editor').open) {
           if ($('review').open) $('review').close()

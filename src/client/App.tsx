@@ -6,7 +6,6 @@ import { ConnectionStatus, CopyStatus, OfflineNotice, RecoverProducts } from './
 import { Header } from './views/Header'
 import { ViewNavigation } from './views/ViewNavigation'
 import { Hairstyles } from './views/Hairstyles'
-import { HairstyleDialog } from './views/HairstyleDialog'
 import { Collection } from './views/Collection'
 import { Playground } from './views/Playground'
 import { EditorDialog } from './views/EditorDialog'
@@ -33,7 +32,6 @@ export function App() {
         <ViewNavigation />
 
         <Hairstyles />
-        <HairstyleDialog />
         <Collection />
         <Playground />
         <div className={'row connection'} style={{ marginTop: '16px' }}>

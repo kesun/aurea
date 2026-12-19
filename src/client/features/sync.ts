@@ -99,7 +99,6 @@ let offlineEnabled = false,
 function browsingOnly(value: boolean) {
   if (session.offline === value) return
   useConnection.setState({ offline: value })
-  $('addHair').hidden = session.hubbyMode
   if (value && !session.playing) render()
   if (copyMessage) progress(copyMessage, connectionDependent)
 }
@@ -254,7 +253,7 @@ export async function writeShared(
   if (session.busy || session.revision < 0) return
   useConnection.setState({ busy: true })
   statusText('Saving to computer…')
-  const controls = document.querySelectorAll<HTMLButtonElement>('#editor button,#saveHair')
+  const controls = document.querySelectorAll<HTMLButtonElement>('#editor button')
   controls.forEach((b) => (b.disabled = true))
   try {
     const { response: r, data } = await saveLibrary(

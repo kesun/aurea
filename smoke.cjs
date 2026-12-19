@@ -794,7 +794,7 @@ playgroundRun(`items=[
 ];switchView('wardrobe');reset()`)
 assert.equal(els.seriesField.hidden,true)
 assert.match(els.grid.innerHTML,/Meadow.*2<\/span>/)
-assert.equal(playgroundRun("wardrobeSets.size"),1)
+assert.equal(playgroundRun("setsFor(items).size"),1)
 playgroundRun("useFilters.setState({setFilter:'sets'});render()")
 assert.equal(els.grid.innerHTML.match(/data-row=/g).length,2)
 playgroundRun("useFilters.setState({seasonFilter:'Winter'});render()")
@@ -938,19 +938,6 @@ playgroundRun(`(()=>{
  }
 })()`)
 console.log('Passed style blends, medicinal herbs and Goth rotation')
-
-playgroundRun(`(()=>{
- const pair=hairCatalogue.find(h=>h.id===25)
- const clips={kind:'Hair accessories',format:'Butterfly clip',quantity:2}
- if(new Set(hairCatalogue.map(h=>h.id)).size!==36)throw Error('Incomplete catalogue')
- for(const style of hairCatalogue){
-  if(!style.tags.every(t=>styleTags.includes(t)))throw Error(style.tags)
-  matchKit(style,[])
- }
- if(matchKit(pair,[clips]).missing.length||!matchKit(pair,[{...clips,quantity:1}]).missing.length||
-    !matchKit(pair,[{...clips,wearState:'In laundry'}]).missing.length)throw Error('Accessory availability')
-})()`)
-console.log('Passed hairstyle catalogue and accessory matching')
 
 playgroundRun(`(()=>{
  const used={...demo[0],name:'Finished palette',archivedAt:1000}
