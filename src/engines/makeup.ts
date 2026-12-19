@@ -16,6 +16,7 @@ interface Identity {
   detail?: string
 }
 interface Swatch extends Identity {
+  label?: string
   c: string | null
 }
 export interface MakeupSource extends Identity {
@@ -31,8 +32,8 @@ type Picked = Swatch & {
   weight: number
   role: string
   style: string
-  clearBrow?: Partial<Identity> & { key: string }
-  clearFinish?: Partial<Identity> & { key: string }
+  clearBrow?: Swatch
+  clearFinish?: Swatch
   checkDepth?: boolean
 }
 type Cost<T> = { x: T; cost: number }
@@ -220,7 +221,7 @@ export const steps = {
   ],
   setting: ['Set', 'Press a light layer onto areas that need shine control.'],
 }
-export function aegyoLiner(x: Tone) {
+export function aegyoLiner(x: Swatch) {
   if (
     x.kind !== 'Eyeliner' ||
     !['Gel liner', 'Gel pot', 'Pencil', 'Retractable pencil', 'Kohl'].includes(x.format)
@@ -229,7 +230,7 @@ export function aegyoLiner(x: Tone) {
   const { lightness, chroma } = oklch(x.c!)
   return lightness >= 0.72 && chroma <= 0.115
 }
-export function asAegyo(x: Tone) {
+export function asAegyo<T extends Swatch>(x: T) {
   return x.kind === 'Eyeliner' ? { ...x, kind: 'Aegyo sal' } : x
 }
 export function paletteMatch(a: Tone, b: Tone) {
@@ -265,7 +266,7 @@ export function clearPick(p: MakeupSource) {
 export function createCombo(
   sources: MakeupSource[],
   style: number,
-  prior: Picked[] = [],
+  prior: (Swatch & Partial<Picked>)[] = [],
   random = Math.random,
   onePalette = false,
 ) {
@@ -955,7 +956,10 @@ export function createCombo(
   if (styler && !styler.c && result.length) {
     const anchor = result.find((x) => x.role === 'Eyebrow') || result[0]
     anchor.clearBrow = {
-      finish: styler.surface,
+      kind: styler.kind,
+      c: null,
+      format: styler.format,
+      finish: styler.surface ?? '',
       key: styler.key,
       name: styler.name,
       detail: [styler.finish && styler.finish + ' hold'].filter(Boolean).join(' · '),
@@ -969,7 +973,15 @@ export function createCombo(
     const x = finalStep.x
     if (x.c) completed.push({ ...x, role: 'setting', style: name, weight: 3 })
     else if (result.length)
-      result[0].clearFinish = { key: x.key, name: x.name, format: x.format, finish: x.finish, place: x.place }
+      result[0].clearFinish = {
+        kind: x.kind,
+        c: null,
+        key: x.key,
+        name: x.name,
+        format: x.format,
+        finish: x.finish,
+        place: x.place,
+      }
   }
   return completed
 }

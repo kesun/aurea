@@ -236,7 +236,7 @@ const pointerEvents={},media={matches:true,addEventListener(){}}
 const ambient={style:{},classList:{add(){ambient.active=true},remove(){ambient.active=false}}}
 const glowEnv=vm.createContext({matchMedia:()=>media,window:{addEventListener(k,fn){pointerEvents[k]=fn}},$:id=>id==='opalGlow'?ambient:glowGrid})
 glowGrid.addEventListener=()=>{}
-vm.runInContext(s.slice(s.indexOf("if(typeof matchMedia"),s.indexOf('function reset(){')),glowEnv)
+vm.runInContext(s.slice(s.indexOf("if (typeof matchMedia"),s.indexOf("$('tones').innerHTML =",s.indexOf('if (typeof matchMedia'))),glowEnv)
 const fakeCard={getBoundingClientRect:()=>({left:30,top:20}),clientLeft:1,clientTop:1,style:{setProperty:(k,v)=>glowEvents[k]=v},classList:{add:()=>glowEvents.active=true,remove:()=>glowEvents.active=false}}
 const hover={pointerType:'mouse',target:{closest:()=>fakeCard},clientX:99,clientY:88}
 glowGrid.onpointermove(hover)
