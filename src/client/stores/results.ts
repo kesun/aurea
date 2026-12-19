@@ -1,6 +1,4 @@
 import type { ResultRow } from '../features/types.ts'
-import { create } from 'zustand'
-import type { Scent } from '../features/types.ts'
 
 export type PrepItem = { key: string; name: string; place: string; productKey?: string; cover?: string }
 export type PrepGroup = {
@@ -25,14 +23,3 @@ export type GridData =
   | { kind: 'products'; cards: CardData[] }
   | { kind: 'shades'; rows: ResultRow[]; groups: ShadeGroup[] }
   | { kind: 'empty'; message: string; art?: string }
-interface Panels {
-  prepGroups: PrepGroup[]
-  scentPair: { scent: NonNullable<Scent>; families: string[]; style: string; photo: string } | null
-}
-export const useResults = create<Panels>(() => ({
-  prepGroups: [],
-  scentPair: null,
-}))
-export function present<K extends keyof Panels>(name: K, value: Panels[K]) {
-  useResults.setState({ [name]: value } as Pick<Panels, K>)
-}

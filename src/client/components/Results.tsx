@@ -2,7 +2,8 @@ import type { GridData } from '../stores/results.ts'
 import type { ResultRow } from '../features/types.ts'
 import { ProductCards, FinishIcon, WardrobeArt } from './ProductCards'
 import type { CSSProperties } from 'react'
-import { useResults } from '../stores/results.ts'
+import type { PrepGroup } from '../stores/results'
+import type { scentInfo } from '../features/preparation'
 export function Location({ place }: { place: string }) {
   if (!place?.trim()) return null
   return (
@@ -23,8 +24,7 @@ export function Location({ place }: { place: string }) {
     </span>
   )
 }
-export function PrepGroups() {
-  const groups = useResults((s) => s.prepGroups)
+export function PrepGroups({ groups, open }: { groups: PrepGroup[]; open: (i: number) => void }) {
   return groups.map(({ place, entries }, i) => (
     <div key={i}>
       <Location place={place.trim() || 'No location'} />
@@ -35,6 +35,7 @@ export function PrepGroups() {
               <button
                 type="button"
                 data-prep={index}
+                onClick={() => open(index)}
                 aria-haspopup="dialog"
                 aria-label={'View exterior photo of ' + name}
               >
@@ -49,8 +50,7 @@ export function PrepGroups() {
     </div>
   ))
 }
-export function ScentPair() {
-  const match = useResults((s) => s.scentPair)
+export function ScentPair({ match }: { match: ReturnType<typeof scentInfo> }) {
   if (!match) return null
   const { scent, photo, style, families } = match
   return (

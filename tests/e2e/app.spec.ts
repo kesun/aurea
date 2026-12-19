@@ -184,6 +184,7 @@ for (const kind of ['Eyeshadow', 'Fragrances'])
       await expect(ui('stockSummary')).toContainText('2 backups · 1 refill')
       if (kind === 'Fragrances') {
         await ui('volume').fill('50')
+        await ui('remaining').fill('0')
         await ui('scentMenu').locator('summary').click()
         await ui('scentChoices').getByLabel('Amber', { exact: true }).check()
         await ui('scentMenu').locator('summary').click()
@@ -202,6 +203,7 @@ for (const kind of ['Eyeshadow', 'Fragrances'])
       }
       await page.reload()
       await expect(card).toContainText('Set aside')
+      if (kind === 'Fragrances') await expect(card).toContainText('50 ml / 0% left')
       if (!(await ui('availabilityFilter').isVisible())) await ui('filterToggle').click()
       await ui('category').selectOption(kind)
       await ui('availabilityFilter').selectOption('available')
@@ -607,4 +609,57 @@ test('shade drafts retain pan names and apply finish only to marked shades', asy
   await expect(page.locator('#entries .panName').last()).toHaveValue('Berry')
   await page.locator('#entries button').last().click()
   await expect(page.locator('#entries .entry')).toHaveCount(1)
+})
+
+test('Playground keeps picks, coverage, guidance and scent pairing independent of inventory', async ({
+  page,
+  request,
+}) => {
+  const { rev } = await (await request.get('/library')).json()
+  const base = { brand: 'House', place: 'Vanity', cover: '', openPhoto: '' }
+  const items = [
+    {
+      ...base,
+      kind: 'Eyeshadow',
+      format: 'Palette',
+      name: 'Garden',
+      shades: ['#a65377', '#713047', '#d58b9a'].map((c, i) => ({ n: 'Petal ' + i, c, f: 'Shimmer' })),
+    },
+    { ...base, kind: 'Fragrances', name: 'Night', detail: 'Amber', baseNotes: 'Incense', shades: [] },
+  ]
+  expect((await request.put('/library', { data: { rev, items } })).ok()).toBeTruthy()
+  await page.goto('/')
+  await page.locator('#playground').click()
+  const picks = page.locator('#lookChoices button')
+  await picks.first().click()
+  await picks.nth(1).click()
+  await expect(page.locator('#lookStrip button')).toHaveCount(2)
+  await page.locator('#lookQuery').fill('missing')
+  await expect(page.locator('#lookChoices')).toContainText('No matching')
+  await page.locator('#lookQuery').clear()
+  if (!(await page.locator('#lookList').isVisible())) await page.locator('#lookDetails > summary').click()
+  const slider = page.locator('[data-weight]').first()
+  await slider.focus()
+  await slider.press('ArrowRight')
+  await expect(page.locator('#evenLook')).toBeEnabled()
+  await page.locator('#evenLook').click()
+  await expect(slider).toHaveValue('30')
+  await page.locator('#clearLook').click()
+  await expect(page.locator('#prepList')).toBeHidden()
+  await page.locator('#undoLook').click()
+  await expect(page.locator('#prepCount')).toHaveText('1 product')
+  await page.locator('#surprise').click()
+  await page.locator('#styleChoices button').first().click()
+  await expect(page.locator('#scentPair')).toContainText('Night')
+  await expect(page.locator('#prepGroups')).toContainText('Night')
+  await page.locator('[data-steps=expand]').click()
+  await expect(page.locator('#lookGuide li details:not([open])')).toHaveCount(0)
+  await page.locator('[data-steps=collapse]').click()
+  await expect(page.locator('#lookGuide li details[open]')).toHaveCount(0)
+  await page.reload()
+  await page.locator('#playground').click()
+  await expect(page.locator('#lookGuide')).toContainText('Goth')
+  await page.locator('#clearLook').click()
+  await expect(page.locator('#scentPair')).toBeHidden()
+  expect((await (await request.get('/library')).json()).rev).toBe(rev + 1)
 })

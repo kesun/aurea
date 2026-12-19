@@ -1,17 +1,11 @@
-import { kinds, $, opts, alphabetical } from './controls.ts'
-import { esc } from './catalog.ts'
+import { useLook } from '../stores/look.ts'
+import { kinds } from './controls.ts'
 import type { Product, Photo } from './types.ts'
 import { isClear, productTitle, surfaceFinish, lashRole, stylingBrow } from '../../domain/products.ts'
-import { session } from './session.ts'
-import { families } from '../../engines/colour.ts'
 
 export const playKinds = kinds.filter((k) => k !== 'Fragrances')
 
 export const lookKey = 'aurea-playground'
-
-export const attrText = (value: string) => esc(value).replaceAll('"', '&quot;')
-
-export const shadePhotos = new Map()
 
 export function playSources(list: Product[], photos?: Map<string, Photo>) {
   photos?.clear()
@@ -91,22 +85,19 @@ export function playSources(list: Product[], photos?: Map<string, Photo>) {
     })
     .filter((x) => x !== null)
 }
-export function bindPlayground() {
+export function restoreLook() {
   try {
     const saved = JSON.parse(sessionStorage.getItem(lookKey) ?? 'null')
     if (Array.isArray(saved))
-      session.look = saved.filter(
-        (x) =>
-          x &&
-          playKinds.includes(x.kind) &&
-          typeof x.name === 'string' &&
-          typeof x.detail === 'string' &&
-          (/^#[0-9a-f]{6}$/i.test(x.c) || x.c === null),
-      )
+      useLook.setState({
+        look: saved.filter(
+          (x) =>
+            x &&
+            playKinds.includes(x.kind) &&
+            typeof x.name === 'string' &&
+            typeof x.detail === 'string' &&
+            (/^#[0-9a-f]{6}$/i.test(x.c) || x.c === null),
+        ),
+      })
   } catch {}
-
-  $('lookFamily').innerHTML =
-    '<option value="">All colours</option>' + opts(alphabetical([...Object.keys(families), 'Clear']))
-
-  $('lookDetails').open = typeof matchMedia !== 'function' || !matchMedia('(max-width:760px)').matches
 }

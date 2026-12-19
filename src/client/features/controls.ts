@@ -1,4 +1,3 @@
-import { reflectiveFinishes } from '../../engines/makeup.ts'
 import {
   browDefinition,
   browStyling,
@@ -100,27 +99,7 @@ type Elements = {
   spark: SVGElementTagNameMap['path']
   diamondDivider: SVGElementTagNameMap['g']
   overview: HTMLElementTagNameMap['dialog']
-  studio: HTMLElementTagNameMap['section']
-  lookCount: HTMLElementTagNameMap['b']
-  surprise: HTMLElementTagNameMap['button']
-  evenLook: HTMLElementTagNameMap['button']
-  undoLook: HTMLElementTagNameMap['button']
-  clearLook: HTMLElementTagNameMap['button']
-  styleChoices: HTMLElementTagNameMap['div']
   paletteRule: HTMLElementTagNameMap['label']
-  onePalette: HTMLElementTagNameMap['input']
-  lookStrip: HTMLElementTagNameMap['div']
-  scentPair: HTMLElementTagNameMap['aside']
-  lookGuide: HTMLElementTagNameMap['details']
-  lookDetails: HTMLElementTagNameMap['details']
-  prepList: HTMLElementTagNameMap['details']
-  prepCount: HTMLElementTagNameMap['small']
-  prepGroups: HTMLElementTagNameMap['div']
-  lookList: HTMLElementTagNameMap['div']
-  lookKinds: HTMLElementTagNameMap['div']
-  lookQuery: HTMLElementTagNameMap['input']
-  lookFamily: HTMLElementTagNameMap['select']
-  lookChoices: HTMLElementTagNameMap['div']
   review: HTMLElementTagNameMap['dialog']
   reviewActions: HTMLElementTagNameMap['div']
   cancelScan: HTMLElementTagNameMap['button']
@@ -141,8 +120,6 @@ type Elements = {
   scanHelp: HTMLElementTagNameMap['details']
   scanChips: HTMLElementTagNameMap['div']
   setView: HTMLElementTagNameMap['dialog']
-  shadePhoto: HTMLElementTagNameMap['dialog']
-  shadeCanvas: HTMLElementTagNameMap['canvas']
   usedArchive: HTMLElementTagNameMap['dialog']
   archiveTitle: HTMLElementTagNameMap['h2']
   collectionIcon: SVGElementTagNameMap['svg']
@@ -168,17 +145,6 @@ export const finishEffects = {
   Multichrome: 'Colour shifts as the viewing angle changes.',
   Gloss: 'A wet, glassy shine.',
 }
-
-export const opts = (a: string[]) => a.map((x) => '<option>' + x + '</option>').join('')
-
-export const clearCrystal =
-  '<svg viewBox="0 0 32 32" preserveAspectRatio="none" aria-hidden="true"><use href="#clearCrystal"/></svg>'
-
-export const clearChip = (finish: string) =>
-  '<i class="lookChip clearChip" role="img" aria-label="Clear / colourless" title="Clear / colourless">' +
-  clearCrystal +
-  finishIcon(finish) +
-  '</i>'
 
 export const specs = {
   Eyeshadow: {
@@ -366,15 +332,6 @@ export function alphabetical(values: Iterable<string>) {
 }
 
 export const categoryOptions = alphabetical(kinds)
-
-export function finishIcon(finish: string) {
-  if (!reflectiveFinishes.includes(finish)) return ''
-  return (
-    '<svg class="finishIcon" aria-hidden="true" viewBox="0 0 24 24" stroke="#744333" stroke-width="1.25" stroke-linejoin="round"><use href="#finish' +
-    finish +
-    '"/></svg>'
-  )
-}
 
 for (const spec of Object.values(specs)) {
   spec.forms = alphabetical(spec.forms)

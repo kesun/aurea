@@ -37,7 +37,7 @@ export function WardrobeArt({ path }: { path: string }) {
     </svg>
   )
 }
-function Crystal({ finish }: { finish: string }) {
+export function Crystal({ finish }: { finish: string }) {
   return (
     <>
       <svg viewBox="0 0 32 32" preserveAspectRatio="none" aria-hidden="true">

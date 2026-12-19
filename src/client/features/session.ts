@@ -4,8 +4,8 @@ import { useConnection } from '../stores/connection.ts'
 import { useFilters } from '../stores/filters.ts'
 import { useNavigation, currentBeautyView } from '../stores/navigation.ts'
 import type { HairPrefs } from '../../shared/inventory.ts'
-import type { Product, LookPick, Tier } from './types.ts'
-import type { MakeupSource } from '../../engines/makeup.ts'
+import type { Product, Tier } from './types.ts'
+
 class Session {
   get hairView() {
     return useNavigation.getState().hairView
@@ -57,11 +57,6 @@ class Session {
   get playing() {
     return currentBeautyView(useNavigation.getState()) === 'playground'
   }
-  playKind = 'Eyeshadow'
-  playRows: MakeupSource[] = []
-  look: LookPick[] = []
-  previousLook: LookPick[] | null = null
-  pickOptions: LookPick[] = []
   tiers: Tier[] = []
   activeTier = 0
   loadVersion = 0

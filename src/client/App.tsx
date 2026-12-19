@@ -10,7 +10,6 @@ import { Collection } from './views/Collection'
 import { Playground } from './views/Playground'
 import { EditorDialog } from './views/EditorDialog'
 import { ReviewDialog } from './views/ReviewDialog'
-import { ShadePhotoDialog } from './views/ShadePhotoDialog'
 import { SetViewDialog } from './views/SetViewDialog'
 import { UsedArchiveDialog } from './views/UsedArchiveDialog'
 import { OverviewDialog } from './views/OverviewDialog'
@@ -41,7 +40,6 @@ export function App() {
       </main>
       <EditorDialog />
       <ReviewDialog />
-      <ShadePhotoDialog />
       <SetViewDialog />
       <UsedArchiveDialog />
       <OverviewDialog />

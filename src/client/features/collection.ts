@@ -6,7 +6,6 @@ import type { ResultRow } from './types.ts'
 import type { Product } from './types.ts'
 import { inCollection } from './summary.ts'
 
-import { renderPlayground } from './choices.ts'
 import { useFilters, emptyFilters, type Criteria } from '../stores/filters.ts'
 import { type Availability, setAvailability } from '../stores/availability.ts'
 
@@ -22,7 +21,7 @@ export function render() {
   if (session.selecting && (session.hubbyMode || session.items !== useSelection.getState().library))
     endSelection()
   if (session.hairView) return
-  if (session.playing) return renderPlayground()
+  if (session.playing) return
   const list = session.items.filter(inCollection)
   const f = useFilters.getState()
   const valid = (value: string, field: string, brand = '') =>

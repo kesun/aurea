@@ -2,12 +2,6 @@ import { session } from './session.ts'
 import './controls.ts'
 import { bindPreferences } from './preferences.ts'
 import { bindEditorOptions } from './editorOptions.ts'
-import { bindPlayground } from './playground.ts'
-import { bindLookPhotos } from './lookPhotos.ts'
-import { bindInstructions } from './instructions.ts'
-import { bindSurprise } from './surprise.ts'
-import { bindCoverage } from './coverage.ts'
-import { bindLook } from './look.ts'
 import { bindSampling } from './sampling.ts'
 import { bindPhotos } from './photos.ts'
 import { bindSuggestions } from './suggestions.ts'
@@ -18,12 +12,6 @@ export function mount() {
   const signal = controller.signal
   bindPreferences()
   bindEditorOptions(signal)
-  bindPlayground()
-  bindLookPhotos(signal)
-  bindInstructions()
-  bindSurprise()
-  bindCoverage(signal)
-  bindLook()
   bindSampling()
   bindPhotos()
   bindSuggestions(signal)

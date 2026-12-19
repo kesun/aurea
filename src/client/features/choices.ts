@@ -1,28 +1,23 @@
-import { $, finishIcon, clearChip } from './controls.ts'
-import { session } from './session.ts'
-import { playSources, shadePhotos, playKinds, attrText } from './playground.ts'
-import { isFashion } from './wardrobe.ts'
-import { clearPick, asAegyo, aegyoLiner } from '../../engines/makeup.ts'
-import type { LookPick } from './types.ts'
-import { saveLook } from './coverage.ts'
-import { drawLook } from './look.ts'
+import { useLook } from '../stores/look.ts'
+import { playSources, playKinds } from './playground.ts'
+import { clearPick, asAegyo, aegyoLiner, type MakeupSource } from '../../engines/makeup.ts'
+import type { LookPick, Product, Photo } from './types.ts'
+import { saveLook } from './look.ts'
 import { lashMulti } from '../../domain/products.ts'
 import { colourFamily } from '../../engines/colour.ts'
-import { esc } from './catalog.ts'
 
-export function renderPlayground() {
-  session.playRows = playSources(
-    session.items.filter((p) => !isFashion(p)),
-    shadePhotos,
-  )
+export function refreshSources(items: Product[], revision: number) {
+  const photos = new Map<string, Photo>()
+  const playRows = playSources(items, photos)
+  let { look, previousLook, playKind } = useLook.getState()
   // Refresh the display details of a look restored from an older session.
-  const currentShades = new Map(
-    session.playRows.flatMap((p) =>
-      p.shades.length ? p.shades.map((x) => [x.key, x]) : [[p.key, clearPick(p)]],
-    ),
-  )
+  const currentShades = new Map<string, LookPick>()
+  for (const p of playRows) {
+    if (!p.shades.length) currentShades.set(p.key, clearPick(p))
+    for (const x of p.shades) currentShades.set(x.key, x)
+  }
   // A saved look or Undo must not bring back a product that is no longer available.
-  const availableKeys = new Set(session.playRows.map((p) => p.key))
+  const availableKeys = new Set(playRows.map((p) => p.key))
   function availablePicks(picks: LookPick[]) {
     return picks
       .filter((x) => currentShades.has(x.key) || currentShades.has(x.key?.replace(/-(base|top)$/, '')))
@@ -35,15 +30,18 @@ export function renderPlayground() {
           x = { ...x }
           delete x.clearBrow
         }
-        return x
+        return {
+          ...x,
+          clearBrow: x.clearBrow ? { ...x.clearBrow } : undefined,
+          clearFinish: x.clearFinish ? { ...x.clearFinish } : undefined,
+        }
       })
   }
-  if (session.revision >= 0) {
-    session.look = availablePicks(session.look)
-    if (session.previousLook) session.previousLook = availablePicks(session.previousLook)
-    saveLook()
+  if (revision >= 0) {
+    look = availablePicks(look)
+    if (previousLook) previousLook = availablePicks(previousLook)
   }
-  for (const x of session.look) {
+  for (const x of [...look, ...(previousLook ?? [])]) {
     const saved = currentShades.get(x.key) || currentShades.get(x.key?.replace(/-(base|top)$/, ''))
     if (saved) {
       const source = x.kind === 'Aegyo sal' ? asAegyo(saved) : saved
@@ -56,11 +54,11 @@ export function renderPlayground() {
       x.label = source.label
     }
     if (x.clearFinish) {
-      const product = session.playRows.find((p) => p.key === x.clearFinish!.key)
+      const product = playRows.find((p) => p.key === x.clearFinish!.key)
       if (product) x.clearFinish.name = product.name
     }
     if (x.clearBrow) {
-      const brow = session.playRows.find((p) => p.key === x.clearBrow!.key)
+      const brow = playRows.find((p) => p.key === x.clearBrow!.key)
       if (brow)
         Object.assign(x.clearBrow, {
           finish: brow.surface,
@@ -70,46 +68,34 @@ export function renderPlayground() {
         })
     }
   }
-  $('surprise').disabled = !session.playRows.some((p) =>
-    p.kind === 'Mascara' ? p.shades.some((s) => s.role === 'lashes') : p.shades.length && p.kind !== 'Other',
-  )
+
+  const counts = kindCounts(playRows)
+  if (!counts.get(playKind)) playKind = playRows[0]?.kind || 'Eyeshadow'
+  useLook.setState({ look, previousLook, playKind, playRows, photos })
+  if (revision >= 0) saveLook()
+}
+export function kindCounts(playRows: MakeupSource[]) {
   const counts = new Map(playKinds.map((k) => [k, 0]))
-  for (const p of session.playRows) counts.set(p.kind, counts.get(p.kind)! + (p.shades.length || 1))
+  for (const p of playRows) counts.set(p.kind, counts.get(p.kind)! + (p.shades.length || 1))
   counts.set(
     'Aegyo sal',
-    counts.get('Aegyo sal')! + session.playRows.flatMap((p) => p.shades).filter(aegyoLiner).length,
+    counts.get('Aegyo sal')! + playRows.flatMap((p) => p.shades).filter(aegyoLiner).length,
   )
-  if (!counts.get(session.playKind)) session.playKind = session.playRows[0]?.kind || 'Eyeshadow'
-  $('lookKinds').innerHTML = playKinds
-    .map(
-      (k, i) =>
-        '<button data-kind="' +
-        i +
-        '" aria-pressed="' +
-        (session.playKind === k) +
-        '" ' +
-        (counts.get(k) ? '' : 'disabled') +
-        '>' +
-        k +
-        '<small>' +
-        counts.get(k) +
-        '</small></button>',
-    )
-    .join('')
-  drawLook()
-  drawChoices()
-}
 
-export function drawChoices() {
-  const q = $('lookQuery').value.trim().toLowerCase(),
-    colour = $('lookFamily').value
-  session.pickOptions = []
-  const chosen = new Set(session.look.map((x) => x.key))
-  let html = ''
-  for (const p of session.playRows) {
-    const borrowed = session.playKind === 'Aegyo sal' && p.kind === 'Eyeliner'
-    if (p.kind !== session.playKind && !borrowed) continue
-    let pans = ''
+  return counts
+}
+export function choiceGroups({
+  playRows,
+  playKind,
+  query,
+  family: colour,
+}: ReturnType<typeof useLook.getState>) {
+  const q = query.trim().toLowerCase()
+  const groups: { title: string; pans: LookPick[] }[] = []
+  for (const p of playRows) {
+    const borrowed = playKind === 'Aegyo sal' && p.kind === 'Eyeliner'
+    if (p.kind !== playKind && !borrowed) continue
+    const pans: LookPick[] = []
     const choices =
       !p.shades.length && !borrowed
         ? [clearPick(p)]
@@ -129,34 +115,14 @@ export function drawChoices() {
         ![x.name, x.format, x.detail, x.place, x.c, familyName].join(' ').toLowerCase().includes(q)
       )
         continue
-      const i = session.pickOptions.push(x) - 1
-      const title = attrText([x.place, x.name, x.label, x.detail, x.c].filter(Boolean).join(' · '))
-      pans +=
-        '<button data-pick="' +
-        i +
-        '" aria-label="' +
-        title +
-        '" title="' +
-        title +
-        '" aria-pressed="' +
-        chosen.has(x.key) +
-        '">' +
-        (x.c ? '<i style="--paint:' + x.c + '">' + finishIcon(x.finish) + '</i>' : clearChip(x.finish)) +
-        esc(x.label || familyName) +
-        (x.finish ? '<small>' + esc(x.finish) + '</small>' : '') +
-        '</button>'
+
+      pans.push(x)
     }
-    if (pans)
-      html +=
-        '<div class=lookProduct><h3>' +
-        esc(p.kind === 'Mascara' ? [p.name, p.finish].filter(Boolean).join(' · ') : p.name) +
-        '</h3><div class=lookPans>' +
-        pans +
-        '</div></div>'
+    if (pans.length)
+      groups.push({
+        title: p.kind === 'Mascara' ? [p.name, p.finish].filter(Boolean).join(' · ') : p.name,
+        pans,
+      })
   }
-  $('lookChoices').innerHTML =
-    html ||
-    (session.playRows.length
-      ? '<p>No matching shades. Try another colour or search.</p>'
-      : '<p>Add a makeup product with shades in Collection to start a look.</p>')
+  return groups
 }
