@@ -28,6 +28,11 @@ On a fresh installation, run `npm ci` in this folder before starting the app to 
 
 ## Storage
 
+Auréa uses relational tables for products, shades, sets, stock and photo links. The photos table holds the original stored JPEGs. Each successful save updates the relational tables and a compatibility snapshot in the same transaction. New installations use this layout automatically. Earlier databases remain readable. See [MIGRATION.md](MIGRATION.md) for the copy and recovery procedure.
+
+Single-product edits use product revisions. If another device edited the same product, reopen it before trying again. Bulk changes, imports, preference changes, additions and deletions check the collection revision. Offline copies are read-only.
+
+
 Data/inventory.sqlite contains products and compressed photos. Daily snapshots in Backups are taken at startup, hourly or before a save, once per UTC date when a saved database exists. These snapshots accumulate on the same disk. Periodically export a JSON backup to a separate drive. To restore a SQLite snapshot, stop the Auréa server, move the existing database to a safe location and copy the snapshot to Data/inventory.sqlite before restarting.
 
 If another device saved while you were editing, note your changes, close the editor and reopen the product to apply them again. No offline edits are queued.
@@ -48,7 +53,7 @@ After the first refresh, connected tabs check for UI updates every four seconds.
 
 Use Node.js 24 or newer and run `npm ci` from the repository root. Windows launchers still use `serve.cjs`. The launcher builds missing or outdated client files before serving. Use `npm run dev` for server restarts and browser rebuilds. Stop any existing instance on the same port first. Set `AUREA_WATCH=0` to disable the client file watcher.
 
-- `src/client` holds the React views, TanStack Query client, Zustand stores, styles and the remaining imperative controller. React owns the view structure and hairstyle results. Keep controller-managed DOM changes isolated when converting individual interactions.
+- `src/client` contains React views, shared controls, design tokens, Zustand stores, the TanStack Query client and typed feature modules. The view shell mounts before feature event bindings. Native event handlers, canvas drawing and the virtual grid still interact directly with the DOM.
 - `src/domain` and `src/engines` hold the styling, colour and photography rules. The browser and server share Zod validation in `src/shared`.
 - `src/server` contains Fastify routes, SQLite storage, Drizzle table definitions and thumbnail generation. Keep private inventory files outside the build.
 - Vite builds the client, artwork from `assets/` and the Workbox worker from `src/worker` into `dist/`. Run `npm run build` before opening the standalone recovery page on a fresh checkout.
