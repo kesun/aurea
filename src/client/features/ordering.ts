@@ -1,16 +1,17 @@
+import { seasonLabel } from './collectionSelectors.ts'
+import { useSorting } from '../stores/filters.ts'
 import { session } from './session.ts'
-import { $, byName } from './controls.ts'
+import { byName } from './controls.ts'
 import type { ResultRow } from './types.ts'
 import { lab } from '../../engines/colour.ts'
 import { productTitle } from '../../domain/products.ts'
-import { isFashion, seasonLabel } from './wardrobe.ts'
-import { render } from './collection.ts'
+import { isFashion } from './wardrobe.ts'
 
 const commonSort = { brand: 'Brand', kind: 'Category', name: 'Product name A–Z', reverse: 'Product name Z–A' }
 
 const sortChoices = { ...commonSort, series: 'Series' }
 
-const sortViews = [
+export const sortViews = [
   { ...sortChoices, most: 'Most shades', fewest: 'Fewest shades' },
   { ...sortChoices, dark: 'Dark to light', light: 'Light to dark', finish: 'Finish', similar: 'Similarity' },
   {
@@ -23,32 +24,20 @@ const sortViews = [
   },
 ]
 
-export const sortKeys = ['', '', '']
-
-export function currentSort() {
-  const i = session.fashion ? 2 : Number(session.mode),
-    select = $('sortOrder'),
-    choices = sortViews[i]
-  const label = session.target
-    ? 'Closest match'
-    : session.mode
-      ? 'Similarity + lightness'
-      : 'Last added first'
-  const options =
-    '<option value="">' +
-    label +
-    '</option>' +
-    Object.entries(choices)
-      .filter(([key, name]) => name !== label && !(session.target && key === 'similar'))
-      .sort((a, b) => byName(a[1], b[1]))
-      .map(([key, name]) => '<option value="' + key + '">' + name + '</option>')
-      .join('')
-  if (select.innerHTML !== options) select.innerHTML = options
-  const key = session.target && sortKeys[i] === 'similar' ? '' : sortKeys[i]
-  select.value = choices[key as keyof typeof choices] === label ? '' : key
-  return key
+export function sortIndex() {
+  return session.fashion ? 2 : Number(session.mode)
 }
-
+export function currentSort() {
+  const key = useSorting.getState().keys[sortIndex()]
+  return session.target && key === 'similar' ? '' : key
+}
+export function changeSort(index: number, key: string) {
+  if (key && !Object.hasOwn(sortViews[index], key)) return
+  useSorting.setState(({ keys }) => ({ keys: keys.map((v, i) => (i === index ? key : v)) }))
+  try {
+    localStorage.setItem('aurea-sort-' + index, key)
+  } catch {}
+}
 export function sortResults(rows: ResultRow[], key: string) {
   if (!key || key === 'similar') return rows.sort((a, b) => a.d - b.d)
   if (key === 'light' || key === 'dark') {
@@ -73,20 +62,12 @@ export function sortResults(rows: ResultRow[], key: string) {
     return Number(!x) - Number(!y) || byName(x, y) || name
   })
 }
-export function bindOrdering() {
-  for (const [i, choices] of sortViews.entries()) {
+useSorting.setState({
+  keys: sortViews.map((choices, i) => {
     try {
       const key = localStorage.getItem('aurea-sort-' + i)
-      if (key && Object.hasOwn(choices, key)) sortKeys[i] = key
+      if (key && Object.hasOwn(choices, key)) return key
     } catch {}
-  }
-
-  $('sortOrder').onchange = () => {
-    const i = session.fashion ? 2 : Number(session.mode)
-    sortKeys[i] = $('sortOrder').value
-    try {
-      localStorage.setItem('aurea-sort-' + i, sortKeys[i])
-    } catch {}
-    render()
-  }
-}
+    return ''
+  }),
+})

@@ -1,11 +1,10 @@
+import { useFilters, restoreCriteria } from '../stores/filters.ts'
 import { useNavigation } from '../stores/navigation.ts'
 import { useAvailability, setAvailability } from '../stores/availability.ts'
 import { session } from './session.ts'
 import { $ } from './controls.ts'
-import { configureCollection, setOptions, setsFor } from './wardrobe.ts'
+import { configureCollection } from './wardrobe.ts'
 import { families } from '../../engines/colour.ts'
-import { filterOptions } from './catalog.ts'
-import { suggestions } from './suggestions.ts'
 import { setHubbyMode } from './preferences.ts'
 import { render, reset } from './collection.ts'
 import { inCollection } from './summary.ts'
@@ -34,24 +33,13 @@ function reloadIfChanged(response: Response) {
   )
     return false
   try {
-    const filters = Object.fromEntries(
-      [
-        'query',
-        'brandFilter',
-        'seriesFilter',
-        'setFilter',
-        'placeFilter',
-        'aestheticFilter',
-        'wearFilter',
-        'category',
-        'finish',
-        'scentFilter',
-        'seasonFilter',
-        'custom',
-      ].map((id) => [id, $(id).value]),
-    )
+    const { family, target, ...saved } = useFilters.getState()
     const availability = useAvailability.getState().value
-    filters.availabilityFilter = availability === 'all' ? '' : availability
+    const filters = {
+      ...saved,
+      totals: undefined,
+      availabilityFilter: availability === 'all' ? '' : availability,
+    }
     sessionStorage.setItem(
       viewKey,
       JSON.stringify({
@@ -60,8 +48,8 @@ function reloadIfChanged(response: Response) {
         fashion: session.fashion,
         hairView: session.hairView,
         beautyView: session.beautyView,
-        family: session.family,
-        target: session.target,
+        family,
+        target,
         filters,
         y: window.scrollY,
       }),
@@ -90,21 +78,11 @@ function restoreView() {
           : 'collection'
   useNavigation.setState({ fashion: !!view.fashion, hairView: !!view.fashion && !!view.hairView, beautyView })
   configureCollection()
-  for (const id of ['aestheticFilter', 'wearFilter']) $(id).value = view.filters[id] || ''
-  session.family = Object.hasOwn(families, view.family) ? view.family : ''
-  session.target = /^#[a-f0-9]{6}$/i.test(view.target) ? view.target : ''
-  for (const id of ['query', 'category', 'finish', 'scentFilter', 'seasonFilter', 'custom'])
-    $(id).value = view.filters[id]
-  filterOptions('brandFilter', 'All brands', suggestions('brand'))
-  $('brandFilter').value = view.filters.brandFilter
-  filterOptions('seriesFilter', 'All series', suggestions('series', $('brandFilter').value))
-  $('seriesFilter').value = view.filters.seriesFilter
-  if (session.fashion) {
-    setOptions($('setFilter'), setsFor(session.items), true)
-    $('setFilter').value = view.filters.setFilter || ''
-  }
-  filterOptions('placeFilter', 'All locations', suggestions('place'))
-  $('placeFilter').value = view.filters.placeFilter || ''
+  restoreCriteria({
+    ...view.filters,
+    family: Object.hasOwn(families, view.family) ? view.family : '',
+    target: /^#[a-f0-9]{6}$/i.test(view.target) ? view.target : '',
+  })
   setAvailability(session.fashion ? 'all' : view.filters.availabilityFilter)
   requestAnimationFrame(() => window.scrollTo(0, view.y))
 }

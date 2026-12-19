@@ -8,7 +8,6 @@ import { bindPreferences } from './preferences.ts'
 import { bindEditorOptions } from './editorOptions.ts'
 import { bindCatalog } from './catalog.ts'
 import { bindStock } from './stock.ts'
-import { bindOrdering } from './ordering.ts'
 import { bindGrid } from './grid.ts'
 import { bindBulk } from './bulk.ts'
 import { bindGallery } from './gallery.ts'
@@ -18,7 +17,6 @@ import { bindInstructions } from './instructions.ts'
 import { bindSurprise } from './surprise.ts'
 import { bindCoverage } from './coverage.ts'
 import { bindLook } from './look.ts'
-import { bindCollection } from './collection.ts'
 import { bindSampling } from './sampling.ts'
 import { bindPhotos } from './photos.ts'
 import { bindSuggestions } from './suggestions.ts'
@@ -38,7 +36,6 @@ export function mount() {
   bindEditorOptions(signal)
   bindCatalog(signal)
   bindStock()
-  bindOrdering()
   bindGrid()
   bindBulk()
   bindGallery()
@@ -48,7 +45,6 @@ export function mount() {
   bindSurprise()
   bindCoverage(signal)
   bindLook()
-  bindCollection()
   bindSampling()
   bindPhotos()
   bindSuggestions(signal)

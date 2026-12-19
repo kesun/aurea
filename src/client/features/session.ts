@@ -1,3 +1,4 @@
+import { useFilters } from '../stores/filters.ts'
 import { useNavigation, currentBeautyView } from '../stores/navigation.ts'
 import type { HairPrefs } from '../../shared/inventory.ts'
 import type { Hair, Group, Product, ResultRow, LookPick, Tier } from './types.ts'
@@ -25,12 +26,16 @@ class Session {
   get mode() {
     return currentBeautyView(useNavigation.getState()) === 'library'
   }
-  target = ''
+  get target() {
+    return useFilters.getState().target
+  }
   current!: number
   cover = ''
   openPhoto = ''
   focusIndex = -1
-  family = ''
+  get family() {
+    return useFilters.getState().family
+  }
   productWindow: { layout: () => void; dispose: () => void } | null = null
   selecting = false
   batchRows: ResultRow[] = []

@@ -1,4 +1,4 @@
-import { useAvailability, setAvailability, matchesAvailability } from '../stores/availability.ts'
+import { selectRows, filterKey } from './collectionSelectors.ts'
 import { present } from '../stores/results.ts'
 import { session } from './session.ts'
 import { endSelection, paintSelection, selectedItems } from './bulk.ts'
@@ -6,13 +6,11 @@ import { $ } from './controls.ts'
 import { inCollection } from './summary.ts'
 import { showHairList } from './hairstyles.ts'
 import { renderPlayground } from './choices.ts'
-import { lab, colourFamily, distance, matchLimit, rgb, families } from '../../engines/colour.ts'
-import type { ResultRow } from './types.ts'
-import { filterOptions, filterKey } from './catalog.ts'
+import { useFilters, emptyFilters } from '../stores/filters.ts'
+import { useAvailability, setAvailability } from '../stores/availability.ts'
+
 import { suggestions } from './suggestions.ts'
-import { setsFor, setOptions, wornIn, seasonLabel, wardrobeCard, showSet } from './wardrobe.ts'
-import { isClear, surfaceFinish, scentFamilies, usesPans } from '../../domain/products.ts'
-import { displayShade } from './editorOptions.ts'
+import { setsFor, wardrobeCard, showSet } from './wardrobe.ts'
 import { sortResults, currentSort } from './ordering.ts'
 import { syncGallery } from './gallery.ts'
 import { shadeLibrary } from './shadeLibrary.ts'
@@ -33,34 +31,35 @@ export function render() {
   session.productWindow = null
   if (session.hairView) return showHairList()
   if (session.playing) return renderPlayground()
-  const reference = session.target ? lab(session.target) : null
-  const totals = new Map()
-  let list = session.items.filter(inCollection),
-    rows: ResultRow[] = [],
-    q = $('query').value.trim().toLowerCase()
-  const brand = filterOptions('brandFilter', 'All brands', suggestions('brand', '', list))
-  const place = filterOptions('placeFilter', 'All locations', suggestions('place', '', list))
+  const list = session.items.filter(inCollection)
+  const f = useFilters.getState()
   if (session.fashion) session.wardrobeSets = setsFor(list)
-  const setFilter = session.fashion ? setOptions($('setFilter'), session.wardrobeSets, true) : ''
-  const series = session.fashion
-    ? ''
-    : filterOptions('seriesFilter', 'All series', suggestions('series', brand, list))
-  const scentOnly = !session.mode && $('category').value === 'Fragrances'
-  if (session.mode && $('category').value === 'Fragrances') $('category').selectedIndex = 0
-  const scentOption = Array.from($('category').options || []).find((o) => o.value === 'Fragrances')
-  if (scentOption) scentOption.hidden = session.mode
-  $('seasonFilter').hidden = !session.fashion
-  $('wearFilter').hidden = !session.fashion
-  const aesthetic = $('aestheticFilter').value,
-    wear = session.fashion && $('wearFilter').value
+  const valid = (value: string, field: string, brand = '') =>
+    value && suggestions(field, brand, list).some((option) => filterKey(option) === value) ? value : ''
+  const brand = valid(f.brandFilter, 'brand')
+  const series = session.fashion ? '' : valid(f.seriesFilter, 'series', brand)
+  const place = valid(f.placeFilter, 'place')
+  const category = session.mode && f.category === 'Fragrances' ? '' : f.category
+  const scentOnly = category === 'Fragrances'
+  const setFilter =
+    session.fashion && (['sets', 'solo'].includes(f.setFilter) || session.wardrobeSets.has(f.setFilter))
+      ? f.setFilter
+      : ''
+  const filters = {
+    ...f,
+    brandFilter: brand,
+    seriesFilter: series,
+    placeFilter: place,
+    setFilter,
+    category,
+    scentFilter: scentOnly ? f.scentFilter : '',
+    ...(scentOnly ? { family: '', target: '', finish: '' } : {}),
+  }
+  const { query, aestheticFilter: aesthetic, wearFilter: wear, seasonFilter, scentFilter, finish } = filters
+  const q = query.trim()
   const availability = useAvailability.getState().value
-  $('finish').hidden = $('tones').hidden = scentOnly || session.fashion
-  $('scentFilter').hidden = !scentOnly
-  if (scentOnly) {
-    session.family = ''
-    session.target = ''
-    $('finish').selectedIndex = 0
-  } else $('scentFilter').selectedIndex = 0
+  const { rows, totals } = selectRows(list, filters, availability, session.fashion, session.mode)
+  useFilters.setState({ ...filters, totals })
   const activeCount = [
     q,
     brand,
@@ -70,10 +69,10 @@ export function render() {
     wear,
     availability !== 'all',
     setFilter,
-    session.fashion && $('seasonFilter').selectedIndex,
-    $('scentFilter').selectedIndex,
-    $('category').selectedIndex,
-    $('finish').selectedIndex,
+    session.fashion && seasonFilter,
+    scentFilter,
+    category,
+    finish,
     session.family || session.target,
   ].filter(Boolean).length
   $('activeFilters').textContent =
@@ -84,143 +83,6 @@ export function render() {
         : ''
   $('clearFilters').hidden = !$('filterPanel').hidden || !activeCount
 
-  list.forEach((p, i) => {
-    if (aesthetic && !p.aesthetics?.includes(aesthetic)) return
-    if (wear && (p.wearState || 'Available') !== wear) return
-    if (!matchesAvailability(p, availability)) return
-    if (place && filterKey(p.place) !== place) return
-    if ((brand && filterKey(p.brand) !== brand) || (series && filterKey(p.series) !== series)) return
-    if ($('category').selectedIndex && p.kind !== $('category').value) return
-    if (session.fashion) {
-      if (
-        setFilter &&
-        (setFilter === 'sets' ? !p.setId : setFilter === 'solo' ? !!p.setId : p.setId !== setFilter)
-      )
-        return
-      const season = $('seasonFilter').value
-      if (
-        $('seasonFilter').selectedIndex &&
-        (season === 'All year' ? wornIn(p).length !== 4 : !wornIn(p).includes(season))
-      )
-        return
-      const terms = [
-        p.kind,
-        p.name,
-        p.brand,
-        p.setName,
-        p.place,
-        p.format,
-        ...wornIn(p),
-        seasonLabel(p),
-        p.colourLabel,
-        p.size,
-        p.material,
-        ...(p.aesthetics || []),
-        ...Object.values(p.attributes || {}),
-        ...(p.colours || []).map((c) => colourFamily(c)),
-      ]
-      if (terms.join(' ').toLowerCase().includes(q)) rows.push({ p, i, j: -1, d: 0, matches: [] })
-      return
-    }
-    if (isClear(p)) {
-      if (
-        session.mode ||
-        session.family ||
-        session.target ||
-        ($('finish').selectedIndex && (surfaceFinish(p) || 'Unknown') !== $('finish').value)
-      )
-        return
-      if (
-        [
-          'clear colourless colorless translucent',
-          surfaceFinish(p),
-          p.kind,
-          p.name,
-          p.brand,
-          p.series,
-          p.place,
-          p.format,
-          p.detail,
-          p.colourLabel,
-        ]
-          .join(' ')
-          .toLowerCase()
-          .includes(q)
-      )
-        rows.push({ p, i, j: -1, d: 0, matches: [] })
-      return
-    }
-    if (p.kind === 'Fragrances') {
-      if (session.mode || session.family || session.target || $('finish').selectedIndex) return
-      if (scentOnly && $('scentFilter').selectedIndex && !scentFamilies(p).includes($('scentFilter').value))
-        return
-      const terms = [
-        p.kind,
-        p.name,
-        p.brand,
-        p.series,
-        p.place,
-        p.format,
-        p.detail,
-        p.format === 'Eau de Parfum' ? 'EDP' : p.format === 'Eau de Toilette' ? 'EDT' : '',
-        p.volume && p.volume + ' ml',
-        p.topNotes,
-        p.heartNotes,
-        p.baseNotes,
-      ]
-      if (terms.join(' ').toLowerCase().includes(q)) rows.push({ p, i, j: -1, d: 0, matches: [] })
-      return
-    }
-    if (
-      !session.mode &&
-      !session.family &&
-      !session.target &&
-      !q &&
-      !$('finish').selectedIndex &&
-      p.shades.length
-    ) {
-      rows.push({ p, i, s: p.shades[0], j: 0, d: 0, matches: [] })
-      return
-    }
-    let hits = p.shades
-      .map((s, j) => ({ p, i, s, j, d: distance(s.c, reference) }))
-      .filter(
-        ({ s, j }) =>
-          (!$('finish').selectedIndex || s.f === $('finish').value) &&
-          (!q ||
-            [
-              p.name,
-              p.brand,
-              p.place,
-              usesPans(p.kind, p.format) ? displayShade(p, s, j) : undefined,
-              s.f,
-              p.kind,
-              p.format,
-              p.detail,
-              p.colourLabel,
-              p.series,
-              session.mode ? colourFamily(s.c) : '',
-            ]
-              .join(' ')
-              .toLowerCase()
-              .includes(q)),
-      )
-    if (session.mode)
-      for (const { s } of hits) {
-        const key = colourFamily(s.c)
-        totals.set(key, (totals.get(key) || 0) + 1)
-      }
-    hits = hits
-      .filter(({ s, d }) => (!session.family || colourFamily(s.c) === session.family) && d <= matchLimit)
-      .sort((a, b) => a.d - b.d)
-    if (!hits.length) return
-    const matches =
-      session.family || session.target || $('finish').selectedIndex || (q && hits.length < p.shades.length)
-        ? hits.map((h) => h.j)
-        : []
-    if (session.mode) rows.push(...hits.map((hit) => ({ ...hit, matches })))
-    else rows.push({ ...hits[0], matches })
-  })
   sortResults(rows, currentSort())
   const productCount = session.mode ? new Set(rows.map((row) => row.i)).size : rows.length
   const shadeCount = session.mode
@@ -284,75 +146,10 @@ export function render() {
       return
     }
   }
-  document.querySelectorAll<HTMLButtonElement>('.family').forEach((b) => {
-    const key = b.dataset.family!,
-      n = totals.get(key) || 0
-    b.setAttribute('aria-pressed', String(session.family === key))
-    const count = b.querySelector('.total')!
-    count.textContent = session.mode ? String(n) : ''
-    count.classList.toggle('wide', n >= 100)
-    b.setAttribute('aria-label', session.mode ? key + ', ' + n + (n === 1 ? ' shade' : ' shades') : key)
-    b.disabled = session.mode && !n && session.family !== key
-  })
 }
 
 export function reset() {
-  $('aestheticFilter').value = $('wearFilter').value = ''
+  useFilters.setState(emptyFilters)
   setAvailability('all')
-  $('setFilter').value = ''
-  $('seasonFilter').selectedIndex = 0
-  session.family = ''
-  $('brandFilter').value = $('seriesFilter').value = $('placeFilter').value = ''
-  session.target = ''
-  $('query').value = ''
-  $('category').selectedIndex = $('finish').selectedIndex = $('scentFilter').selectedIndex = 0
   render()
-}
-
-function countInk(hex: string) {
-  const [r, g, b] = rgb(hex).map((v) => (v <= 10 ? v / 3294.6 : ((v / 255 + 0.055) / 1.055) ** 2.4))
-  const light = 0.2126 * r + 0.7152 * g + 0.0722 * b
-  return light > 0.179 ? '#000' : '#fff'
-}
-export function bindCollection() {
-  $('tones').innerHTML =
-    '<small>Find a shade</small><div id=families>' +
-    Object.entries(families)
-      .map(
-        ([name, c]) =>
-          '<button class=family data-family="' +
-          name +
-          '" aria-pressed="false" title="' +
-          name +
-          '" aria-label="' +
-          name +
-          '"><span class=dot style="--c:' +
-          c +
-          ';--ink:' +
-          countInk(c) +
-          '"><span class=total aria-hidden=true></span></span></button>',
-      )
-      .join('') +
-    '</div><label class=customPicker style="display:flex;align-items:center;flex:none;--picked:#ac5272"><input type=color aria-label="Custom colour" title="Custom colour" id=custom value="#ac5272"></label>'
-
-  $('tones').onclick = (e) => {
-    const button = (e.target as HTMLElement).closest<HTMLElement>('[data-family]')
-    if (!button) return
-    const name = button.dataset.family!
-    session.family = session.family === name ? '' : name
-    session.target = ''
-    render()
-  }
-
-  $('custom').oninput = (e) => {
-    session.family = ''
-    session.target = (e.target as HTMLInputElement).value
-    ;(e.target as HTMLInputElement).parentElement?.style.setProperty('--picked', session.target)
-    render()
-  }
-
-  for (let id of ['query', 'finish', 'category', 'scentFilter', 'seasonFilter', 'setFilter'])
-    $(id).oninput = render
-
-  $('reset').onclick = reset
 }

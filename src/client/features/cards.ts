@@ -1,5 +1,6 @@
+import { seasonLabel } from './collectionSelectors.ts'
 import type { Product } from './types.ts'
-import { isFashion, seasonLabel } from './wardrobe.ts'
+import { isFashion } from './wardrobe.ts'
 import { esc, matchList } from './catalog.ts'
 import { productTitle, productType, isClear, surfaceFinish } from '../../domain/products.ts'
 import { byName, clearChip } from './controls.ts'

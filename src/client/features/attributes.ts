@@ -3,7 +3,6 @@ import { attributeOptions, styleTags } from '../../domain/style.ts'
 import type { Product } from './types.ts'
 import { session } from './session.ts'
 import { freshID } from './identity.ts'
-import { render } from './collection.ts'
 
 export function choicesHTML(values: string[], selected: string[] = []) {
   return values
@@ -161,8 +160,5 @@ export function saveStyle(p: Product, previous?: Product) {
 export function bindAttributes() {
   $('styleTags').onchange = tagSummary
 
-  $('aestheticFilter').innerHTML = $('hairStyle').innerHTML =
-    '<option value="">All aesthetics</option>' + opts(styleTags)
-
-  $('aestheticFilter').onchange = $('wearFilter').onchange = () => render()
+  $('hairStyle').innerHTML = '<option value="">All aesthetics</option>' + opts(styleTags)
 }

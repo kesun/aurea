@@ -1,3 +1,4 @@
+import { seasons } from './collectionSelectors.ts'
 import {
   usesPans,
   browPans,
@@ -11,9 +12,8 @@ import {
 } from '../../domain/products.ts'
 import { $, specs, alphabetical, opts, finishes } from './controls.ts'
 import type { Product } from './types.ts'
-import type { Shade } from '../../shared/inventory.ts'
 import { fashionTypes } from '../../domain/style.ts'
-import { seasons, configureCollection } from './wardrobe.ts'
+import { configureCollection } from './wardrobe.ts'
 import { session } from './session.ts'
 import { editingBrowPans } from './options.ts'
 import { showTiers } from './photos.ts'
@@ -26,13 +26,6 @@ export function editorPans() {
 
 export function unitLabel(i: number, count: number, pans: boolean) {
   return pans ? 'Pan ' + (i + 1) : count === 1 ? 'Shade' : 'Shade ' + (i + 1)
-}
-
-export function displayShade(p: Product, s: Shade, j: number) {
-  if (browPans(p.kind, p.format)) return 'Pan ' + (j + 1)
-  if (usesPans(p.kind, p.format)) return s.n || 'Pan ' + (j + 1)
-  if (p.shades.length === 1) return s.f === 'Unknown' ? 'Shade' : s.f
-  return 'Shade ' + (j + 1)
 }
 
 function propertyFor(kind: string, format: string) {
@@ -215,8 +208,4 @@ export function bindEditorOptions(signal: AbortSignal) {
   }
 
   configureCollection()
-
-  $('seasonFilter').innerHTML = opts(['All seasons', ...seasons])
-
-  $('finish').innerHTML = opts(['All finishes', ...allFinishes])
 }

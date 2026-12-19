@@ -1,8 +1,9 @@
+import { filterKey } from './collectionSelectors.ts'
 import { useHistoryMenu } from '../stores/autocomplete.ts'
 import { session } from './session.ts'
 import { isFashion } from './wardrobe.ts'
 import { byName, $ } from './controls.ts'
-import { filterKey } from './catalog.ts'
+
 import type { Product } from './types.ts'
 import { setHubbyMode } from './preferences.ts'
 import { showHair } from './hairstyles.ts'

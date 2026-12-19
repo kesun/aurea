@@ -1,12 +1,10 @@
+import { CollectionFilters } from './CollectionFilters'
 import { useCardGlow } from '../components/Glow'
 import { CollectionStats } from './OverviewDialog'
 import { useNavigation } from '../stores/navigation'
-import { useAvailability, setAvailability } from '../stores/availability'
-import { render } from '../features/collection'
 import { Grid } from '../components/Results'
 export function Collection() {
   const { fashion, hairView, beautyView } = useNavigation()
-  const availability = useAvailability((state) => state.value)
   return (
     <div id={'browse'} hidden={hairView || (!fashion && beautyView === 'playground')}>
       <span id={'count'} role={'status'} />
@@ -74,46 +72,7 @@ export function Collection() {
         </div>
       </div>
       <section className={'panel'} id={'filterPanel'}>
-        <div className={'row'}>
-          <div className={'searchLine'}>
-            <input type={'search'} id={'query'} placeholder={'Search products…'} aria-label={'Search'} />
-            <button id={'reset'}>{'Reset'}</button>
-            <label className={'sortLabel'}>
-              {'Sort by '}
-              <select id={'sortOrder'} />
-            </label>
-          </div>
-          <select id={'brandFilter'} aria-label={'Brand'} />
-          <select id={'setFilter'} aria-label={'Fashion set'} hidden />
-          <select id={'seriesFilter'} aria-label={'Series'} />
-          <select id={'category'} aria-label={'Category'} />
-          <select id={'finish'} aria-label={'Finish'} />
-          <select id={'seasonFilter'} aria-label={'Season'} hidden />
-          <select id={'scentFilter'} aria-label={'Scent family'} hidden />
-          <select id={'placeFilter'} aria-label={"Where it's stored"} />
-          <select id={'aestheticFilter'} aria-label={'Aesthetic'} />
-          <select id={'wearFilter'} aria-label={'Wardrobe availability'} hidden>
-            <option value={''}>{'All availability'}</option>
-            <option>{'Available'}</option>
-            <option>{'In laundry'}</option>
-            <option>{'Set aside'}</option>
-          </select>
-          <select
-            id={'availabilityFilter'}
-            hidden={fashion}
-            aria-label={'Availability'}
-            value={availability}
-            onChange={(event) => {
-              setAvailability(event.currentTarget.value)
-              render()
-            }}
-          >
-            <option value={'all'}>{'All availability'}</option>
-            <option value={'available'}>{'Available'}</option>
-            <option value={'aside'}>{'Set aside'}</option>
-          </select>
-        </div>
-        <div id={'tones'} className={'row'} />
+        <CollectionFilters />
       </section>
       <div id={'batchBar'} hidden>
         <span id={'batchCount'} role={'status'} />

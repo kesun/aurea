@@ -6,7 +6,6 @@ import { isFashion, wardrobeCard } from './wardrobe.ts'
 import { settingKind, usesPans } from '../../domain/products.ts'
 import { reflectiveFinishes } from '../../engines/makeup.ts'
 import { $ } from './controls.ts'
-import { render } from './collection.ts'
 
 export const esc = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 
@@ -92,34 +91,6 @@ export function art(p: Product, j?: number, matches?: number[]) {
   )
 }
 
-export const filterKey = (value: unknown) =>
-  String(value ?? '')
-    .trim()
-    .toLowerCase()
-
-export function filterOptions(
-  id: 'brandFilter' | 'seriesFilter' | 'placeFilter',
-  label: string,
-  values: string[],
-) {
-  const select = $(id),
-    selected = select.value
-  const labels = [label, ...values]
-  if (
-    select.options?.length === labels.length &&
-    labels.every((name, i) => select.options[i].textContent === name)
-  )
-    return selected
-  const options = labels.map((name, i) => {
-    const option = document.createElement('option')
-    option.textContent = name
-    option.value = i ? filterKey(name) : ''
-    return option
-  })
-  select.replaceChildren(...options)
-  select.value = options.some((o) => o.value === selected) ? selected : ''
-  return select.value
-}
 export function bindCatalog(signal: AbortSignal) {
   // Rotate only tall photos in wide cards. A near-square frame needs little cropping.
   if (typeof window !== 'undefined') {
@@ -152,6 +123,4 @@ export function bindCatalog(signal: AbortSignal) {
       { capture: true, signal },
     )
   }
-
-  $('brandFilter').onchange = $('seriesFilter').onchange = $('placeFilter').onchange = () => render()
 }

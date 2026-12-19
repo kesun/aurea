@@ -28,6 +28,4 @@ export function bindOptions() {
     spec.forms = alphabetical(spec.forms)
     if (['Scent family', 'Undertone', 'Wear'].includes(spec.detail)) spec.values = alphabetical(spec.values)
   }
-
-  $('scentFilter').innerHTML = opts(['All scent families', ...specs.Fragrances.values])
 }

@@ -1,10 +1,11 @@
+import { filterKey } from './collectionSelectors.ts'
 import { present } from '../stores/results.ts'
 import type { PrepGroup, PrepItem } from '../stores/results.ts'
 import { session } from './session.ts'
 import { scentStyles, pairScent, scentId } from '../../engines/fragrance.ts'
 import type { Scent, LookPick } from './types.ts'
 import { $, byName } from './controls.ts'
-import { gridPhoto, filterKey } from './catalog.ts'
+import { gridPhoto } from './catalog.ts'
 import { scentFamilies } from '../../domain/products.ts'
 import { openProductPhoto, exteriorFor } from './lookPhotos.ts'
 

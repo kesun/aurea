@@ -2,7 +2,7 @@ import type { ShadeGroup } from '../stores/results.ts'
 import type { ResultRow } from './types.ts'
 import { session } from './session.ts'
 import { families, oklch, colourFamily, orderGradient, orderBySimilarity } from '../../engines/colour.ts'
-import { sortKeys } from './ordering.ts'
+import { currentSort } from './ordering.ts'
 import type { Shade } from '../../shared/inventory.ts'
 import { productTitle } from '../../domain/products.ts'
 import { finishIcon } from './controls.ts'
@@ -26,8 +26,8 @@ export function shadeLibrary(rows: ResultRow[]) {
   const result: ShadeGroup[] = []
   for (const [name, tiles] of groups) {
     if (!tiles.length) continue
-    if (!session.target && !sortKeys[1]) orderGradient(tiles)
-    else if (!session.target && sortKeys[1] === 'similar') orderBySimilarity(tiles)
+    if (!session.target && !currentSort()) orderGradient(tiles)
+    else if (!session.target && currentSort() === 'similar') orderBySimilarity(tiles)
     const cards = tiles.map(({ index }: { index: number }) => {
       const { s, p } = rows[index] as ResultRow & { s: Shade }
       const label = [productTitle(p), p.colourLabel].filter(Boolean).join(' \u00b7 ')

@@ -1,26 +1,13 @@
+import { seasons, quarters, filterKey } from './collectionSelectors.ts'
 import { alphabetical, $, byName, categoryOptions, opts, finishes } from './controls.ts'
 import { fashionTypes } from '../../domain/style.ts'
 import type { Product, Group } from './types.ts'
-import { esc, gridPhoto, filterKey } from './catalog.ts'
+import { esc, gridPhoto } from './catalog.ts'
 import { productTitle } from '../../domain/products.ts'
 import { session } from './session.ts'
 import { edit } from './editor.ts'
 
-const fashionKinds = alphabetical(Object.keys(fashionTypes))
-
-export const seasons = ['All year', 'Spring', 'Summer', 'Autumn', 'Winter']
-
-const quarters = seasons.slice(1)
-
-export function wornIn(p: Product) {
-  if (Array.isArray(p.seasons)) return p.seasons
-  return p.detail === 'All year' ? quarters : quarters.filter((v) => v === p.detail)
-}
-
-export function seasonLabel(p: Product) {
-  const values = wornIn(p)
-  return values.length === 4 ? 'All year' : values.join(', ')
-}
+export const fashionKinds = alphabetical(Object.keys(fashionTypes))
 
 export const selectedSeasons = () => quarters.filter((v, i) => $('wear' + (i + 1)).checked)
 
@@ -39,18 +26,12 @@ export function setsFor(list: Product[]) {
   return sets
 }
 
-export function setOptions(select: HTMLSelectElement, sets: Map<string, Group>, filter = false) {
+export function setOptions(select: HTMLSelectElement, sets: Map<string, Group>) {
   const previous = select.value
-  const options = filter
-    ? [
-        ['', 'All items'],
-        ['solo', 'Standalone items'],
-        ['sets', 'Items in sets'],
-      ]
-    : [
-        ['', 'Standalone item'],
-        ['new', '＋ Create a set'],
-      ]
+  const options = [
+    ['', 'Standalone item'],
+    ['new', '＋ Create a set'],
+  ]
   for (const { id, name } of [...sets.values()].sort((a, b) => byName(a.name, b.name)))
     options.push([id, name])
   select.innerHTML = options
@@ -146,14 +127,12 @@ export function assignSet(p: Product) {
 export const isFashion = (p: Product) => Object.hasOwn(fashionTypes, p.kind)
 
 export function configureCollection() {
-  $('seriesField').hidden = $('seriesFilter').hidden = $('detailField').hidden = session.fashion
-  $('setFilter').hidden = $('wardrobeOptions').hidden = !session.fashion
+  $('seriesField').hidden = $('detailField').hidden = session.fashion
+  $('wardrobeOptions').hidden = !session.fashion
   $('itemNameLabel').textContent = session.fashion ? 'Item name (optional)' : 'Product name (optional)'
   $('colourLabel').placeholder = session.fashion ? 'e.g. Dusty rose' : 'e.g. 012 Rosewood'
   const choices = session.fashion ? fashionKinds : categoryOptions
-  $('category').innerHTML = opts([session.fashion ? 'All categories' : 'All products', ...choices])
   $('kind').innerHTML = opts(choices)
-  $('query').placeholder = session.fashion ? 'Search wardrobe…' : 'Search products…'
   $('add').title = session.fashion ? 'Add fashion item' : 'Add product'
   $('add').setAttribute('aria-label', $('add').title)
 }
