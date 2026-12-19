@@ -8,7 +8,14 @@ async function start(){
  for await(const chunk of child.stdout){log+=chunk;if(log.includes(url))return}
  throw Error('Start failed')
 }
-const stop=()=>new Promise(resolve=>{child.once('exit',resolve);child.kill()})
+async function stop(){
+ const exited=require('node:events').once(child,'exit')
+ const output=require('node:child_process').execFileSync(process.execPath,['scripts/stop.mjs'],{
+  env:{...process.env,AUREA_TEST_DIR:root},encoding:'utf8',timeout:15000
+ })
+ assert.match(output,/Auréa stopped/)
+ assert.equal((await exited)[0],0)
+}
 function client(){
  return (path='/library',body)=>fetch(url+path,{headers:{'Content-Type':'application/json'},method:body?'PUT':'GET',body:JSON.stringify(body)})
 }

@@ -35,6 +35,7 @@
   "scripts": {
     "build": "vite build",
     "start": "node serve.cjs",
+    "stop": "node scripts/stop.mjs",
     "dev": "node --watch serve.cjs",
     "typecheck": "tsc && tsc -p tsconfig.worker.json",
     "lint": "eslint src tests",

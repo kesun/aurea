@@ -5,7 +5,7 @@ $ErrorActionPreference='Stop'
 $adapter = Get-NetIPAddress -IPAddress $Address.IPAddressToString
 $profile = Get-NetConnectionProfile -InterfaceIndex $adapter.InterfaceIndex
 if (!$profile.InstanceID) {throw 'Select an address on the home network.'}
-$folder = Join-Path $env:LOCALAPPDATA 'Aurea'
+$folder = if ($env:AUREA_CONFIG_DIR) { $env:AUREA_CONFIG_DIR } else { Join-Path $env:LOCALAPPDATA 'Aurea' }
 New-Item -ItemType Directory -Path $folder -Force | Out-Null
 $config = Join-Path $folder 'home.json'
 if(Test-Path $config){
@@ -43,7 +43,7 @@ $startup=[Environment]::GetFolderPath('Startup')
 $link=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $startup 'Aurea.lnk'))
 $link.TargetPath=(Get-Command node.exe).Source
 $link.WorkingDirectory=$PSScriptRoot
-$link.Arguments='--watch "'+(Join-Path $PSScriptRoot 'serve.cjs')+'"'
+$link.Arguments='"'+(Join-Path $PSScriptRoot 'serve.cjs')+'"'
 $link.Description='Aurea home collection server'
 $link.WindowStyle=7
 $link.Save()

@@ -1,5 +1,5 @@
 import Fastify from 'fastify'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { addresses, homeDir, home, port, project } from './config.ts'
 import { readItems, revisions, read, photo, readHair, exportLibrary, save } from './repository.ts'
@@ -59,9 +59,10 @@ for (const [file, type] of Object.entries(files))
   })
 if (home && homeDir) {
   const certificate = join(homeDir, 'Aurea.cer')
-  app.get('/Aurea.cer', (_, reply) =>
-    reply.type('application/x-x509-ca-cert').send(readFileSync(certificate)),
-  )
+  if (existsSync(certificate))
+    app.get('/Aurea.cer', (_, reply) =>
+      reply.type('application/x-x509-ca-cert').send(readFileSync(certificate)),
+    )
 }
 app.get<{ Params: { id: string } }>('/photo/:id', (req, reply) => {
   const image = photo(req.params.id)

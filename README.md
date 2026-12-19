@@ -2,15 +2,23 @@
 
 ## Local startup on macOS and Windows
 
-With Node.js 24 or newer, run `npm ci` once and `npm start` from the repository root. Open http://127.0.0.1:4782/ and keep the terminal open. Press Ctrl+C to stop. Both platforms use the same build, server and Data folder.
+With Node.js 24 or newer, run `npm ci` once and `npm start` from the repository root. Open http://127.0.0.1:4782/ and keep the terminal open. Press Ctrl+C or run `npm stop` in a second terminal from the same checkout. Both platforms use the same build, server and Data folder. The stop command uses a local socket or named pipe scoped to this checkout.
 
-On macOS the server listens only on loopback by default. On trusted Wi-Fi, `AUREA_LAN=1 npm start` also enables unencrypted HTTP on private IPv4 interfaces. Anyone with access can edit your collection. The network profile and certificate installer below is Windows-specific.
+### Network access
+
+**Unconfigured installations now listen only on localhost, including on Windows.** Windows installations with a saved network profile still enable phone access automatically on the matching network. Set `AUREA_LAN=0` to force local-only access even with a saved profile.
+
+For phone access on trusted Wi-Fi without a profile, use `AUREA_LAN=1 npm start` on macOS. In Windows Command Prompt, run `set "AUREA_LAN=1"` and then `npm start` in the same window. This enables unencrypted HTTP on all private IPv4 interfaces present at startup. **Anyone who can reach the app can read and edit the collection.** Stop the server before changing networks. Never forward these ports.
+
+The server looks for `home.json` in `~/Library/Application Support/Aurea` on macOS and `%LOCALAPPDATA%\Aurea` on Windows. Set `AUREA_CONFIG_DIR` to an absolute path to override this location. Keep it outside the repository.
+
+For manually configured HTTPS on either platform, place `{"address":"192.168.1.4"}` in `home.json` using your own private IPv4 address. Supply a matching `server.key` and `server.pem` in the same directory. The optional public certificate `Aurea.cer` is available for download if present. Start with `AUREA_LAN=1`. This enables HTTP on port 4782 and HTTPS on 4783 for that address only, in addition to localhost. The server checks the address every 30 seconds. An address alone cannot identify a trusted network. Keep existing Windows profile settings intact.
 
 ## Windows startup
 
-Windows starts the server at sign-in using Aurea.lnk in the current user's Startup folder. It opens Node minimized. Leave it running to edit or refresh other devices. Stop Aurea.cmd stops the automatic launcher. To disable sign-in startup, remove Aurea.lnk from shell:startup. Start Aurea.cmd still works for manual starts.
+The Windows installer creates a minimized sign-in shortcut in the current user's Startup folder. **For an older shortcut**, close the old watcher window and rerun `Install-Aurea.ps1` with the same address on the saved home network. This updates the shortcut and preserves matching certificates. The server checks the saved Windows network profile and address every 30 seconds.
 
-Open http://127.0.0.1:4782/ on the PC. The configured server checks the home network profile and address every 30 seconds. Keep this network trusted. **Anyone who can reach the app can read and edit the collection.** The original HTTP address remains unencrypted. Never forward these ports. Without a home configuration, manual starts use the original private IPv4 interfaces.
+Use `Start Aurea.cmd` and `Stop Aurea.cmd` for manual control. Remove `Aurea.lnk` from `shell:startup` to disable automatic startup.
 
 ## Set up iPhone offline browsing
 
@@ -55,7 +63,7 @@ New open-product photos are scanned locally for the Lumina card. Keep it flat be
 ## Scanning a palette
 
 Open a tier and apply or cancel the white balance preview first. Auto-detect pans looks for separate colour regions and skips the recognized Lumina card. Review the numbered points, drag to reposition, tap to add a missing pan, or select a swatch to resize or remove it. Grid works best on straight, evenly spaced layouts. Enter the number of rows and columns and tap the centres of the top-left and bottom-right pans. Rerunning detection replaces pending points only. Accept the shades and save the product. The finish starts as Unknown. Repeat on each tier.
-After the first refresh, connected tabs check for UI updates every four seconds. Reload waits while a dialog is open or a save is running. The launcher uses Node watch mode to restart the server when serve.cjs changes. Use Stop Aurea.cmd to stop a background instance.
+After the first refresh, connected tabs check for UI updates every four seconds. Reload waits while a dialog is open or a save is running. Use Ctrl+C to exit the development watcher started by `npm run dev`.
 
 ## Development
 

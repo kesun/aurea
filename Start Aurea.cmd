@@ -1,4 +1,4 @@
 @echo off
 title Aurea
-node --watch "%~dp0serve.cjs"
+node "%~dp0serve.cjs"
 pause
