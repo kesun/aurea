@@ -61,8 +61,6 @@ function commitWeights(next: LookPick[]) {
   saveLook()
 }
 
-const ribbon = $('lookStrip')
-
 let sizing: {
   a: number
   b: number
@@ -73,12 +71,15 @@ let sizing: {
   original: LookPick[]
   next?: LookPick[]
 } | null = null
-export function bindCoverage() {
+export function bindCoverage(signal: AbortSignal) {
+  const ribbon = $('lookStrip')
   if (typeof ResizeObserver === 'function') {
     const bar = $('lookStrip').parentElement!
-    new ResizeObserver(() => {
+    const observer = new ResizeObserver(() => {
       $('studio').style.setProperty('--look-offset', bar.offsetHeight + 22 + 'px')
-    }).observe(bar)
+    })
+    observer.observe(bar)
+    signal.addEventListener('abort', () => observer.disconnect())
   }
 
   ribbon.onpointerdown = (e) => {

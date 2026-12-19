@@ -102,7 +102,7 @@ export async function openProductPhoto(source?: Photo, stillCurrent?: () => bool
   }
   dialog.showModal()
 }
-export function bindLookPhotos() {
+export function bindLookPhotos(signal: AbortSignal) {
   $('shadePhoto').onclose = () => {
     photoRequest++
     $('shadeCanvas').width = 0
@@ -110,5 +110,5 @@ export function bindLookPhotos() {
 
   $('shadePhoto')
     .querySelector?.('button')
-    ?.addEventListener('click', () => $('shadePhoto').close())
+    ?.addEventListener('click', () => $('shadePhoto').close(), { signal })
 }

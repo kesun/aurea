@@ -50,6 +50,7 @@ vm.runInThisContext('(function(exports,require){' + code + '\n})')(panels, (id) 
 )
 function load(env) {
   env.Event = Event
+  env.AbortController = AbortController
   for (const file of external) Object.assign(env, require(file))
   env.present = (name, value) => {
     present(name, value)
@@ -63,7 +64,7 @@ function load(env) {
  ` +
       source.slice(
         source.indexOf('function mount() {') + 'function mount() {'.length,
-        source.indexOf('startApp();', source.indexOf('function mount() {')),
+        source.indexOf('startApp(signal);', source.indexOf('function mount() {')),
       ),
     env,
   )

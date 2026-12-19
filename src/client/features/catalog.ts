@@ -120,7 +120,7 @@ export function filterOptions(
   select.value = options.some((o) => o.value === selected) ? selected : ''
   return select.value
 }
-export function bindCatalog() {
+export function bindCatalog(signal: AbortSignal) {
   // Rotate only tall photos in wide cards. A near-square frame needs little cropping.
   if (typeof window !== 'undefined') {
     $('grid').addEventListener(
@@ -132,7 +132,7 @@ export function bindCatalog() {
         img.classList.remove('photoPending')
         img.nextElementSibling?.remove()
       },
-      true,
+      { capture: true, signal },
     )
     $('grid').addEventListener(
       'error',
@@ -149,13 +149,9 @@ export function bindCatalog() {
         message.textContent = 'Photo unavailable'
         img.parentElement!.replaceChildren(message)
       },
-      true,
+      { capture: true, signal },
     )
   }
 
-  $('brandFilter').onchange =
-    $('seriesFilter').onchange =
-    $('placeFilter').onchange =
-    $('availabilityFilter').onchange =
-      () => render()
+  $('brandFilter').onchange = $('seriesFilter').onchange = $('placeFilter').onchange = () => render()
 }

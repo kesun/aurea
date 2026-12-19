@@ -12,8 +12,7 @@ import {
   adjustHex,
 } from '../../engines/photography.ts'
 
-export const canvas = $('photo'),
-  ctx = canvas.getContext('2d', { willReadFrequently: true })!
+export let canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D
 
 export function selectShade(row: PanRow) {
   session.focusIndex = Array.from($('entries').children).indexOf(row)
@@ -334,6 +333,8 @@ export function resetPicker() {
   $('picker').hidden = true
 }
 export function bindSampling() {
+  canvas = $('photo')
+  ctx = canvas.getContext('2d', { willReadFrequently: true })!
   $('bulkType').innerHTML = '<option value="">Choose finish</option>' + opts(finishes)
 
   $('scanFinish').innerHTML = opts(['Unknown', ...finishes.filter((f) => f !== 'Unknown')])

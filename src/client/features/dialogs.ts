@@ -8,7 +8,7 @@ function outsideDialog(dialog: HTMLDialogElement, event: MouseEvent) {
     (event.clientX < b.left || event.clientX > b.right || event.clientY < b.top || event.clientY > b.bottom)
   )
 }
-export function bindDialogs() {
+export function bindDialogs(signal: AbortSignal) {
   for (const id of [
     'editor',
     'back',
@@ -42,7 +42,7 @@ export function bindDialogs() {
     const updateTopButton = () => {
       $('toTop').inert = window.scrollY < 250
     }
-    window.addEventListener('scroll', updateTopButton, { passive: true })
+    window.addEventListener('scroll', updateTopButton, { passive: true, signal })
     updateTopButton()
     $('toTop').onclick = () =>
       window.scrollTo({

@@ -1,3 +1,4 @@
+import { useAvailability, setAvailability } from '../stores/availability.ts'
 import { session } from './session.ts'
 import { $ } from './controls.ts'
 import { configureCollection, setOptions, setsFor } from './wardrobe.ts'
@@ -39,7 +40,6 @@ function reloadIfChanged(response: Response) {
         'seriesFilter',
         'setFilter',
         'placeFilter',
-        'availabilityFilter',
         'aestheticFilter',
         'wearFilter',
         'category',
@@ -49,6 +49,8 @@ function reloadIfChanged(response: Response) {
         'custom',
       ].map((id) => [id, $(id).value]),
     )
+    const availability = useAvailability.getState().value
+    filters.availabilityFilter = availability === 'all' ? '' : availability
     sessionStorage.setItem(
       viewKey,
       JSON.stringify({
@@ -99,7 +101,7 @@ function restoreView() {
   }
   filterOptions('placeFilter', 'All locations', suggestions('place'))
   $('placeFilter').value = view.filters.placeFilter || ''
-  $('availabilityFilter').value = view.filters.availabilityFilter || ''
+  setAvailability(session.fashion ? 'all' : view.filters.availabilityFilter)
   requestAnimationFrame(() => window.scrollTo(0, view.y))
 }
 
@@ -158,7 +160,7 @@ async function cacheLibrary(data: Inventory) {
   }
 }
 
-async function startBrowsing() {
+async function startBrowsing(signal: AbortSignal) {
   if (canCache)
     try {
       offlineEnabled =
@@ -183,6 +185,7 @@ async function startBrowsing() {
         const saved = await cache.match('/offline-library')
         if (saved) {
           const data = await saved.json()
+          if (signal.aborted) return
           applyLibrary(data, true)
           progress('Last saved · ' + new Date(data.saved).toLocaleString())
         } else progress('Preparing offline copy · Keep Auréa open')
@@ -190,7 +193,7 @@ async function startBrowsing() {
     } catch {
       progress('Offline copy unavailable · Check device storage')
     }
-  refresh()
+  if (!signal.aborted) refresh()
 }
 
 function applyLibrary(data: Inventory, cached = false) {
@@ -319,24 +322,29 @@ export async function writeShared(
   }
 }
 
-export function startApp() {
-  if (location.protocol === 'file:') return recoverFile()
+export function startApp(signal: AbortSignal) {
+  if (location.protocol === 'file:') return void recoverFile()
   $('add').disabled = $('data').disabled = true
   for (const id of ['editor', 'back', 'overview', 'batchDialog', 'hairDialog'])
     $(id).onclose = () => refresh()
-  setInterval(refresh, 4000)
+  const timer = setInterval(refresh, 4000)
+  signal.addEventListener('abort', () => clearInterval(timer))
   $('reconnect').onclick = reconnect
-  document.addEventListener('visibilitychange', reconnect)
-  window.addEventListener?.('pageshow', (e) => {
-    if (e.persisted) reconnect()
-  })
-  startBrowsing()
-  window.addEventListener?.('online', reconnect)
+  document.addEventListener('visibilitychange', reconnect, { signal })
+  window.addEventListener?.(
+    'pageshow',
+    (e) => {
+      if (e.persisted) reconnect()
+    },
+    { signal },
+  )
+  startBrowsing(signal)
+  window.addEventListener?.('online', reconnect, { signal })
   render()
   // Only offer recovery on origins with earlier browser records.
   readBrowserProducts()
     .then((saved) => {
-      if (!saved.length) return
+      if (signal.aborted || !saved.length) return
       const button = $('recoverProducts')
       button.hidden = false
       button.onclick = async () => {

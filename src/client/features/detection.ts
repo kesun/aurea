@@ -10,8 +10,7 @@ let proposals: ReturnType<typeof proposal>[] = [],
   drag: (XY & { startX: number; startY: number }) | null = null,
   selectedPan = -1
 
-const reviewCanvas = $('reviewPhoto'),
-  reviewCtx = reviewCanvas.getContext('2d')!
+let reviewCanvas: HTMLCanvasElement, reviewCtx: CanvasRenderingContext2D
 
 const reviewScale = () => reviewCanvas.width / Math.max(1, reviewCanvas.getBoundingClientRect().width)
 
@@ -148,6 +147,8 @@ function reviewPoint(e: MouseEvent) {
   }
 }
 export function bindDetection() {
+  reviewCanvas = $('reviewPhoto')
+  reviewCtx = reviewCanvas.getContext('2d')!
   $('autoPans').onclick = $('retryScan').onclick = () => scan(false)
 
   $('gridPans').onclick = $('retryGrid').onclick = () => scan(true)

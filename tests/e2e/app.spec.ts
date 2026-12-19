@@ -162,6 +162,8 @@ for (const kind of ['Eyeshadow', 'Fragrances'])
       await card.click()
       await expect(ui('setAside')).toBeChecked()
       await page.keyboard.press('Escape')
+      await ui('reset').click()
+      await expect(ui('availabilityFilter')).toHaveValue('all')
       await ui('playground').click()
       await expect(ui('surprise')).toBeDisabled()
     },

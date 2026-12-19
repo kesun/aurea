@@ -234,7 +234,7 @@ console.log('Passed fragrance note search and shade exclusion')
 const glowEvents={},glowGrid={}
 const pointerEvents={},media={matches:true,addEventListener(){}}
 const ambient={style:{},classList:{add(){ambient.active=true},remove(){ambient.active=false}}}
-const glowEnv=vm.createContext({matchMedia:()=>media,window:{addEventListener(k,fn){pointerEvents[k]=fn}},$:id=>id==='opalGlow'?ambient:glowGrid})
+const glowEnv=vm.createContext({signal:undefined,matchMedia:()=>media,window:{addEventListener(k,fn){pointerEvents[k]=fn}},$:id=>id==='opalGlow'?ambient:glowGrid})
 glowGrid.addEventListener=()=>{}
 vm.runInContext(s.slice(s.indexOf("if (typeof matchMedia"),s.indexOf("$('tones').innerHTML =",s.indexOf('if (typeof matchMedia'))),glowEnv)
 const fakeCard={getBoundingClientRect:()=>({left:30,top:20}),clientLeft:1,clientTop:1,style:{setProperty:(k,v)=>glowEvents[k]=v},classList:{add:()=>glowEvents.active=true,remove:()=>glowEvents.active=false}}
@@ -949,14 +949,14 @@ playgroundRun(`(()=>{
 })()`)
 console.log('Passed selective bulk edits, preserved photos and shades, and category-specific fields')
 
-playgroundRun(`fashion=false;playing=false;mode=false;items=[{...demo[0],name:'Stored',setAside:true},{...demo[1],name:'Opened'}];reset();$('availabilityFilter').value='aside';render()`)
+playgroundRun(`fashion=false;playing=false;mode=false;items=[{...demo[0],name:'Stored',setAside:true},{...demo[1],name:'Opened'}];reset();setAvailability('aside');render()`)
 assert.match(els.grid.innerHTML,/Stored/)
 assert.doesNotMatch(els.grid.innerHTML,/Opened/)
-playgroundRun("$('availabilityFilter').value='available';render()")
+playgroundRun("setAvailability('available');render()")
 assert.match(els.grid.innerHTML,/Opened/)
 assert.doesNotMatch(els.grid.innerHTML,/Stored/)
 playgroundRun("reset()")
-assert.equal(els.availabilityFilter.value,'')
+assert.equal(env.useAvailability.getState().value,'all')
 console.log('Passed availability filter and reset')
 
 playgroundRun(`(()=>{

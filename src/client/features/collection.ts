@@ -1,3 +1,4 @@
+import { useAvailability, setAvailability, matchesAvailability } from '../stores/availability.ts'
 import { present } from '../stores/results.ts'
 import { session } from './session.ts'
 import { endSelection, paintSelection, selectedItems } from './bulk.ts'
@@ -78,11 +79,10 @@ export function render() {
   if (scentOption) scentOption.hidden = session.mode
   $('seasonFilter').hidden = !session.fashion
   $('availabilityFilter').hidden = session.fashion
-  if (session.fashion) $('availabilityFilter').value = ''
   $('wearFilter').hidden = !session.fashion
   const aesthetic = $('aestheticFilter').value,
     wear = session.fashion && $('wearFilter').value
-  const availability = $('availabilityFilter').value
+  const availability = useAvailability.getState().value
   $('finish').hidden = $('tones').hidden = scentOnly || session.fashion
   $('scentFilter').hidden = !scentOnly
   if (scentOnly) {
@@ -97,7 +97,7 @@ export function render() {
     place,
     aesthetic,
     wear,
-    availability,
+    availability !== 'all',
     setFilter,
     session.fashion && $('seasonFilter').selectedIndex,
     $('scentFilter').selectedIndex,
@@ -119,7 +119,7 @@ export function render() {
   list.forEach((p, i) => {
     if (aesthetic && !p.aesthetics?.includes(aesthetic)) return
     if (wear && (p.wearState || 'Available') !== wear) return
-    if (availability && !!p.setAside !== (availability === 'aside')) return
+    if (!matchesAvailability(p, availability)) return
     if (place && filterKey(p.place) !== place) return
     if ((brand && filterKey(p.brand) !== brand) || (series && filterKey(p.series) !== series)) return
     if ($('category').selectedIndex && p.kind !== $('category').value) return
@@ -351,7 +351,7 @@ export function render() {
 
 export function reset() {
   $('aestheticFilter').value = $('wearFilter').value = ''
-  $('availabilityFilter').value = ''
+  setAvailability('all')
   $('setFilter').value = ''
   $('seasonFilter').selectedIndex = 0
   session.family = ''
@@ -367,7 +367,7 @@ function countInk(hex: string) {
   const light = 0.2126 * r + 0.7152 * g + 0.0722 * b
   return light > 0.179 ? '#000' : '#fff'
 }
-export function bindCollection() {
+export function bindCollection(signal: AbortSignal) {
   // One delegated listener also covers cards replaced by filters or live updates.
   if (typeof matchMedia === 'function') {
     const glowMedia = matchMedia(
@@ -375,21 +375,29 @@ export function bindCollection() {
     )
     const glow = $('opalGlow')
     const dimGlow = () => glow.classList.remove('visible')
-    window.addEventListener('pointermove', (e) => {
-      if (
-        !glowMedia.matches ||
-        e.pointerType !== 'mouse' ||
-        (e.target as HTMLElement).closest<HTMLElement>('dialog')
-      )
-        return dimGlow()
-      glow.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)'
-      glow.classList.add('visible')
-    })
-    window.addEventListener('pointerout', (e) => {
-      if (!e.relatedTarget) dimGlow()
-    })
-    window.addEventListener('blur', dimGlow)
-    glowMedia.addEventListener('change', dimGlow)
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (
+          !glowMedia.matches ||
+          e.pointerType !== 'mouse' ||
+          (e.target as HTMLElement).closest<HTMLElement>('dialog')
+        )
+          return dimGlow()
+        glow.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)'
+        glow.classList.add('visible')
+      },
+      { signal },
+    )
+    window.addEventListener(
+      'pointerout',
+      (e) => {
+        if (!e.relatedTarget) dimGlow()
+      },
+      { signal },
+    )
+    window.addEventListener('blur', dimGlow, { signal })
+    glowMedia.addEventListener('change', dimGlow, { signal })
     const grid = $('grid')
     let litCard: HTMLElement | null = null
     function dimCard() {
@@ -410,13 +418,13 @@ export function bindCollection() {
       }
     }
     grid.onpointerleave = grid.onpointercancel = dimCard
-    grid.addEventListener('click', dimCard)
+    grid.addEventListener('click', dimCard, { signal })
     const hairGrid = $('hairGrid')
     hairGrid.onpointermove = grid.onpointermove
     hairGrid.onpointerleave = hairGrid.onpointercancel = dimCard
-    hairGrid.addEventListener('click', dimCard)
-    window.addEventListener('blur', dimCard)
-    glowMedia.addEventListener('change', dimCard)
+    hairGrid.addEventListener('click', dimCard, { signal })
+    window.addEventListener('blur', dimCard, { signal })
+    glowMedia.addEventListener('change', dimCard, { signal })
   }
 
   $('tones').innerHTML =

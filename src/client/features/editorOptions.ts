@@ -176,7 +176,7 @@ function refreshFormat() {
 }
 
 export const allFinishes = alphabetical(new Set([...finishes, ...specs[settingKind].values]))
-export function bindEditorOptions() {
+export function bindEditorOptions(signal: AbortSignal) {
   $('scentChoices').onchange = summarizeScents
 
   $('scentMenu').onkeydown = (e) => {
@@ -187,9 +187,13 @@ export function bindEditorOptions() {
     }
   }
 
-  $('editorBody').addEventListener?.('click', (e) => {
-    if (!(e.target as HTMLElement).closest<HTMLElement>('#scentPicker')) $('scentMenu').open = false
-  })
+  $('editorBody').addEventListener?.(
+    'click',
+    (e) => {
+      if (!(e.target as HTMLElement).closest<HTMLElement>('#scentPicker')) $('scentMenu').open = false
+    },
+    { signal },
+  )
 
   $('colourless').onchange = syncFormat
 

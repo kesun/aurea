@@ -60,7 +60,7 @@ export function rememberPlace(p: Product, previous?: Product) {
   } else if (previous?.placeOrder) p.placeOrder = previous.placeOrder
 }
 
-export function bindSuggestions() {
+export function bindSuggestions(signal: AbortSignal) {
   useHistoryMenu.setState({
     lookup: historyValues,
     choosePlace: () => {
@@ -69,29 +69,33 @@ export function bindSuggestions() {
   })
   session.dismissHistory = () => useHistoryMenu.setState({ active: null })
   if (typeof window !== 'undefined') {
-    window.addEventListener('storage', (event) => {
-      if (event.key !== 'aurea-hubby-mode') return
-      setHubbyMode(event.newValue === 'true')
-      if ($('hairDialog').open) showHair(session.hairActive!)
-      render()
-      if ($('editor').open) {
-        if ($('review').open) $('review').close()
-        for (const field of document.querySelectorAll<HTMLInputElement>('#product input,#product select'))
-          field.disabled = session.hubbyMode
-        syncFormat()
-        $('heading').textContent = session.hubbyMode
-          ? 'View only'
-          : session.current < 0
-            ? 'New product'
-            : 'Edit product'
-        if (session.hubbyMode) {
-          session.choosing = false
-          session.pendingRef = null
-          session.photoAction = 'select'
-          session.dismissHistory()
+    window.addEventListener(
+      'storage',
+      (event) => {
+        if (event.key !== 'aurea-hubby-mode') return
+        setHubbyMode(event.newValue === 'true')
+        if ($('hairDialog').open) showHair(session.hairActive!)
+        render()
+        if ($('editor').open) {
+          if ($('review').open) $('review').close()
+          for (const field of document.querySelectorAll<HTMLInputElement>('#product input,#product select'))
+            field.disabled = session.hubbyMode
+          syncFormat()
+          $('heading').textContent = session.hubbyMode
+            ? 'View only'
+            : session.current < 0
+              ? 'New product'
+              : 'Edit product'
+          if (session.hubbyMode) {
+            session.choosing = false
+            session.pendingRef = null
+            session.photoAction = 'select'
+            session.dismissHistory()
+          }
+          draw()
         }
-        draw()
-      }
-    })
+      },
+      { signal },
+    )
   }
 }

@@ -1,5 +1,8 @@
+import { useAvailability, setAvailability } from '../stores/availability'
+import { render } from '../features/collection'
 import { Grid, CollectionStats } from '../components/Results'
 export function Collection() {
+  const availability = useAvailability((state) => state.value)
   return (
     <div id={'browse'}>
       <span id={'count'} role={'status'} />
@@ -99,8 +102,16 @@ export function Collection() {
             <option>{'In laundry'}</option>
             <option>{'Set aside'}</option>
           </select>
-          <select id={'availabilityFilter'} aria-label={'Availability'}>
-            <option value={''}>{'All availability'}</option>
+          <select
+            id={'availabilityFilter'}
+            aria-label={'Availability'}
+            value={availability}
+            onChange={(event) => {
+              setAvailability(event.currentTarget.value)
+              render()
+            }}
+          >
+            <option value={'all'}>{'All availability'}</option>
             <option value={'available'}>{'Available'}</option>
             <option value={'aside'}>{'Set aside'}</option>
           </select>

@@ -35,6 +35,6 @@ export const useResults = create<Panels>(() => ({
 export function present<K extends keyof Panels>(name: K, value: Panels[K]) {
   const commit = () => useResults.setState({ [name]: value } as Pick<Panels, K>)
   // The measurement pass and bulk selection need the new card nodes immediately.
-  if (name === 'grid') flushSync(commit)
+  if (name === 'grid' && (value as GridData).kind === 'products') flushSync(commit)
   else commit()
 }

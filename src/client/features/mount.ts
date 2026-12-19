@@ -1,3 +1,4 @@
+import { session } from './session.ts'
 import './controls.ts'
 import { bindAttributes } from './attributes.ts'
 import { bindHairstyles } from './hairstyles.ts'
@@ -30,34 +31,45 @@ import { bindBackups } from './backups.ts'
 import { bindDialogs } from './dialogs.ts'
 import { startApp } from './sync.ts'
 export function mount() {
+  const controller = new AbortController()
+  const signal = controller.signal
   bindAttributes()
   bindHairstyles()
   bindWardrobe()
   bindOptions()
   bindPreferences()
-  bindEditorOptions()
-  bindCatalog()
+  bindEditorOptions(signal)
+  bindCatalog(signal)
   bindStock()
   bindOrdering()
   bindGrid()
   bindBulk()
   bindGallery()
   bindPlayground()
-  bindLookPhotos()
+  bindLookPhotos(signal)
   bindInstructions()
   bindSurprise()
-  bindCoverage()
+  bindCoverage(signal)
   bindLook()
   bindNavigation()
   bindSummary()
-  bindCollection()
+  bindCollection(signal)
   bindSampling()
   bindPhotos()
-  bindSuggestions()
+  bindSuggestions(signal)
   bindEditor()
   bindDetection()
   bindSaveProduct()
   bindBackups()
-  bindDialogs()
-  startApp()
+  bindDialogs(signal)
+  startApp(signal)
+  return () => {
+    controller.abort()
+    session.productWindow?.dispose()
+    session.productWindow = null
+    session.reading?.abort()
+    session.reading = null
+    session.loadVersion++
+    session.editVersion++
+  }
 }

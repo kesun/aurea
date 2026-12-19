@@ -2,9 +2,8 @@ import { $ } from './controls.ts'
 import { session } from './session.ts'
 import { render } from './collection.ts'
 
-const originalBrand = $('wordmark').innerHTML,
-  originalIcon = $('siteIcon').href,
-  originalTitle = document.title || 'Auréa'
+let originalBrand: string, originalIcon: string
+const originalTitle = document.title || 'Auréa'
 
 const eggplantLogo = `<svg class="emblem" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <defs>
@@ -78,6 +77,8 @@ export function setHubbyMode(enabled: boolean, persist = true) {
     } catch {}
 }
 export function bindPreferences() {
+  originalBrand = $('wordmark').innerHTML
+  originalIcon = $('siteIcon').href
   try {
     migratePreference(localStorage, 'hubby-mode')
     migratePreference(localStorage, 'search-open')
