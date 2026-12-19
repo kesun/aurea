@@ -9,7 +9,9 @@ import { eq, sql } from 'drizzle-orm'
 import { library, preferences, photos } from './schema.ts'
 import type { Item, HairPrefs } from '../shared/inventory.ts'
 import { data, backups } from './config.ts'
-const db = new DatabaseSync(path.join(data, 'inventory.sqlite'))
+const databasePath = path.join(data, 'inventory.sqlite')
+const fresh = !fs.existsSync(databasePath)
+const db = new DatabaseSync(databasePath)
 db.exec(`CREATE TABLE IF NOT EXISTS library(rev INTEGER, body TEXT);
 INSERT INTO library SELECT 0,'[]' WHERE NOT EXISTS(SELECT 1 FROM library);
 CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY, jpeg BLOB);`)
@@ -36,10 +38,9 @@ export const readHair = (): HairPrefs => JSON.parse(String(prefs.get()?.body ?? 
 export const read = () => current.get() as typeof library.$inferSelect
 export const photo = (id: string) => bytes.get(id)?.jpeg as Uint8Array | undefined
 // Never migrate an existing inventory at startup. Explicitly converted copies
-// have a committed marker. Test fixtures exercise both formats.
+// have a committed marker. New installations create these tables from the start.
 const migrated = db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='record_state'").get()
-const store =
-  migrated || (process.env.AUREA_TEST_DIR && process.env.AUREA_TEST_RECORDS === '1') ? records(db) : undefined
+const store = migrated || fresh ? records(db) : undefined
 if (store && store.revision() !== read().rev) {
   if (migrated) throw Error('Inventory revisions differ. Rehearse migration again on a fresh copy.')
   store.replace(JSON.parse(read().body), read().rev)

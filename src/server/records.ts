@@ -1,3 +1,5 @@
+import { QueryBuilder } from 'drizzle-orm/sqlite-core'
+import { products } from './schema.ts'
 import { isDeepStrictEqual } from 'node:util'
 import type { DatabaseSync } from 'node:sqlite'
 import type { Item } from '../shared/inventory.ts'
@@ -66,12 +68,13 @@ export function records(db: DatabaseSync) {
   const image = db.prepare('INSERT INTO product_photos VALUES(?,?,?,?)')
   function replace(items: Item[], rev: number) {
     const previous = read()
+    const positions = new Map([...previous.keys()].map((id, i) => [id, i]))
     items.forEach((item, index) => {
       const id = item.uid ?? 'legacy-' + index
       const old = previous.get(id)
       previous.delete(id)
       if (old && isDeepStrictEqual(old, item)) {
-        move.run(index, id)
+        if (positions.get(id) !== index) move.run(index, id)
         return
       }
       if (old) remove.run(id)
@@ -115,7 +118,9 @@ export function records(db: DatabaseSync) {
     if (!isDeepStrictEqual(items, [...read().values()])) throw Error('Inventory round trip mismatch')
     db.prepare('INSERT OR REPLACE INTO record_state VALUES(1,?)').run(rev)
   }
-  const stamps = db.prepare('SELECT id,revision FROM products')
+  const stamps = db.prepare(
+    new QueryBuilder().select({ id: products.id, revision: products.revision }).from(products).toSQL().sql,
+  )
   return {
     items: () => [...read().values()],
     revision: () => revision.get()?.rev,
