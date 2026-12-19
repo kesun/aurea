@@ -1,3 +1,4 @@
+import { useEditorDraft } from '../stores/editor.ts'
 import { filterKey } from './collectionSelectors.ts'
 import { useHistoryMenu } from '../stores/autocomplete.ts'
 import { session } from './session.ts'
@@ -27,9 +28,9 @@ export function suggestions(
 }
 
 function historyValues(field: string, query = '') {
-  const brand = filterKey($('brand').value),
-    series = filterKey($('series').value),
-    name = filterKey($('name').value)
+  const brand = filterKey(useEditorDraft.getState().brand),
+    series = filterKey(useEditorDraft.getState().series),
+    name = filterKey(useEditorDraft.getState().name)
   const term = filterKey(query)
   let source = session.items.filter((p) => isFashion(p) === session.fashion)
   if (field !== 'brand' && field !== 'place') {

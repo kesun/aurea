@@ -1,6 +1,5 @@
 import { session } from './session.ts'
 import './controls.ts'
-import { bindAttributes } from './attributes.ts'
 import { bindPreferences } from './preferences.ts'
 import { bindEditorOptions } from './editorOptions.ts'
 import { bindPlayground } from './playground.ts'
@@ -17,7 +16,6 @@ import { bindDetection } from './detection.ts'
 export function mount() {
   const controller = new AbortController()
   const signal = controller.signal
-  bindAttributes()
   bindPreferences()
   bindEditorOptions(signal)
   bindPlayground()

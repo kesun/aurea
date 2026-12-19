@@ -1,3 +1,8 @@
+import { StyleFields } from './StyleFields'
+import { changeKind, changeFormat, propertyFor, syncFormat } from '../features/editorOptions'
+import { browDefinition, browStyling, clearFormat } from '../../domain/products'
+import { fashionTypes } from '../../domain/style'
+import { alphabetical } from '../features/controls'
 import { useEditorDraft } from '../stores/editor'
 import { saveProduct, removeProduct } from '../features/saveProduct'
 import { readStock, validStock, stockLabel } from '../features/stock'
@@ -14,6 +19,13 @@ import { HistoryField } from '../components/HistoryField'
 import { DialogHeader } from '../components/DialogHeader'
 export function EditorDialog() {
   const draft = useEditorDraft()
+  const readOnly = useConnection((s) => s.preferredMode || s.offline)
+  const { kind, format, detail } = draft
+  const property = propertyFor(kind, format)
+  const forms = Object.hasOwn(fashionTypes, kind)
+    ? alphabetical(fashionTypes[kind as keyof typeof fashionTypes])
+    : (specs[kind as keyof typeof specs] ?? specs.Other).forms
+  const options = (values: string[]) => values.map((v) => <option key={v}>{v}</option>)
   const counts = readStock(draft)
   const label = validStock(counts) && stockLabel(counts)
   const values = draft.families
@@ -72,7 +84,7 @@ export function EditorDialog() {
           <div className={'row'}>
             <label>
               {'Category'}
-              <select id="kind">
+              <select id="kind" value={kind} onChange={(e) => changeKind(e.target.value)}>
                 {(fashion ? fashionKinds : categoryOptions).map((v) => (
                   <option key={v}>{v}</option>
                 ))}
@@ -83,11 +95,28 @@ export function EditorDialog() {
           <div className={'row'} id={'detailsRow'}>
             <label>
               <span id={'formatName'}>{'Product format'}</span>
-              <select id={'format'} />
+              <select id="format" value={format} onChange={(e) => changeFormat(e.target.value)}>
+                <option value="">Not specified</option>
+                {kind === 'Eyebrow' ? (
+                  <>
+                    <optgroup label="Definition">{options(browDefinition)}</optgroup>
+                    <optgroup label="Styling">{options(browStyling)}</optgroup>
+                  </>
+                ) : (
+                  options(forms)
+                )}
+              </select>
             </label>
             <label id={'detailField'}>
-              <span id={'detailName'}>{'Colour payoff'}</span>
-              <select id={'detail'} />
+              <span id={'detailName'}>{property.detail}</span>
+              <select
+                id="detail"
+                value={detail}
+                onChange={(e) => useEditorDraft.setState({ detail: e.target.value })}
+              >
+                <option value="">Not specified</option>
+                {options(property.values)}
+              </select>
             </label>
             <div id={'scentPicker'} hidden>
               <span id={'scentLabel'}>{'Scent families'}</span>
@@ -138,29 +167,7 @@ export function EditorDialog() {
             </fieldset>
             <SetFields />
           </section>
-          <details id={'styleEditor'} className={'styleBox'}>
-            <summary>
-              {'Style & details '}
-              <small id={'tagCount'} />
-            </summary>
-            <details id={'tagPicker'}>
-              <summary>
-                {'Aesthetics '}
-                <small>{'Choose any that fit'}</small>
-              </summary>
-              <div id={'styleTags'} className={'styleTags'} />
-            </details>
-            <div id={'styleCommon'} className={'styleFields'} />
-            <div id={'garmentDetails'} hidden>
-              <label>
-                {'Colour palette '}
-                <small>{'First colour is primary. Tap a swatch to edit.'}</small>
-              </label>
-              <div className={'row'} id={'colourPicks'} />
-              <div id={'wearFields'} className={'styleFields'} />
-              <div id={'cutFields'} className={'styleFields'} />
-            </div>
-          </details>
+          <StyleFields fashion={fashion} />
           <fieldset id={'scentFields'} hidden disabled>
             <div className={'row'}>
               <label>
@@ -202,7 +209,16 @@ export function EditorDialog() {
             </label>
           </fieldset>
           <label id={'clearField'}>
-            <input type={'checkbox'} id={'colourless'} />
+            <input
+              type={'checkbox'}
+              id="colourless"
+              checked={draft.colourless}
+              disabled={readOnly || clearFormat(kind, format)}
+              onChange={(e) => {
+                useEditorDraft.setState({ colourless: e.target.checked })
+                syncFormat()
+              }}
+            />
             <i id={'clearSample'} className={'clearChip'}>
               <svg viewBox={'0 0 32 32'} preserveAspectRatio={'none'} aria-hidden={'true'}>
                 <use href={'#clearCrystal'} />

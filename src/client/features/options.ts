@@ -1,5 +1,6 @@
-import { $ } from './controls.ts'
+import { useEditorDraft } from '../stores/editor.ts'
+
 import { browPans } from '../../domain/products.ts'
 export function editingBrowPans() {
-  return browPans($('kind').value, $('format').value)
+  return browPans(useEditorDraft.getState().kind, useEditorDraft.getState().format)
 }

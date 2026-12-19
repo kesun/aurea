@@ -1,3 +1,4 @@
+import { useEditorDraft } from '../stores/editor.ts'
 import { $, opts, finishes } from './controls.ts'
 import type { PanRow, Point } from './types.ts'
 import { session } from './session.ts'
@@ -34,7 +35,7 @@ function finishTargets(rows: PanRow[], scope: string) {
 
 function updateBulk(message = '') {
   const rows = Array.from($('entries').children)
-  $('bulkFinish').hidden = rows.length < 2 || $('kind').value === settingKind
+  $('bulkFinish').hidden = rows.length < 2 || useEditorDraft.getState().kind === settingKind
   $('tierScope').hidden = session.tiers.length < 2
   $('tierScope').textContent = 'Photo ' + (session.activeTier + 1)
   if (session.tiers.length < 2 && $('bulkScope').value === 'tier') $('bulkScope').value = 'all'

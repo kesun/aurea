@@ -4,9 +4,9 @@ import { session } from './session.ts'
 import { $, kinds } from './controls.ts'
 import { useWardrobeDraft } from '../stores/wardrobe.ts'
 import { editorDraft, useEditorDraft } from '../stores/editor.ts'
-import { isClear, clearFormat } from '../../domain/products.ts'
+import { isClear } from '../../domain/products.ts'
 import { syncDetails, editorPans } from './editorOptions.ts'
-import { loadStyle } from './attributes.ts'
+
 import { editingBrowPans } from './options.ts'
 import { showCover, switchTier } from './photos.ts'
 import { entry, canvas, chooseWhite, balanceSelection, selectShade, shadeControls } from './sampling.ts'
@@ -22,11 +22,9 @@ export function edit(p?: Product, j = -1, matches: number[] = []) {
   $('entries').replaceChildren()
   session.focusIndex = j
   $('heading').textContent = session.hubbyMode ? 'View only' : p ? 'Edit product' : 'New product'
-  for (let k of ['name', 'brand', 'place', 'kind', 'colourLabel', 'series'])
-    $(k).value = String(p?.[k] ?? (k === 'kind' ? (session.fashion ? 'Clothing' : kinds[0]) : ''))
   if (session.fashion) {
     $('heading').textContent = session.hubbyMode ? 'View only' : p ? 'Edit fashion item' : 'New fashion item'
-    $('series').value = ''
+
     useWardrobeDraft.setState({
       product: p,
       seasons: p ? wornIn(p) : [],
@@ -35,14 +33,19 @@ export function edit(p?: Product, j = -1, matches: number[] = []) {
     })
     $('setDetails').open = !!p?.setId
   }
-  useEditorDraft.setState(editorDraft(p))
+  useEditorDraft.setState({
+    ...editorDraft(p),
+    kind: p?.kind ?? (session.fashion ? 'Clothing' : kinds[0]),
+    series: session.fashion ? '' : (p?.series ?? ''),
+    colourless: !!p && isClear(p),
+  })
   if (p?.archivedAt) $('heading').textContent = 'Archived product'
   $('stock').open = false
   session.dismissHistory()
-  $('colourless').checked = !!p && isClear(p)
+
   $('clearHelp').open = false
   syncDetails(p)
-  loadStyle(p)
+  $('styleEditor').open = $('tagPicker').open = false
   session.editVersion++
   session.cover = p?.cover || ''
   showCover()
@@ -56,7 +59,7 @@ export function edit(p?: Product, j = -1, matches: number[] = []) {
   switchTier(session.tiers[p?.shades[j]?.tier ?? 0] ? (p?.shades[j]?.tier ?? 0) : 0, false, j)
   for (const field of document.querySelectorAll<HTMLInputElement>('#product input,#product select'))
     field.disabled = session.hubbyMode
-  $('colourless').disabled = session.hubbyMode || clearFormat($('kind').value, $('format').value)
+
   $('editor').showModal()
   $('editorBody').scrollTop = 0
 }

@@ -1,3 +1,4 @@
+import { useEditorDraft } from '../stores/editor.ts'
 import { $ } from './controls.ts'
 import { session } from './session.ts'
 import { ctx, updateBalance, resetPicker, canvas, shadeControls } from './sampling.ts'
@@ -29,7 +30,7 @@ export function showCover() {
     img.style.cursor = 'crosshair'
     img.onclick = (e) => {
       if (session.hubbyMode || !img.naturalWidth) return
-      if ($('colourPicks').children.length > 5) {
+      if (useEditorDraft.getState().colours.length >= 5) {
         hint.textContent = 'Remove a colour in Style & details to pick another.'
         return
       }
@@ -64,7 +65,8 @@ export function showCover() {
           .join('')
       addColour(colour)
       $('styleEditor').open = true
-      hint.textContent = 'Added ' + colour + ' · ' + ($('colourPicks').children.length - 1) + ' of 5 colours'
+      hint.textContent =
+        'Added ' + colour + ' · ' + useEditorDraft.getState().colours.length + ' of 5 colours'
     }
     $('preview').append(hint)
   }

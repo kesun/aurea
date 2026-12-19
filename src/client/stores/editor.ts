@@ -4,6 +4,20 @@ import type { Product } from '../features/types'
 export const scentKeys = ['volume', 'remaining', 'topNotes', 'heartNotes', 'baseNotes'] as const
 export function editorDraft(p?: Product) {
   return {
+    brand: p?.brand ?? '',
+    name: p?.name ?? '',
+    place: p?.place ?? '',
+    series: p?.series ?? '',
+    colourLabel: p?.colourLabel ?? '',
+    kind: String(p?.kind ?? ''),
+    format: p?.format ?? '',
+    detail: p?.detail ?? '',
+    colourless: false,
+    tags: p?.aesthetics ?? [],
+    attributes: p?.attributes ?? {},
+    colours: p?.colours ?? [],
+    wearState: p?.wearState ?? 'Available',
+    quantity: String(p?.quantity ?? 1),
     existing: !!p,
     archived: !!p?.archivedAt,
     usedUp: !!p?.archivedAt,

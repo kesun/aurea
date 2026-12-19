@@ -14,10 +14,9 @@ import { writeShared } from './sync.ts'
 export function saveProduct(submitter: HTMLElement | null) {
   const draft = useEditorDraft.getState()
   if (session.hubbyMode) return
-  const scent = $('kind').value === 'Fragrances'
-  const clearBrow = $('kind').value === 'Eyebrow' && $('format').value === 'Clear gel'
-  const clear =
-    !session.fashion && !scent && ($('colourless').checked || clearFormat($('kind').value, $('format').value))
+  const scent = draft.kind === 'Fragrances'
+  const clearBrow = draft.kind === 'Eyebrow' && draft.format === 'Clear gel'
+  const clear = !session.fashion && !scent && (draft.colourless || clearFormat(draft.kind, draft.format))
   if (!session.fashion && !scent && !clear && session.choosing)
     return alert('Apply or cancel white balance before saving.')
   let shades = Array.from(
@@ -33,30 +32,24 @@ export function saveProduct(submitter: HTMLElement | null) {
       point,
     }),
   )
-  if ($('kind').value === settingKind) for (const shade of shades) shade.f = $('detail').value || 'Unknown'
+  if (draft.kind === settingKind) for (const shade of shades) shade.f = draft.detail || 'Unknown'
   if (clear && shades.length) {
     if (!confirm('Saving as clear removes the recorded shades. Keep the product photos and continue?')) return
     shades = []
   }
-  if (
-    !session.fashion &&
-    !scent &&
-    !clear &&
-    !optionalShade($('kind').value, $('format').value) &&
-    !shades.length
-  )
+  if (!session.fashion && !scent && !clear && !optionalShade(draft.kind, draft.format) && !shades.length)
     return alert('Sample the photo or add a shade first.')
   const p = {
-    brand: $('brand').value.trim(),
-    name: $('name').value.trim(),
-    place: $('place').value.trim(),
-    kind: $('kind').value,
-    colourLabel: $('colourLabel').value.trim(),
-    series: $('series').value.trim(),
+    brand: draft.brand.trim(),
+    name: draft.name.trim(),
+    place: draft.place.trim(),
+    kind: draft.kind,
+    colourLabel: draft.colourLabel.trim(),
+    series: draft.series.trim(),
     shades,
     cover: session.cover,
-    format: $('format').value,
-    detail: scent ? draft.families.join(', ') : $('detail').value,
+    format: draft.format,
+    detail: scent ? draft.families.join(', ') : draft.detail,
     openPhoto: session.tiers[0]?.src || '',
     whiteRef: session.tiers[0]?.whiteRef ?? null,
     extraPhotos: session.tiers.slice(1),

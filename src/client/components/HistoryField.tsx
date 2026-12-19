@@ -1,3 +1,4 @@
+import { useEditorDraft } from '../stores/editor'
 import { useRef, useState, useLayoutEffect, type KeyboardEvent } from 'react'
 import { useHistoryMenu } from '../stores/autocomplete'
 type Props = {
@@ -8,6 +9,7 @@ type Props = {
   labelId?: string
 }
 export function HistoryField({ id, label, placeholder, wrapperId, labelId }: Props) {
+  const value = useEditorDraft((s) => s[id])
   const input = useRef<HTMLInputElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const open = useHistoryMenu((state) => state.active === id)
@@ -44,8 +46,7 @@ export function HistoryField({ id, label, placeholder, wrapperId, labelId }: Pro
     if (field.disabled) return
     field.focus({ preventScroll: true })
     if (id === 'place') useHistoryMenu.getState().choosePlace()
-    field.value = value
-    field.dispatchEvent(new Event('change', { bubbles: true }))
+    useEditorDraft.setState({ [id]: value })
     close()
   }
   function navigate(event: KeyboardEvent<HTMLInputElement>) {
@@ -97,7 +98,11 @@ export function HistoryField({ id, label, placeholder, wrapperId, labelId }: Pro
           onClick={() => {
             if (!open) show()
           }}
-          onInput={(e) => show(e.currentTarget.value)}
+          value={value}
+          onChange={(e) => {
+            useEditorDraft.setState({ [id]: e.target.value })
+            show(e.target.value)
+          }}
           onBlur={close}
           onKeyDown={navigate}
         />

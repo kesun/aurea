@@ -1,3 +1,4 @@
+import { useEditorDraft } from '../stores/editor.ts'
 import { filterKey } from './collectionSelectors.ts'
 import { alphabetical, $ } from './controls.ts'
 import { fashionTypes } from '../../domain/style.ts'
@@ -24,7 +25,7 @@ export function showSet(p: Product) {
 
 export function startPiece(p: Product) {
   edit()
-  $('brand').value = p.brand || ''
+  useEditorDraft.setState({ brand: p.brand || '' })
   useWardrobeDraft.setState({ id: p.setId!, name: p.setName ?? '' })
   $('setDetails').open = true
 }
