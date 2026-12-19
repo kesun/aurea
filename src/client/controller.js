@@ -462,7 +462,7 @@ function syncFormat(){
  const clearBrow=$('kind').value==='Eyebrow'&&$('format').value==='Clear gel'
  const fixed=clearFormat($('kind').value,$('format').value)
  $('clearField').hidden=scent||fashion
- $('pauseField').hidden=scent||fashion
+ $('pauseField').hidden=fashion
  if(fixed)$('colourless').checked=true
  $('colourless').disabled=hubbyMode||fixed
  const clear=!scent&&!fashion&&$('colourless').checked
@@ -840,10 +840,7 @@ $('batchClose').onclick=()=>$('batchDialog').close()
 function batchFields(products){
  const fields=[['place',"Where it’s stored"]]
  if(fashion)fields.push(['size','Size'],['material','Material'])
- else{
-
-  if(products.every(p=>p.kind!=='Fragrances'))fields.push(['setAside','Availability'])
- }
+ else fields.push(['setAside','Availability'])
  return fields
 }
 function batchPatch(){
@@ -1568,10 +1565,8 @@ function collectionOverview(list){
 $('collectionStats').onclick=()=>{
  $('overviewTitle').textContent=fashion?'Wardrobe summary':'Beauty summary'
  $('overviewBody').innerHTML=collectionOverview(items.filter(inCollection))
- if(!fashion){
-  $('overviewBody').innerHTML+='<button type=button id=summaryArchive>Used up archive</button>'
-  $('summaryArchive').onclick=()=>{$('overview').close();openArchive()}
- }
+ $('summaryArchive').hidden=fashion
+ $('summaryArchive').onclick=()=>{$('overview').close();openArchive()}
  $('overview').showModal()
  $('overviewBody').scrollTop=0
 }
@@ -1622,8 +1617,8 @@ const scentOnly=!mode&&$('category').value==='Fragrances'
  const scentOption=Array.from($('category').options||[]).find(o=>o.value==='Fragrances')
  if(scentOption)scentOption.hidden=mode
  $('seasonFilter').hidden=!fashion
- $('availabilityFilter').hidden=fashion||scentOnly
- if(fashion||scentOnly)$('availabilityFilter').value=''
+ $('availabilityFilter').hidden=fashion
+ if(fashion)$('availabilityFilter').value=''
  $('wearFilter').hidden=!fashion
  const aesthetic=$('aestheticFilter').value,wear=fashion&&$('wearFilter').value
  const availability=$('availabilityFilter').value
@@ -1640,7 +1635,7 @@ $('title').textContent=fashion?'My wardrobe':mode?'Shade library':'My collection
 list.forEach((p,i)=>{
 if(aesthetic&&!p.aesthetics?.includes(aesthetic))return
 if(wear&&(p.wearState||'Available')!==wear)return
-if(availability&&(p.kind==='Fragrances'||!!p.setAside!==(availability==='aside')))return
+if(availability&&!!p.setAside!==(availability==='aside'))return
 if(place&&filterKey(p.place)!==place)return
 if(brand&&filterKey(p.brand)!==brand||series&&filterKey(p.series)!==series)return
 if($('category').selectedIndex&&p.kind!==$('category').value)return
@@ -2490,7 +2485,7 @@ let p={shades,cover,format:$('format').value,detail:scent?selectedScents().join(
 
 if(!fashion){
  const counts=readStock()
- if(!scent&&$('setAside').checked)p.setAside=true
+ if($('setAside').checked)p.setAside=true
  if(!validStock(counts))return alert('Enter whole numbers of zero or more for backups and refills.')
  for(const key of stockFields)if(counts[key])p[key]=counts[key]
  if(current>=0&&$('usedUp').checked){

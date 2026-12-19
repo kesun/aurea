@@ -1037,7 +1037,6 @@ dialog{box-shadow:var(--tray),0 20px 60px #22082077}
 #usedArchive{padding:0;width:min(650px,95vw);--inset:18px}
 #usedArchive[open]{display:flex;flex-direction:column}
 #usedArchive .editorHeader{flex:none;flex-wrap:nowrap;margin:0;padding:12px var(--inset);background:var(--nacre);border-bottom:1px solid var(--line)}
-#usedArchive h2{margin:0;font:24px Georgia;color:var(--wine)}
 #usedArchive input{margin:14px var(--inset) 0;min-width:0;font-size:16px;flex:none}
 #archiveList{overflow:auto;overscroll-behavior:contain;padding:14px var(--inset) 22px;display:grid;gap:12px}
 #archiveList button{display:flex;align-items:center;gap:12px;text-align:left;padding:10px;border-radius:15px;white-space:normal;min-width:0}
@@ -1054,7 +1053,16 @@ dialog{box-shadow:var(--tray),0 20px 60px #22082077}
 #overview{padding:0;width:min(680px,94vw)}
 #overview[open]{display:flex;flex-direction:column}
 #overview .editorHeader{padding:12px 18px;flex:none;margin:0}
-#overview h2{margin:0;font-size:clamp(28px,7vw,38px)}
+#overview .editorHeader{flex-wrap:nowrap;gap:8px}
+#overview .editorHeader .right{margin-left:0}
+#overview #summaryArchive{flex:none}
+@media(max-width:520px){
+ #overview .editorHeader{padding:10px;gap:6px}
+ #overview .editorHeader button{font-size:13px;padding-inline:10px}
+ #overview #summaryArchive{max-width:110px;white-space:normal;line-height:1.15}
+ #overview .editorHeader h2{line-height:1}
+}
+#usedArchive h2,#overview h2{margin:0 auto 0 0;font-size:clamp(28px,7vw,38px)}
 #overviewBody{overflow:auto;overscroll-behavior:contain;padding:14px clamp(14px,4vw,26px) 24px;font-size:14px;font-variant-numeric:tabular-nums}
 #overviewBody p{margin:0 0 12px;text-align:center;color:#795046}
 .overviewMetrics,.overviewGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}

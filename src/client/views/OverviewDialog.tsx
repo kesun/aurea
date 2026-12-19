@@ -4,6 +4,7 @@ export function OverviewDialog() {
     <dialog id={'overview'} aria-labelledby={'overviewTitle'}>
       <div className={'row editorHeader'}>
         <h2 id={'overviewTitle'} />
+        <button id="summaryArchive" type="button" aria-haspopup="dialog">Used up archive</button>
         <CloseButton />
       </div>
       <div id={'overviewBody'} />

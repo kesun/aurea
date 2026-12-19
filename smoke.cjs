@@ -943,7 +943,7 @@ playgroundRun(`(()=>{
  if(next[1]!==second||first.place!=='A'||next[0].brand!==''||next[0].placeOrder!==8||next[0].setAside)throw Error('Bulk patch')
  if(next[0].shades!==first.shades||next[0].cover!==first.cover)throw Error('Bulk product detail loss')
  fashion=false
- if(batchFields([first]).map(([k])=>k).join(',')!=='place,setAside'||batchFields([first,{kind:'Fragrances'}]).some(([k])=>k==='setAside'))throw Error('Bulk availability')
+ if(batchFields([first]).map(([k])=>k).join(',')!=='place,setAside'||!batchFields([first,{kind:'Fragrances'}]).some(([k])=>k==='setAside'))throw Error('Bulk availability')
  fashion=true
  if(batchFields([]).map(([k])=>k).join(',')!=='place,size,material')throw Error('Fashion bulk fields')
 })()`)

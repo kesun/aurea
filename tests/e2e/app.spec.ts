@@ -100,3 +100,68 @@ test('an installed copy opens offline, blocks edits and reconnects', async ({ pa
   await expect(page.locator('#add')).toBeVisible({ timeout: 12000 })
   await expect(page.locator('#state')).toContainText('Connected')
 })
+
+for (const kind of ['Eyeshadow', 'Fragrances'])
+  test(
+    kind + ' Set aside persists after saving and excludes products from Playground',
+    async ({ page, request }) => {
+      const { rev } = await (await request.get('/library')).json()
+      const item =
+        kind === 'Fragrances'
+          ? {
+              kind,
+              brand: 'Test',
+              format: 'Eau de Parfum',
+              name: 'Rose',
+              place: 'Drawer',
+              cover: '',
+              openPhoto: '',
+              shades: [],
+              detail: 'Floral',
+            }
+          : {
+              kind,
+              brand: 'Test',
+              format: 'Palette',
+              name: 'Rose',
+              place: 'Drawer',
+              cover: '',
+              openPhoto: '',
+              shades: [{ n: 'Rose', c: '#ad5577', f: 'Matte' }],
+            }
+      expect((await request.put('/library', { data: { rev, items: [item] } })).ok()).toBeTruthy()
+      await page.goto('/')
+      const ui = (id: string) => page.locator('#' + id)
+      await ui('collectionStats').click()
+      const titleFont = (id: string) => ui(id).evaluate(el => {
+      const style = getComputedStyle(el)
+      return [style.fontFamily, style.fontSize, style.fontWeight, style.backgroundImage]
+    })
+    const summaryFont = await titleFont('overviewTitle')
+    await ui('summaryArchive').click()
+    expect(await titleFont('archiveTitle')).toEqual(summaryFont)
+      await expect(ui('archiveList')).toContainText('No used up products')
+      await page.keyboard.press('Escape')
+      const card = ui('grid').locator('.card').first()
+      await card.click()
+      await ui('setAside').check()
+      await ui('save').click()
+      await expect(ui('editor')).toBeHidden()
+      expect((await (await request.get('/library')).json()).items[0].setAside).toBe(true)
+      await card.click()
+      await expect(ui('setAside')).toBeChecked()
+      await page.reload()
+      await expect(card).toContainText('Set aside')
+      if (!(await ui('availabilityFilter').isVisible())) await ui('filterToggle').click()
+      await ui('category').selectOption(kind)
+      await ui('availabilityFilter').selectOption('available')
+      await expect(card).toBeHidden()
+      await ui('availabilityFilter').selectOption('aside')
+      await expect(card).toBeVisible()
+      await card.click()
+      await expect(ui('setAside')).toBeChecked()
+      await page.keyboard.press('Escape')
+      await ui('playground').click()
+      await expect(ui('surprise')).toBeDisabled()
+    },
+  )
