@@ -39,16 +39,18 @@ export type LookPick = MakeupSource['shades'][number] & {
 export type Photo = { photo: Tier; shade?: Shade }
 export type XY = { x: number; y: number }
 export type Point = [number, number]
-export type PanRow = HTMLDivElement & {
+export type PanRow = {
+  id: number
+  c: string
+  n: string
+  f: string
   point?: Point
   tier: number
   area: number
   raw?: string
-  manual?: boolean
-  panName: HTMLInputElement
-  onfocusin: (e: Event) => void
-  children: HTMLCollectionOf<HTMLInputElement>
+  manual: boolean
+  matched: boolean
+  marked: boolean
 }
-export type PanList = HTMLDivElement & { children: HTMLCollectionOf<PanRow> }
 export type Reference = ReturnType<typeof locateLumina>
 export type Scent = ReturnType<typeof pairScent>

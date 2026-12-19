@@ -1,3 +1,4 @@
+import { shadeRows } from '../stores/shades.ts'
 import type { XY, Reference } from './types.ts'
 import { $ } from './controls.ts'
 import { session } from './session.ts'
@@ -16,7 +17,7 @@ const reviewScale = () => reviewCanvas.width / Math.max(1, reviewCanvas.getBound
 
 function blocked(x: number, y: number) {
   if (reviewCard?.contains(x, y)) return true
-  return Array.from($('entries').children).some(
+  return shadeRows().some(
     (row) =>
       row.tier === session.activeTier &&
       row.point &&
@@ -51,7 +52,7 @@ function paintReview() {
     reviewCtx.fillStyle = 'white'
     reviewCtx.fillText(label, x, y)
   }
-  for (const row of $('entries').children) {
+  for (const row of shadeRows()) {
     if (row.tier === session.activeTier && row.point) marker(...row.point, 8 * scale, '✓', false)
   }
   if (gridPicking) corners.forEach(({ x, y }) => marker(x, y, 10 * scale, '1', true))
@@ -237,7 +238,7 @@ export function bindDetection() {
 
   $('acceptPans').onclick = () => {
     if (gridPicking || !proposals.length) return
-    session.focusIndex = $('entries').children.length
+    session.focusIndex = shadeRows().length
 
     for (const p of proposals) {
       entry({

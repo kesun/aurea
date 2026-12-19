@@ -1,3 +1,4 @@
+import { shadeRows } from '../stores/shades.ts'
 import { useEditorDraft } from '../stores/editor.ts'
 import { seasons } from './collectionSelectors.ts'
 import {
@@ -120,7 +121,7 @@ export function syncFormat() {
 }
 
 function refreshFormat() {
-  session.photoAction = editingBrowPans() || !$('entries').children.length ? 'add' : 'select'
+  session.photoAction = editingBrowPans() || !shadeRows().length ? 'add' : 'select'
   showTiers()
   draw()
 }

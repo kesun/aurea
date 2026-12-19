@@ -1,3 +1,4 @@
+import { shadeRows } from '../stores/shades.ts'
 import { useWardrobeDraft } from '../stores/wardrobe.ts'
 import { itemSchema } from '../../shared/inventory.ts'
 import { $ } from './controls.ts'
@@ -19,19 +20,16 @@ export function saveProduct(submitter: HTMLElement | null) {
   const clear = !session.fashion && !scent && (draft.colourless || clearFormat(draft.kind, draft.format))
   if (!session.fashion && !scent && !clear && session.choosing)
     return alert('Apply or cancel white balance before saving.')
-  let shades = Array.from(
-    $('entries').children,
-    ({ children: a, point, raw, manual, tier, area, panName }, i) => ({
-      tier,
-      area,
-      raw,
-      manual,
-      c: a[0].value,
-      n: (editorPans() && panName.value.trim()) || unitLabel(i, $('entries').children.length, editorPans()),
-      f: a[2].value,
-      point,
-    }),
-  )
+  let shades = Array.from(shadeRows(), ({ c, f, point, raw, manual, tier, area, n }, i) => ({
+    tier,
+    area,
+    raw,
+    manual,
+    c,
+    n: (editorPans() && n.trim()) || unitLabel(i, shadeRows().length, editorPans()),
+    f,
+    point,
+  }))
   if (draft.kind === settingKind) for (const shade of shades) shade.f = draft.detail || 'Unknown'
   if (clear && shades.length) {
     if (!confirm('Saving as clear removes the recorded shades. Keep the product photos and continue?')) return

@@ -1,4 +1,3 @@
-import type { PanList } from './types.ts'
 import { reflectiveFinishes } from '../../engines/makeup.ts'
 import {
   browDefinition,
@@ -11,8 +10,6 @@ import {
 } from '../../domain/products.ts'
 
 type Elements = {
-  hairQuantity: HTMLInputElement
-  wearState: HTMLSelectElement
   back: HTMLElementTagNameMap['dialog']
   batchDialog: HTMLElementTagNameMap['dialog']
   browse: HTMLElementTagNameMap['div']
@@ -21,26 +18,18 @@ type Elements = {
   product: HTMLElementTagNameMap['form']
   heading: HTMLElementTagNameMap['h2']
   editorBody: HTMLElementTagNameMap['div']
-  brand: HTMLElementTagNameMap['input']
   brandList: HTMLElementTagNameMap['div']
   seriesField: HTMLElementTagNameMap['div']
-  series: HTMLElementTagNameMap['input']
   seriesList: HTMLElementTagNameMap['div']
   itemNameLabel: HTMLElementTagNameMap['label']
-  name: HTMLElementTagNameMap['input']
   nameList: HTMLElementTagNameMap['div']
   colourField: HTMLElementTagNameMap['div']
   colourLabel: HTMLElementTagNameMap['input']
   colourLabelList: HTMLElementTagNameMap['div']
-  kind: HTMLElementTagNameMap['select']
-  place: HTMLElementTagNameMap['input']
   placeList: HTMLElementTagNameMap['div']
   detailsRow: HTMLElementTagNameMap['div']
   formatName: HTMLElementTagNameMap['span']
-  format: HTMLElementTagNameMap['select']
   detailField: HTMLElementTagNameMap['label']
-  detailName: HTMLElementTagNameMap['span']
-  detail: HTMLElementTagNameMap['select']
   scentPicker: HTMLElementTagNameMap['div']
   scentLabel: HTMLElementTagNameMap['span']
   scentMenu: HTMLElementTagNameMap['details']
@@ -50,17 +39,9 @@ type Elements = {
   setDetails: HTMLElementTagNameMap['details']
   setName: HTMLElementTagNameMap['input']
   styleEditor: HTMLElementTagNameMap['details']
-  tagCount: HTMLElementTagNameMap['small']
   tagPicker: HTMLElementTagNameMap['details']
-  styleTags: HTMLElementTagNameMap['div']
-  styleCommon: HTMLElementTagNameMap['div']
-  garmentDetails: HTMLElementTagNameMap['div']
-  colourPicks: HTMLElementTagNameMap['div']
-  wearFields: HTMLElementTagNameMap['div']
-  cutFields: HTMLElementTagNameMap['div']
   scentFields: HTMLElementTagNameMap['fieldset']
   clearField: HTMLElementTagNameMap['label']
-  colourless: HTMLElementTagNameMap['input']
   clearOptions: HTMLElementTagNameMap['div']
   clearHelp: HTMLElementTagNameMap['details']
   stock: HTMLElementTagNameMap['details']
@@ -90,7 +71,6 @@ type Elements = {
   newPan: HTMLElementTagNameMap['button']
   tip: HTMLElementTagNameMap['p']
   photo: HTMLElementTagNameMap['canvas']
-  panMatches: HTMLElementTagNameMap['div']
   picker: HTMLElementTagNameMap['section']
   pickName: HTMLElementTagNameMap['b']
   area: HTMLElementTagNameMap['select']
@@ -100,13 +80,6 @@ type Elements = {
   shadeEdits: HTMLElementTagNameMap['div']
   finishHelp: HTMLElementTagNameMap['details']
   bulkFinish: HTMLElementTagNameMap['details']
-  bulkScope: HTMLElementTagNameMap['select']
-  tierScope: HTMLElementTagNameMap['option']
-  bulkType: HTMLElementTagNameMap['select']
-  bulkApply: HTMLElementTagNameMap['button']
-  bulkNote: HTMLElementTagNameMap['small']
-  entries: PanList
-  more: HTMLElementTagNameMap['button']
   save: HTMLElementTagNameMap['button']
   saveNext: HTMLElementTagNameMap['button']
   hairDialog: HTMLElementTagNameMap['dialog']

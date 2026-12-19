@@ -571,3 +571,40 @@ test('wardrobe set members, seasons and standalone edits', async ({ request, pag
   expect(saved[0].setId).toBeUndefined()
   expect(saved[1].setName).toBe('Meadow')
 })
+
+test('shade drafts retain pan names and apply finish only to marked shades', async ({ page, request }) => {
+  const { rev } = await (await request.get('/library')).json()
+  const items = [
+    {
+      kind: 'Eyeshadow',
+      format: 'Palette',
+      brand: 'Test',
+      name: 'Rose',
+      place: 'Shelf',
+      cover: '',
+      openPhoto: '',
+      shades: [{ n: 'Petal', f: 'Matte', c: '#eaaaba' }],
+    },
+  ]
+  expect((await request.put('/library', { data: { rev, items } })).ok()).toBeTruthy()
+  await page.goto('/')
+  await page.locator('#grid .card').first().click()
+  await page.locator('#more').click()
+  await page.locator('#entries .panName').last().fill('Berry')
+  await page.locator('#bulkFinish summary').click()
+  await page.locator('#bulkScope').selectOption('selected')
+  await page.locator('#entries .mark').last().check()
+  await page.locator('#bulkType').selectOption('Shimmer')
+  await page.locator('#bulkApply').click()
+  await page.locator('#save').click()
+  await expect(page.locator('#editor')).toBeHidden()
+  const { shades } = (await (await request.get('/library')).json()).items[0]
+  expect(shades).toMatchObject([
+    { n: 'Petal', f: 'Matte' },
+    { n: 'Berry', f: 'Shimmer' },
+  ])
+  await page.locator('#grid .card').first().click()
+  await expect(page.locator('#entries .panName').last()).toHaveValue('Berry')
+  await page.locator('#entries button').last().click()
+  await expect(page.locator('#entries .entry')).toHaveCount(1)
+})

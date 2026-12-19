@@ -1,3 +1,4 @@
+import { shadeRows, useShades, patchShade } from '../stores/shades.ts'
 import { wornIn } from './collectionSelectors.ts'
 import type { Product } from './types.ts'
 import { session } from './session.ts'
@@ -19,7 +20,7 @@ export function edit(p?: Product, j = -1, matches: number[] = []) {
   $('product').reset()
   $('finishHelp').open = false
   $('bulkFinish').open = false
-  $('entries').replaceChildren()
+  useShades.setState((s) => ({ ...useShades.getInitialState(), version: s.version + 1 }))
   session.focusIndex = j
   $('heading').textContent = session.hubbyMode ? 'View only' : p ? 'Edit product' : 'New product'
   if (session.fashion) {
@@ -53,8 +54,7 @@ export function edit(p?: Product, j = -1, matches: number[] = []) {
     ? [{ src: p.openPhoto, whiteRef: p.whiteRef }, ...(p.extraPhotos || []).map((t) => ({ ...t }))]
     : []
   p?.shades.forEach((s, i) => {
-    entry(s, i === j)
-    if (matches.includes(i)) $('entries').lastElementChild!.classList.add('matched')
+    entry(s, matches.includes(i))
   })
   switchTier(session.tiers[p?.shades[j]?.tier ?? 0] ? (p?.shades[j]?.tier ?? 0) : 0, false, j)
   for (const field of document.querySelectorAll<HTMLInputElement>('#product input,#product select'))
@@ -65,11 +65,6 @@ export function edit(p?: Product, j = -1, matches: number[] = []) {
 }
 export function bindEditor() {
   $('add').onclick = () => edit()
-  $('more').onclick = () => {
-    entry()
-    ;($('entries').lastElementChild!.children[2] as HTMLElement).focus()
-  }
-
   for (let id of ['inside', 'outside'])
     $(id).onchange = async (e) => {
       const version = session.editVersion
@@ -112,10 +107,9 @@ export function bindEditor() {
       chooseWhite(x, y)
       return
     }
-    const rows = Array.from($('entries').children)
+    const rows = shadeRows()
     if (session.photoAction === 'move' && rows[session.focusIndex]) {
-      rows[session.focusIndex].tier = session.activeTier
-      rows[session.focusIndex].point = [x, y]
+      patchShade(rows[session.focusIndex].id, { tier: session.activeTier, point: [x, y] })
       session.photoAction = 'select'
       balanceSelection()
       return
@@ -147,7 +141,7 @@ export function bindEditor() {
       $('tip').textContent = 'No saved point here. Select a shade by number or choose Add from photo.'
       return
     }
-    session.focusIndex = $('entries').children.length
+    session.focusIndex = shadeRows().length
     entry({ c: '#000000', f: 'Unknown', tier: session.activeTier, point: [x, y] })
     if (!editorPans()) session.photoAction = 'select'
     balanceSelection()

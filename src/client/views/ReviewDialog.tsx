@@ -1,3 +1,4 @@
+import { finishes } from '../features/controls'
 import { FinishGuide } from '../components/FinishGuide'
 import { Dialog } from '../components/Dialog'
 export function ReviewDialog() {
@@ -50,7 +51,11 @@ export function ReviewDialog() {
         </div>
         <label id={'scanFinishLabel'}>
           {'Finish for new shades'}
-          <select id={'scanFinish'} />
+          <select id="scanFinish">
+            {['Unknown', ...finishes.filter((f) => f !== 'Unknown')].map((v) => (
+              <option key={v}>{v}</option>
+            ))}
+          </select>
         </label>
         <FinishGuide id={'scanHelp'} />
         <div id={'scanChips'} />

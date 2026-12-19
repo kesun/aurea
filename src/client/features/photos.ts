@@ -1,3 +1,4 @@
+import { shadeRows, useShades } from '../stores/shades.ts'
 import { useEditorDraft } from '../stores/editor.ts'
 import { $ } from './controls.ts'
 import { session } from './session.ts'
@@ -99,12 +100,15 @@ export function showTiers() {
       photoX('Remove photo ' + (i + 1), () => {
         if (!confirm('Remove photo ' + (i + 1) + '? Its shades will stay, without photo positions.')) return
         session.tiers.splice(i, 1)
-        for (const row of $('entries').children) {
-          if (row.tier === i) {
-            row.point = undefined
-            row.tier = 0
-          } else if (row.tier > i) row.tier--
-        }
+        useShades.setState(({ rows }) => ({
+          rows: rows.map((row) =>
+            row.tier === i
+              ? { ...row, point: undefined, tier: 0 }
+              : row.tier > i
+                ? { ...row, tier: row.tier - 1 }
+                : row,
+          ),
+        }))
         switchTier(
           Math.max(
             0,
@@ -126,7 +130,7 @@ export async function switchTier(i: number, scan = false, selected = -1) {
   const t = session.tiers[i]
   session.openPhoto = t?.src || ''
   session.whiteRef = validReference(t?.whiteRef) ? t.whiteRef! : null
-  const rows = Array.from($('entries').children)
+  const rows = shadeRows()
   session.focusIndex = selected >= 0 ? selected : rows.findIndex((row) => row.point && row.tier === i)
   session.photoAction = session.focusIndex < 0 || editingBrowPans() ? 'add' : 'select'
   showTiers()

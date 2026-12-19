@@ -1,3 +1,5 @@
+import { useShades } from '../stores/shades'
+import { ShadeEntries, ShadeMatches } from './ShadeEntries'
 import { StyleFields } from './StyleFields'
 import { changeKind, changeFormat, propertyFor, syncFormat } from '../features/editorOptions'
 import { browDefinition, browStyling, clearFormat } from '../../domain/products'
@@ -8,7 +10,7 @@ import { saveProduct, removeProduct } from '../features/saveProduct'
 import { readStock, validStock, stockLabel } from '../features/stock'
 import { FinishGuide } from '../components/FinishGuide'
 import { FinishIcon } from '../components/ProductCards'
-import type { ChangeEvent } from 'react'
+import { useRef, type ChangeEvent } from 'react'
 import { SeasonChoices, SetFields } from './SetViewDialog'
 import { useNavigation } from '../stores/navigation'
 import { categoryOptions, finishEffects, specs } from '../features/controls'
@@ -18,6 +20,8 @@ import { Dialog } from '../components/Dialog'
 import { HistoryField } from '../components/HistoryField'
 import { DialogHeader } from '../components/DialogHeader'
 export function EditorDialog() {
+  const shadeVersion = useShades((s) => s.version)
+  const entries = useRef<HTMLDivElement>(null)
   const draft = useEditorDraft()
   const readOnly = useConnection((s) => s.preferredMode || s.offline)
   const { kind, format, detail } = draft
@@ -356,7 +360,7 @@ export function EditorDialog() {
             </div>
             <p id={'tip'} role={'status'} />
             <canvas hidden id={'photo'} />
-            <div className={'matches'} id={'panMatches'} />
+            <ShadeMatches entries={entries} />
             <section hidden id={'picker'}>
               <div className={'row'}>
                 <b id={'pickName'} />
@@ -380,34 +384,7 @@ export function EditorDialog() {
             </section>
             <div id={'shadeEdits'}>
               <FinishGuide id={'finishHelp'} />
-              <details id={'bulkFinish'} hidden>
-                <summary>{'Bulk apply finish'}</summary>
-                <div className={'row'}>
-                  <label>
-                    {'Apply to'}
-                    <select id={'bulkScope'}>
-                      <option value={'all'}>{'All shades'}</option>
-                      <option value={'selected'}>{'Selected shades'}</option>
-                      <option id={'tierScope'} value={'tier'}>
-                        {'Current photo'}
-                      </option>
-                      <option value={'unknown'}>{'Unknown only'}</option>
-                    </select>
-                  </label>
-                  <label>
-                    {'Finish'}
-                    <select id={'bulkType'} />
-                  </label>
-                  <button type={'button'} className={'primary'} id={'bulkApply'}>
-                    {'Apply'}
-                  </button>
-                </div>
-                <small role={'status'} id={'bulkNote'} />
-              </details>
-              <div id={'entries'} />
-              <button type={'button'} id={'more'}>
-                {'＋ Add shade'}
-              </button>
+              <ShadeEntries key={shadeVersion} entries={entries} />
             </div>
           </div>
         </div>
