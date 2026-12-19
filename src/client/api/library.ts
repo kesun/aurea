@@ -37,16 +37,35 @@ export async function getLibrary(rev: number, signal: AbortSignal) {
     })
     .finally(() => signal.removeEventListener('abort', cancel))
 }
+// Only a single in-place edit can use an item stamp. Reorders, imports,
+// inserts, deletes, bulk edits and preference changes require the whole revision.
+export function writeRequest(previous: Inventory | undefined, next: Inventory) {
+  if (
+    previous?.itemRevisions &&
+    previous.rev === next.rev &&
+    previous.items.length === next.items.length &&
+    previous.hairPrefs === next.hairPrefs
+  ) {
+    const changed = next.items.filter((p, i) => p !== previous.items[i])
+    const item = changed[0]
+    if (changed.length === 1 && item.uid && previous.items[next.items.indexOf(item)].uid === item.uid) {
+      const revision = previous.itemRevisions[item.uid]
+      if (revision !== undefined) return { url: '/library/' + item.uid, payload: { item, revision } }
+    }
+  }
+  return { url: '/library', payload: next }
+}
 export async function saveLibrary(snapshot: Inventory) {
+  const { url, payload } = writeRequest(client.getQueryData<Inventory>(inventoryKey), snapshot)
   const mutation = new MutationObserver(client, {
-    mutationFn: async (library: Inventory) =>
+    mutationFn: async () =>
       decode(
-        await fetch('/library', {
+        await fetch(url, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(library),
+          body: JSON.stringify(payload),
         }),
       ),
   })
-  return mutation.mutate(snapshot)
+  return mutation.mutate()
 }

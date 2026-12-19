@@ -113,6 +113,7 @@ export type HairPrefs = Record<string, string[]>
 export const inventorySchema = z
   .object({
     rev: z.int().nonnegative(),
+    itemRevisions: z.record(z.string(), z.int().nonnegative()).optional(),
     items: z.array(itemSchema),
     hairPrefs: z.custom<HairPrefs>(validHairPrefs).optional(),
   })

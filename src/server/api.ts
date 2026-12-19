@@ -2,7 +2,7 @@ import Fastify from 'fastify'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { addresses, homeDir, home, port, project } from './config.ts'
-import { read, photo, readHair, exportLibrary, save } from './repository.ts'
+import { readItems, revisions, read, photo, readHair, exportLibrary, save } from './repository.ts'
 import { thumbnail, warmPreviews } from './thumbnails.ts'
 import { inventorySchema } from '../shared/inventory.ts'
 
@@ -87,9 +87,9 @@ app.get('/export', (_, reply) =>
 )
 app.get('/library', (req, reply) => {
   reply.header('X-Aurea-Build', page().version)
-  const { rev, body } = read()
+  const { rev } = read()
   if (req.headers['x-revision'] === String(rev)) return reply.code(204).send()
-  return reply.send({ rev, items: JSON.parse(body), hairPrefs: readHair() })
+  return reply.send({ rev, items: readItems(), itemRevisions: revisions(), hairPrefs: readHair() })
 })
 app.put('/library', (req, reply) => {
   const payload = inventorySchema.safeParse(req.body)
@@ -102,5 +102,34 @@ app.put('/library', (req, reply) => {
     return reply.code(400).send()
   }
   warmPreviews(items).catch(console.error)
-  return reply.send({ rev: rev + 1, items, hairPrefs: readHair() })
+  return reply.send({ rev: rev + 1, items, itemRevisions: revisions(), hairPrefs: readHair() })
+})
+
+app.put<{ Params: { id: string } }>('/library/:id', (req, reply) => {
+  const body = req.body
+  if (!body || typeof body !== 'object' || !('revision' in body) || !('item' in body))
+    return reply.code(400).send()
+  const id = req.params.id
+  if (!/^[a-f0-9]{32}$/.test(id)) return reply.code(400).send()
+  const { rev } = read()
+  const items = readItems()
+  const index = items.findIndex((p) => p.uid === id)
+  if (index < 0 || revisions()?.[id] !== body.revision) return reply.code(409).send()
+  const result = inventorySchema.safeParse({
+    rev,
+    items: items.map((item, i) => (i === index ? body.item : item)),
+  })
+  if (!result.success || result.data.items[index].uid !== id) return reply.code(400).send()
+  try {
+    save(result.data.items)
+  } catch {
+    return reply.code(400).send()
+  }
+  warmPreviews([result.data.items[index]]).catch(console.error)
+  return reply.send({
+    rev: rev + 1,
+    items: result.data.items,
+    itemRevisions: revisions(),
+    hairPrefs: readHair(),
+  })
 })

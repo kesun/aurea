@@ -1,3 +1,4 @@
+import { records } from './records.ts'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -34,7 +35,17 @@ const bytes = db.prepare(
 export const readHair = (): HairPrefs => JSON.parse(String(prefs.get()?.body ?? '{}'))
 export const read = () => current.get() as typeof library.$inferSelect
 export const photo = (id: string) => bytes.get(id)?.jpeg as Uint8Array | undefined
-export const readItems = (): Item[] => JSON.parse(read().body)
+// Never migrate an existing inventory at startup. Explicitly converted copies
+// have a committed marker. Test fixtures exercise both formats.
+const migrated = db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='record_state'").get()
+const store =
+  migrated || (process.env.AUREA_TEST_DIR && process.env.AUREA_TEST_RECORDS === '1') ? records(db) : undefined
+if (store && store.revision() !== read().rev) {
+  if (migrated) throw Error('Inventory revisions differ. Rehearse migration again on a fresh copy.')
+  store.replace(JSON.parse(read().body), read().rev)
+}
+export const readItems = (): Item[] => (store ? store.items() : JSON.parse(read().body))
+export const revisions = () => store?.revisions()
 export function snapshot() {
   const date = new Date().toISOString().slice(0, 10)
   const dest = path.join(backups, date + '.sqlite')
@@ -77,6 +88,7 @@ export function save(items: Item[], hairPrefs?: HairPrefs) {
         used.add(id)
       }
     }
+    store?.replace(items, read().rev + 1)
     for (const { id } of db.prepare('SELECT id FROM photos').all())
       if (!used.has(String(id))) db.prepare('DELETE FROM photos WHERE id=?').run(id)
     db.prepare('UPDATE library SET rev=rev+1,body=?').run(JSON.stringify(items))
