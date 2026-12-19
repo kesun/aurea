@@ -38,7 +38,7 @@
     "dev": "node --watch serve.cjs",
     "typecheck": "tsc && tsc -p tsconfig.worker.json",
     "lint": "eslint src tests",
-    "test": "vitest run && node shared-test.cjs",
+    "test": "vitest run && node card-test.cjs && node shared-test.cjs",
     "test:e2e": "playwright test"
   }
 }
