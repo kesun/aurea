@@ -18,7 +18,6 @@ export type Criteria = typeof emptyFilters
 export const useFilters = create(() => ({
   ...emptyFilters,
   custom: '#ac5272',
-  totals: new Map<string, number>(),
 }))
 export function restoreCriteria(saved: Record<string, unknown>) {
   const criteria = { ...emptyFilters }

@@ -1,18 +1,18 @@
 import { selectRows, filterKey } from './collectionSelectors.ts'
-import { present } from '../stores/results.ts'
+import type { GridData } from '../stores/results.ts'
 import { session } from './session.ts'
 import { useSelection, endSelection, toggleSelected } from '../stores/selection.ts'
 import type { ResultRow } from './types.ts'
-import { $ } from './controls.ts'
+import type { Product } from './types.ts'
 import { inCollection } from './summary.ts'
 import { showHairList } from './hairstyles.ts'
 import { renderPlayground } from './choices.ts'
-import { useFilters, emptyFilters } from '../stores/filters.ts'
-import { useAvailability, setAvailability } from '../stores/availability.ts'
+import { useFilters, emptyFilters, type Criteria } from '../stores/filters.ts'
+import { type Availability, setAvailability } from '../stores/availability.ts'
 
 import { suggestions } from './suggestions.ts'
 import { setsFor, wardrobeShape, showSet } from './wardrobe.ts'
-import { sortResults, currentSort } from './ordering.ts'
+import { sortResults } from './ordering.ts'
 import { shadeLibrary } from './shadeLibrary.ts'
 import { cardLabels } from './cards.ts'
 import { isFashion } from './wardrobe.ts'
@@ -47,11 +47,26 @@ export function render() {
     scentFilter: scentOnly ? f.scentFilter : '',
     ...(scentOnly ? { family: '', target: '', finish: '' } : {}),
   }
+  useFilters.setState(filters)
+}
+
+export function collectionModel(
+  items: Product[],
+  filters: Criteria,
+  availability: Availability,
+  fashion: boolean,
+  mode: boolean,
+  order: string,
+  readOnly: boolean,
+  revision: number,
+) {
+  const list = items.filter((p) => !p.archivedAt && isFashion(p) === fashion)
+  const sets = setsFor(list)
+  const sort = filters.target && order === 'similar' ? '' : order
+  const { brandFilter: brand, seriesFilter: series, placeFilter: place, setFilter, category } = filters
   const { query, aestheticFilter: aesthetic, wearFilter: wear, seasonFilter, scentFilter, finish } = filters
   const q = query.trim()
-  const availability = useAvailability.getState().value
-  const { rows, totals } = selectRows(list, filters, availability, session.fashion, session.mode)
-  useFilters.setState({ ...filters, totals })
+  const { rows, totals } = selectRows(list, filters, availability, fashion, mode)
   const activeCount = [
     q,
     brand,
@@ -61,63 +76,61 @@ export function render() {
     wear,
     availability !== 'all',
     setFilter,
-    session.fashion && seasonFilter,
+    fashion && seasonFilter,
     scentFilter,
     category,
     finish,
-    session.family || session.target,
+    filters.family || filters.target,
   ].filter(Boolean).length
-  $('activeFilters').textContent =
-    session.family || session.target
-      ? (session.family || 'Custom') + (activeCount > 1 ? ' +' + (activeCount - 1) : '')
+  const activeLabel =
+    filters.family || filters.target
+      ? (filters.family || 'Custom') + (activeCount > 1 ? ' +' + (activeCount - 1) : '')
       : activeCount
         ? activeCount + ' active'
         : ''
-  $('clearFilters').hidden = !$('filterPanel').hidden || !activeCount
 
-  sortResults(rows, currentSort())
-  const productCount = session.mode ? new Set(rows.map((row) => row.i)).size : rows.length
-  const shadeCount = session.mode
+  sortResults(rows, sort)
+  const productCount = mode ? new Set(rows.map((row) => row.i)).size : rows.length
+  const shadeCount = mode
     ? rows.length
     : rows.reduce((n, row) => n + (row.matches.length || row.p.shades.length), 0)
-  const products = productCount + (session.fashion ? ' item' : ' product') + (productCount === 1 ? '' : 's')
+  const products = productCount + (fashion ? ' item' : ' product') + (productCount === 1 ? '' : 's')
   const shades = shadeCount + (shadeCount === 1 ? ' shade' : ' shades')
-  $('count').textContent = !activeCount
+  const count = !activeCount
     ? ''
-    : (session.mode
-        ? shades + ' across ' + products
-        : !shadeCount
-          ? products
-          : products + ' \u00b7 ' + shades) + (session.target ? ' near ' + session.target : '')
+    : (mode ? shades + ' across ' + products : !shadeCount ? products : products + ' \u00b7 ' + shades) +
+      (filters.target ? ' near ' + filters.target : '')
 
-  if (session.fashion && !list.length && session.revision >= 0) {
-    present('grid', {
+  let grid: GridData
+  if (fashion && !list.length && revision >= 0) {
+    grid = {
       kind: 'empty',
       art: wardrobeShape('Clothing'),
-      message: session.hubbyMode
+      message: readOnly
         ? 'No fashion items yet.'
         : 'Tap + to add clothing, shoes, bags, jewellery or accessories.',
-    })
+    }
   } else if (!rows.length) {
-    present('grid', {
+    grid = {
       kind: 'empty',
       message:
-        list.length && session.family
-          ? 'No ' + session.family.toLowerCase() + ' shades found with these filters.'
-          : list.length && session.target
+        list.length && filters.family
+          ? 'No ' + filters.family.toLowerCase() + ' shades found with these filters.'
+          : list.length && filters.target
             ? 'No close shades found. Try another colour.'
             : list.length
               ? 'No matches. Try changing your filters.'
               : 'Add your first product to start your library.',
-    })
-  } else if (session.mode) present('grid', { kind: 'shades', rows, groups: shadeLibrary(rows) })
+    }
+  } else if (mode)
+    grid = { kind: 'shades', rows, groups: shadeLibrary(rows, filters.target, filters.family, sort) }
   else {
-    present('grid', {
+    grid = {
       kind: 'products',
       cards: rows.map((row) => {
         const p = row.p
         const fashion = isFashion(p)
-        const set = session.wardrobeSets.get(p.setId || '')
+        const set = sets.get(p.setId || '')
         const labels = cardLabels(p)
         return {
           row,
@@ -130,8 +143,9 @@ export function render() {
             .join(' · '),
         }
       }),
-    })
+    }
   }
+  return { grid, count, activeLabel, totals }
 }
 export function activateRow({ p, j, matches }: ResultRow, set = false) {
   if (session.selecting) toggleSelected(p)

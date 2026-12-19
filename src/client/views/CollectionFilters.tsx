@@ -38,7 +38,6 @@ function SortOrder({ index }: { index: number }) {
         value={target && key === 'similar' ? '' : key}
         onChange={(e) => {
           changeSort(index, e.currentTarget.value)
-          render()
         }}
       >
         <option value="">{label}</option>
@@ -51,8 +50,16 @@ function SortOrder({ index }: { index: number }) {
     </label>
   )
 }
-function Tones({ library, hidden }: { library: boolean; hidden: boolean }) {
-  const { family, custom, totals } = useFilters()
+function Tones({
+  library,
+  hidden,
+  totals,
+}: {
+  totals: Map<string, number>
+  library: boolean
+  hidden: boolean
+}) {
+  const { family, custom } = useFilters()
   return (
     <div id="tones" className="row" hidden={hidden}>
       <small>Find a shade</small>
@@ -97,7 +104,7 @@ function Tones({ library, hidden }: { library: boolean; hidden: boolean }) {
     </div>
   )
 }
-export function CollectionFilters() {
+export function CollectionFilters({ totals }: { totals: Map<string, number> }) {
   const { fashion, beautyView } = useNavigation()
   const library = !fashion && beautyView === 'library'
   const f = useFilters()
@@ -187,7 +194,6 @@ export function CollectionFilters() {
           value={availability}
           onChange={(event) => {
             setAvailability(event.currentTarget.value)
-            render()
           }}
         >
           <option value="all">All availability</option>
@@ -195,7 +201,7 @@ export function CollectionFilters() {
           <option value="aside">Set aside</option>
         </select>
       </div>
-      <Tones library={library} hidden={fashion || scent} />
+      <Tones totals={totals} library={library} hidden={fashion || scent} />
     </>
   )
 }

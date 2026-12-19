@@ -35,7 +35,6 @@ function reloadIfChanged(response: Response) {
     const availability = useAvailability.getState().value
     const filters = {
       ...saved,
-      totals: undefined,
       availabilityFilter: availability === 'all' ? '' : availability,
     }
     sessionStorage.setItem(

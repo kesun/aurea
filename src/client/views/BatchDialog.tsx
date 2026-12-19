@@ -3,7 +3,7 @@ import { Dialog } from '../components/Dialog'
 import { endSelection, useSelection, selectionId } from '../stores/selection'
 import { useNavigation } from '../stores/navigation'
 import { useConnection } from '../stores/connection'
-import { useResults } from '../stores/results'
+import type { GridData } from '../stores/results'
 import { batchFields, batchUpdate } from '../features/bulk'
 import { suggestions } from '../features/suggestions'
 import { writeShared } from '../features/sync'
@@ -11,11 +11,10 @@ import { currentInventory } from '../api/library'
 
 type Field = 'size' | 'material' | 'place'
 type Patch = Partial<Record<Field, string>> & { setAside?: boolean }
-export function BatchDialog() {
+export function BatchDialog({ grid }: { grid: GridData }) {
   const { ids, library } = useSelection()
   const fashion = useNavigation((s) => s.fashion)
   const { busy, offline, preferredMode } = useConnection()
-  const grid = useResults((s) => s.grid)
   const visible = grid.kind === 'products' ? grid.cards.map((c) => selectionId(c.row.p)) : []
   const selected = new Set(library?.filter((p) => ids.has(selectionId(p))))
   const count = selected.size

@@ -64,6 +64,17 @@ function load(env) {
     env.document.getElementById(name).innerHTML = renderToStaticMarkup(react.createElement(view))
   }
   vm.runInContext(source, env)
+  const refreshLegacyViews=env.render
+  env.render=()=>{
+    refreshLegacyViews()
+    const {fashion,beautyView,hairView}=env.useNavigation.getState()
+    if(hairView||(!fashion&&beautyView==='playground'))return
+    const {items,rev}=env.currentInventory()
+    const {grid,count}=env.collectionModel(items,env.useFilters.getState(),env.useAvailability.getState().value,fashion,!fashion&&beautyView==='library',env.currentSort(),false,rev)
+    env.gridModel=grid
+    env.document.getElementById('count').textContent=count
+    env.document.getElementById('grid').innerHTML=renderToStaticMarkup(react.createElement(panels.Grid,{model:grid}))
+  }
   vm.runInContext(
     `
  for(const [key,field] of Object.entries({items:'items',revision:'rev',hairPrefs:'hairPrefs'})){

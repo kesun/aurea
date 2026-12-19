@@ -21,18 +21,15 @@ export type CardData = {
   shape: string
   set?: { name: string; count: number }
 }
-type GridData =
+export type GridData =
   | { kind: 'products'; cards: CardData[] }
   | { kind: 'shades'; rows: ResultRow[]; groups: ShadeGroup[] }
   | { kind: 'empty'; message: string; art?: string }
 interface Panels {
-  grid: GridData
-
   prepGroups: PrepGroup[]
   scentPair: { scent: NonNullable<Scent>; families: string[]; style: string; photo: string } | null
 }
 export const useResults = create<Panels>(() => ({
-  grid: { kind: 'empty', message: '' },
   prepGroups: [],
   scentPair: null,
 }))

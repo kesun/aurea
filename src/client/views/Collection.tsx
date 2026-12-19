@@ -1,8 +1,11 @@
+import { useMemo, useState } from 'react'
+import { useFilters, useSorting } from '../stores/filters'
+import { useAvailability } from '../stores/availability'
 import { useSelection, useGallery, toggleGallery, gridClass } from '../stores/selection'
 import { useConnection } from '../stores/connection'
 import { useInventory } from '../api/library'
 import { isFashion } from '../features/wardrobe'
-import { activateRow } from '../features/collection'
+import { activateRow, collectionModel, reset } from '../features/collection'
 import { BatchDialog } from './BatchDialog'
 import { CollectionFilters } from './CollectionFilters'
 import { useCardGlow } from '../components/Glow'
@@ -11,13 +14,45 @@ import { useNavigation } from '../stores/navigation'
 import { Grid } from '../components/Results'
 export function Collection() {
   const { fashion, hairView, beautyView } = useNavigation()
-  const items = useInventory()?.items
+  const inventory = useInventory()
+  const items = inventory?.items
   const { offline, preferredMode, busy } = useConnection()
   const { library, ids } = useSelection()
   const selecting = !!library
   const shades = !fashion && beautyView === 'library'
   const index = fashion ? 2 : Number(shades)
   const compact = useGallery((s) => s.views[index]) || selecting
+  const filters = useFilters()
+  const availability = useAvailability((s) => s.value)
+  const sort = useSorting((s) => s.keys[index])
+  const readOnly = offline || preferredMode
+  const { grid, count, totals, activeLabel } = useMemo(
+    () =>
+      collectionModel(
+        inventory?.items ?? [],
+        filters,
+        availability,
+        fashion,
+        shades,
+        sort,
+        readOnly,
+        inventory?.rev ?? -1,
+      ),
+    [inventory, filters, availability, fashion, shades, sort, readOnly],
+  )
+  const [expanded, setExpanded] = useState(() => {
+    try {
+      return localStorage.getItem('aurea-search-open') !== 'false'
+    } catch {
+      return true
+    }
+  })
+  function toggleFilters() {
+    setExpanded(!expanded)
+    try {
+      localStorage.setItem('aurea-search-open', String(!expanded))
+    } catch {}
+  }
   const canSelect =
     !offline &&
     !preferredMode &&
@@ -26,9 +61,17 @@ export function Collection() {
     items?.some((p) => !p.archivedAt && isFashion(p) === fashion)
   return (
     <div id={'browse'} hidden={hairView || (!fashion && beautyView === 'playground')}>
-      <span id={'count'} role={'status'} />
+      <span id={'count'} role={'status'}>
+        {count}
+      </span>
       <div className={'searchBar'}>
-        <button id={'filterToggle'} type={'button'} aria-controls={'filterPanel'} aria-expanded={'true'}>
+        <button
+          id={'filterToggle'}
+          type={'button'}
+          aria-controls={'filterPanel'}
+          aria-expanded={expanded}
+          onClick={toggleFilters}
+        >
           <svg
             width={'17'}
             height={'17'}
@@ -42,12 +85,12 @@ export function Collection() {
             <path d={'M12 12L18 18'} />
           </svg>
           <span className={'filterLabel'}>{'Search & filters'}</span>
-          <span id={'activeFilters'} />
+          <span id={'activeFilters'}>{activeLabel}</span>
           <svg width={'13'} height={'8'} aria-hidden={'true'}>
             <path d={'M1 1L6.5 6.5L12 1'} fill={'none'} stroke={'currentColor'} strokeWidth={'1.5'} />
           </svg>
         </button>
-        <button id={'clearFilters'} type={'button'} hidden>
+        <button id={'clearFilters'} type={'button'} hidden={expanded || !activeLabel} onClick={reset}>
           {'Clear all'}
         </button>
         <CollectionStats />
@@ -104,12 +147,12 @@ export function Collection() {
           </button>
         </div>
       </div>
-      <section className={'panel'} id={'filterPanel'}>
-        <CollectionFilters />
+      <section className={'panel'} id={'filterPanel'} hidden={!expanded}>
+        <CollectionFilters totals={totals} />
       </section>
-      <BatchDialog />
+      <BatchDialog grid={grid} />
       <section className={gridClass(shades, compact)} id="grid" {...useCardGlow()}>
-        <Grid activate={activateRow} compact={compact} selected={selecting ? ids : undefined} />
+        <Grid model={grid} activate={activateRow} compact={compact} selected={selecting ? ids : undefined} />
       </section>
     </div>
   )

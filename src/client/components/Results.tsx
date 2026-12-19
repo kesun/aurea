@@ -1,3 +1,4 @@
+import type { GridData } from '../stores/results.ts'
 import type { ResultRow } from '../features/types.ts'
 import { ProductCards, FinishIcon, WardrobeArt } from './ProductCards'
 import type { CSSProperties } from 'react'
@@ -75,15 +76,16 @@ export function ScentPair() {
   )
 }
 export function Grid({
+  model,
   activate,
   compact = false,
   selected,
 }: {
+  model: GridData
   activate?: (row: ResultRow, set?: boolean) => void
   compact?: boolean
   selected?: Set<string>
 }) {
-  const model = useResults((s) => s.grid)
   if (model.kind === 'empty')
     return model.art ? (
       <div className="wardrobeStart">
