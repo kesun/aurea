@@ -133,13 +133,14 @@ for (const kind of ['Eyeshadow', 'Fragrances'])
       await page.goto('/')
       const ui = (id: string) => page.locator('#' + id)
       await ui('collectionStats').click()
-      const titleFont = (id: string) => ui(id).evaluate(el => {
-      const style = getComputedStyle(el)
-      return [style.fontFamily, style.fontSize, style.fontWeight, style.backgroundImage]
-    })
-    const summaryFont = await titleFont('overviewTitle')
-    await ui('summaryArchive').click()
-    expect(await titleFont('archiveTitle')).toEqual(summaryFont)
+      const titleFont = (id: string) =>
+        ui(id).evaluate((el) => {
+          const style = getComputedStyle(el)
+          return [style.fontFamily, style.fontSize, style.fontWeight, style.backgroundImage]
+        })
+      const summaryFont = await titleFont('overviewTitle')
+      await ui('summaryArchive').click()
+      expect(await titleFont('archiveTitle')).toEqual(summaryFont)
       await expect(ui('archiveList')).toContainText('No used up products')
       await page.keyboard.press('Escape')
       const card = ui('grid').locator('.card').first()
@@ -165,3 +166,41 @@ for (const kind of ['Eyeshadow', 'Fragrances'])
       await expect(ui('surprise')).toBeDisabled()
     },
   )
+
+test('autocomplete and concurrent edits keep independent product changes', async ({ page, request }) => {
+  const library = async () => (await request.get('/library')).json()
+  const items = ['Amber', 'Rose'].map((brand, i) => ({
+    uid: String(i + 1).repeat(32),
+    kind: 'Lip',
+    brand,
+    format: 'Lipstick',
+    name: 'Test',
+    place: 'Drawer',
+    cover: '',
+    openPhoto: '',
+    shades: [{ n: 'Lip', c: '#992255', f: 'Gloss' }],
+  }))
+  const initial = await request.put('/library', { data: { rev: (await library()).rev, items } })
+  expect(initial.ok()).toBeTruthy()
+  const { itemRevisions } = await initial.json()
+  await page.goto('/')
+  await page.locator('#grid .card').filter({ hasText: 'Amber' }).click()
+  const brand = page.locator('#brand')
+  await brand.fill('Ros')
+  await expect(page.locator('#brandList [role=option]')).toHaveText('Rose')
+  await brand.press('ArrowDown')
+  await brand.press('Enter')
+  await expect(brand).toHaveValue('Rose')
+  const second = items[1]
+  const edit = { revision: itemRevisions[second.uid], item: { ...second, place: 'Travel' } }
+  expect((await request.put('/library/' + second.uid, { data: edit })).ok()).toBeTruthy()
+  const saved = page.waitForResponse((r) => r.request().method() === 'PUT')
+  await page.locator('#save').click()
+  const result = await saved
+  expect(result.url()).toContain('/library/' + items[0].uid)
+  expect(result.status()).toBe(200)
+  expect((await request.put('/library/' + second.uid, { data: edit })).status()).toBe(409)
+  const data = await library()
+  expect(data.items[0].brand).toBe('Rose')
+  expect(data.items[1].place).toBe('Travel')
+})

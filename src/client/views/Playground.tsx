@@ -1,3 +1,4 @@
+import { PrepGroups, ScentPair } from '../components/Results'
 export function Playground() {
   return (
     <section id={'studio'} hidden>
@@ -29,7 +30,9 @@ export function Playground() {
         </label>
         <div id={'lookStrip'} />
       </div>
-      <aside id={'scentPair'} hidden />
+      <aside id={'scentPair'} hidden>
+        <ScentPair />
+      </aside>
       <details id={'lookGuide'} hidden />
       <div className={'workbench'}>
         <details id={'lookDetails'} open>
@@ -39,7 +42,9 @@ export function Playground() {
               {'Prep list '}
               <small id={'prepCount'} />
             </summary>
-            <div id={'prepGroups'} />
+            <div id={'prepGroups'}>
+              <PrepGroups />
+            </div>
           </details>
           <div id={'lookList'} />
         </details>

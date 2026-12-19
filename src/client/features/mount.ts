@@ -4,7 +4,7 @@ import { bindHairstyles } from './hairstyles.ts'
 import { bindWardrobe } from './wardrobe.ts'
 import { bindOptions } from './options.ts'
 import { bindPreferences } from './preferences.ts'
-import { bindeditorOptions } from './editorOptions.ts'
+import { bindEditorOptions } from './editorOptions.ts'
 import { bindCatalog } from './catalog.ts'
 import { bindStock } from './stock.ts'
 import { bindOrdering } from './ordering.ts'
@@ -12,7 +12,7 @@ import { bindGrid } from './grid.ts'
 import { bindBulk } from './bulk.ts'
 import { bindGallery } from './gallery.ts'
 import { bindPlayground } from './playground.ts'
-import { bindlookPhotos } from './lookPhotos.ts'
+import { bindLookPhotos } from './lookPhotos.ts'
 import { bindInstructions } from './instructions.ts'
 import { bindSurprise } from './surprise.ts'
 import { bindCoverage } from './coverage.ts'
@@ -25,7 +25,7 @@ import { bindPhotos } from './photos.ts'
 import { bindSuggestions } from './suggestions.ts'
 import { bindEditor } from './editor.ts'
 import { bindDetection } from './detection.ts'
-import { bindsaveProduct } from './saveProduct.ts'
+import { bindSaveProduct } from './saveProduct.ts'
 import { bindBackups } from './backups.ts'
 import { bindDialogs } from './dialogs.ts'
 import { startApp } from './sync.ts'
@@ -35,7 +35,7 @@ export function mount() {
   bindWardrobe()
   bindOptions()
   bindPreferences()
-  bindeditorOptions()
+  bindEditorOptions()
   bindCatalog()
   bindStock()
   bindOrdering()
@@ -43,7 +43,7 @@ export function mount() {
   bindBulk()
   bindGallery()
   bindPlayground()
-  bindlookPhotos()
+  bindLookPhotos()
   bindInstructions()
   bindSurprise()
   bindCoverage()
@@ -56,7 +56,7 @@ export function mount() {
   bindSuggestions()
   bindEditor()
   bindDetection()
-  bindsaveProduct()
+  bindSaveProduct()
   bindBackups()
   bindDialogs()
   startApp()

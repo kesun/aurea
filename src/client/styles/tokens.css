@@ -1,0 +1,56 @@
+:root {
+  --script: 'Imperial Script', Georgia, serif;
+}
+:root {
+  --wine: #62233f;
+  --copper: #ae7734;
+  --line: #dcc19f;
+  --cream: #fffaf6;
+  --rose: #994b69;
+}
+:root {
+  --nacre: linear-gradient(115deg, #fff3f6, #fffdf9 41%, #faf4ff 78%, #fff1e3);
+  --gilt: linear-gradient(125deg, #c48a47, #ffdfa4 23%, #b97a36 49%, #f5ce8d 77%, #bd864c);
+  --rose-gold: linear-gradient(
+    175deg,
+    #642039 12%,
+    #9b4149 35%,
+    #cd8166 46%,
+    #842e40 54%,
+    #692138 66%,
+    #af5751 85%
+  );
+  --enamel: linear-gradient(135deg, #a35674, #752843 65%, #59203c);
+}
+:root {
+  --metal: linear-gradient(
+    122deg,
+    #82452f,
+    #e4a373 7%,
+    #fff2c9 15%,
+    #b16a45 26%,
+    #ffdeb1 38%,
+    #9a5237 52%,
+    #ebad81 63%,
+    #fff4cd 74%,
+    #bf7251 85%,
+    #86472e 94%,
+    #ffda99
+  );
+  --silk: repeating-linear-gradient(110deg, #ffffff1a 0 1px, #94432305 1px 2px);
+  --porcelain: linear-gradient(148deg, #fffaf4, #fae8e3 23%, #fff9f0 52%, #f6e0d9 88%, #efd0c4);
+  --nacre: linear-gradient(165deg, #fffefa 0%, #fff3ea 26%, #f7dbd5 56%, #f9e8da 84%, #fff8e8);
+  --enamel:
+    radial-gradient(ellipse at 50% 120%, #c268748c, transparent 60%),
+    linear-gradient(#b35c73, #902b4d 47%, #681933 52%, #832945);
+  --rim:
+    inset 0 1px 1px #fff, inset 0 -2px 3px #74271438, 0 1px #864e35, 0 2px #efba88, 0 3px #834a36,
+    0 5px 6px #5a262c40;
+  --tray:
+    inset 0 0 0 1px #fffae6, inset 0 0 0 3px #b16b4445, inset 0 0 0 4px #fffcf3, inset 0 0 13px #a96f5940,
+    0 1px #8c4a31, 0 3px #e5ae88, 0 4px #944d3d, 0 8px 10px #5f272b38, 0 14px 25px #69203613;
+  --well: inset 0 2px 4px #51212b59, inset 1px 1px 1px #52212e55, 0 1px 1px #fff9ea;
+  --pan:
+    inset 0 2px 4px #40102361, inset 0 0 0 1px #46231266, 0 0 0 1px #fff0c9, 0 0 0 2px #bb815e,
+    0 2px 2px 2px #fff9ed;
+}

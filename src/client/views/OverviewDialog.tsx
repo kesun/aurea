@@ -1,12 +1,12 @@
-import { CloseButton } from '../components/CloseButton'
+import { DialogHeader } from '../components/DialogHeader'
 export function OverviewDialog() {
   return (
     <dialog id={'overview'} aria-labelledby={'overviewTitle'}>
-      <div className={'row editorHeader'}>
-        <h2 id={'overviewTitle'} />
-        <button id="summaryArchive" type="button" aria-haspopup="dialog">Used up archive</button>
-        <CloseButton />
-      </div>
+      <DialogHeader id="overviewTitle">
+        <button id="summaryArchive" type="button" aria-haspopup="dialog">
+          Used up archive
+        </button>
+      </DialogHeader>
       <div id={'overviewBody'} />
     </dialog>
   )

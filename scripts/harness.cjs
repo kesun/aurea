@@ -29,10 +29,33 @@ function compile(file) {
 }
 const first = ['session.ts', 'controls.ts', 'options.ts', 'wardrobe.ts', 'playground.ts']
 const source = [...new Set([...first, ...files])].map(compile).join('\n')
-const s = views.replace(/id=\{?["'](\w+)["']\}?/g, 'id=$1 ') + '\n' + source
+const s =
+  views.replace(/(?:closeId|wrapperId|labelId)=/g, 'id=').replace(/id=\{?["'](\w+)["']\}?/g, 'id=$1 ') +
+  '\n' +
+  source
+// Render the same React panels in the lightweight DOM used by smoke.cjs.
+const react = require('react')
+const { renderToStaticMarkup } = require('react-dom/server')
+const { useResults, present } = require('../src/client/stores/results.ts')
+const panels = {}
+const code = ts.transpileModule(fs.readFileSync('src/client/components/Results.tsx', 'utf8'), {
+  compilerOptions: {
+    module: ts.ModuleKind.CommonJS,
+    target: ts.ScriptTarget.ESNext,
+    jsx: ts.JsxEmit.ReactJSX,
+  },
+}).outputText
+vm.runInThisContext('(function(exports,require){' + code + '\n})')(panels, (id) =>
+  id === '../stores/results.ts' ? { useResults: (select) => select(useResults.getState()) } : require(id),
+)
 function load(env) {
   env.Event = Event
   for (const file of external) Object.assign(env, require(file))
+  env.present = (name, value) => {
+    present(name, value)
+    const view = panels[name[0].toUpperCase() + name.slice(1)]
+    env.document.getElementById(name).innerHTML = renderToStaticMarkup(react.createElement(view))
+  }
   vm.runInContext(source, env)
   vm.runInContext(
     `

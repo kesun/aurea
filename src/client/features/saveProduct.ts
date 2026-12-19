@@ -1,3 +1,4 @@
+import { itemSchema } from '../../shared/inventory.ts'
 import { $ } from './controls.ts'
 import { session } from './session.ts'
 import { clearFormat, settingKind, optionalShade } from '../../domain/products.ts'
@@ -9,7 +10,7 @@ import { scentKeys } from './options.ts'
 import { saveStyle } from './attributes.ts'
 import { rememberPlace } from './suggestions.ts'
 import { writeShared } from './sync.ts'
-export function bindsaveProduct() {
+export function bindSaveProduct() {
   $('product').onsubmit = (e) => {
     e.preventDefault()
     if (session.hubbyMode) return
@@ -118,6 +119,9 @@ export function bindsaveProduct() {
       return
     saveStyle(p, session.items[session.current])
     rememberPlace(p, session.items[session.current])
+    // Validate the assembled editor draft before committing it to the shared inventory.
+    if (!itemSchema.safeParse(p).success)
+      return alert('Could not save this product. Check its category, shades and details.')
     const next = session.items.map((item) =>
       p.setId && isFashion(item) && item.setId === p.setId && item.setName !== p.setName
         ? { ...item, setName: p.setName }

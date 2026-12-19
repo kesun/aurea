@@ -97,8 +97,12 @@ export const filterKey = (value: unknown) =>
     .trim()
     .toLowerCase()
 
-export function filterOptions(id: string, label: string, values: string[]) {
-  const select = $(id as 'category'),
+export function filterOptions(
+  id: 'brandFilter' | 'seriesFilter' | 'placeFilter',
+  label: string,
+  values: string[],
+) {
+  const select = $(id),
     selected = select.value
   const labels = [label, ...values]
   if (

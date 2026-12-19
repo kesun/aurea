@@ -176,7 +176,7 @@ function refreshFormat() {
 }
 
 export const allFinishes = alphabetical(new Set([...finishes, ...specs[settingKind].values]))
-export function bindeditorOptions() {
+export function bindEditorOptions() {
   $('scentChoices').onchange = summarizeScents
 
   $('scentMenu').onkeydown = (e) => {

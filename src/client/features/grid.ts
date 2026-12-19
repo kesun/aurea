@@ -1,3 +1,5 @@
+import { present } from '../stores/results.ts'
+let generation = 0
 import { $, clearCrystal } from './controls.ts'
 import type { ResultRow } from './types.ts'
 import { cardDivider } from './hairstyles.ts'
@@ -5,9 +7,7 @@ import { cardHeading, cardDetails } from './cards.ts'
 import { isClear, surfaceFinish, productTitle } from '../../domain/products.ts'
 import { finishIcon } from './controls.ts'
 import { art, updateGridPhoto } from './catalog.ts'
-import { attrText } from './playground.ts'
 import { isFashion } from './wardrobe.ts'
-import { entry } from './sampling.ts'
 import { session } from './session.ts'
 import { reset } from './collection.ts'
 
@@ -57,31 +57,22 @@ export function showProducts(rows: ResultRow[]) {
       info(row)
     )
   }
-  if (
-    rows.length < 24 ||
-    typeof IntersectionObserver === 'undefined' ||
-    typeof ResizeObserver === 'undefined'
-  ) {
-    grid.innerHTML = rows
-      .map((row, r) => '<button class=card data-row="' + r + '">' + content(row) + '</button>')
-      .join('')
-    return
-  }
-  // Keep native focus, scrolling and grid placement even when a card's contents are offscreen.
-  grid.innerHTML = rows
-    .map(
-      ({ p }, r) =>
-        '<button class=card data-row="' +
-        r +
-        '" aria-label="' +
-        attrText(
-          [p.brand, isFashion(p) ? p.setName : p.series, productTitle(p), p.colourLabel]
-            .filter(Boolean)
-            .join(' · '),
-        ) +
-        '"></button>',
-    )
-    .join('')
+  const virtual =
+    rows.length >= 24 && typeof IntersectionObserver !== 'undefined' && typeof ResizeObserver !== 'undefined'
+  present('grid', {
+    kind: 'products',
+    generation: ++generation,
+    cards: rows.map((row) => {
+      const { p } = row
+      return {
+        label: [p.brand, isFashion(p) ? p.setName : p.series, productTitle(p), p.colourLabel]
+          .filter(Boolean)
+          .join(' · '),
+        html: virtual ? undefined : content(row),
+      }
+    }),
+  })
+  if (!virtual) return
   const cards = Array.from(grid.children) as HTMLElement[]
   const mounted = new Set()
   function mount(card: HTMLElement) {

@@ -1,12 +1,11 @@
+import { present } from '../stores/results.ts'
 import type { Product } from './types.ts'
 import { isFashion, wornIn } from './wardrobe.ts'
 import { session } from './session.ts'
 import { filterKey, gridPhoto, esc } from './catalog.ts'
 import { $, byName } from './controls.ts'
-import { attrText } from './playground.ts'
 import { cardHeading, cardDetails } from './cards.ts'
 import { edit } from './editor.ts'
-import { entry } from './sampling.ts'
 import { families, colourFamily } from '../../engines/colour.ts'
 import { stockLabel, stockFields } from './stock.ts'
 
@@ -27,35 +26,22 @@ export function drawArchive() {
     )
     .sort((a, b) => b.archivedAt! - a.archivedAt!)
   const list = $('archiveList')
-  list.innerHTML =
-    archived
-      .map((p, i) => {
-        const src = p.cover || p.openPhoto
-        const image = src ? '<img loading=lazy alt="" src="' + attrText(gridPhoto(src)) + '">' : ''
-        const date = new Date(p.archivedAt!).toLocaleDateString(undefined, {
+  present('archiveList', {
+    query,
+    rows: archived.map((p) => {
+      const src = p.cover || p.openPhoto
+      return {
+        src: src ? gridPhoto(src) : '',
+        date: new Date(p.archivedAt!).toLocaleDateString(undefined, {
           year: 'numeric',
           month: 'short',
           day: 'numeric',
-        })
-        return (
-          '<button type=button data-archived="' +
-          i +
-          '" aria-haspopup=dialog>' +
-          image +
-          '<div class=archiveInfo>' +
-          cardHeading(p) +
-          cardDetails(p, []) +
-          '<small>Archived ' +
-          date +
-          '</small></div></button>'
-        )
-      })
-      .join('') ||
-    '<p>' +
-      (query
-        ? 'No matching archived products.'
-        : 'No used up products. To archive one, open a product, tick Used up and save.') +
-      '</p>'
+        }),
+        label: cardHeading(p),
+        details: cardDetails(p, []),
+      }
+    }),
+  })
   list.onclick = (e) => {
     const button = (e.target as HTMLElement).closest<HTMLElement>('[data-archived]')
     if (button) edit(archived[Number(button.dataset.archived)])

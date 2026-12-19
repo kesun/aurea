@@ -1,3 +1,4 @@
+import { useHistoryMenu } from '../stores/autocomplete.ts'
 import { session } from './session.ts'
 import { isFashion } from './wardrobe.ts'
 import { byName, $ } from './controls.ts'
@@ -59,103 +60,14 @@ export function rememberPlace(p: Product, previous?: Product) {
   } else if (previous?.placeOrder) p.placeOrder = previous.placeOrder
 }
 
-function setupHistory(input: HTMLInputElement) {
-  const field = input.id,
-    list = $(field + 'List'),
-    toggle = input.nextElementSibling as HTMLButtonElement
-  let cursor = -1,
-    values: string[] = []
-  function close() {
-    list.hidden = true
-    cursor = -1
-    input.setAttribute('aria-expanded', 'false')
-    input.removeAttribute('aria-activedescendant')
-  }
-  function choose(i: number) {
-    input.focus({ preventScroll: true })
-    if (field === 'place') session.placePicked = true
-    input.value = values[i]
-    input.dispatchEvent(new Event('change', { bubbles: true }))
-    close()
-  }
-  function show(query = '') {
-    session.dismissHistory()
-    session.dismissHistory = close
-    values = historyValues(field, query)
-    list.replaceChildren()
-    values.forEach((value, i) => {
-      const option = document.createElement('div')
-      option.setAttribute('role', 'option')
-      option.id = field + 'Opt' + i
-      option.textContent = value
-      option.onmousedown = (e) => e.preventDefault()
-      option.onclick = () => choose(i)
-      list.append(option)
-    })
-    if (!values.length) {
-      if (query) {
-        close()
-        return
-      }
-      const empty = document.createElement('small')
-      empty.textContent = 'No saved suggestions yet'
-      list.append(empty)
-    }
-    list.hidden = false
-    list.scrollTop = 0
-    input.setAttribute('aria-expanded', 'true')
-    const box = input.getBoundingClientRect(),
-      modal = $('editorBody').getBoundingClientRect()
-    const below = Math.min(modal.bottom, window.visualViewport?.height || innerHeight) - box.bottom
-    const above = box.top - Math.max(0, modal.top)
-    const up = below < 165 && above > below
-    list.classList.toggle('above', up)
-    list.style.maxHeight = Math.max(70, Math.min(210, (up ? above : below) - 10)) + 'px'
-  }
-  input.onfocus = () => show()
-  input.onclick = () => {
-    if (list.hidden) show()
-  }
-  input.oninput = () => show(input.value)
-  input.onblur = () => close()
-  toggle.onmousedown = (e: MouseEvent) => e.preventDefault()
-  toggle.onclick = () => {
-    if (!list.hidden) {
-      close()
-      return
-    }
-    input.focus({ preventScroll: true })
-    show()
-  }
-  input.onkeydown = (e: KeyboardEvent) => {
-    if (e.isComposing) return
-    if (e.key === 'Escape' && !list.hidden) {
-      e.preventDefault()
-      e.stopPropagation()
-      close()
-      return
-    }
-    if (e.key === 'Enter' && cursor >= 0) {
-      e.preventDefault()
-      choose(cursor)
-      return
-    }
-    if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return
-    e.preventDefault()
-    if (list.hidden) show()
-    if (!values.length) return
-    if (cursor >= 0) list.children[cursor].setAttribute('aria-selected', 'false')
-    cursor =
-      e.key === 'ArrowDown' ? (cursor + 1) % values.length : cursor <= 0 ? values.length - 1 : cursor - 1
-    const option = list.children[cursor]
-    option.setAttribute('aria-selected', 'true')
-    input.setAttribute('aria-activedescendant', option.id)
-    option.scrollIntoView({ block: 'nearest' })
-  }
-}
 export function bindSuggestions() {
-  document.querySelectorAll<HTMLInputElement>('.historyBox input').forEach(setupHistory)
-
+  useHistoryMenu.setState({
+    lookup: historyValues,
+    choosePlace: () => {
+      session.placePicked = true
+    },
+  })
+  session.dismissHistory = () => useHistoryMenu.setState({ active: null })
   if (typeof window !== 'undefined') {
     window.addEventListener('storage', (event) => {
       if (event.key !== 'aurea-hubby-mode') return

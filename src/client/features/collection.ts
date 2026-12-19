@@ -1,3 +1,4 @@
+import { present } from '../stores/results.ts'
 import { session } from './session.ts'
 import { endSelection, paintSelection, selectedItems } from './bulk.ts'
 import { $ } from './controls.ts'
@@ -259,20 +260,11 @@ export function render() {
     'aria-label',
     'Open collection summary, ' + list.length + (session.fashion ? ' fashion items' : ' beauty products'),
   )
-  $('collectionStats').innerHTML = [
+  present('collectionStats', [
     [brandCount, 'brand'],
     [list.length, session.fashion ? 'item' : 'product'],
     session.fashion ? [new Set(list.map((p) => p.kind)).size, 'category'] : [totalShades, 'shade'],
-  ]
-    .map(
-      ([n, label]) =>
-        '<span><b>' +
-        n +
-        '</b>' +
-        (label === 'category' && n !== 1 ? 'categories' : label + (n === 1 ? '' : 's')) +
-        '</span>',
-    )
-    .join('')
+  ])
   const productCount = session.mode ? new Set(rows.map((row) => row.i)).size : rows.length
   const shadeCount = session.mode
     ? rows.length
@@ -297,32 +289,32 @@ export function render() {
   }
   if ($('usedArchive').open) drawArchive()
   syncGallery()
-  if (!rows.length)
-    $('grid').innerHTML =
-      '<p>' +
-      (list.length && session.family
-        ? 'No ' + session.family.toLowerCase() + ' shades found with these filters.'
-        : list.length && session.target
-          ? 'No close shades found. Try another colour.'
-          : list.length
-            ? 'No matches. Try changing your filters.'
-            : 'Add your first product to start your library.') +
-      '</p>'
-  else if (session.mode) $('grid').innerHTML = shadeLibrary(rows)
+
+  if (session.fashion && !list.length && session.revision >= 0) {
+    present('grid', {
+      kind: 'empty',
+      art: wardrobeCard('Clothing'),
+      message: session.hubbyMode
+        ? 'No fashion items yet.'
+        : 'Tap + to add clothing, shoes, bags, jewellery or accessories.',
+    })
+  } else if (!rows.length) {
+    present('grid', {
+      kind: 'empty',
+      message:
+        list.length && session.family
+          ? 'No ' + session.family.toLowerCase() + ' shades found with these filters.'
+          : list.length && session.target
+            ? 'No close shades found. Try another colour.'
+            : list.length
+              ? 'No matches. Try changing your filters.'
+              : 'Add your first product to start your library.',
+    })
+  } else if (session.mode) present('grid', { kind: 'shades', groups: shadeLibrary(rows) })
   else showProducts(rows)
   if (session.selecting) {
     session.batchRows = rows
     paintSelection()
-  }
-  if (session.fashion && !list.length && session.revision >= 0) {
-    $('grid').innerHTML =
-      '<div class=wardrobeStart>' +
-      wardrobeCard('Clothing') +
-      '<h2>Your wardrobe is empty</h2><p>' +
-      (session.hubbyMode
-        ? 'No fashion items yet.'
-        : 'Tap + to add clothing, shoes, bags, jewellery or accessories.') +
-      '</p></div>'
   }
   $('grid').onkeydown = (e) => {
     if ((e.target as HTMLElement).matches('.setBadge') && ['Enter', ' '].includes(e.key)) {

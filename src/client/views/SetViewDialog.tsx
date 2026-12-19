@@ -1,11 +1,8 @@
-import { CloseButton } from '../components/CloseButton'
+import { DialogHeader } from '../components/DialogHeader'
 export function SetViewDialog() {
   return (
     <dialog id={'setView'} aria-labelledby={'setTitle'}>
-      <div className={'row editorHeader'}>
-        <h2 id={'setTitle'} />
-        <CloseButton />
-      </div>
+      <DialogHeader id="setTitle" />
       <div className={'pieces'} id={'setPieces'} />
       <button type={'button'} id={'joinSet'}>
         {'＋ Add another piece'}

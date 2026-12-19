@@ -1,3 +1,4 @@
+import { Grid, CollectionStats } from '../components/Results'
 export function Collection() {
   return (
     <div id={'browse'}>
@@ -31,7 +32,9 @@ export function Collection() {
           aria-haspopup={'dialog'}
           aria-controls={'overview'}
           title={'Collection summary'}
-        />
+        >
+          <CollectionStats />
+        </button>
         <div id={'viewTools'}>
           <button
             id={'selectItems'}
@@ -116,7 +119,9 @@ export function Collection() {
           {'Edit'}
         </button>
       </div>
-      <section id={'grid'} />
+      <section id="grid">
+        <Grid />
+      </section>
     </div>
   )
 }

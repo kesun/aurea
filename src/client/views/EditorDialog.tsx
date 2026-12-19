@@ -1,152 +1,35 @@
-import { CloseButton } from '../components/CloseButton'
+import { HistoryField } from '../components/HistoryField'
+import { DialogHeader } from '../components/DialogHeader'
 export function EditorDialog() {
   return (
     <dialog id={'editor'}>
       <form id={'product'}>
-        <div className={'row editorHeader'}>
-          <h2 id={'heading'} />
-          <CloseButton />
-        </div>
+        <DialogHeader id="heading" />
         <div id={'editorBody'}>
           <div className={'row'}>
-            <div className={'historyField'}>
-              <label htmlFor={'brand'}>{'Brand'}</label>
-              <div className={'historyBox'}>
-                <input
-                  id={'brand'}
-                  autoComplete={'off'}
-                  role={'combobox'}
-                  aria-expanded={'false'}
-                  aria-autocomplete={'list'}
-                  aria-controls={'brandList'}
-                />
-                <button
-                  type={'button'}
-                  tabIndex={-1}
-                  aria-label={'Show saved Brand'}
-                  aria-controls={'brandList'}
-                >
-                  <svg width={'13'} height={'8'} aria-hidden={'true'}>
-                    <path d={'M1 1L6.5 6.5L12 1'} fill={'none'} stroke={'currentColor'} strokeWidth={'1.5'} />
-                  </svg>
-                </button>
-                <div id={'brandList'} role={'listbox'} aria-label={'Saved Brand'} hidden />
-              </div>
-            </div>
-            <div className={'historyField'} id={'seriesField'}>
-              <label htmlFor={'series'}>{'Series'}</label>
-              <div className={'historyBox'}>
-                <input
-                  id={'series'}
-                  autoComplete={'off'}
-                  role={'combobox'}
-                  aria-expanded={'false'}
-                  aria-autocomplete={'list'}
-                  aria-controls={'seriesList'}
-                />
-                <button
-                  type={'button'}
-                  tabIndex={-1}
-                  aria-label={'Show saved Series'}
-                  aria-controls={'seriesList'}
-                >
-                  <svg width={'13'} height={'8'} aria-hidden={'true'}>
-                    <path d={'M1 1L6.5 6.5L12 1'} fill={'none'} stroke={'currentColor'} strokeWidth={'1.5'} />
-                  </svg>
-                </button>
-                <div id={'seriesList'} role={'listbox'} aria-label={'Saved Series'} hidden />
-              </div>
-            </div>
+            <HistoryField id="brand" label="Brand" />
+            <HistoryField id="series" label="Series" wrapperId="seriesField" />
           </div>
           <div className={'row'}>
-            <div className={'historyField'}>
-              <label id={'itemNameLabel'} htmlFor={'name'}>
-                {'Product name (optional)'}
-              </label>
-              <div className={'historyBox'}>
-                <input
-                  id={'name'}
-                  placeholder={'Defaults to category'}
-                  autoComplete={'off'}
-                  role={'combobox'}
-                  aria-expanded={'false'}
-                  aria-autocomplete={'list'}
-                  aria-controls={'nameList'}
-                />
-                <button
-                  type={'button'}
-                  tabIndex={-1}
-                  aria-label={'Show saved Product name'}
-                  aria-controls={'nameList'}
-                >
-                  <svg width={'13'} height={'8'} aria-hidden={'true'}>
-                    <path d={'M1 1L6.5 6.5L12 1'} fill={'none'} stroke={'currentColor'} strokeWidth={'1.5'} />
-                  </svg>
-                </button>
-                <div id={'nameList'} role={'listbox'} aria-label={'Saved Product name'} hidden />
-              </div>
-            </div>
+            <HistoryField
+              id="name"
+              label="Product name (optional)"
+              labelId="itemNameLabel"
+              placeholder="Defaults to category"
+            />
           </div>
-          <div className={'historyField'} id={'colourField'}>
-            <label htmlFor={'colourLabel'}>{'Colour name or code (optional)'}</label>
-            <div className={'historyBox'}>
-              <input
-                id={'colourLabel'}
-                placeholder={'e.g. 012 Rosewood'}
-                autoComplete={'off'}
-                role={'combobox'}
-                aria-expanded={'false'}
-                aria-autocomplete={'list'}
-                aria-controls={'colourLabelList'}
-              />
-              <button
-                type={'button'}
-                tabIndex={-1}
-                aria-label={'Show saved Colour name or code (optional)'}
-                aria-controls={'colourLabelList'}
-              >
-                <svg width={'13'} height={'8'} aria-hidden={'true'}>
-                  <path d={'M1 1L6.5 6.5L12 1'} fill={'none'} stroke={'currentColor'} strokeWidth={'1.5'} />
-                </svg>
-              </button>
-              <div
-                id={'colourLabelList'}
-                role={'listbox'}
-                aria-label={'Saved Colour name or code (optional)'}
-                hidden
-              />
-            </div>
-          </div>
+          <HistoryField
+            id="colourLabel"
+            label="Colour name or code (optional)"
+            wrapperId="colourField"
+            placeholder="e.g. 012 Rosewood"
+          />
           <div className={'row'}>
             <label>
               {'Category'}
               <select id={'kind'} />
             </label>
-            <div className={'historyField'}>
-              <label htmlFor={'place'}>{"Where it's stored"}</label>
-              <div className={'historyBox'}>
-                <input
-                  id={'place'}
-                  placeholder={'Top drawer'}
-                  autoComplete={'off'}
-                  role={'combobox'}
-                  aria-expanded={'false'}
-                  aria-autocomplete={'list'}
-                  aria-controls={'placeList'}
-                />
-                <button
-                  type={'button'}
-                  tabIndex={-1}
-                  aria-label={"Show saved Where it's stored"}
-                  aria-controls={'placeList'}
-                >
-                  <svg width={'13'} height={'8'} aria-hidden={'true'}>
-                    <path d={'M1 1L6.5 6.5L12 1'} fill={'none'} stroke={'currentColor'} strokeWidth={'1.5'} />
-                  </svg>
-                </button>
-                <div id={'placeList'} role={'listbox'} aria-label={"Saved Where it's stored"} hidden />
-              </div>
-            </div>
+            <HistoryField id="place" label="Where it's stored" placeholder="Top drawer" />
           </div>
           <div className={'row'} id={'detailsRow'}>
             <label>

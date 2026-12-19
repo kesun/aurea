@@ -22,21 +22,6 @@ export function seasonLabel(p: Product) {
   return values.length === 4 ? 'All year' : values.join(', ')
 }
 
-function validWardrobe(p: Product) {
-  return (
-    (p.seasons === undefined ||
-      (Array.isArray(p.seasons) &&
-        new Set(p.seasons).size === p.seasons.length &&
-        p.seasons.every((v) => quarters.includes(v)))) &&
-    ((p.setId === undefined && p.setName === undefined) ||
-      (typeof p.setId === 'string' &&
-        /^[a-f0-9]{32}$/.test(p.setId) &&
-        typeof p.setName === 'string' &&
-        p.setName.trim() &&
-        p.setName.length <= 80))
-  )
-}
-
 export const selectedSeasons = () => quarters.filter((v, i) => $('wear' + (i + 1)).checked)
 
 export function setSeasons(values: string[]) {

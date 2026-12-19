@@ -1,4 +1,3 @@
-import { styleTags, hairFlags } from '../../domain/style.ts'
 import type { PanList } from './types.ts'
 import { reflectiveFinishes } from '../../engines/makeup.ts'
 import {

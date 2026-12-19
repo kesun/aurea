@@ -19,8 +19,8 @@ export function bindDialogs() {
     'setView',
     'batchDialog',
     'hairDialog',
-  ]) {
-    const dialog = $(id as 'editor')
+  ] as const) {
+    const dialog = $(id)
     let outsidePointer: number | null = null
     dialog.onpointerdown = (e) => {
       outsidePointer = e.isPrimary && e.button === 0 && outsideDialog(dialog, e) ? e.pointerId : null

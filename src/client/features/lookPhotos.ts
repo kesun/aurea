@@ -102,7 +102,7 @@ export async function openProductPhoto(source?: Photo, stillCurrent?: () => bool
   }
   dialog.showModal()
 }
-export function bindlookPhotos() {
+export function bindLookPhotos() {
   $('shadePhoto').onclose = () => {
     photoRequest++
     $('shadeCanvas').width = 0
