@@ -386,3 +386,51 @@ test('Hubby mode persists online and leaves export available', async ({ page }) 
   await expect(page.locator('#add')).toBeVisible()
   await expect(page.locator('#wordmark')).toHaveText('Auréa')
 })
+
+test.describe('grid without service worker interception', () => {
+  test.use({ serviceWorkers: 'block' })
+  test('long grid windows photos, resizes, falls back and retains selection', async ({ page, request }) => {
+    const { rev } = await (await request.get('/library')).json()
+    const jpeg = await sharp({ create: { width: 100, height: 160, channels: 3, background: '#af6688' } })
+      .jpeg()
+      .toBuffer()
+    const items = Array.from({ length: 120 }, (_, i) => ({
+      kind: 'Lip',
+      format: 'Lipstick',
+      name: 'Rose ' + i,
+      brand: 'Studio',
+      place: 'Top',
+      cover: i === 119 ? 'data:image/jpeg;base64,' + jpeg.toString('base64') : '',
+      openPhoto: '',
+      shades: [{ n: 'Rose', c: '#af6688', f: 'Gloss' }],
+    }))
+    expect((await request.put('/library', { data: { rev, items } })).ok()).toBeTruthy()
+    await page.route('**/thumb/**', (route) => route.abort())
+    await page.goto('/')
+    const cards = page.locator('#grid .card')
+    await expect(cards).toHaveCount(items.length)
+    await expect(cards.first()).toContainText('Rose 0')
+    await expect(cards.last().locator('.info')).toHaveCount(0)
+    await cards.last().scrollIntoViewIfNeeded()
+    await expect(cards.last()).toContainText('Rose 119')
+    await expect(cards.last().locator('img')).toHaveClass('portrait')
+    await expect(cards.first().locator('.info')).toHaveCount(0)
+    const viewport = page.viewportSize()!
+    await page.setViewportSize({ ...viewport, width: viewport.width - 55 })
+    await cards.last().scrollIntoViewIfNeeded()
+    await expect(cards.last().locator('img')).toHaveAttribute('src', /^\/photo\//)
+    await page.locator('#galleryToggle').click()
+    await expect(page.locator('#grid')).toHaveClass('gallery')
+    await cards.last().scrollIntoViewIfNeeded()
+    await expect(cards.last().locator('img')).toHaveClass('portrait')
+    await page.locator('#selectItems').click()
+    await cards.first().click()
+    await expect(cards.first()).toHaveAttribute('aria-pressed', 'true')
+    await page.locator('#query').fill('Rose 119')
+    await expect(page.locator('#batchCount')).toContainText('1 outside filters')
+    await page.locator('#reset').click()
+    await expect(cards.first()).toHaveAttribute('aria-pressed', 'true')
+    await page.locator('#batchCancel').click()
+    await expect(cards.first()).not.toHaveAttribute('aria-pressed', 'true')
+  })
+})

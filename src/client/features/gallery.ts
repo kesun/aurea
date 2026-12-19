@@ -1,7 +1,7 @@
 import { $ } from './controls.ts'
 import { session } from './session.ts'
 import { galleryViews, galleryKeys } from './grid.ts'
-import { updateGridPhoto } from './catalog.ts'
+import { useResults } from '../stores/results.ts'
 
 export function syncGallery() {
   const toggle = $('galleryToggle'),
@@ -22,9 +22,7 @@ export function bindGallery() {
     const i = session.fashion ? 2 : Number(session.mode)
     galleryViews[i] = !galleryViews[i]
     syncGallery()
-    if (session.productWindow) session.productWindow.layout()
-    else if (!session.mode)
-      document.querySelectorAll<HTMLImageElement>('#grid img[data-original]').forEach(updateGridPhoto)
+    useResults.setState({ compact: galleryViews[i] })
     try {
       localStorage.setItem(galleryKeys[i], String(galleryViews[i]))
     } catch {}

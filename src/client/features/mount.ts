@@ -6,7 +6,6 @@ import { bindWardrobe } from './wardrobe.ts'
 import { bindOptions } from './options.ts'
 import { bindPreferences } from './preferences.ts'
 import { bindEditorOptions } from './editorOptions.ts'
-import { bindCatalog } from './catalog.ts'
 import { bindStock } from './stock.ts'
 import { bindGrid } from './grid.ts'
 import { bindBulk } from './bulk.ts'
@@ -32,7 +31,6 @@ export function mount() {
   bindOptions()
   bindPreferences()
   bindEditorOptions(signal)
-  bindCatalog(signal)
   bindStock()
   bindGrid()
   bindBulk()
@@ -51,8 +49,6 @@ export function mount() {
   bindSaveProduct()
   return () => {
     controller.abort()
-    session.productWindow?.dispose()
-    session.productWindow = null
     session.reading?.abort()
     session.reading = null
     session.loadVersion++

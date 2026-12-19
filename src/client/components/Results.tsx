@@ -1,3 +1,4 @@
+import { ProductCards, FinishIcon, WardrobeArt } from './ProductCards'
 import type { CSSProperties } from 'react'
 import { useResults } from '../stores/results.ts'
 export function Location({ place }: { place: string }) {
@@ -77,23 +78,16 @@ export function Grid() {
   if (model.kind === 'empty')
     return model.art ? (
       <div className="wardrobeStart">
-        <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: model.art }} />
+        <span style={{ display: 'contents' }}>
+          <WardrobeArt path={model.art} />
+        </span>
         <h2>Your wardrobe is empty</h2>
         <p>{model.message}</p>
       </div>
     ) : (
       <p>{model.message}</p>
     )
-  if (model.kind === 'products')
-    return model.cards.map(({ label, html }, i) => (
-      <button
-        className="card"
-        data-row={i}
-        key={model.generation + '-' + i}
-        aria-label={html ? undefined : label}
-        dangerouslySetInnerHTML={html ? { __html: html } : undefined}
-      />
-    ))
+  if (model.kind === 'products') return <ProductCards cards={model.cards} />
   return model.groups.map(({ name, count, tiles }) => (
     <section className="shadeGroup" key={name}>
       {name && (
@@ -103,13 +97,11 @@ export function Grid() {
         </div>
       )}
       <div className="shadeTiles" style={{ '--tiles': tiles.length } as CSSProperties}>
-        {tiles.map(({ index, colour, icon, brand, title, detail }) => (
+        {tiles.map(({ index, colour, finish, brand, title, detail }) => (
           <button className="shadeTile" data-row={index} key={index}>
-            <span
-              className="shadePaint"
-              style={{ '--paint': colour } as CSSProperties}
-              dangerouslySetInnerHTML={{ __html: icon }}
-            />
+            <span className="shadePaint" style={{ '--paint': colour } as CSSProperties}>
+              <FinishIcon finish={finish} />
+            </span>
             <span className="shadeText">
               <b>{brand}</b>
               <span>{title}</span>

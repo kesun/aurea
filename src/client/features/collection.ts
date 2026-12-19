@@ -1,5 +1,5 @@
 import { selectRows, filterKey } from './collectionSelectors.ts'
-import { present } from '../stores/results.ts'
+import { present, useResults } from '../stores/results.ts'
 import { session } from './session.ts'
 import { endSelection, paintSelection, selectedItems } from './bulk.ts'
 import { $ } from './controls.ts'
@@ -10,11 +10,13 @@ import { useFilters, emptyFilters } from '../stores/filters.ts'
 import { useAvailability, setAvailability } from '../stores/availability.ts'
 
 import { suggestions } from './suggestions.ts'
-import { setsFor, wardrobeCard, showSet } from './wardrobe.ts'
+import { setsFor, wardrobeShape, showSet } from './wardrobe.ts'
 import { sortResults, currentSort } from './ordering.ts'
 import { syncGallery } from './gallery.ts'
 import { shadeLibrary } from './shadeLibrary.ts'
-import { showProducts } from './grid.ts'
+import { cardLabels } from './cards.ts'
+import { isFashion } from './wardrobe.ts'
+import { galleryViews } from './grid.ts'
 import { edit } from './editor.ts'
 
 export function render() {
@@ -27,8 +29,6 @@ export function render() {
     session.mode ||
     session.playing ||
     !session.items.some(inCollection)
-  session.productWindow?.dispose()
-  session.productWindow = null
   if (session.hairView) return showHairList()
   if (session.playing) return renderPlayground()
   const list = session.items.filter(inCollection)
@@ -102,7 +102,7 @@ export function render() {
   if (session.fashion && !list.length && session.revision >= 0) {
     present('grid', {
       kind: 'empty',
-      art: wardrobeCard('Clothing'),
+      art: wardrobeShape('Clothing'),
       message: session.hubbyMode
         ? 'No fashion items yet.'
         : 'Tap + to add clothing, shoes, bags, jewellery or accessories.',
@@ -120,7 +120,31 @@ export function render() {
               : 'Add your first product to start your library.',
     })
   } else if (session.mode) present('grid', { kind: 'shades', groups: shadeLibrary(rows) })
-  else showProducts(rows)
+  else {
+    useResults.setState({
+      compact: session.selecting || galleryViews[session.fashion ? 2 : 0],
+      selected: session.selecting ? new Set(selectedItems) : null,
+    })
+    present('grid', {
+      kind: 'products',
+      cards: rows.map((row) => {
+        const p = row.p
+        const fashion = isFashion(p)
+        const set = session.wardrobeSets.get(p.setId || '')
+        const labels = cardLabels(p)
+        return {
+          row,
+          labels,
+          fashion,
+          shape: fashion ? wardrobeShape(p.kind) : '',
+          set: set ? { name: set.name, count: set.pieces.length } : undefined,
+          label: [p.brand, fashion ? p.setName : p.series, labels.heading, p.colourLabel]
+            .filter(Boolean)
+            .join(' · '),
+        }
+      }),
+    })
+  }
   if (session.selecting) {
     session.batchRows = rows
     paintSelection()

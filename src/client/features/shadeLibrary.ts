@@ -5,7 +5,6 @@ import { families, oklch, colourFamily, orderGradient, orderBySimilarity } from 
 import { currentSort } from './ordering.ts'
 import type { Shade } from '../../shared/inventory.ts'
 import { productTitle } from '../../domain/products.ts'
-import { finishIcon } from './controls.ts'
 
 // Squared OKLab distance in polar coordinates. Hue wraps at 360° and
 // contributes less when either colour is nearly neutral.
@@ -41,7 +40,7 @@ export function shadeLibrary(rows: ResultRow[]) {
       return {
         index,
         colour: s.c,
-        icon: finishIcon(s.f),
+        finish: s.f,
         brand: [p.brand, p.series].filter(Boolean).join(' · '),
         title: label,
         detail: details,

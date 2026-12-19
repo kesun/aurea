@@ -52,7 +52,6 @@ class Session {
   get family() {
     return useFilters.getState().family
   }
-  productWindow: { layout: () => void; dispose: () => void } | null = null
   selecting = false
   batchRows: ResultRow[] = []
   batchLibrary!: Product[] | null

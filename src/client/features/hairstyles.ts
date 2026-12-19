@@ -12,9 +12,6 @@ import { setsFor, isFashion } from './wardrobe.ts'
 import { edit } from './editor.ts'
 import { writeShared } from './sync.ts'
 
-export const cardDivider =
-  '<svg class="cardDivider" viewBox="-54 -24 108 48" aria-hidden="true"><use href="#diamondDivider"/></svg>'
-
 export function showHairList() {
   $('addHair').hidden = session.hubbyMode
   const focus = $('hairStyle').value,

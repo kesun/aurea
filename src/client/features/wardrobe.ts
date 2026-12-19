@@ -137,7 +137,7 @@ export function configureCollection() {
   $('add').setAttribute('aria-label', $('add').title)
 }
 
-export function wardrobeCard(kind: string) {
+export function wardrobeShape(kind: string) {
   const shapes = {
     Clothing:
       'M27 14L12 23 4 42 18 49 23 38 21 77H69L67 38 72 49 86 42 78 23 63 14Q45 42 27 14ZM27 14Q45 23 63 14',
@@ -148,11 +148,16 @@ export function wardrobeCard(kind: string) {
       'M10 28L19 39M80 28L71 39M37 44Q45 39 53 44M6 38Q20 31 37 39Q38 65 18 59Q6 57 6 38ZM84 38Q70 31 53 39Q52 65 72 59Q84 57 84 38Z',
   }
   return (
+    shapes[kind as keyof typeof shapes] ||
+    shapes[
+      ['Tops', 'Bottoms', 'Outerwear', 'Dresses & one-pieces'].includes(kind) ? 'Clothing' : 'Accessories'
+    ]
+  )
+}
+export function wardrobeCard(kind: string) {
+  return (
     '<svg aria-hidden="true" width="55%" height="55%" viewBox="0 0 90 90" fill="#fff8ef99" stroke="#aa7159" stroke-width="2.2" stroke-linejoin="round"><path d="' +
-    (shapes[kind as keyof typeof shapes] ||
-      shapes[
-        ['Tops', 'Bottoms', 'Outerwear', 'Dresses & one-pieces'].includes(kind) ? 'Clothing' : 'Accessories'
-      ]) +
+    wardrobeShape(kind) +
     '"/></svg>'
   )
 }

@@ -37,23 +37,29 @@ const s =
 const react = require('react')
 const { renderToStaticMarkup } = require('react-dom/server')
 const { useResults, present } = require('../src/client/stores/results.ts')
-const panels = {}
-const code = ts.transpileModule(fs.readFileSync('src/client/components/Results.tsx', 'utf8'), {
-  compilerOptions: {
-    module: ts.ModuleKind.CommonJS,
-    target: ts.ScriptTarget.ESNext,
-    jsx: ts.JsxEmit.ReactJSX,
-  },
-}).outputText
-vm.runInThisContext('(function(exports,require){' + code + '\n})')(panels, (id) =>
-  id === '../stores/results.ts' ? { useResults: (select) => select(useResults.getState()) } : require(id),
-)
+const { registerHooks }=require('node:module')
+const { fileURLToPath }=require('node:url')
+const hooks=registerHooks({
+ resolve(specifier,context,next){
+ if(specifier==='./ProductCards')specifier+='.tsx'
+ return next(specifier,context)
+ },
+ load(url,context,next){
+ if(!url.endsWith('.tsx'))return next(url,context)
+ return {format:'commonjs',shortCircuit:true,source:ts.transpileModule(fs.readFileSync(fileURLToPath(url),'utf8'),{
+ compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ESNext,jsx:ts.JsxEmit.ReactJSX}
+ }).outputText}
+ }
+})
+const panels=require('../src/client/components/Results.tsx')
+hooks.deregister()
 function load(env) {
   env.Event = Event
   env.AbortController = AbortController
   for (const file of external) Object.assign(env, require(file))
   env.present = (name, value) => {
     present(name, value)
+    Object.assign(useResults.getInitialState(),useResults.getState())
     const view = panels[name[0].toUpperCase() + name.slice(1)]
     env.document.getElementById(name).innerHTML = renderToStaticMarkup(react.createElement(view))
   }

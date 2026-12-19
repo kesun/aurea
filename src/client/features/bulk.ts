@@ -1,3 +1,4 @@
+import { useResults } from '../stores/results.ts'
 import type { Product } from './types.ts'
 import { session } from './session.ts'
 import { $ } from './controls.ts'
@@ -25,12 +26,7 @@ export function paintSelection() {
   $('batchDelete').disabled = $('batchEdit').disabled = $('batchClear').disabled = !count
   $('batchAll').disabled = visible === session.batchRows.length
   $('batchAll').textContent = 'Select all (' + session.batchRows.length + ')'
-  for (const card of $('grid').querySelectorAll<HTMLElement>('.card[data-row]')) {
-    card.setAttribute(
-      'aria-pressed',
-      String(selectedItems.has(session.batchRows[Number(card.dataset.row)].p)),
-    )
-  }
+  useResults.setState({ selected: new Set(selectedItems) })
 }
 
 function batchFields(products: Product[]) {
