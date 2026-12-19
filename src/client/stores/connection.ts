@@ -1,8 +1,10 @@
 import { create } from 'zustand'
+export type WriteAction =
+  'save' | 'saveNext' | 'remove' | 'saveHair' | 'batchApply' | 'batchDelete' | 'import'
 interface Connection {
   offline: boolean
   preferredMode: boolean
-  busy: boolean
+  busy: false | WriteAction
   connecting: boolean
   canEnableOffline: boolean
 

@@ -39,6 +39,14 @@ function EditorForm() {
   const readOnly = useConnection((s) => s.preferredMode || s.offline)
   const { kind, format, detail } = draft
   const scent = kind === 'Fragrances'
+  const fashion = useNavigation((s) => s.fashion)
+  const saving = busy === 'save'
+  const [saveLabel, pendingLabel] =
+    draft.archived === draft.usedUp
+      ? [fashion ? 'Save item' : 'Save product', 'Saving…']
+      : draft.usedUp
+        ? ['Archive', 'Archiving…']
+        : ['Restore', 'Restoring…']
   const property = propertyFor(kind, format)
   const forms = Object.hasOwn(fashionTypes, kind)
     ? alphabetical(fashionTypes[kind as keyof typeof fashionTypes])
@@ -66,7 +74,6 @@ function EditorForm() {
         useEditorDraft.setState({ [key]: e.target.value }),
     }
   }
-  const fashion = useNavigation((s) => s.fashion)
   return (
     <Dialog
       ref={dialog}
@@ -79,7 +86,7 @@ function EditorForm() {
     >
       <form
         id="product"
-        inert={busy}
+        inert={!!busy}
         onSubmit={(e) => {
           e.preventDefault()
           if (!busy && !uploading) saveProduct((e.nativeEvent as SubmitEvent).submitter)
@@ -390,17 +397,18 @@ function EditorForm() {
           <PhotoEditor fashion={fashion} readOnly={readOnly} />
         </div>
         <footer className={'row'}>
-          <button type={'button'} id={'remove'} hidden={!draft.existing} onClick={removeProduct}>
-            {fashion ? 'Delete item' : 'Delete product'}
+          <button
+            type={'button'}
+            id={'remove'}
+            disabled={!!busy || uploading}
+            aria-busy={busy === 'remove'}
+            hidden={!draft.existing}
+            onClick={removeProduct}
+          >
+            {busy === 'remove' ? 'Deleting…' : fashion ? 'Delete item' : 'Delete product'}
           </button>
-          <button className={'primary right'} id={'save'} disabled={busy || uploading}>
-            {fashion
-              ? 'Save item'
-              : draft.archived === draft.usedUp
-                ? 'Save product'
-                : draft.usedUp
-                  ? 'Archive'
-                  : 'Restore'}
+          <button className={'primary right'} id={'save'} disabled={!!busy || uploading} aria-busy={saving}>
+            {saving ? pendingLabel : saveLabel}
           </button>
           <button type={'submit'} hidden id={'saveNext'} style={{ display: 'none' }} />
         </footer>

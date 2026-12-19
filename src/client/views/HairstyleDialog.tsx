@@ -33,7 +33,7 @@ function Details({ h, focus, close }: { h: Hair; focus: string; close: () => voi
   const { matched, missing } = matchKit(h, inventory?.items ?? [], focus)
   function save() {
     if (!inventory || busy || readOnly) return
-    void writeShared(inventory.items, close, true, {
+    void writeShared('saveHair', inventory.items, close, true, {
       ...inventory.hairPrefs,
       [h.id]: hairFlags.filter((v) => flags.includes(v)),
     })
@@ -87,7 +87,7 @@ function Details({ h, focus, close }: { h: Hair; focus: string; close: () => voi
             <input
               type="checkbox"
               value={v}
-              disabled={readOnly || busy}
+              disabled={readOnly || !!busy}
               checked={flags.includes(v)}
               onChange={(e) => setFlags(e.target.checked ? [...flags, v] : flags.filter((x) => x !== v))}
             />
@@ -96,8 +96,15 @@ function Details({ h, focus, close }: { h: Hair; focus: string; close: () => voi
         ))}
       </div>
       <div className="row">
-        <button id="saveHair" className="right primary" hidden={readOnly} disabled={busy} onClick={save}>
-          Save preferences
+        <button
+          id="saveHair"
+          className="right primary"
+          hidden={readOnly}
+          disabled={!!busy}
+          aria-busy={busy === 'saveHair'}
+          onClick={save}
+        >
+          {busy === 'saveHair' ? 'Saving…' : 'Save preferences'}
         </button>
       </div>
     </div>

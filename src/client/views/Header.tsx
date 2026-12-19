@@ -40,7 +40,7 @@ export function Header() {
             <span aria-hidden={'true'} />
             {'Hubby mode'}
           </button>
-          <button id={'data'} disabled={busy || !library} onClick={() => back.current?.showModal()}>
+          <button id={'data'} disabled={!!busy || !library} onClick={() => back.current?.showModal()}>
             {'Backups'}
           </button>
         </div>
@@ -49,7 +49,7 @@ export function Header() {
           className={'primary'}
           id={'add'}
           hidden={offline || preferredMode}
-          disabled={busy || !library}
+          disabled={!!busy || !library}
           onClick={() => edit()}
           aria-label={fashion ? 'Add fashion item' : 'Add product'}
           title={fashion ? 'Add fashion item' : 'Add product'}

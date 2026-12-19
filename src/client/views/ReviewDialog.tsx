@@ -1,3 +1,4 @@
+import { ScanButton } from '../components/ScanButton'
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { finishes } from '../features/controls'
@@ -152,9 +153,9 @@ export function ReviewDialog({ original, display, white, grid, close }: Props) {
           </button>
         </div>
         <div className="row">
-          <button type="button" id="retryScan" onClick={() => retry(false)}>
+          <ScanButton type="button" id="retryScan" onClick={() => retry(false)}>
             Auto-detect
-          </button>
+          </ScanButton>
           <button type="button" id="retryGrid" onClick={() => retry(true)}>
             Set grid
           </button>

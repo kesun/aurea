@@ -1224,3 +1224,6 @@ body:has(#batchBar:not([hidden])) #add{display:none}
 .wardSwatch{display:inline-block;width:15px;height:15px;border:1px solid #8f614766;border-radius:50%;margin-right:3px;vertical-align:middle}
 
 #app{display:contents}
+
+button:disabled, .file[aria-disabled="true"] { cursor: default; }
+button[aria-busy="true"], .file[aria-busy="true"] { cursor: progress; opacity: .7; }

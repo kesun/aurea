@@ -123,9 +123,11 @@ export function saveProduct(submitter: HTMLElement | null) {
   )
   if (draft.current < 0) next.unshift(p)
   else next[draft.current] = p
+  const addNext = submitter?.id === 'saveNext' && !!p.setId
   writeShared(
+    addNext ? 'saveNext' : 'save',
     next,
-    submitter?.id === 'saveNext' && p.setId ? () => startPiece(p) : closeEditor,
+    addNext ? () => startPiece(p) : closeEditor,
     false,
     hairPrefs,
     'item',
@@ -139,6 +141,7 @@ export function removeProduct() {
   const draft = useEditorDraft.getState()
   if (confirm(useNavigation.getState().fashion ? 'Delete this fashion item?' : 'Delete this product?'))
     writeShared(
+      'remove',
       currentInventory().items.filter((_, i) => i !== draft.current),
       closeEditor,
     )

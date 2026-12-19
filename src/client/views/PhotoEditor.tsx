@@ -1,3 +1,4 @@
+import { ScanButton } from '../components/ScanButton'
 import {
   useEffect,
   useLayoutEffect,
@@ -40,6 +41,7 @@ function PhotoRemove({ label, remove }: { label: string; remove: () => void }) {
 function PhotoFiles({ fashion, readOnly }: { fashion: boolean; readOnly: boolean }) {
   const { kind, format, cover, colourless, colours } = useEditorDraft()
   const { uploading, version } = useShades()
+  const [loadingFile, setLoadingFile] = useState('')
   const scent = kind === 'Fragrances'
   const [hint, setHint] = useState('Tap the photo to add up to five colours. Pick the main colour first.')
   async function upload(e: ChangeEvent<HTMLInputElement>) {
@@ -48,6 +50,7 @@ function PhotoFiles({ fashion, readOnly }: { fashion: boolean; readOnly: boolean
     if (!file || readOnly || uploading) return
     input.value = ''
     const current = () => version === useShades.getState().version && useEditorDraft.getState().open
+    setLoadingFile(input.id)
     useShades.setState({ uploading: true })
     try {
       const src = await readImage(file)
@@ -78,9 +81,21 @@ function PhotoFiles({ fashion, readOnly }: { fashion: boolean; readOnly: boolean
         {categoryHelp(kind, format, colourless)}
       </small>
       <div className="row">
-        <label className="file" id="caseAdd" hidden={!!cover}>
+        <label
+          className="file"
+          id="caseAdd"
+          aria-busy={uploading && loadingFile === 'outside'}
+          aria-disabled={uploading || readOnly}
+          hidden={!!cover}
+        >
           <span id="coverText">
-            {fashion ? '+ Item photo' : scent ? '+ Bottle photo' : '+ Exterior photo'}
+            {uploading && loadingFile === 'outside'
+              ? 'Loading photo…'
+              : fashion
+                ? '+ Item photo'
+                : scent
+                  ? '+ Bottle photo'
+                  : '+ Exterior photo'}
           </span>
           <input
             hidden
@@ -92,8 +107,16 @@ function PhotoFiles({ fashion, readOnly }: { fashion: boolean; readOnly: boolean
             onChange={upload}
           />
         </label>
-        <label className="file" id="insideAdd" hidden={scent || fashion || colourless}>
-          <span id="interiorText">+ Interior photo</span>
+        <label
+          className="file"
+          id="insideAdd"
+          aria-busy={uploading && loadingFile === 'inside'}
+          aria-disabled={uploading || readOnly}
+          hidden={scent || fashion || colourless}
+        >
+          <span id="interiorText">
+            {uploading && loadingFile === 'inside' ? 'Loading photo…' : '+ Interior photo'}
+          </span>
           <input
             hidden
             type="file"
@@ -312,9 +335,9 @@ function PhotoCanvas({ readOnly }: { readOnly: boolean }) {
     <>
       <section id="wb" hidden={!image}>
         <div className="row">
-          <button type="button" id="lumina" hidden={choosing} onClick={() => image && find(image)}>
+          <ScanButton type="button" id="lumina" hidden={choosing} onClick={() => image && find(image)}>
             Find Lumina card
-          </button>
+          </ScanButton>
           <button
             type="button"
             id="wbStart"
@@ -366,7 +389,7 @@ function PhotoCanvas({ readOnly }: { readOnly: boolean }) {
       </section>
       <div id="photoTools" hidden={!image || choosing}>
         <div className="row">
-          <button
+          <ScanButton
             type="button"
             className="primary"
             id="autoPans"
@@ -374,7 +397,7 @@ function PhotoCanvas({ readOnly }: { readOnly: boolean }) {
             onClick={() => setReview('auto')}
           >
             Auto-detect pans
-          </button>
+          </ScanButton>
           <button type="button" id="gridPans" hidden={!pans} onClick={() => setReview('grid')}>
             Grid
           </button>

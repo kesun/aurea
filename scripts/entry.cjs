@@ -12,17 +12,24 @@ const paths = [
   'src/worker',
   'assets',
   'vite.config.ts',
+  'scripts/commit.ts',
   'package-lock.json',
 ].filter((p) => fs.existsSync(p))
 const built = fs.existsSync('dist/index.html') ? fs.statSync('dist/index.html').mtimeMs : 0
-const outdated = paths.some((p) =>
-  [
-    p,
-    ...(fs.statSync(p).isDirectory()
-      ? fs.readdirSync(p, { recursive: true }).map((f) => path.join(p, f))
-      : []),
-  ].some((file) => fs.statSync(file).mtimeMs > built),
-)
+const { shortCommit } = require('./commit.ts')
+const versionChanged =
+  built &&
+  !fs.readFileSync('dist/index.html', 'utf8').includes(`name="aurea-commit" content="${shortCommit()}"`)
+const outdated =
+  versionChanged ||
+  paths.some((p) =>
+    [
+      p,
+      ...(fs.statSync(p).isDirectory()
+        ? fs.readdirSync(p, { recursive: true }).map((f) => path.join(p, f))
+        : []),
+    ].some((file) => fs.statSync(file).mtimeMs > built),
+  )
 if (outdated || !['app.js', 'app.css', 'offline-worker.js'].every((f) => fs.existsSync('dist/' + f))) {
   const r = spawnSync(process.execPath, args, { stdio: 'inherit' })
   if (r.status !== 0) process.exit(1)

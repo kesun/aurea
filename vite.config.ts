@@ -1,3 +1,4 @@
+import {shortCommit} from './scripts/commit.ts'
 import {build} from 'esbuild'
 import {getManifest} from 'workbox-build'
 import { defineConfig } from 'vite'
@@ -42,7 +43,7 @@ export default defineConfig({
         const version = createHash('sha256')
         const publicFiles=Object.keys(bundle).sort()
         for(const name of publicFiles)version.update(fs.readFileSync(path.join('dist',name)))
-        const template=fs.readFileSync('src/client/index.html','utf8')
+        const template=fs.readFileSync('src/client/index.html','utf8').replace('__AUREA_COMMIT__',shortCommit())
         const id=version.update(template).update(fs.readFileSync('src/worker/worker.ts')).digest('hex').slice(0,16)
         const html=template.replace('__AUREA_BUILD__',id).replace(/app\.(css|js)"/g,'app.$1?v='+id+'"')
         const {manifestEntries,warnings}=await getManifest({

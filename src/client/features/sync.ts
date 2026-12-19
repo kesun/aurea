@@ -5,7 +5,13 @@ import { useAvailability, setAvailability } from '../stores/availability.ts'
 
 import { families } from '../../engines/colour.ts'
 import { reconcileFilters, reset } from './collection.ts'
-import { isReadOnly, useConnection, syncProgress, statusText } from '../stores/connection.ts'
+import {
+  type WriteAction,
+  isReadOnly,
+  useConnection,
+  syncProgress,
+  statusText,
+} from '../stores/connection.ts'
 import type { Inventory } from '../../shared/inventory.ts'
 import { publishSnapshot, readSnapshot } from '../offline/snapshot.ts'
 import { currentInventory, publishInventory, getLibrary, saveLibrary } from '../api/library.ts'
@@ -138,9 +144,12 @@ async function startBrowsing(signal: AbortSignal) {
         localStorage.getItem('aurea-cache') === 'yes' ||
         ('standalone' in navigator && navigator.standalone) === true ||
         window.matchMedia('(display-mode: standalone)').matches
-      useConnection.setState({ canEnableOffline: !offlineEnabled })
       navigator.serviceWorker
         .register('/offline-worker.js')
+        .then(() => navigator.serviceWorker.ready)
+        .then(() => {
+          if (!signal.aborted) useConnection.setState({ canEnableOffline: !offlineEnabled })
+        })
         .catch(() => progress('Offline setup failed · Reload on home Wi-Fi'))
       if (offlineEnabled) navigator.storage?.persist?.().catch(() => {})
       if (offlineEnabled) {
@@ -214,6 +223,7 @@ async function refresh() {
 }
 
 export async function writeShared(
+  action: WriteAction,
   next: Product[],
   afterSave?: (() => void) | null,
   keepFilters = false,
@@ -222,7 +232,7 @@ export async function writeShared(
 ) {
   if (isReadOnly()) return
   if (useConnection.getState().busy || currentInventory().rev < 0) return
-  useConnection.setState({ busy: true })
+  useConnection.setState({ busy: action })
   statusText('Saving to computer…')
   try {
     const { response: r, data } = await saveLibrary(
@@ -287,11 +297,16 @@ export function startApp(signal: AbortSignal) {
   reconcileFilters()
 }
 
-export function enableOffline() {
-  localStorage.setItem('aurea-cache', 'yes')
+export async function enableOffline() {
+  try {
+    localStorage.setItem('aurea-cache', 'yes')
+  } catch {
+    progress('Offline setup failed · Allow storage and try again')
+    return
+  }
   offlineEnabled = true
   useConnection.setState({ canEnableOffline: false })
 
   navigator.storage?.persist?.().catch(() => {})
-  cacheLibrary(currentInventory())
+  await cacheLibrary(currentInventory())
 }

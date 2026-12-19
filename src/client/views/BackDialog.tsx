@@ -1,12 +1,24 @@
-import type { Ref } from 'react'
+import { useState, type Ref } from 'react'
 import { useConnection } from '../stores/connection'
 import { enableOffline } from '../features/sync'
 import { exportLibrary, importLibrary } from '../features/backups'
 import { Dialog } from '../components/Dialog'
 import { CloseButton } from '../components/CloseButton'
+type Transfer = 'import' | 'export' | 'offline'
 export function BackDialog({ ref }: { ref: Ref<HTMLDialogElement> }) {
-  const { busy, offline, preferredMode, canEnableOffline } = useConnection()
+  const { busy, offline, preferredMode, canEnableOffline, progress } = useConnection()
   const locked = offline || preferredMode
+  const [transfer, setTransfer] = useState<Transfer | null>(null)
+  const pending = !!busy || !!transfer
+  async function run(kind: Transfer, action: () => Promise<void>) {
+    if (pending) return
+    setTransfer(kind)
+    try {
+      await action()
+    } finally {
+      setTransfer(null)
+    }
+  }
   return (
     <Dialog ref={ref} id={'back'}>
       <div className={'row'}>
@@ -17,32 +29,49 @@ export function BackDialog({ ref }: { ref: Ref<HTMLDialogElement> }) {
         Importing a version 2 backup replaces both collections and hairstyle preferences on all devices. A
         Beauty-only backup will clear Fashion.
       </p>
+      {transfer === 'offline' && <p role="status">{progress || 'Preparing offline copy…'}</p>}
       <div className={'row'}>
         <button
-          hidden={!canEnableOffline}
-          disabled={busy}
-          id={'enableOffline'}
+          hidden={!canEnableOffline && transfer !== 'offline'}
+          disabled={pending || offline}
+          aria-busy={transfer === 'offline'}
+          id="enableOffline"
           onClick={(e) => {
-            enableOffline()
-            e.currentTarget.closest('dialog')?.close()
+            const dialog = e.currentTarget.closest('dialog')
+            void run('offline', async () => {
+              await enableOffline()
+              dialog?.close()
+            })
           }}
         >
-          {'Save for offline browsing'}
+          {transfer === 'offline' ? 'Saving offline…' : 'Save for offline browsing'}
         </button>
-        <button className={'primary'} id={'download'} disabled={busy || offline} onClick={exportLibrary}>
-          {'Export both collections'}
+        <button
+          className={'primary'}
+          id={'download'}
+          disabled={pending || offline}
+          aria-busy={transfer === 'export'}
+          onClick={() => run('export', exportLibrary)}
+        >
+          {transfer === 'export' ? 'Exporting…' : 'Export both collections'}
         </button>
-        <label className={'file'} id={'importBackup'} hidden={locked}>
-          {'Import backup'}
+        <label
+          className={'file'}
+          id={'importBackup'}
+          hidden={locked}
+          aria-disabled={pending}
+          aria-busy={transfer === 'import'}
+        >
+          {transfer === 'import' ? 'Importing…' : 'Import backup'}
           <input
             hidden
             id={'upload'}
-            disabled={locked || busy}
+            disabled={locked || pending}
             onChange={(e) => {
               const file = e.currentTarget.files?.[0]
               e.currentTarget.value = ''
               const dialog = e.currentTarget.closest('dialog')
-              if (file) void importLibrary(file, () => dialog?.close())
+              if (file) void run('import', () => importLibrary(file, () => dialog?.close()))
             }}
             type={'file'}
             accept={'.json'}

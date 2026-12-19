@@ -1,4 +1,5 @@
 import sharp from 'sharp'
+import { shortCommit } from '../../scripts/commit'
 import { test, expect, type APIRequestContext } from '@playwright/test'
 
 async function put(
@@ -46,6 +47,8 @@ test('collection, archive, library, playground and hairstyles', async ({ page, r
   await page.goto('/')
   const ui = (id: string) => page.locator('#' + id)
   await expect(ui('collectionStats')).toContainText('30')
+  const commit = shortCommit()
+  if (commit) await expect(page.locator('#state code')).toHaveText(commit)
   await expect(ui('summary').locator('#count')).toHaveCount(0)
   await page.evaluate(() => document.fonts.ready)
   await page.mouse.move(0, 0)
@@ -747,4 +750,91 @@ test('photo sampling, calibration, grid review and tier switching preserve shade
   await page.locator('#lookList [data-photo]').click()
   await expect(page.locator('#shadeCanvas')).toBeVisible()
   await expect(page.locator('#shadeCanvas')).toHaveAttribute('width', '360')
+})
+
+test('locations use natural order in filters and recent order in both editor modes', async ({
+  page,
+  request,
+}) => {
+  const { rev } = await (await request.get('/library')).json()
+  const places = ['Shelf 10', 'shelf 2', 'Drawer 1']
+  const items = places.map((place, i) => ({
+    place,
+    placeOrder: 3 - i,
+    kind: 'Fragrances',
+    name: place,
+    brand: 'Studio',
+    photos: [],
+    shades: [],
+  }))
+  expect((await put(request, '/library', { data: { rev, items } })).ok()).toBeTruthy()
+  await page.goto('/')
+  await expect(page.locator('#placeFilter option')).toHaveText([
+    'All locations',
+    'Drawer 1',
+    'shelf 2',
+    'Shelf 10',
+  ])
+  for (const opener of ['#add', '#grid .card']) {
+    await page.locator(opener).first().click()
+    await page.locator('#place').click()
+    await expect(page.locator('#placeList [role=option]')).toHaveText(places)
+    if (opener === '#add') await page.locator('#editor .editorHeader button').click()
+    else await page.locator('#name').fill('Updated')
+  }
+  let release!: () => void
+  const pending = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route('**/library/*', async (route) => {
+    await pending
+    await route.continue()
+  })
+  const save = page.locator('#save')
+  await save.click()
+  try {
+    await expect(save).toBeDisabled()
+    await expect(save).toHaveText('Saving…')
+    await expect(page.locator('#remove')).toBeDisabled()
+  } finally {
+    release()
+  }
+  await expect(page.locator('#editor')).toBeHidden()
+})
+
+test('backup action stays disabled through the download and recovers on failure', async ({
+  page,
+  request,
+}) => {
+  const { rev } = await (await request.get('/library')).json()
+  const items = [{ kind: 'Fragrances', brand: 'Test', place: 'Shelf', photos: [], shades: [] }]
+  expect((await put(request, '/library', { data: { rev, items } })).ok()).toBeTruthy()
+  await page.goto('/')
+  await page.locator('#data').click()
+  const button = page.locator('#download')
+  let release!: () => void
+  const pending = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route(
+    '**/export',
+    async (route) => {
+      await pending
+      await route.fulfill({ status: 500 })
+    },
+    { times: 1 },
+  )
+  page.once('dialog', (d) => d.accept())
+  await button.click()
+  try {
+    await expect(button).toBeDisabled()
+    await expect(button).toHaveText('Exporting…')
+  } finally {
+    release()
+  }
+  await expect(button).toBeEnabled()
+  await expect(button).toHaveText('Export both collections')
+  const download = page.waitForEvent('download')
+  await button.click()
+  expect((await download).suggestedFilename()).toMatch(/^Aurea-.*\.json$/)
 })

@@ -4,11 +4,21 @@ import { currentInventory } from '../api/library.ts'
 import { readBackup } from '../../shared/inventory.ts'
 import { isFashion } from './wardrobe.ts'
 import { writeShared } from './sync.ts'
-export function exportLibrary() {
+export async function exportLibrary() {
   if (useConnection.getState().offline || useConnection.getState().busy) return
   if (!currentInventory().items.length && !Object.keys(currentInventory().hairPrefs ?? {}).length)
     return alert('Add your own products before exporting.')
-  location.href = '/export'
+  try {
+    const response = await fetch('/export', { cache: 'no-store' })
+    if (!response.ok) throw Error()
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(await response.blob())
+    link.download = 'Aurea-' + new Date().toISOString().slice(0, 10) + '.json'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+  } catch {
+    alert('Could not export the backup. Check your connection and try again.')
+  }
 }
 
 export async function importLibrary(file: File, close: () => void) {
@@ -29,7 +39,7 @@ export async function importLibrary(file: File, close: () => void) {
           (!clothingCount && currentInventory().items.some(isFashion) ? ' This clears your wardrobe.' : ''),
       )
     ) {
-      await writeShared(next, close, false, restored)
+      await writeShared('import', next, close, false, restored)
     }
   } catch {
     alert('Choose an Auréa version 2 backup. Older formats are unsupported.')

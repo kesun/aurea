@@ -101,7 +101,7 @@ export function Collection() {
             title={'Select products to edit'}
             aria-label={'Select products to edit'}
             hidden={!canSelect}
-            disabled={busy}
+            disabled={!!busy}
             onClick={() => {
               if (items) useSelection.setState({ library: items, ids: new Set() })
             }}

@@ -4,6 +4,7 @@ import { Dialog } from '../components/Dialog'
 import { DialogHeader } from '../components/DialogHeader'
 import { WardrobeArt } from '../components/ProductCards'
 import { useInventory } from '../api/library'
+import { useShades } from '../stores/shades'
 import { useConnection } from '../stores/connection'
 import { useWardrobeDraft, useSetView } from '../stores/wardrobe'
 import { seasons, quarters } from '../features/collectionSelectors'
@@ -73,6 +74,8 @@ export function SeasonChoices() {
 }
 
 export function SetFields() {
+  const busy = useConnection((s) => s.busy)
+  const uploading = useShades((s) => s.uploading)
   const readOnly = useConnection((s) => s.offline || s.preferredMode)
   const sets = useSets()
   const { id, name, product, invalid } = useWardrobeDraft()
@@ -129,14 +132,15 @@ export function SetFields() {
       <button
         type="button"
         id="addPiece"
-        disabled={readOnly}
+        disabled={readOnly || !!busy || uploading}
+        aria-busy={busy === 'saveNext'}
         hidden={!id}
         onClick={(e) => {
           const form = e.currentTarget.form!
           form.requestSubmit(form.querySelector<HTMLButtonElement>('#saveNext'))
         }}
       >
-        Save &amp; add another piece
+        {busy === 'saveNext' ? 'Saving…' : 'Save & add another piece'}
       </button>
     </details>
   )

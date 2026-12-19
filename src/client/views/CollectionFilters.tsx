@@ -179,7 +179,7 @@ export function CollectionFilters({ totals }: { totals: Map<string, number> }) {
           {options('All scent families', alphabetical(specs.Fragrances.values))}
         </select>
         <select {...field('placeFilter')} aria-label="Where it's stored">
-          {options('All locations', suggestions('place', '', list), true)}
+          {options('All locations', suggestions('place', '', list).sort(byName), true)}
         </select>
         <select {...field('aestheticFilter')} aria-label="Aesthetic">
           {options('All aesthetics', styleTags)}

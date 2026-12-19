@@ -58,6 +58,7 @@ export function BatchDialog({ grid }: { grid: GridData }) {
       )
     )
       void writeShared(
+        'batchDelete',
         library.filter((p) => !selected.has(p)),
         null,
         true,
@@ -83,13 +84,19 @@ export function BatchDialog({ grid }: { grid: GridData }) {
         <button id="batchCancel" onClick={endSelection}>
           Cancel
         </button>
-        <button id="batchDelete" type="button" disabled={!count || busy} onClick={remove}>
-          Delete
+        <button
+          id="batchDelete"
+          aria-busy={busy === 'batchDelete'}
+          type="button"
+          disabled={!count || !!busy}
+          onClick={remove}
+        >
+          {busy === 'batchDelete' ? 'Deleting…' : 'Delete'}
         </button>
         <button
           className="primary"
           id="batchEdit"
-          disabled={!count || busy}
+          disabled={!count || !!busy}
           onClick={() => {
             setValues({})
             setClear({})
@@ -105,7 +112,7 @@ export function BatchDialog({ grid }: { grid: GridData }) {
           onSubmit={(e) => {
             e.preventDefault()
             if (library && valid() && changed)
-              void writeShared(batchUpdate(library, selected, patch), null, true)
+              void writeShared('batchApply', batchUpdate(library, selected, patch), null, true)
           }}
         >
           <div className="row editorHeader">
@@ -114,7 +121,7 @@ export function BatchDialog({ grid }: { grid: GridData }) {
               type="button"
               id="batchClose"
               className="right"
-              disabled={busy}
+              disabled={!!busy}
               onClick={() => dialog.current?.close()}
             >
               Close
@@ -178,8 +185,13 @@ export function BatchDialog({ grid }: { grid: GridData }) {
             <small id="batchChanges" role="status">
               {changed ? changed + ' will change' : 'No changes'}
             </small>
-            <button className="right primary" id="batchApply" disabled={!changed || busy}>
-              Apply changes
+            <button
+              className="right primary"
+              id="batchApply"
+              aria-busy={busy === 'batchApply'}
+              disabled={!changed || !!busy}
+            >
+              {busy === 'batchApply' ? 'Applying…' : 'Apply changes'}
             </button>
           </div>
         </form>
