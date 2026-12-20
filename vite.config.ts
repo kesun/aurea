@@ -1,6 +1,5 @@
 import {shortCommit} from './scripts/commit.ts'
 import {build} from 'esbuild'
-import {getManifest} from 'workbox-build'
 import { defineConfig } from 'vite'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -39,21 +38,23 @@ export default defineConfig({
         this.addWatchFile('src/client/index.html')
         this.addWatchFile('src/worker/worker.ts')
       },
-      async writeBundle(_,bundle) {
+      async writeBundle(_, bundle) {
         const version = createHash('sha256')
-        const publicFiles=Object.keys(bundle).sort()
-        for(const name of publicFiles)version.update(fs.readFileSync(path.join('dist',name)))
-        const template=fs.readFileSync('src/client/index.html','utf8').replace('__AUREA_COMMIT__',shortCommit())
-        const id=version.update(template).update(fs.readFileSync('src/worker/worker.ts')).digest('hex').slice(0,16)
-        const html=template.replace('__AUREA_BUILD__',id).replace(/app\.(css|js)"/g,'app.$1?v='+id+'"')
-        const {manifestEntries,warnings}=await getManifest({
-          globDirectory:'dist',globPatterns:publicFiles,maximumFileSizeToCacheInBytes:4*1024*1024
+        const assets = Object.keys(bundle).sort().map((name) => {
+          const data = fs.readFileSync(path.join('dist', name))
+          if (data.length > 4 * 1024 * 1024) throw new Error(name + ' exceeds the 4 MiB precache limit')
+          version.update(data)
+          // Match Workbox's cache revisions so installed clients can reuse unchanged files.
+          return { name, revision: createHash('md5').update(data).digest('hex') }
         })
-        if(warnings.length)throw Error(warnings.join('\n'))
-        const entries=manifestEntries.map(({url,revision})=>({
-          url:'/'+url+(/^app\.(js|css)$/.test(url)?'?v='+id:''),revision
+        const template = fs.readFileSync('src/client/index.html', 'utf8').replace('__AUREA_COMMIT__', shortCommit())
+        const id = version.update(template).update(fs.readFileSync('src/worker/worker.ts')).digest('hex').slice(0, 16)
+        const html = template.replace('__AUREA_BUILD__', id).replace(/app\.(css|js)"/g, 'app.$1?v=' + id + '"')
+        const entries = assets.map(({ name, revision }) => ({
+          url: '/' + name + (/^app\.(js|css)$/.test(name) ? '?v=' + id : ''),
+          revision,
         }))
-        entries.push({url:'/',revision:id})
+        entries.push({ url: '/', revision: id })
         const worker=await build({
           entryPoints:['src/worker/worker.ts'],bundle:true,minify:true,write:false,target:'es2022',
           define:{'process.env.NODE_ENV':'"production"',PRECACHE:JSON.stringify(entries)}
