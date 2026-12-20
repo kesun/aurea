@@ -705,7 +705,7 @@ test('Playground keeps picks, coverage, guidance and scent pairing independent o
   expect((await (await request.get('/library')).json()).rev).toBe(rev + 1)
 })
 
-test('number bubbles stay separated on a 21-pan palette and clustered wardrobe samples', async ({
+test('number tags stay separated on a 21-pan palette and clustered wardrobe samples', async ({
   page,
   request,
 }) => {
@@ -773,6 +773,7 @@ test('number bubbles stay separated on a 21-pan palette and clustered wardrobe s
     await page.locator('#grid').getByText(name).first().click()
     const labels = page.locator('#makeupTools .sampleRing b')
     await expect(labels).toHaveCount(count)
+    await expect(page.locator('#makeupTools .sampleRing i')).toHaveCount(count)
     const viewport = page.viewportSize()!
     for (const width of [viewport.width, 320]) {
       await page.setViewportSize({ ...viewport, width })
@@ -799,11 +800,11 @@ test('number bubbles stay separated on a 21-pan palette and clustered wardrobe s
       await grid.getByText('Select multiple').click()
       await grid.locator('.panNumber').nth(2).click()
       await expect(grid.locator('input[type=color]')).toHaveCount(0)
-      const circle = grid.locator('.panColour').nth(6)
-      await circle.click()
-      await circle.click()
+      const pan = grid.locator('.panColour').nth(6)
+      await pan.click()
+      await pan.click()
       await expect(grid.locator('#bulkApply')).toHaveText('Apply to 1')
-      await circle.click()
+      await pan.click()
       await grid.locator('#bulkType').selectOption('Shimmer')
       await expect(grid.locator('#bulkApply')).toHaveText('Apply to 2')
       await expect(grid.locator('.panNumber[aria-pressed=true]')).toHaveText(['3', '7'])
@@ -816,6 +817,15 @@ test('number bubbles stay separated on a 21-pan palette and clustered wardrobe s
       await grid.getByText('Undo').click()
       await expect(grid.locator('.entry')).toHaveCount(21)
       await expect(grid.locator('.finishChip select').nth(2)).toHaveValue('Shimmer')
+      await grid.locator('.finishChip select').nth(1).selectOption('Multichrome')
+      await grid.locator('.finishChip select').nth(3).selectOption('Pearlescent')
+      const chip = grid.locator('.finishChip').nth(1)
+      await expect(chip).toHaveCSS('font-family', 'system-ui')
+      expect(
+        await chip.evaluate(
+          (el) => el.scrollWidth <= el.clientWidth && el.querySelector('span')!.offsetHeight < 20,
+        ),
+      ).toBe(true)
       await grid.getByLabel('Show finishes').uncheck()
       await expect(grid.locator('.finishChip')).toHaveCount(0)
     }
@@ -914,6 +924,7 @@ test('photo sampling, calibration, grid review and tier switching preserve shade
   await expect(rings).toHaveText(['1'])
   await expect(page.locator('#entries .entry')).toHaveCount(1)
   const colour = page.locator('#entries input[type=color]').first()
+  await expect(colour).toHaveCSS('border-radius', '4px')
   await expect(colour).toHaveCSS('border-width', '0px')
   await expect(colour).toHaveCSS('padding', '0px')
   await page.locator('#wbStart').click()

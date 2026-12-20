@@ -187,21 +187,23 @@ export function ShadeEntries() {
                 >
                   <span>×</span>
                 </button>
+                {show && !setting && (
+                  <label className="finishChip">
+                    <span className={r.f.length > 10 ? 'longFinish' : undefined} aria-hidden="true">
+                      {r.f === 'Unknown' ? '+ Finish' : r.f}
+                    </span>
+                    <select
+                      aria-label={title + ' finish'}
+                      value={r.f}
+                      onChange={(e) => patchShade(r.id, { f: e.target.value })}
+                    >
+                      {allFinishes.map((f) => (
+                        <option key={f}>{f}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
               </div>
-              {show && !setting && (
-                <label className="finishChip">
-                  <span aria-hidden="true">{r.f === 'Unknown' ? '+ Finish' : r.f}</span>
-                  <select
-                    aria-label={title + ' finish'}
-                    value={r.f}
-                    onChange={(e) => patchShade(r.id, { f: e.target.value })}
-                  >
-                    {allFinishes.map((f) => (
-                      <option key={f}>{f}</option>
-                    ))}
-                  </select>
-                </label>
-              )}
             </div>
           )
         })}

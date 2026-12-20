@@ -8,12 +8,13 @@ type Circle = { x: number; y: number; radius: number }
 // Work in screen pixels. The photo scales, but the numbers and their outlines do not.
 function placeLabels(circles: Circle[], { width, height }: Size, closeButton: boolean) {
   const placed: Point[] = []
-  const margin = 15
+  const margin = 14
+  const reach = 24
   if (!circles.length || !width || !height) return []
   // A common offset keeps a regular palette legible even when rows are close together.
   const offset = Math.min(
     ...circles.map(({ x, y, radius }) =>
-      Math.min(width - margin - x, height - margin - y, (radius + 17) * Math.SQRT1_2),
+      Math.min(width - margin - x, height - margin - y, (radius + reach) * Math.SQRT1_2),
     ),
   )
   if (
@@ -39,7 +40,7 @@ function placeLabels(circles: Circle[], { width, height }: Size, closeButton: bo
       if (closeButton && cx > width - 55 && cy < 55) return
       if (placed.some(([a, b]) => Math.hypot(cx - a, cy - b) < 28)) return
       const distance = Math.hypot(cx - x, cy - y)
-      let cost = Math.abs(distance - radius - 17)
+      let cost = Math.abs(distance - radius - reach)
       for (const ring of circles) {
         const overlap = ring.radius + 16 - Math.hypot(cx - ring.x, cy - ring.y)
         if (overlap > 0) cost += overlap * 4
@@ -52,12 +53,12 @@ function placeLabels(circles: Circle[], { width, height }: Size, closeButton: bo
     // Prefer the same corner across a grid before trying the other sides.
     for (let i = 0; i < 16 && lowest > 0.01; i++) {
       const angle = Math.PI / 4 + (i * Math.PI) / 8
-      consider(x + Math.cos(angle) * (radius + 17), y + Math.sin(angle) * (radius + 17))
+      consider(x + Math.cos(angle) * (radius + reach), y + Math.sin(angle) * (radius + reach))
     }
     if (lowest > 1) {
       for (let cy = margin; cy <= height - margin; cy += 8)
         for (let cx = margin; cx <= width - margin; cx += 8)
-          if (Math.abs(Math.hypot(cx - x, cy - y) - radius - 17) < lowest) consider(cx, cy)
+          if (Math.abs(Math.hypot(cx - x, cy - y) - radius - reach) < lowest) consider(cx, cy)
     }
     const label = best ?? [x, y]
     placed.push(label)
@@ -94,7 +95,9 @@ export function SampleRings({
         samples.map(({ number, selected, matched }, i) => {
           const { x, y, radius } = circles[i]
           const { dx, dy } = labels[i]
-          const gap = Math.hypot(dx, dy) - radius - 10
+          const length = Math.hypot(dx, dy) - radius
+          const compact = length < 20
+          const gap = length - (compact ? 10 : 12)
           return (
             <span
               key={number ?? i}
@@ -103,7 +106,7 @@ export function SampleRings({
             >
               {number !== undefined && (
                 <>
-                  {gap > 9 && (
+                  {gap > 0 && (
                     <i
                       style={{
                         width: gap,
@@ -111,7 +114,12 @@ export function SampleRings({
                       }}
                     />
                   )}
-                  <b style={{ left: radius + dx, top: radius + dy }}>{number}</b>
+                  <b
+                    className={compact ? 'compact' : undefined}
+                    style={{ left: radius + dx, top: radius + dy }}
+                  >
+                    {number}
+                  </b>
                 </>
               )}
             </span>
