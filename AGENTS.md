@@ -7,5 +7,26 @@ verify the result, and remove obsolete code paths. Downtime during migration
 is acceptable. Avoid backward-compatibility layers, fallbacks for old formats,
 and parallel implementations unless explicitly requested.
 
-Keep the design simple. Remove redundant logic, unused dependencies, and
-obsolete assets as part of the change.
+Favor a simpler finished implementation even when it requires a larger diff.
+Restructure affected code when that improves clarity. Remove redundant logic,
+unused dependencies, and obsolete assets as part of the change.
+
+Keep a single source of truth for each business rule, schema, and piece of
+application state. Keep domain logic independent of UI and storage where
+practical. Avoid speculative abstractions and unnecessary configuration.
+
+Prefer platform APIs and existing dependencies when they solve the problem
+simply. Consider the full transitive dependency tree before adding a package.
+Remove dependencies whose benefits no longer justify their complexity.
+
+Protect user data in `Data/` and `Backups/`. Use synthetic or isolated data for
+tests. Before destructive migrations, create a recoverable backup. Verify the
+migrated inventory, including original photos.
+
+Treat desktop and mobile as first-class interfaces. Preserve offline browsing,
+automatic synchronization, and conflict detection. Verify affected workflows
+when changing storage, networking, caching, or the build.
+
+Match verification to the impact of the change. For substantial changes, run
+type checks, lint, a production build, and relevant automated tests. Check
+user-visible behavior directly, including visual changes.
