@@ -44,11 +44,30 @@ test('save today’s look and open it offline on another device', async ({ page,
   expect((await put(request, '/library', { data: { rev, items, hairPrefs: {} } })).ok()).toBeTruthy()
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 } })
   try {
-    await phone.addInitScript(() => localStorage.setItem('aurea-cache', 'yes'))
+    await phone.addInitScript(() => {
+      localStorage.setItem('aurea-cache', 'yes')
+      Object.defineProperty(navigator, 'wakeLock', {
+        value: {
+          async request(type: string) {
+            document.documentElement.dataset.wake = type
+            return {
+              async release() {
+                delete document.documentElement.dataset.wake
+              },
+            }
+          },
+        },
+      })
+    })
+    const root = phone.locator('html')
     await phone.goto('/')
     await phone.locator('#playground').click()
+    await expect(root).not.toHaveAttribute('data-wake')
     await phone.locator('[data-pick="0"]').click()
     await expect(phone.locator('#lookCount')).toHaveText('My look · 1')
+    await expect(root).toHaveAttribute('data-wake', 'screen')
+    await phone.locator('#collection').click()
+    await expect(root).not.toHaveAttribute('data-wake')
     await page.goto('/')
     await page.locator('#playground').click()
     await page.locator('#surprise').click()
@@ -70,6 +89,14 @@ test('save today’s look and open it offline on another device', async ({ page,
     ).toBe(409)
 
     await phone.locator('.openToday').click()
+    await expect(root).toHaveAttribute('data-wake', 'screen')
+    for (const state of ['hidden', 'visible']) {
+      await phone.evaluate((value) => {
+        Object.defineProperty(document, 'visibilityState', { configurable: true, value })
+        document.dispatchEvent(new Event('visibilitychange'))
+      }, state)
+      await expect.poll(() => root.getAttribute('data-wake')).toBe(state === 'visible' ? 'screen' : null)
+    }
     await expect(phone.locator('#prepList')).toContainText('Rose')
     await expect(phone.locator('#lookGuide')).toHaveText(directions, { useInnerText: true })
     await expect(phone.locator('#copyStatus')).toContainText('Synced', { timeout: 15000 })
@@ -77,6 +104,7 @@ test('save today’s look and open it offline on another device', async ({ page,
     await phone.reload()
 
     await phone.locator('.openToday').click()
+    await expect(root).toHaveAttribute('data-wake', 'screen')
     await expect(phone.locator('#prepList')).toContainText('Rose')
     await expect(phone.locator('#scentPair')).toContainText('Midnight')
     await phone.locator('#lookGuide [data-photo]').first().click()
@@ -85,6 +113,8 @@ test('save today’s look and open it offline on another device', async ({ page,
     await phone.getByText('Back to my look').click()
     await expect(phone.locator('#lookCount')).toHaveText('My look · 1')
     await expect(phone.locator('[data-pick="0"]')).toHaveAttribute('aria-pressed', 'true')
+    await phone.locator('#clearLook').click()
+    await expect(root).not.toHaveAttribute('data-wake')
     await expect(phone.getByLabel('Clear today’s look')).toBeDisabled()
     page.once('dialog', (dialog) => dialog.accept())
     await page.getByLabel('Clear today’s look').click()

@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useInventory } from '../api/library'
 import { switchView } from '../features/navigation'
 import { saveToday } from '../features/sync'
+import { useScreenWakeLock } from '../features/useScreenWakeLock'
 import { isReadOnly, useConnection } from '../stores/connection'
 import { todaySchema } from '../../shared/inventory'
 import { useNavigation } from '../stores/navigation'
@@ -120,6 +121,7 @@ export function Playground() {
   const [reading, setReading] = useState(false)
   const viewing = !!today && reading && active
   const look = viewing ? today : draft
+  useScreenWakeLock(active && look.length > 0)
   // Strip generator-only fields before comparing or saving the draft.
   const snapshot = useMemo(() => (draft.length ? todaySchema.safeParse(draft).data : null), [draft])
   const saved = !!today && JSON.stringify(today) === JSON.stringify(snapshot)
