@@ -7,7 +7,7 @@ import { randomBytes, createHash, randomUUID } from 'node:crypto'
 import { QueryBuilder } from 'drizzle-orm/sqlite-core'
 import { eq, sql } from 'drizzle-orm'
 import { preferences, photos } from './schema.ts'
-import { jpeg, type Item, type HairPrefs } from '../shared/inventory.ts'
+import { jpeg, type Item, type HairPrefs, type Today } from '../shared/inventory.ts'
 import { data, backups } from './config.ts'
 const databasePath = path.join(data, 'inventory.sqlite')
 const fresh = !fs.existsSync(databasePath)
@@ -40,6 +40,26 @@ export const readHair = (): HairPrefs => JSON.parse(String(prefs.get()?.body ?? 
 export const photo = (id: string) => bytes.get(id)?.jpeg as Uint8Array | undefined
 export const readItems = store.items
 export const revisions = store.revisions
+db.exec(
+  'CREATE TABLE IF NOT EXISTS today_look(singleton INTEGER PRIMARY KEY CHECK(singleton=1), body TEXT NOT NULL)',
+)
+const today = db.prepare('SELECT body FROM today_look')
+export function readToday(): Today {
+  return JSON.parse(String(today.get()?.body ?? 'null'))
+}
+export function saveToday(look: Today) {
+  snapshot()
+  db.exec('BEGIN IMMEDIATE')
+  try {
+    if (look) db.prepare('INSERT OR REPLACE INTO today_look VALUES(1,?)').run(JSON.stringify(look))
+    else db.exec('DELETE FROM today_look')
+    db.exec('UPDATE record_state SET rev=rev+1 WHERE singleton=1')
+    db.exec('COMMIT')
+  } catch (error) {
+    db.exec('ROLLBACK')
+    throw error
+  }
+}
 export function snapshot() {
   const date = new Date().toISOString().slice(0, 10)
   const dest = path.join(backups, date + '-v' + schemaVersion + '.sqlite')

@@ -62,7 +62,15 @@ export function Swatch({
     </button>
   )
 }
-export function LookGuide({ guide, open }: { guide: ReturnType<typeof guideFor>; open: Open }) {
+export function LookGuide({
+  guide,
+  open,
+  readOnly,
+}: {
+  guide: ReturnType<typeof guideFor>
+  open: Open
+  readOnly?: boolean
+}) {
   const [expanded, setExpanded] = useState<string[]>([])
   if (!guide) return <details id="lookGuide" hidden />
   const { cards, theme, notes } = guide
@@ -75,7 +83,9 @@ export function LookGuide({ guide, open }: { guide: ReturnType<typeof guideFor>;
           <p>
             {theme.mood}. {notes.join(' ')}
           </p>
-          <small>Widths show relative emphasis within each row. Drag the dividers to adjust.</small>
+          <small>
+            Widths show relative emphasis within each row.{!readOnly && ' Drag the dividers to adjust.'}
+          </small>
         </details>
         <button type="button" data-steps="expand" onClick={() => setExpanded(cards.map((c) => c.x.role!))}>
           Expand all

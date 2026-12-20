@@ -3,6 +3,97 @@ import sharp from 'sharp'
 import { shortCommit } from '../../scripts/commit'
 import { test, expect, type APIRequestContext } from '@playwright/test'
 
+test('an empty initial sync response never reports a connected inventory', async ({ page }) => {
+  await page.route('**/library', (route) => route.fulfill({ status: 204 }))
+  await page.goto('/')
+  await expect(page.locator('#state')).toContainText('Inventory not loaded')
+  await expect(page.locator('#copyStatus')).toContainText('Restart')
+})
+
+test('save today’s look and open it offline on another device', async ({ page, browser, request }) => {
+  const { rev, generation } = await (await request.get('/library')).json()
+  const jpeg = await sharp({ create: { width: 80, height: 80, channels: 3, background: '#784f5b' } })
+    .jpeg()
+    .toBuffer()
+  const items = [
+    {
+      kind: 'Fragrances',
+      format: 'Eau de Parfum',
+      brand: 'Studio',
+      name: 'Midnight',
+      place: 'Shelf',
+      detail: 'Woody',
+      baseNotes: 'Patchouli, amber',
+      shades: [],
+      photos: [],
+    },
+    {
+      kind: 'Eyeshadow',
+      format: 'Palette',
+      brand: 'Studio',
+      name: 'Rose',
+      place: 'Drawer',
+      photos: [{ position: 0, src: 'data:image/jpeg;base64,' + jpeg.toString('base64') }],
+      shades: ['#d3a487', '#784f5b', '#e8a698', '#9c78b3'].map((c, j) => ({
+        c,
+        n: 'Shade ' + j,
+        f: 'Matte',
+      })),
+    },
+  ]
+  expect((await put(request, '/library', { data: { rev, items, hairPrefs: {} } })).ok()).toBeTruthy()
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  try {
+    await phone.addInitScript(() => localStorage.setItem('aurea-cache', 'yes'))
+    await phone.goto('/')
+    await phone.locator('#playground').click()
+    await phone.locator('[data-pick="0"]').click()
+    await expect(phone.locator('#lookCount')).toHaveText('My look · 1')
+    await page.goto('/')
+    await page.locator('#playground').click()
+    await page.locator('#surprise').click()
+    await page.locator('#styleChoices button').first().click()
+
+    const directions = await page.locator('#lookGuide').innerText()
+    const save = page.getByRole('button', { name: 'Save as today’s look', exact: true })
+    await expect(save).toBeInViewport()
+    await save.click()
+    await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeDisabled()
+    await expect(phone.locator('.openToday')).toBeVisible({ timeout: 10000 })
+    expect(
+      (
+        await request.put('/today', {
+          headers: { 'X-Aurea-Protocol': protocol, 'X-Aurea-Generation': generation },
+          data: { rev: rev + 1, today: null },
+        })
+      ).status(),
+    ).toBe(409)
+
+    await phone.locator('.openToday').click()
+    await expect(phone.locator('#prepList')).toContainText('Rose')
+    await expect(phone.locator('#lookGuide')).toHaveText(directions, { useInnerText: true })
+    await expect(phone.locator('#copyStatus')).toContainText('Synced', { timeout: 15000 })
+    await phone.context().setOffline(true)
+    await phone.reload()
+
+    await phone.locator('.openToday').click()
+    await expect(phone.locator('#prepList')).toContainText('Rose')
+    await expect(phone.locator('#scentPair')).toContainText('Midnight')
+    await phone.locator('#lookGuide [data-photo]').first().click()
+    await expect(phone.locator('#shadePhoto')).toBeVisible()
+    await phone.keyboard.press('Escape')
+    await phone.getByText('Back to my look').click()
+    await expect(phone.locator('#lookCount')).toHaveText('My look · 1')
+    await expect(phone.locator('[data-pick="0"]')).toHaveAttribute('aria-pressed', 'true')
+    await expect(phone.getByLabel('Clear today’s look')).toBeDisabled()
+    page.once('dialog', (dialog) => dialog.accept())
+    await page.getByLabel('Clear today’s look').click()
+    await expect(page.locator('.openToday')).toHaveCount(0)
+  } finally {
+    await phone.close()
+  }
+})
+
 async function put(
   request: APIRequestContext,
   path: string,

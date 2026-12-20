@@ -178,10 +178,44 @@ export const collectionSchema = z
     }
     return true
   })
+const swatch = z.object({
+  key: z.string(),
+  kind: category,
+  name: z.string(),
+  place: z.string(),
+  format: z.string(),
+  finish: z.string(),
+  c: hex.nullable(),
+  surface: text,
+  productKey: text,
+  purpose: text,
+  effect: text,
+  role: text,
+  style: text,
+  detail: text,
+  label: text,
+})
+export const todaySchema = z
+  .array(
+    swatch.extend({
+      clearBrow: swatch.optional(),
+      clearFinish: swatch.optional(),
+      weight: z.number().nonnegative().optional(),
+      scentKey: text,
+      shine: z.boolean().optional(),
+      lightness: z.number().optional(),
+      checkDepth: z.boolean().optional(),
+    }),
+  )
+  .min(1)
+  .nullable()
+export type Today = z.infer<typeof todaySchema>
+export const todayWriteSchema = z.strictObject({ rev: collectionSchema.shape.rev, today: todaySchema })
 export const protocol = '4'
 export const inventorySchema = collectionSchema
   .safeExtend({
     generation: z.uuid(),
+    today: todaySchema.optional(),
     itemRevisions: z.record(uid, z.int().nonnegative()),
     hairPrefs: z.custom<HairPrefs>(validHairPrefs),
   })

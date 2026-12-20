@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 export type WriteAction =
-  'save' | 'saveNext' | 'remove' | 'saveHair' | 'batchApply' | 'batchDelete' | 'import'
+  'today' | 'save' | 'saveNext' | 'remove' | 'saveHair' | 'batchApply' | 'batchDelete' | 'import'
 interface Connection {
   offline: boolean
   preferredMode: boolean
@@ -22,8 +22,7 @@ export const useConnection = create<Connection>(() => ({
   progress: '',
   hideProgress: true,
 }))
-export function isReadOnly() {
-  const { offline, preferredMode } = useConnection.getState()
+export function isReadOnly({ offline, preferredMode } = useConnection.getState()) {
   return offline || preferredMode
 }
 export function statusText(message: string) {

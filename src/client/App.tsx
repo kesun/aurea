@@ -38,9 +38,9 @@ export function App() {
         <CopyStatus />
         <ViewNavigation />
 
+        <Playground />
         <Hairstyles />
         <Collection />
-        <Playground />
         <div className={'row connection'} style={{ marginTop: '16px' }}>
           <ConnectionStatus />
         </div>

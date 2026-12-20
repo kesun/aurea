@@ -1,5 +1,9 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useInventory } from '../api/library'
+import { switchView } from '../features/navigation'
+import { saveToday } from '../features/sync'
+import { isReadOnly, useConnection } from '../stores/connection'
+import { todaySchema } from '../../shared/inventory'
 import { useNavigation } from '../stores/navigation'
 import { useLook } from '../stores/look'
 import { PrepGroups, ScentPair, Location } from '../components/Results'
@@ -109,7 +113,20 @@ export function Playground() {
   const active = useNavigation((s) => !s.fashion && s.beautyView === 'playground')
   const inventory = useInventory()
   const items = inventory?.items ?? []
-  const { look, previousLook, photos, playRows, generation } = useLook()
+  const { look: draft, previousLook, photos, playRows, generation } = useLook()
+  const busy = useConnection((s) => s.busy)
+  const readOnly = useConnection(isReadOnly)
+  const today = inventory?.today
+  const [reading, setReading] = useState(false)
+  const viewing = !!today && reading && active
+  const look = viewing ? today : draft
+  // Strip generator-only fields before comparing or saving the draft.
+  const snapshot = useMemo(() => (draft.length ? todaySchema.safeParse(draft).data : null), [draft])
+  const saved = !!today && JSON.stringify(today) === JSON.stringify(snapshot)
+  const locked = !!busy || readOnly
+  useLayoutEffect(() => {
+    if (!active || !today) setReading(false)
+  }, [active, today])
   const [styles, setStyles] = useState(false)
   const [one, setOne] = useState(() => {
     try {
@@ -121,7 +138,7 @@ export function Playground() {
   const [photo, setPhoto] = useState<Photo>()
   const close = useCallback(() => setPhoto(undefined), [])
   const [preview, setPreview] = useState<LookPick[] | null>(null)
-  const visible = preview ?? look
+  const visible = viewing ? look : (preview ?? look)
   const adjustable = new Set(tracks(visible).flatMap((t) => (t.indices.length > 1 ? t.indices : [])))
   const bar = useRef<HTMLDivElement>(null)
   const pending = useRef('')
@@ -164,78 +181,128 @@ export function Playground() {
   )
   return (
     <>
+      {today && !viewing && (
+        <div className="todayCard">
+          <button
+            className="openToday"
+            onClick={() => {
+              switchView('playground')
+              setReading(true)
+              window.scrollTo(0, 0)
+            }}
+          >
+            <span>
+              Today’s look<small>{today.find((x) => x.style)?.style || 'My picks'} · View look ›</small>
+            </span>
+            <span className="todayColours" aria-hidden="true">
+              {today
+                .filter((x) => x.c)
+                .slice(0, 7)
+                .map((x, i) => (
+                  <i key={i} style={{ background: x.c! }} />
+                ))}
+            </span>
+          </button>
+          <button
+            disabled={locked}
+            aria-label="Clear today’s look"
+            onClick={() => {
+              if (confirm('Clear today’s look on all devices?')) void saveToday(null)
+            }}
+          >
+            Clear
+          </button>
+        </div>
+      )}
       <section id="studio" hidden={!active}>
         <div className="lookBar" ref={bar}>
-          <div className="lookActions">
-            <b id="lookCount" aria-live="polite">
-              My look{look.length ? ' · ' + look.length : ''}
-            </b>
-            <button
-              id="surprise"
-              aria-expanded={styles}
-              aria-controls="styleChoices"
-              disabled={!canGenerate}
-              onClick={() => setStyles(!styles)}
-            >
-              <span aria-hidden="true">✦</span> Surprise me
-            </button>
-            <button
-              id="evenLook"
-              hidden={!adjustable.size}
-              disabled={!look.some((x) => amount(x) !== 30)}
-              title="Give shades equal widths"
-              aria-label="Give shades equal widths"
-              onClick={() => changeLook(look.map((x) => ({ ...x, weight: 30 })))}
-            >
-              Even
-            </button>
-            <button
-              id="undoLook"
-              disabled={!previousLook}
-              onClick={() => previousLook && changeLook(previousLook, true)}
-            >
-              Undo
-            </button>
-            <button id="clearLook" disabled={!look.length} onClick={() => changeLook([])}>
-              Clear look
-            </button>
-          </div>
-          <div id="styleChoices" hidden={!styles}>
-            {aesthetics.map((a, i) => (
-              <button key={a.name} data-style={i} onClick={() => surprise(i, items, one)}>
-                <b>
-                  <StyleSymbol name={a.name} />
-                  {a.name}
+          {viewing ? (
+            <div className="lookActions">
+              <b>Today’s look</b>
+              <button onClick={() => setReading(false)}>Back to my look</button>
+            </div>
+          ) : (
+            <>
+              <div className="lookActions">
+                <b id="lookCount" aria-live="polite">
+                  My look{look.length ? ' · ' + look.length : ''}
                 </b>
-                <small>{a.mood}</small>
-              </button>
-            ))}
+                <button
+                  id="surprise"
+                  aria-expanded={styles}
+                  aria-controls="styleChoices"
+                  disabled={!canGenerate}
+                  onClick={() => setStyles(!styles)}
+                >
+                  <span aria-hidden="true">✦</span> Surprise me
+                </button>
+                {snapshot && (
+                  <button disabled={locked || saved} onClick={() => void saveToday(snapshot)}>
+                    <span aria-hidden="true">{saved ? '✓' : '♥'}</span>{' '}
+                    {busy === 'today' ? 'Saving…' : saved ? 'Saved' : 'Save as today’s look'}
+                  </button>
+                )}
+                <button
+                  id="evenLook"
+                  hidden={!adjustable.size}
+                  disabled={!look.some((x) => amount(x) !== 30)}
+                  title="Give shades equal widths"
+                  aria-label="Give shades equal widths"
+                  onClick={() => changeLook(look.map((x) => ({ ...x, weight: 30 })))}
+                >
+                  Even
+                </button>
+                <button
+                  id="undoLook"
+                  disabled={!previousLook}
+                  onClick={() => previousLook && changeLook(previousLook, true)}
+                >
+                  Undo
+                </button>
+                <button id="clearLook" disabled={!look.length} onClick={() => changeLook([])}>
+                  Clear look
+                </button>
+              </div>
+              <div id="styleChoices" hidden={!styles}>
+                {aesthetics.map((a, i) => (
+                  <button key={a.name} data-style={i} onClick={() => surprise(i, items, one)}>
+                    <b>
+                      <StyleSymbol name={a.name} />
+                      {a.name}
+                    </b>
+                    <small>{a.mood}</small>
+                  </button>
+                ))}
+              </div>
+              <label id="paletteRule">
+                <input
+                  type="checkbox"
+                  id="onePalette"
+                  checked={one}
+                  onChange={(e) => {
+                    setOne(e.target.checked)
+                    try {
+                      localStorage.setItem(paletteKey, String(e.target.checked))
+                    } catch {}
+                  }}
+                />
+                <span>
+                  One palette per category
+                  <small>Mix singles only with other singles. Clear layers are still allowed.</small>
+                </span>
+              </label>
+            </>
+          )}
+          <div inert={viewing}>
+            <LookStrip look={visible} preview={setPreview} />
           </div>
-          <label id="paletteRule">
-            <input
-              type="checkbox"
-              id="onePalette"
-              checked={one}
-              onChange={(e) => {
-                setOne(e.target.checked)
-                try {
-                  localStorage.setItem(paletteKey, String(e.target.checked))
-                } catch {}
-              }}
-            />
-            <span>
-              One palette per category
-              <small>Mix singles only with other singles. Clear layers are still allowed.</small>
-            </span>
-          </label>
-          <LookStrip look={visible} preview={setPreview} />
         </div>
         <aside id="scentPair" hidden={!scent}>
           <ScentPair match={scentInfo(scent, look)} />
         </aside>
-        <LookGuide key={generation} guide={guide} open={setPhoto} />
-        <div className="workbench">
-          <details id="lookDetails" open={expanded}>
+        <LookGuide key={viewing ? 'today' : generation} guide={guide} open={setPhoto} readOnly={viewing} />
+        <div className={viewing ? 'todayDetails' : 'workbench'}>
+          <details id="lookDetails" key={String(viewing)} open={viewing || expanded}>
             <summary>My picks</summary>
             <details id="prepList" key={Number(!!count)} open hidden={!count}>
               <summary>
@@ -268,7 +335,7 @@ export function Playground() {
                               <Location place={x.place} />
                               {x.name}
                               <small>{x.detail}</small>
-                              {adjustable.has(i) && (
+                              {!viewing && adjustable.has(i) && (
                                 <input
                                   type="range"
                                   min="1"
@@ -289,9 +356,11 @@ export function Playground() {
                                 />
                               )}
                             </span>
-                            <button data-drop={i} aria-label={removeLabel(x)} onClick={() => drop(i)}>
-                              ×
-                            </button>
+                            {!viewing && (
+                              <button data-drop={i} aria-label={removeLabel(x)} onClick={() => drop(i)}>
+                                ×
+                              </button>
+                            )}
                           </div>
                         )
                       })}
@@ -306,11 +375,13 @@ export function Playground() {
               )}
             </div>
           </details>
-          <Sources
-            added={(key) => {
-              pending.current = key
-            }}
-          />
+          {!viewing && (
+            <Sources
+              added={(key) => {
+                pending.current = key
+              }}
+            />
+          )}
         </div>
       </section>
       <ShadePhotoDialog source={photo} close={close} />

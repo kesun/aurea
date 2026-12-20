@@ -10,11 +10,13 @@ import {
   generation,
   photo,
   readHair,
+  readToday,
+  saveToday,
   exportLibrary,
   save,
 } from './repository.ts'
 import { thumbnail, warmPreviews } from './thumbnails.ts'
-import { collectionSchema, protocol } from '../shared/inventory.ts'
+import { collectionSchema, protocol, todayWriteSchema } from '../shared/inventory.ts'
 
 export const app = Fastify({ bodyLimit: 512 * 1024 * 1024, exposeHeadRoutes: false })
 const dist = join(project, 'dist')
@@ -100,6 +102,23 @@ app.get('/export', (_, reply) =>
     )
     .send(exportLibrary()),
 )
+function library(items = readItems()) {
+  return {
+    rev: revision(),
+    items,
+    generation,
+    itemRevisions: revisions(),
+    hairPrefs: readHair(),
+    today: readToday(),
+  }
+}
+app.put('/today', { bodyLimit: 1024 * 1024 }, (req, reply) => {
+  const parsed = todayWriteSchema.safeParse(req.body)
+  if (!parsed.success) return reply.code(400).send()
+  if (parsed.data.rev !== revision()) return reply.code(409).send()
+  saveToday(parsed.data.today)
+  return reply.send(library())
+})
 app.get('/library', (req, reply) => {
   reply.header('X-Aurea-Build', page().version)
   // Older tabs understand the build header but cannot parse the new inventory.
@@ -108,13 +127,7 @@ app.get('/library', (req, reply) => {
   const rev = revision()
   if (req.headers['x-aurea-generation'] === generation && req.headers['x-revision'] === String(rev))
     return reply.code(204).send()
-  return reply.send({
-    rev,
-    items: readItems(),
-    generation,
-    itemRevisions: revisions(),
-    hairPrefs: readHair(),
-  })
+  return reply.send(library())
 })
 app.put('/library', (req, reply) => {
   const payload = collectionSchema.safeParse(req.body)
@@ -127,7 +140,7 @@ app.put('/library', (req, reply) => {
     return reply.code(400).send()
   }
   warmPreviews(items).catch(console.error)
-  return reply.send({ rev: rev + 1, items, generation, itemRevisions: revisions(), hairPrefs: readHair() })
+  return reply.send(library(items))
 })
 
 app.put<{ Params: { id: string } }>('/library/:id', (req, reply) => {
@@ -151,11 +164,5 @@ app.put<{ Params: { id: string } }>('/library/:id', (req, reply) => {
     return reply.code(400).send()
   }
   warmPreviews([result.data.items[index]]).catch(console.error)
-  return reply.send({
-    rev: rev + 1,
-    items: result.data.items,
-    generation,
-    itemRevisions: revisions(),
-    hairPrefs: readHair(),
-  })
+  return reply.send(library(result.data.items))
 })

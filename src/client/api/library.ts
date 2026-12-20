@@ -1,5 +1,11 @@
 import { QueryClient, MutationObserver, useQuery } from '@tanstack/react-query'
-import { inventorySchema, protocol, type Collection, type Inventory } from '../../shared/inventory.ts'
+import {
+  inventorySchema,
+  protocol,
+  type Collection,
+  type Inventory,
+  type Today,
+} from '../../shared/inventory.ts'
 const inventoryKey = ['library'] as const
 const initialInventory: Inventory = { rev: -1, generation: '', itemRevisions: {}, items: [], hairPrefs: {} }
 export function currentInventory() {
@@ -85,8 +91,14 @@ export function writeRequest(previous: Inventory | undefined, next: Collection) 
   return { url: '/library', payload: next }
 }
 export async function saveLibrary(snapshot: Collection, scope: 'item' | 'collection') {
-  const { generation } = currentInventory()
   const { url, payload } = writeRequest(scope === 'item' ? currentInventory() : undefined, snapshot)
+  return putLibrary(url, payload)
+}
+export function saveTodayLook(today: Today) {
+  return putLibrary('/today', { rev: currentInventory().rev, today })
+}
+async function putLibrary(url: string, payload: unknown) {
+  const { generation } = currentInventory()
   const mutation = new MutationObserver(client, {
     mutationFn: async () =>
       decode(

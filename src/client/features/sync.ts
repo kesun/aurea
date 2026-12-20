@@ -12,9 +12,9 @@ import {
   syncProgress,
   statusText,
 } from '../stores/connection.ts'
-import type { Inventory } from '../../shared/inventory.ts'
+import type { Inventory, Today } from '../../shared/inventory.ts'
 import { publishSnapshot, readSnapshot } from '../offline/snapshot.ts'
-import { currentInventory, publishInventory, getLibrary, saveLibrary } from '../api/library.ts'
+import { currentInventory, publishInventory, getLibrary, saveLibrary, saveTodayLook } from '../api/library.ts'
 import type { Product } from './types.ts'
 let reading: AbortController | null = null
 // Native dialogs suspend background replacement of the inventory while a draft is open.
@@ -199,6 +199,11 @@ async function refresh() {
 
     if (r.ok && reloadIfChanged(r)) return
     if (r.status === 204) {
+      if (old.rev < 0) {
+        browsingOnly(true)
+        progress('Inventory unavailable · Restart Auréa on your computer and reload.')
+        return statusText('Inventory not loaded')
+      }
       browsingOnly(false)
       cacheLibrary(currentInventory())
       return statusText('Connected · Stored on computer')
@@ -222,28 +227,45 @@ async function refresh() {
   }
 }
 
-export async function writeShared(
-  action: WriteAction,
+export function saveToday(today: Today) {
+  return commit('today', () => saveTodayLook(today))
+}
+export function writeShared(
+  action: Exclude<WriteAction, 'today'>,
   next: Product[],
   afterSave?: (() => void) | null,
   keepFilters = false,
   prefs = currentInventory().hairPrefs ?? {},
   scope: 'collection' | 'item' = 'collection',
 ) {
+  return commit(
+    action,
+    () =>
+      saveLibrary(
+        {
+          rev: currentInventory().rev,
+          items: next,
+          hairPrefs: prefs,
+        },
+        scope,
+      ),
+    () => {
+      if (!keepFilters) reset()
+      afterSave?.()
+    },
+  )
+}
+async function commit(
+  action: WriteAction,
+  save: () => ReturnType<typeof saveLibrary>,
+  afterSave?: () => void,
+) {
   if (isReadOnly()) return
   if (useConnection.getState().busy || currentInventory().rev < 0) return
   useConnection.setState({ busy: action })
   statusText('Saving to computer…')
   try {
-    const { response: r, data } = await saveLibrary(
-      {
-        rev: currentInventory().rev,
-        items: next,
-        hairPrefs: prefs,
-      },
-      scope,
-    )
-
+    const { response: r, data } = await save()
     if (r.status === 426) {
       statusText('App update required')
       alert('This app version cannot save. Note your changes and reload Auréa.')
@@ -259,7 +281,6 @@ export async function writeShared(
     if (!r.ok) throw Error()
 
     applyLibrary(data!)
-    if (!keepFilters) reset()
     afterSave?.()
   } catch {
     statusText('Save unconfirmed')
