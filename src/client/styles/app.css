@@ -779,7 +779,7 @@ dialog::backdrop{touch-action:none}
 @keyframes aureaSpin{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:no-preference){
  #wordmark .sunWheel{animation:aureaSpin 60s linear infinite}
- #wordmark svg.emblem{transform-origin:50% 70%;animation:eggplantWiggle 19s ease-in-out infinite}
+ #wordmark.playful > img.emblem{transform-origin:50% 70%;animation:eggplantWiggle 19s ease-in-out infinite}
 }
 /* Dressing table: quilted silk, brushed rose gold and vitreous enamel */
 
