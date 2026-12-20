@@ -408,7 +408,8 @@ header img.emblem{object-fit:contain;flex-shrink:0}header .emblem{width:54px;hei
 @media(max-width:850px){header strong{font-size:46px}header .emblem{width:42px;height:43px}}
 @media(max-width:430px){header strong{font-size:40px;gap:6px}header .emblem{width:36px;height:39px}}
 @media(max-width:365px){header strong{font-size:34px}header .emblem{width:29px}.actions{gap:5px}#hubbyMode span{width:32px}#hubbyMode[aria-checked=true] span:after{transform:translateX(11px)}}
-@media(max-width:430px){#wordmark.playful{font-size:min(8vw,34px)}}
+@media(max-width:850px){#wordmark.playful{font-size:clamp(18px,calc(14vw - 30px),46px)}}
+@media(min-width:481px) and (max-width:850px){#wordmark.playful{font-size:min(calc(14vw - 37px),46px)}}
 
 #wordmark:not(.playful),h1,h2,.shadeHeading,nav button.active{color:var(--wine)}
 header:before,header:after{border:0;background:var(--gilt) top/100% 1px no-repeat,radial-gradient(circle,#cf9e56 1px,transparent 1.4px) bottom/10px 3px repeat-x}
@@ -437,7 +438,7 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px)}
 /* Rose gold on Imperial Script, with solid ink in high contrast mode. */
 @supports (background-clip:text) or (-webkit-background-clip:text){
  @media screen and (forced-colors:none){
-  #wordmark.playful,#wordmark>span,h1,dialog h2,.shadeHeading h2,#tones small,#collectionStats b,#entries .entry .panNumber{
+  #wordmark>span,h1,dialog h2,.shadeHeading h2,#tones small,#collectionStats b,#entries .entry .panNumber{
    background-image:var(--rose-gold);
    -webkit-background-clip:text;
    background-clip:text;
@@ -445,7 +446,7 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px)}
    text-shadow:none;
    -webkit-text-stroke:.25px #80293980;
   }
-  #wordmark.playful,#wordmark>span,h1,dialog h2,.shadeHeading h2{
+  #wordmark>span,h1,dialog h2,.shadeHeading h2{
    padding-inline:.14em;margin-inline:-.14em;
    -webkit-text-stroke:.4px #822d4080;
   }
@@ -769,17 +770,10 @@ html{scrollbar-gutter:stable}
 html:has(dialog[open]){overflow:hidden;overscroll-behavior:none}
 dialog[open]{overscroll-behavior:contain}
 dialog::backdrop{touch-action:none}
-@keyframes eggplantWiggle{
- 0%,32%,36%,82%,85%,100%{transform:none}
- 33%,83%{transform:rotate(-4deg)}
- 34%{transform:rotate(3deg)}
- 35%{transform:rotate(-1.5deg)}
- 84%{transform:rotate(2deg)}
-}
 @keyframes aureaSpin{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:no-preference){
- #wordmark .sunWheel{animation:aureaSpin 60s linear infinite}
- #wordmark.playful > img.emblem{transform-origin:50% 70%;animation:eggplantWiggle 19s ease-in-out infinite}
+ #wordmark:not(.playful) .wordmarkArt{animation:aureaSpin 60s linear infinite}
+
 }
 /* Dressing table: quilted silk, brushed rose gold and vitreous enamel */
 
@@ -981,13 +975,16 @@ dialog{box-shadow:var(--tray),0 20px 60px #22082077}
  :is(#data,:is(#add,#toTop),:is(#filterToggle,#hairToggle),:is(#reset,#hairReset),#galleryToggle,.worlds button,#beautyNav button,#studio button,dialog button):enabled:active{translate:none!important}
 }
 
-#wordmark:not(.playful){position:relative;justify-self:start;isolation:isolate}
+#wordmark{position:relative;justify-self:start;isolation:isolate}
 #wordmark>span{position:relative;filter:drop-shadow(0 1px 0 #fff9ef) drop-shadow(0 0 3px #fff9ec)}
-#wordmark .sunWheel{
+#wordmark.playful .wordmarkArt{width:5.6em;height:1.87em;translate:-34% -50%}
+
+#wordmark.playful img.emblem{transform-origin:19% 52%}
+#wordmark .wordmarkArt{
  position:absolute;left:50%;top:calc(70% - 5px);translate:-50% -50%;width:6.4em;height:6.4em;
  pointer-events:none
 }
-#wordmark .sunWheel img.emblem{
+#wordmark .wordmarkArt img.emblem{
  position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain
 }
 #shadePhoto{width:fit-content;max-width:94vw;max-height:92dvh;padding:4px;overflow:hidden;border-radius:16px}

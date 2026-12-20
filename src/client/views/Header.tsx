@@ -1,4 +1,4 @@
-import logo from '../components/eggplant.svg'
+import logo from '../components/eggplant.webp'
 import { useConnection } from '../stores/connection'
 import { useInventory } from '../api/library'
 import { setHubbyMode } from '../features/preferences'
@@ -239,6 +239,46 @@ function ScrollToTop() {
 }
 
 function Wordmark({ playful }: { playful: boolean }) {
+  const emblem = useRef<HTMLImageElement>(null)
+  useEffect(() => {
+    if (!playful) return
+    const image = emblem.current!
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+    let timer: number
+    let twitch: Animation | undefined
+
+    function schedule() {
+      timer = window.setTimeout(
+        () => {
+          const angle = 1.5 + Math.random() * 1.5
+          twitch = image.animate(
+            [0, -1, 0.55, -0.24, 0].map((weight) => ({
+              transform: `rotate(${angle * weight}deg)`,
+              easing: 'ease-in-out',
+            })),
+            280 + Math.random() * 140,
+          )
+          schedule()
+        },
+        3200 + Math.random() * 3800,
+      )
+    }
+
+    function stop() {
+      clearTimeout(timer)
+      twitch?.cancel()
+    }
+    function update() {
+      if (motion.matches) schedule()
+      else stop()
+    }
+    update()
+    motion.addEventListener('change', update)
+    return () => {
+      motion.removeEventListener('change', update)
+      stop()
+    }
+  }, [playful])
   useEffect(() => {
     if (!playful) return
     const title = document.title
@@ -261,19 +301,10 @@ function Wordmark({ playful }: { playful: boolean }) {
   }, [playful])
   return (
     <strong id="wordmark" className={playful ? 'playful' : undefined}>
-      {playful ? (
-        <>
-          <img className="emblem" alt="" src={logo} />
-          Zaloupeau
-        </>
-      ) : (
-        <>
-          <i className="sunWheel" aria-hidden="true">
-            <img className="emblem" src="aurea-rays.webp" alt="" />
-          </i>
-          <span>Auréa</span>
-        </>
-      )}
+      <i className="wordmarkArt" aria-hidden="true">
+        <img ref={emblem} className="emblem" src={playful ? logo : 'aurea-rays.webp'} alt="" />
+      </i>
+      <span>{playful ? 'Zaloupeau' : 'Auréa'}</span>
     </strong>
   )
 }
