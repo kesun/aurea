@@ -155,14 +155,6 @@ function WardrobeSwatches({ readOnly }: { readOnly: boolean }) {
       <div className="panGrid">
         {rows.map((row, i) => (
           <div key={row.id} className={focus === i ? 'fabricSwatch panActive' : 'fabricSwatch'}>
-            <button
-              type="button"
-              aria-label={'Select colour ' + (i + 1)}
-              aria-pressed={focus === i}
-              onClick={() => selectShade(row)}
-            >
-              <span>{i + 1}</span>
-            </button>
             <input
               className="panColour"
               type="color"
@@ -172,6 +164,14 @@ function WardrobeSwatches({ readOnly }: { readOnly: boolean }) {
               onClick={() => selectShade(row)}
               onChange={(e) => patchShade(row.id, { c: e.target.value, manual: true })}
             />
+            <button
+              type="button"
+              aria-label={'Select colour ' + (i + 1)}
+              aria-pressed={focus === i}
+              onClick={() => selectShade(row)}
+            >
+              <span>{i + 1}</span>
+            </button>
             {!readOnly && (
               <button
                 type="button"

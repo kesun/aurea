@@ -61,10 +61,9 @@ export function makeShade(
 
   return row
 }
-export function entry() {
+export function addShade() {
   const row = makeShade()
-  useShades.setState(({ rows }) => ({ rows: [...rows, row] }))
-  return row
+  useShades.setState(({ rows }) => ({ rows: [...rows, row], focus: rows.length, action: 'select' }))
 }
 export function selectShade(row: PanRow) {
   useShades.setState(({ rows, tiers, tier, choosing }) => ({

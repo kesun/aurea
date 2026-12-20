@@ -880,7 +880,7 @@ dialog button.primary,#beautyNav button:not(.active),.worlds button{
  }
 }
 #galleryToggle[aria-pressed=true],#studio #surprise[aria-expanded=true]{box-shadow:var(--well),0 0 0 1px #c18355;background:linear-gradient(#ecc29e,#fff2cc);color:#70203e}
-:is(.panel,dialog,#studio) :is(input:not([type=color],[type=checkbox],[type=file],[type=range]),select,textarea){
+:is(.panel,dialog,#studio) :is(input:not([type=color],[type=checkbox],[type=file],[type=range]),select:not(:where(.finishChip select)),textarea){
  border:1px solid #bd8f79;background-color:#fff9ef;box-shadow:inset 0 2px 4px #74362930,0 1px #fff;color:#552c33
 }
 #tones{border-top:1px solid #c69473;box-shadow:inset 0 1px #fffdf1}
@@ -942,7 +942,7 @@ dialog{box-shadow:var(--tray),0 20px 60px #22082077}
 @media(hover:hover) and (pointer:fine){
  :is(#grid,#hairGrid):not(.gallery,.compact) :is(.card,.shadeTile):hover{box-shadow:var(--tray),0 9px 14px #57213f44;border-color:#d7995b}
 }
-:is(#data,:is(#add,#toTop),:is(#filterToggle,#hairToggle),:is(#reset,#hairReset),#galleryToggle,.worlds button,#beautyNav button:not(.active),#studio button,dialog button):enabled:active:not(#lookStrip button){translate:0 2px;box-shadow:var(--well)}
+:is(#data,:is(#add,#toTop),:is(#filterToggle,#hairToggle),:is(#reset,#hairReset),#galleryToggle,.worlds button,#beautyNav button:not(.active),#studio button,dialog button):enabled:active:not(#lookStrip button,.fabricSwatch button){translate:0 2px;box-shadow:var(--well)}
 
 /* Mechanisms and inlaid controls */
 .historyBox>button{
@@ -1209,37 +1209,33 @@ body:has(#batchBar:not([hidden])) #add{display:none}
 button:disabled, .file[aria-disabled="true"] { cursor: default; }
 button[aria-busy="true"], .file[aria-busy="true"] { cursor: progress; opacity: .7; }
 
-.panGrid{--well-top:27px}
-.panGrid:has(.finishChip){--well-top:60px}
+.panGrid{--controls-height:27px;--button-height:min(30px,var(--controls-height))}
+.panGrid:has(.finishChip){--controls-height:60px}
 .fabricSwatch{
- position:relative;justify-self:center;width:78px;height:calc(var(--well-top) + 73px);border-radius:9px;
- background:linear-gradient(130deg,#9c692d,#ffdf95 20%,#b78136 38%,#fff0ba 57%,#b37d37 80%,#f0c874);
- box-shadow:0 0 0 1px #ae793a,0 2px 0 1px #966330,0 4px 6px #4d241e33
+ position:relative;justify-self:center;width:78px;height:calc(var(--controls-height) + 73px);border-radius:9px;
+ background:var(--metal);box-shadow:var(--rim)
 }
 .fabricSwatch:before{
- content:"";position:absolute;inset:1px;border-radius:8px;pointer-events:none;
+ content:"";position:absolute;inset:2px;border-radius:8px;pointer-events:none;
  background:
-  radial-gradient(ellipse 52% 9% at 34% 4%,#fff 8%,transparent 97%),
+  radial-gradient(ellipse 52% 9% at 34% 96%,#fff 8%,transparent 97%),
   linear-gradient(119deg,transparent 20%,#ffffff96 29%,transparent 33%),
-  radial-gradient(ellipse 55% 38% at 82% 16%,#ffdfe8,transparent 92%),
-  radial-gradient(ellipse 55% 43% at 10% 9%,#d3eafa,transparent 98%),
+  radial-gradient(ellipse 55% 38% at 82% 84%,#ffdfe8,transparent 92%),
+  radial-gradient(ellipse 55% 43% at 10% 91%,#d3eafa,transparent 98%),
   linear-gradient(145deg,#edfaff,#fffef5 34%,#d9ebfa 68%,#fff1ed);
- box-shadow:inset 0 1px 2px white,inset 2px 0 3px #ffffffbd,inset -1px -2px 3px #7789ae66
-}
-.fabricSwatch:after{
- content:"";position:absolute;inset:var(--well-top) 5px 5px;pointer-events:none;border-radius:4px;
- box-shadow:0 0 0 1px #a97232,0 -1px 0 1px #f6cf78,0 1px 0 1px #ffe7a8
+ box-shadow:inset 0 0 0 1px #fffcf3,inset 0 0 0 2px #b16b4438,inset 0 0 6px #ad74562b
 }
 :is(#entries,#colourPicks) input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 :is(#entries,#colourPicks) input[type=color]::-webkit-color-swatch{border:0;border-radius:inherit}
 :is(#entries,#colourPicks) input[type=color]::-moz-color-swatch{border:0;border-radius:inherit}
+.fabricSwatch :is(button,.finishChip,select){-webkit-tap-highlight-color:transparent}
 :is(#entries,#colourPicks) .fabricSwatch button{
- position:absolute;top:0;right:0;width:39px;height:min(30px,var(--well-top));border-radius:6px;padding:0;display:grid;place-items:center;
+ position:absolute;bottom:0;right:0;width:39px;height:var(--button-height);border-radius:6px;padding:0;display:grid;place-items:center;
  background:none;border:none;box-shadow:none;text-shadow:none;touch-action:manipulation
 }
 :is(#entries,#colourPicks) .fabricSwatch button[aria-pressed]{left:0;right:auto}
 .fabricSwatch button span{
- display:grid;place-items:center;min-width:24px;height:20px;margin-bottom:calc(min(30px,var(--well-top)) - 26px);border-radius:5px;
+ display:grid;place-items:center;min-width:24px;height:20px;margin-bottom:2px;border-radius:5px;
  color:#795025;text-shadow:0 1px #fff,0 -0.5px #c69a5f;font:600 19px/1 Georgia,serif
 }
 .fabricSwatch button[aria-pressed] span{font:700 15px/1 Georgia,serif}
@@ -1248,7 +1244,10 @@ button[aria-busy="true"], .file[aria-busy="true"] { cursor: progress; opacity: .
  color:var(--wine);font-size:16px;text-shadow:0 1px white
 }
 @media(hover:hover) and (pointer:fine){
- .fabricSwatch button:hover span{background:#fff9eaaa;color:var(--wine)}
+ .fabricSwatch :is(button,.finishChip):hover span{color:var(--rose);scale:1.08;text-shadow:0 1px white}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .fabricSwatch :is(button,.finishChip) span{transition:color .15s ease,scale .15s ease}
 }
 .fabricSwatch button:focus-visible{outline:none}
 .fabricSwatch button:focus-visible span{outline:2px solid var(--wine)}
@@ -1270,29 +1269,36 @@ button[aria-busy="true"], .file[aria-busy="true"] { cursor: progress; opacity: .
 .panGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:12px 4px;margin:10px 0}
 .panGrid .entry{display:grid;justify-items:center;align-content:start;min-width:0}
 :is(#entries,#colourPicks) .panColour{
- position:absolute;top:var(--well-top);left:5px;width:68px;height:68px;border-radius:4px;padding:0;
- appearance:none;border:0;overflow:hidden;background:none;box-shadow:none;cursor:pointer;touch-action:manipulation
+ position:absolute;top:5px;left:5px;width:68px;height:68px;border-radius:4px;padding:0;
+ appearance:none;border:0;overflow:hidden;background:none;box-shadow:0 0 0 1px #0002;cursor:pointer;touch-action:manipulation
 }
+/* In multi-select the colour belongs to the number button at the foot of the pan. */
+#entries .panNumber .panColour{top:auto;bottom:calc(var(--controls-height) - var(--button-height))}
 :is(#more,#newColour){
- justify-self:center;width:78px;height:calc(var(--well-top) + 73px);padding:0;border-radius:9px;border:1.5px dashed #b58757;
+ justify-self:center;width:78px;height:calc(var(--controls-height) + 73px);padding:0;border-radius:9px;border:1.5px dashed #b58757;
  font:30px system-ui;color:var(--wine);box-shadow:inset 0 1px 4px #93643c22;background:#fff9ef66
 }
 #entries .matched:not(.panActive) .panNumber span{outline:1px solid var(--rose)}
 .finishChip{
- position:absolute;inset:30px 2px auto;display:flex;align-items:center;justify-content:center;
- height:calc(var(--well-top) - 32px);gap:2px;font:12px/1.2 system-ui;color:#653944;cursor:pointer
+ position:absolute;inset:auto 2px var(--button-height);display:flex;align-items:center;justify-content:center;
+ height:calc(var(--controls-height) - var(--button-height) - 2px);font:12px/1.2 system-ui;color:#653944;cursor:pointer
 }
 .finishChip:before{
- content:"";position:absolute;top:-2px;left:8%;right:8%;height:1px;
+ content:"";position:absolute;bottom:-2px;left:8%;right:8%;height:1px;
  background:linear-gradient(90deg,transparent,#bb8c50aa,transparent)
 }
-.finishChip:focus-within{background:radial-gradient(ellipse closest-side,#ecd3c6ad,transparent)}
 .finishChip:focus-within span{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#b77e71}
 .finishChip:has(:focus-visible) span{text-decoration-color:currentColor;text-decoration-thickness:2px}
-.finishChip span{white-space:nowrap;text-align:center;letter-spacing:-.15px}
+.finishChip span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;text-align:center;letter-spacing:-.15px}
 .finishChip .longFinish{font-size:11px;letter-spacing:-.3px}
-.finishChip:after{content:'⌄';margin-top:-4px}
-.finishChip select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px}
+.finishChip span:after{
+ content:"";width:6px;height:4px;flex:none;background:var(--copper);clip-path:polygon(0 0,100% 0,50% 100%)
+}
+.finishChip select{touch-action:manipulation;position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px}
 :is(#entries,#colourPicks) :is(input,button:not(.fabricSwatch button)):focus-visible{outline:2px solid var(--wine);outline-offset:2px}
 .paletteActions:has(>*){position:sticky;bottom:0;background:#fff9f4;border:1px solid var(--line);border-radius:14px;padding:9px;box-shadow:0 3px 14px #49162819;z-index:2}
+.paletteActions > * + *{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.paletteTools.removalNotice{flex-wrap:nowrap}
+.removalNotice span{flex:1;min-width:0}
+.removalNotice button:last-child{width:40px;height:40px;padding:0;font:20px/1 system-ui}
 #bulkFinish small{display:block;margin-bottom:5px}

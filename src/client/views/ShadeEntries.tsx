@@ -5,7 +5,7 @@ import { useEditorDraft } from '../stores/editor'
 import { settingKind, usesPans } from '../../domain/products'
 import { unitLabel, allFinishes } from '../features/editorOptions'
 import { finishes } from '../features/controls'
-import { entry, selectShade, removeShade } from '../features/sampling'
+import { addShade, selectShade, removeShade } from '../features/sampling'
 import type { PanRow } from '../features/types'
 
 function useLabels() {
@@ -64,6 +64,8 @@ export function ShadeEntries() {
   const [message, setMessage] = useState('')
   const count = rows.filter((r) => r.marked).length
   const active = rows[focus]
+  // Photo markers and interior changes can also move the selection.
+  if (editing !== null && (editing !== active?.id || !pans)) setEditing(null)
   const picking = multiple && rows.length > 1 && !setting
   function mark(test: (r: PanRow) => boolean) {
     useShades.setState({ rows: rows.map((r) => ({ ...r, marked: test(r) })) })
@@ -138,34 +140,14 @@ export function ShadeEntries() {
         {rows.map((r, i) => {
           const title = label(i)
           const selected = picking ? r.marked : focus === i
+          const canRename = pans && selected && !picking
+          const numberAction = picking ? 'Select' : canRename ? 'Edit name for' : 'Locate'
           return (
             <div
               key={r.id}
               className={'entry' + (r.matched ? ' matched' : '') + (selected ? ' panActive' : '')}
             >
               <div className="fabricSwatch">
-                {(rows.length > 1 || pans) && (
-                  <button
-                    type="button"
-                    className="panNumber"
-                    aria-label={(picking ? 'Select ' : 'Locate ') + title + (r.n ? ' · ' + r.n : '')}
-                    aria-pressed={selected}
-                    onClick={() => {
-                      if (picking) {
-                        patchShade(r.id, { marked: !r.marked })
-                        setMessage('')
-                      } else {
-                        selectShade(r)
-                        setEditing(editing === r.id && focus === i ? null : r.id)
-                      }
-                    }}
-                  >
-                    {picking && (
-                      <i className="panColour" aria-hidden="true" style={{ backgroundColor: r.c }} />
-                    )}
-                    <span>{i + 1}</span>
-                  </button>
-                )}
                 {!picking && (
                   <input
                     className="panColour"
@@ -176,17 +158,6 @@ export function ShadeEntries() {
                     onChange={(e) => patchShade(r.id, { c: e.target.value, manual: true, raw: undefined })}
                   />
                 )}
-                <button
-                  type="button"
-                  className="removeShade"
-                  aria-label={'Remove ' + title}
-                  onClick={() => {
-                    if (rows.length <= 2) setMultiple(false)
-                    removeShade(r.id, true)
-                  }}
-                >
-                  <span>×</span>
-                </button>
                 {show && !setting && (
                   <label className="finishChip">
                     <span className={r.f.length > 10 ? 'longFinish' : undefined} aria-hidden="true">
@@ -203,29 +174,63 @@ export function ShadeEntries() {
                     </select>
                   </label>
                 )}
+                {(rows.length > 1 || pans) && (
+                  <button
+                    type="button"
+                    className="panNumber"
+                    aria-label={numberAction + ' ' + title + (r.n ? ' · ' + r.n : '')}
+                    aria-expanded={canRename ? editing === r.id : undefined}
+                    aria-pressed={selected}
+                    onClick={() => {
+                      if (picking) {
+                        patchShade(r.id, { marked: !r.marked })
+                        setMessage('')
+                      } else if (canRename) {
+                        setEditing(editing === r.id ? null : r.id)
+                      } else {
+                        selectShade(r)
+                      }
+                    }}
+                  >
+                    {picking && (
+                      <i className="panColour" aria-hidden="true" style={{ backgroundColor: r.c }} />
+                    )}
+                    <span>{i + 1}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="removeShade"
+                  aria-label={'Remove ' + title}
+                  onClick={() => {
+                    if (rows.length <= 2) setMultiple(false)
+                    removeShade(r.id, true)
+                  }}
+                >
+                  <span>×</span>
+                </button>
               </div>
             </div>
           )
         })}
-        <button
-          type="button"
-          id="more"
-          aria-label="Add shade"
-          onClick={() => {
-            const row = entry()
-            selectShade(row)
-            setEditing(row.id)
-          }}
-        >
+        <button type="button" id="more" aria-label="Add shade" onClick={addShade}>
           ＋
         </button>
       </div>
       <div className="paletteActions">
         {removed && (
-          <div className="paletteTools" role="status">
-            Removed {removed.row.n || 'swatch'}
+          <div className="paletteTools removalNotice">
+            <span role="status">Removed {removed.row.n || 'swatch'}</span>
             <button type="button" onClick={undo}>
               Undo
+            </button>
+            <button
+              type="button"
+              aria-label="Dismiss swatch removal message"
+              title="Dismiss"
+              onClick={() => useShades.setState({ removed: null })}
+            >
+              ×
             </button>
           </div>
         )}

@@ -21,12 +21,25 @@ test('wardrobe swatches have separate single-tap controls', async ({ page }) => 
   await page.getByRole('button', { name: 'Remove colour 3' }).click()
   await expect(swatches).toHaveCount(4)
   for (const button of await swatches.first().locator('button').all()) {
+    const lettering = button.locator('span')
+    const initial = await lettering.evaluate((el) => getComputedStyle(el).color)
+    await button.hover()
+    await expect(lettering).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    if (await page.evaluate(() => matchMedia('(hover:hover) and (pointer:fine)').matches)) {
+      await expect(lettering).not.toHaveCSS('color', initial)
+    }
+    await expect(button).toHaveCSS('-webkit-tap-highlight-color', 'rgba(0, 0, 0, 0)')
+    await page.mouse.down()
+    await expect(button).toHaveCSS('box-shadow', 'none')
+    await expect(button).toHaveCSS('translate', 'none')
+    await page.mouse.move(0, 0)
+    await page.mouse.up()
     await button.hover()
     await expect(button).toHaveCSS('box-shadow', 'none')
     expect(await button.evaluate((el) => getComputedStyle(el, '::after').content)).toBe('none')
     const target = await button.boundingBox()
     const colour = await swatches.first().locator('input').boundingBox()
-    expect(target!.y + target!.height).toBeLessThanOrEqual(colour!.y)
+    expect(colour!.y + colour!.height).toBeLessThanOrEqual(target!.y)
   }
   await expect(page.locator('#colourPicks strong')).toHaveText('Colour swatches (4)')
   const well = swatches.first().locator('input')
