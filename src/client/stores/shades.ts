@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { PanRow, Tier } from '../features/types.ts'
 interface ShadeState {
   version: number
+  removed: { row: PanRow; index: number } | null
   rows: PanRow[]
   focus: number
   tier: number
@@ -12,6 +13,7 @@ interface ShadeState {
   action: 'select' | 'add' | 'move'
 }
 export const useShades = create<ShadeState>(() => ({
+  removed: null,
   rows: [],
   version: 0,
   focus: -1,

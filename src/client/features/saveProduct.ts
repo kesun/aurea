@@ -23,8 +23,8 @@ export function saveProduct(submitter: HTMLElement | null) {
   const scent = draft.kind === 'Fragrances'
   const clearBrow = draft.kind === 'Eyebrow' && draft.format === 'Clear gel'
   const clear = !fashion && !scent && (draft.colourless || clearFormat(draft.kind, draft.format))
-  if (!fashion && !scent && !clear && choosing) return alert('Apply or cancel white balance before saving.')
-  let shades = Array.from(rows, ({ uid, c, f, point, raw, manual, tier, area, n }, i) => ({
+  if (!scent && !clear && choosing) return alert('Apply or cancel white balance before saving.')
+  let shades = Array.from(fashion ? [] : rows, ({ uid, c, f, point, raw, manual, tier, area, n }, i) => ({
     uid,
     tier,
     area,
@@ -52,7 +52,7 @@ export function saveProduct(submitter: HTMLElement | null) {
     shades,
     photos: [
       ...(draft.cover ? [{ position: -1, src: draft.cover }] : []),
-      ...(fashion || scent ? [] : tiers.map(({ src, whiteRef }, position) => ({ src, whiteRef, position }))),
+      ...(scent ? [] : tiers.map(({ src, whiteRef }, position) => ({ src, whiteRef, position }))),
     ],
     format:
       draft.kind === 'Eyebrow' && draft.format === 'Powder' && shades.length > 1
@@ -87,6 +87,12 @@ export function saveProduct(submitter: HTMLElement | null) {
     if (!assignSet(p)) return
     Object.assign(p, {
       collection: 'fashion',
+      colours: rows.length ? rows.map((r) => r.c) : undefined,
+      colourSamples: rows.some((r) => r.point)
+        ? rows.map(({ tier, point, raw, area, manual }) =>
+            point ? { tier, point, raw, area, manual } : null,
+          )
+        : undefined,
       size: draft.itemSize.trim(),
       material: draft.material.trim(),
       shades: [],

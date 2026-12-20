@@ -1,3 +1,4 @@
+import { hairCatalogue } from '../domain/hairstyles.ts'
 import Fastify from 'fastify'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -63,7 +64,7 @@ const files: Record<string, string> = {
   'ImperialScript-Regular.ttf': 'font/ttf',
   'royal-damask.svg': 'image/svg+xml',
 }
-for (let i = 1; i <= 4; i++) files['hair-' + i + '.webp'] = 'image/webp'
+for (let i = 1; i <= Math.ceil(hairCatalogue.length / 9); i++) files['hair-' + i + '.webp'] = 'image/webp'
 for (const [file, type] of Object.entries(files))
   app.get('/' + file, (_, reply) => {
     if (type.startsWith('image/') || type.startsWith('font/'))

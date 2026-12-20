@@ -1,7 +1,7 @@
-import { useRef, useState, type RefObject, type CSSProperties } from 'react'
+import { FinishGuide } from '../components/FinishGuide'
+import { useState, type RefObject, type CSSProperties } from 'react'
 import { useShades, patchShade } from '../stores/shades'
 import { useEditorDraft } from '../stores/editor'
-import { useConnection } from '../stores/connection'
 import { settingKind, usesPans } from '../../domain/products'
 import { unitLabel, allFinishes } from '../features/editorOptions'
 import { finishes } from '../features/controls'
@@ -15,12 +15,10 @@ function useLabels() {
   return { pans, label: (i: number) => unitLabel(i, count, pans) }
 }
 
-type Props = { entries: RefObject<HTMLDivElement | null> }
-export function ShadeMatches({ entries, canvas }: Props & { canvas: RefObject<HTMLCanvasElement | null> }) {
+export function ShadeMatches({ canvas }: { canvas: RefObject<HTMLCanvasElement | null> }) {
   const { rows, focus, tiers } = useShades()
   const photos = tiers.length
   const { label } = useLabels()
-  const readOnly = useConnection((s) => s.offline || s.preferredMode)
   const count = rows.filter((r) => r.matched).length
   return (
     <div className="matches" id="panMatches">
@@ -28,7 +26,7 @@ export function ShadeMatches({ entries, canvas }: Props & { canvas: RefObject<HT
         <b>{count ? count + (count === 1 ? ' match' : ' matches') + ' · ' : ''}Select a shade</b>
       )}
       {rows.map((r, i) => {
-        const tier = photos > 1 && r.point ? 'Photo ' + (r.tier + 1) : ''
+        const tier = photos > 1 && r.point ? 'Interior ' + (r.tier + 1) : ''
         const meta = [r.f === 'Unknown' ? '' : r.f, tier].filter(Boolean).join(' / ')
         return (
           <button
@@ -38,21 +36,15 @@ export function ShadeMatches({ entries, canvas }: Props & { canvas: RefObject<HT
             aria-pressed={focus === i}
             onClick={() => {
               selectShade(r)
-              if (!readOnly)
-                entries.current?.querySelector('#shade-' + r.id)?.scrollIntoView({ block: 'nearest' })
-              else if (r.point && canvas.current && !canvas.current.hidden)
+              if (r.point && canvas.current && !canvas.current.hidden)
                 canvas.current.scrollIntoView({ block: 'nearest' })
             }}
           >
             <i style={{ '--swatch': r.c } as CSSProperties} />
-            {readOnly ? (
-              <span>
-                {label(i)}
-                {meta && <small>{meta}</small>}
-              </span>
-            ) : (
-              label(i) + (tier ? ' / ' + tier : '')
-            )}
+            <span>
+              {label(i)}
+              {meta && <small>{meta}</small>}
+            </span>
           </button>
         )
       })}
@@ -60,190 +52,221 @@ export function ShadeMatches({ entries, canvas }: Props & { canvas: RefObject<HT
   )
 }
 
-export function ShadeEntries({ entries }: Props) {
-  const { rows, focus, tier, tiers } = useShades()
-  const photos = tiers.length
-  const readOnly = useConnection((s) => s.offline || s.preferredMode)
+const preference = 'aurea-show-finishes'
+export function ShadeEntries() {
+  const { rows, focus, tiers, removed } = useShades()
   const setting = useEditorDraft((s) => s.kind === settingKind)
   const { pans, label } = useLabels()
-  const [open, setOpen] = useState(false)
-  const [scope, setScope] = useState('all')
+  const [show, setShow] = useState(() => localStorage.getItem(preference) !== 'off')
+  const [multiple, setMultiple] = useState(false)
   const [finish, setFinish] = useState('')
+  const [editing, setEditing] = useState<number | null>(null)
   const [message, setMessage] = useState('')
-  const pending = useRef<number | null>(null)
-  const active = scope === 'tier' && photos < 2 ? 'all' : scope
-  function matches(r: PanRow) {
-    return active === 'unknown'
-      ? r.f === 'Unknown'
-      : active === 'tier'
-        ? !!r.point && r.tier === tier
-        : active === 'selected'
-          ? r.marked
-          : true
+  const count = rows.filter((r) => r.marked).length
+  const active = rows[focus]
+  const picking = multiple && rows.length > 1 && !setting
+  function mark(test: (r: PanRow) => boolean) {
+    useShades.setState({ rows: rows.map((r) => ({ ...r, marked: test(r) })) })
+    setMessage('')
   }
-  const count = rows.filter(matches).length
   function apply() {
-    useShades.setState({ rows: rows.map((r) => (matches(r) ? { ...r, f: finish } : r)) })
-    setMessage(
-      'Applied ' +
-        finish +
-        ' to ' +
-        count +
-        (count === 1 ? ' shade.' : ' shades.') +
-        ' Save the product to keep changes.',
-    )
+    useShades.setState({ rows: rows.map((r) => (r.marked ? { ...r, f: finish, marked: false } : r)) })
+    setMessage('Applied ' + finish + ' to ' + count + (count === 1 ? ' shade' : ' shades'))
+  }
+  function undo() {
+    if (!removed) return
+    const next = [...rows]
+    next.splice(removed.index, 0, { ...removed.row, marked: false })
+    useShades.setState({ rows: next, focus: next.indexOf(active), removed: null })
   }
   return (
-    <>
-      <details
-        id="bulkFinish"
-        hidden={rows.length < 2 || setting}
-        onToggle={(e) => {
-          setOpen(e.currentTarget.open)
-          setMessage('')
-        }}
-      >
-        <summary>Bulk apply finish</summary>
-        <div className="row">
-          <label>
-            Apply to
-            <select
-              disabled={readOnly}
-              id="bulkScope"
-              value={active}
-              onChange={(e) => {
-                setScope(e.target.value)
-                setMessage('')
-              }}
-            >
-              <option value="all">All shades</option>
-              <option value="selected">Selected shades</option>
-              <option id="tierScope" value="tier" hidden={photos < 2}>
-                Photo {tier + 1}
-              </option>
-              <option value="unknown">Unknown only</option>
-            </select>
-          </label>
-          <label>
-            Finish
-            <select
-              disabled={readOnly}
-              id="bulkType"
-              value={finish}
-              onChange={(e) => {
-                setFinish(e.target.value)
-                setMessage('')
-              }}
-            >
-              <option value="">Choose finish</option>
-              {finishes.map((f) => (
-                <option key={f}>{f}</option>
-              ))}
-            </select>
-          </label>
+    <section id="entries">
+      <div className="paletteTools">
+        <strong>Colour swatches ({rows.length})</strong>
+        {!setting && rows.length > 1 && (
           <button
             type="button"
-            className="primary"
-            id="bulkApply"
-            disabled={!count || !finish}
-            onClick={apply}
+            onClick={() => {
+              mark(() => false)
+              setMultiple(!picking)
+              setEditing(null)
+              setFinish('')
+            }}
           >
-            Apply to {count}
+            {picking ? 'Done' : 'Select multiple'}
+          </button>
+        )}
+      </div>
+      {!setting && (
+        <div className="finishControls">
+          {rows.length > 0 && (
+            <label className="finishToggle">
+              <input
+                type="checkbox"
+                checked={show}
+                onChange={(e) => {
+                  setShow(e.target.checked)
+                  localStorage.setItem(preference, e.target.checked ? 'on' : 'off')
+                }}
+              />
+              Show finishes
+            </label>
+          )}
+          <FinishGuide id="finishHelp" />
+        </div>
+      )}
+      {picking && (
+        <div className="paletteTools shortcuts">
+          <button type="button" onClick={() => mark(() => true)}>
+            All
+          </button>
+          {tiers.length > 1 &&
+            tiers.map((_, i) => (
+              <button type="button" key={i} onClick={() => mark((r) => !!r.point && r.tier === i)}>
+                Interior {i + 1}
+              </button>
+            ))}
+          <button type="button" onClick={() => mark((r) => r.f === 'Unknown')}>
+            Unassigned
+          </button>
+          <button type="button" onClick={() => mark(() => false)}>
+            Clear
           </button>
         </div>
-        <small role="status" id="bulkNote">
-          {message ||
-            (active === 'selected'
-              ? 'Tick the shades below.'
-              : active === 'unknown'
-                ? 'Keeps finishes you already assigned.'
-                : 'Replaces existing finishes in this group.')}
-        </small>
-      </details>
-      <div ref={entries} id="entries" className={open && active === 'selected' ? 'picking' : ''}>
+      )}
+      <div className="panGrid">
         {rows.map((r, i) => {
           const title = label(i)
-          function change(patch: Partial<PanRow>) {
-            patchShade(r.id, patch)
-            setMessage('')
-          }
+          const selected = picking ? r.marked : focus === i
           return (
             <div
               key={r.id}
-              id={'shade-' + r.id}
-              className={'entry' + (focus === i ? ' chosen' : '') + (r.matched ? ' matched' : '')}
-              onFocus={(e) => {
-                if (!e.target.matches('.mark,button')) void selectShade(r)
-              }}
-              onClick={(e) => {
-                if (!(e.target as HTMLElement).closest('.mark,button') && focus !== i) void selectShade(r)
-              }}
+              className={'entry' + (r.matched ? ' matched' : '') + (selected ? ' panActive' : '')}
             >
-              <input
-                disabled={readOnly}
-                type="color"
-                aria-label={title + ' colour'}
-                value={r.c}
-                onChange={(e) => {
-                  change({ c: e.target.value, manual: true, raw: undefined })
-                }}
-              />
-              <div>
-                <span className="panNumber" hidden={pans}>
-                  {title}
-                </span>
-                <input
-                  disabled={readOnly}
-                  className="panName"
-                  type="text"
-                  maxLength={100}
-                  hidden={!pans}
-                  placeholder={title}
-                  aria-label={title + ' name (optional)'}
-                  value={r.n}
-                  onChange={(e) => change({ n: e.target.value })}
-                />
+              <div className="fabricSwatch">
+                {(rows.length > 1 || pans) && (
+                  <button
+                    type="button"
+                    className="panNumber"
+                    aria-label={(picking ? 'Select ' : 'Locate ') + title + (r.n ? ' · ' + r.n : '')}
+                    aria-pressed={selected}
+                    onClick={() => {
+                      if (picking) {
+                        patchShade(r.id, { marked: !r.marked })
+                        setMessage('')
+                      } else {
+                        selectShade(r)
+                        setEditing(editing === r.id && focus === i ? null : r.id)
+                      }
+                    }}
+                  >
+                    {picking && (
+                      <i className="panColour" aria-hidden="true" style={{ backgroundColor: r.c }} />
+                    )}
+                    <span>{i + 1}</span>
+                  </button>
+                )}
+                {!picking && (
+                  <input
+                    className="panColour"
+                    type="color"
+                    aria-label={title + ' colour'}
+                    value={r.c}
+                    onClick={() => selectShade(r)}
+                    onChange={(e) => patchShade(r.id, { c: e.target.value, manual: true, raw: undefined })}
+                  />
+                )}
+                <button
+                  type="button"
+                  className="removeShade"
+                  aria-label={'Remove ' + title}
+                  onClick={() => {
+                    if (rows.length <= 2) setMultiple(false)
+                    removeShade(r.id, true)
+                  }}
+                >
+                  <span>×</span>
+                </button>
               </div>
-              <select
-                disabled={readOnly}
-                aria-label={title + ' finish'}
-                value={r.f}
-                ref={(el) => {
-                  if (el && pending.current === r.id) {
-                    pending.current = null
-                    el.focus()
-                  }
-                }}
-                onChange={(e) => change({ f: e.target.value })}
-              >
-                {allFinishes.map((f) => (
-                  <option key={f}>{f}</option>
-                ))}
-              </select>
-              <input
-                disabled={readOnly}
-                type="checkbox"
-                className="mark"
-                aria-label={'Select ' + title}
-                checked={r.marked}
-                onChange={(e) => change({ marked: e.target.checked })}
-              />
-              <button type="button" aria-label={'Remove ' + title} onClick={() => removeShade(r.id)}>
-                ×
-              </button>
+              {show && !setting && (
+                <label className="finishChip">
+                  <span aria-hidden="true">{r.f === 'Unknown' ? '+ Finish' : r.f}</span>
+                  <select
+                    aria-label={title + ' finish'}
+                    value={r.f}
+                    onChange={(e) => patchShade(r.id, { f: e.target.value })}
+                  >
+                    {allFinishes.map((f) => (
+                      <option key={f}>{f}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
             </div>
           )
         })}
+        <button
+          type="button"
+          id="more"
+          aria-label="Add shade"
+          onClick={() => {
+            const row = entry()
+            selectShade(row)
+            setEditing(row.id)
+          }}
+        >
+          ＋
+        </button>
       </div>
-      <button
-        type="button"
-        id="more"
-        onClick={() => {
-          pending.current = entry().id
-        }}
-      >
-        ＋ Add shade
-      </button>
-    </>
+      <div className="paletteActions">
+        {removed && (
+          <div className="paletteTools" role="status">
+            Removed {removed.row.n || 'swatch'}
+            <button type="button" onClick={undo}>
+              Undo
+            </button>
+          </div>
+        )}
+        {pans && !picking && active && active.id === editing && (
+          <label className="paletteTools">
+            {label(focus)}
+            <input
+              className="panName"
+              maxLength={100}
+              placeholder="Pan name (optional)"
+              value={active.n}
+              onChange={(e) => patchShade(active.id, { n: e.target.value })}
+            />
+          </label>
+        )}
+        {picking && (
+          <div id="bulkFinish">
+            <small role="status">{message || count + ' selected'}</small>
+            <div className="paletteTools">
+              <select
+                id="bulkType"
+                aria-label="Bulk finish"
+                value={finish}
+                onChange={(e) => setFinish(e.target.value)}
+              >
+                <option value="">Choose finish</option>
+                {finishes.map((f) => (
+                  <option key={f}>{f}</option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="primary"
+                id="bulkApply"
+                disabled={!finish || !count}
+                onClick={apply}
+              >
+                Apply to {count}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
   )
 }

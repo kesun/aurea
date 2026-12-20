@@ -1,9 +1,11 @@
 import { expect, test } from 'vitest'
-import { hairCatalogue, matchKit } from '../../src/engines/hair'
-import { styleTags } from '../../src/domain/style'
+import { hairCatalogue, jumbo, oversized, regular } from '../../src/domain/hairstyles'
+import { matchKit } from '../../src/engines/hair'
+import { styleTags, validHairPrefs } from '../../src/domain/style'
+import { hairResults } from '../../src/client/features/hairResults'
 
 test('all hairstyle tags are searchable and accessory matches respect quantity and availability', () => {
-  expect(new Set(hairCatalogue.map((h) => h.id)).size).toBe(36)
+  expect(new Set(hairCatalogue.map((h) => h.id)).size).toBe(72)
   for (const style of hairCatalogue) {
     expect(style.tags.every((t) => styleTags.includes(t))).toBe(true)
     matchKit(style, [])
@@ -26,4 +28,35 @@ test('all hairstyle tags are searchable and accessory matches respect quantity a
   expect(matchKit(pair, [clips]).missing).toHaveLength(0)
   expect(matchKit(pair, [{ ...clips, quantity: 1 }]).missing.length).toBeGreaterThan(0)
   expect(matchKit(pair, [{ ...clips, wearState: 'In laundry' }]).missing.length).toBeGreaterThan(0)
+  const item = (format: string, quantity = 1) => ({ ...clips, format, quantity })
+  const match = (id: number, ...stock: Parameters<typeof matchKit>[1]) =>
+    matchKit(
+      hairCatalogue.find((h) => h.id === id)!,
+      stock,
+    )
+  expect(match(9, item(jumbo, 4)).matched).toEqual([])
+  expect(match(23, item(jumbo, 2)).matched).toEqual([])
+  expect(match(23, item(oversized, 2)).matched).toMatchObject([{ count: 2 }])
+  expect(match(5, item(regular, 2), item(jumbo, 2)).matched).toMatchObject([
+    { p: { format: jumbo }, count: 1 },
+  ])
+  expect(match(5, item(regular, 2)).matched).toHaveLength(1)
+  const lace = { ...item(jumbo), attributes: { Hold: 'Decorative' } }
+  expect(match(37, lace, item('Bobby pin', 2)).missing).toEqual(['Elastic'])
+  expect(match(37, lace, item('Bobby pin', 2), item('Elastic')).missing).toEqual([])
+  expect(match(38, { ...lace, wearState: 'Set aside' }, item('Elastic')).missing).toEqual([jumbo])
+  expect(match(40, item('Elastic'), item(jumbo)).missing).toEqual([oversized])
+})
+
+test('lace sizes are searchable and saved preferences cover the catalogue', () => {
+  const filters = { focus: '', flag: '', kit: '', level: '', shape: '', time: '' }
+  const find = (query: string) =>
+    hairResults([], {}, { ...filters, query })
+      .rows.map((r) => r.h.id)
+      .sort((a, b) => a - b)
+  expect(find('jumbo')).toEqual([5, 27, 37, 38, 39])
+  expect(find('oversized')).toEqual([23, 24, 40, 41, 42])
+  expect(find('lace')).toHaveLength(10)
+  expect(validHairPrefs({ 1: ['Favourite'], 72: ['Learned'] })).toBe(true)
+  expect(validHairPrefs({ 73: ['Favourite'] })).toBe(false)
 })

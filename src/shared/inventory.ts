@@ -57,6 +57,7 @@ const photoSchema = z.strictObject({
 export type ProductPhoto = z.infer<typeof photoSchema>
 export const coverOf = (p: { photos: ProductPhoto[] }) =>
   p.photos[0]?.position === -1 ? p.photos[0].src : ''
+export const cardPhoto = (p: Item) => (p.collection === 'fashion' ? coverOf(p) : p.photos[0]?.src)
 export const interiors = (p: { photos: ProductPhoto[] }) => p.photos.filter((t) => t.position >= 0)
 const base = z.strictObject({
   uid,
@@ -100,6 +101,19 @@ const fragrance = beauty.extend({
 const makeup = beauty.extend({ kind: category })
 const wardrobe = base.extend({
   collection: z.literal('fashion'),
+  colourSamples: z
+    .array(
+      z
+        .strictObject({
+          tier: z.int().min(-1),
+          area: shadeSchema.shape.area,
+          manual: shadeSchema.shape.manual,
+          point: z.tuple([z.int().nonnegative(), z.int().nonnegative()]),
+          raw: hex,
+        })
+        .nullable(),
+    )
+    .optional(),
   kind: z.string().refine((k) => Object.hasOwn(fashionTypes, k)),
   size: z.string(),
   material: z.string(),
@@ -116,7 +130,14 @@ const wardrobe = base.extend({
 export const itemSchema = z.union([makeup, fragrance, wardrobe]).refine((p) => {
   if (new Set(p.shades.map((s) => s.uid)).size !== p.shades.length) return false
   const count = p.photos.length - Number(!!coverOf(p))
-  if ((p.collection === 'fashion' || p.kind === 'Fragrances') && count) return false
+  if (p.kind === 'Fragrances' && count) return false
+  if (
+    p.collection === 'fashion' &&
+    p.colourSamples &&
+    (p.colourSamples.length !== p.colours?.length ||
+      p.colourSamples.some((s) => s && (s.tier >= count || (s.tier === -1 && !coverOf(p)))))
+  )
+    return false
   if (p.shades.some((s) => s.point && ((s.tier ?? 0) >= count || (!s.manual && !s.raw)))) return false
   if (
     p.kind === 'Eyebrow' &&
@@ -157,7 +178,7 @@ export const collectionSchema = z
     }
     return true
   })
-export const protocol = '2'
+export const protocol = '4'
 export const inventorySchema = collectionSchema
   .safeExtend({
     generation: z.uuid(),

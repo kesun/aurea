@@ -69,7 +69,8 @@ async function run(file) {
   for (let y = 0; y < 1050; y++) raw.fill(0, 4 * (1400 * y + 900), 4 * (1400 * y + 1400))
   assert.equal(test(1400, 1050, raw), null)
 }
-run(process.argv[2]).catch((error) => {
+module.exports = { fixture }
+if (require.main === module) run(process.argv[2]).catch((error) => {
   console.error(error)
   process.exitCode = 1
 })

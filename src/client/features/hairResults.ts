@@ -1,4 +1,5 @@
-import { hairCatalogue, accessoryType, matchKit } from '../../engines/hair.ts'
+import { hairCatalogue } from '../../domain/hairstyles.ts'
+import { kitOptions, accessoryType, matchKit } from '../../engines/hair.ts'
 import type { Item, HairPrefs } from '../../shared/inventory.ts'
 
 type Filters = {
@@ -19,7 +20,17 @@ export function hairResults(
   const rows = hairCatalogue
     .filter(
       (h) =>
-        (!query || [h.name, h.shape, h.kit, ...h.tags].join(' ').toLowerCase().includes(query)) &&
+        (!query ||
+          [
+            h.name,
+            h.shape,
+            h.kit,
+            ...h.tags,
+            ...[...h.needs, h.extra].filter(Boolean).map((code) => kitOptions(code)[0]),
+          ]
+            .join(' ')
+            .toLowerCase()
+            .includes(query)) &&
         (!level || h.level === level) &&
         (!shape || h.shape === shape) &&
         (!time || h.time <= Number(time)) &&

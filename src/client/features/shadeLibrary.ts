@@ -30,7 +30,7 @@ export function shadeLibrary(rows: ResultRow[], target: string, family: string, 
       const { s, p } = rows[index] as ResultRow & { s: Shade }
       const label = [productTitle(p), p.colourLabel].filter(Boolean).join(' \u00b7 ')
       const details = [
-        interiors(p).length > 1 && s.point ? 'Photo ' + ((s.tier ?? 0) + 1) : '',
+        interiors(p).length > 1 && s.point ? 'Interior ' + ((s.tier ?? 0) + 1) : '',
         s.f === 'Unknown' ? '' : s.f,
       ]
         .filter(Boolean)

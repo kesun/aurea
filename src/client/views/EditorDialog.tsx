@@ -49,7 +49,9 @@ function EditorForm() {
         : ['Restore', 'Restoring…']
   const property = propertyFor(kind, format)
   const forms = Object.hasOwn(fashionTypes, kind)
-    ? alphabetical(fashionTypes[kind as keyof typeof fashionTypes])
+    ? kind === 'Hair accessories'
+      ? fashionTypes[kind]
+      : alphabetical(fashionTypes[kind as keyof typeof fashionTypes])
     : (specs[kind as keyof typeof specs] ?? specs.Other).forms
   const options = (values: string[]) => values.map((v) => <option key={v}>{v}</option>)
   const counts = readStock(draft)
@@ -332,15 +334,21 @@ function EditorForm() {
             </label>
             <FinishGuide id={'clearHelp'} />
           </div>
-          <label id={'pauseField'} hidden={fashion}>
+          <label id="pauseField">
             <input
               disabled={readOnly}
               type={'checkbox'}
               id={'setAside'}
-              checked={draft.setAside}
-              onChange={(e) => useEditorDraft.setState({ setAside: e.target.checked })}
+              checked={fashion ? draft.wearState === 'Set aside' : draft.setAside}
+              onChange={(e) =>
+                useEditorDraft.setState(
+                  fashion
+                    ? { wearState: e.target.checked ? 'Set aside' : 'Available' }
+                    : { setAside: e.target.checked },
+                )
+              }
             />
-            {'Set aside · Exclude from Playground and Surprise me'}
+            <span>{fashion ? 'Set aside' : 'Set aside · Exclude from Playground and Surprise me'}</span>
           </label>
           <details id={'stock'} hidden={fashion}>
             <summary>

@@ -1,7 +1,7 @@
 import { attributeOptions, styleTags } from '../../domain/style'
 import { useEditorDraft } from '../stores/editor'
 import { alphabetical } from '../features/controls'
-import { addColour, commonKeys, wearKeys, hasQuantity, specificKeys } from '../features/attributes'
+import { commonKeys, wearKeys, hasQuantity, specificKeys } from '../features/attributes'
 import { useConnection } from '../stores/connection'
 
 function Attributes({ names }: { names: string[] }) {
@@ -26,7 +26,7 @@ function Attributes({ names }: { names: string[] }) {
 }
 
 export function StyleFields({ fashion }: { fashion: boolean }) {
-  const { tags, colours, wearState, quantity, kind, format } = useEditorDraft()
+  const { tags, wearState, quantity, kind, format } = useEditorDraft()
   const styleOpen = useEditorDraft((s) => s.styleOpen)
   const readOnly = useConnection((s) => s.offline || s.preferredMode)
   return (
@@ -70,43 +70,6 @@ export function StyleFields({ fashion }: { fashion: boolean }) {
       </div>
       {fashion && (
         <div id="garmentDetails">
-          <label>
-            Colour palette <small>First colour is primary. Tap a swatch to edit.</small>
-          </label>
-          <div className="row" id="colourPicks">
-            {colours.map((c, i) => (
-              <span key={i}>
-                <input
-                  disabled={readOnly}
-                  type="color"
-                  aria-label="Wardrobe colour"
-                  value={c}
-                  onChange={(e) =>
-                    useEditorDraft.setState({
-                      colours: colours.map((v, j) => (i === j ? e.target.value : v)),
-                    })
-                  }
-                />
-                <button
-                  type="button"
-                  aria-label="Remove colour"
-                  disabled={readOnly}
-                  onClick={() => useEditorDraft.setState({ colours: colours.filter((_, j) => i !== j) })}
-                >
-                  ×
-                </button>
-              </span>
-            ))}
-            <button
-              type="button"
-              id="newColour"
-              hidden={colours.length >= 5}
-              disabled={readOnly}
-              onClick={() => addColour()}
-            >
-              + Add colour
-            </button>
-          </div>
           <div id="wearFields" className="styleFields">
             <label>
               Availability

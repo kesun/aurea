@@ -1,3 +1,4 @@
+import { protocol } from '../../src/shared/inventory'
 import sharp from 'sharp'
 import { shortCommit } from '../../scripts/commit'
 import { test, expect, type APIRequestContext } from '@playwright/test'
@@ -24,7 +25,10 @@ async function put(
     for (const [j, s] of p.shades.entries())
       if (!('uid' in s)) Object.assign(s, { uid: j.toString(16).padStart(32, '0') })
   }
-  return request.put(path, { data, headers: { 'X-Aurea-Protocol': '2', 'X-Aurea-Generation': generation } })
+  return request.put(path, {
+    data,
+    headers: { 'X-Aurea-Protocol': protocol, 'X-Aurea-Generation': generation },
+  })
 }
 test('collection, archive, library, playground and hairstyles', async ({ page, request }) => {
   const errors: string[] = []
@@ -93,7 +97,7 @@ test('collection, archive, library, playground and hairstyles', async ({ page, r
   await expect(ui('overviewBody')).toContainText('No items')
   await page.keyboard.press('Escape')
   await ui('hairHome').click()
-  await expect(ui('hairGrid').locator('button')).toHaveCount(36)
+  await expect(ui('hairGrid').locator('button')).toHaveCount(72)
   await expect(page).toHaveScreenshot('hair.png')
   await ui('hairGrid').locator('button').first().click()
   await expect(ui('hairDialog')).toBeVisible()
@@ -548,7 +552,7 @@ test('hairstyle preferences survive reload and filter the catalogue', async ({ p
   }
   await openHair()
   const cards = page.locator('#hairGrid button')
-  await cards.first().click()
+  await cards.filter({ hasText: 'Sage blossom bun' }).click()
   const first = page.locator('#hairFlags input').first()
   const flag = await first.inputValue()
   await first.check()
@@ -557,12 +561,13 @@ test('hairstyle preferences survive reload and filter the catalogue', async ({ p
   await openHair()
   await page.locator('#hairFilter').selectOption(flag)
   await expect(cards).toHaveCount(1)
+  await expect(cards).toContainText('Sage blossom bun')
   await cards.first().click()
   await expect(first).toBeChecked()
   await page.keyboard.press('Escape')
   await page.locator('#hairToggle').click()
   await page.locator('#hairClear').click()
-  await expect(cards).toHaveCount(36)
+  await expect(cards).toHaveCount(72)
 })
 
 test('wardrobe set members, seasons and standalone edits', async ({ request, page }) => {
@@ -627,9 +632,10 @@ test('shade drafts retain pan names and apply finish only to marked shades', asy
   await page.locator('#grid .card').first().click()
   await page.locator('#more').click()
   await page.locator('#entries .panName').last().fill('Berry')
-  await page.locator('#bulkFinish summary').click()
-  await page.locator('#bulkScope').selectOption('selected')
-  await page.locator('#entries .mark').last().check()
+  await page.getByRole('button', { name: 'Select multiple' }).click()
+  await expect(page.locator('#bulkApply')).toBeDisabled()
+  await page.locator('#entries .panNumber').last().click()
+  await expect(page.locator('#bulkApply')).toHaveText('Apply to 1')
   await page.locator('#bulkType').selectOption('Shimmer')
   await page.locator('#bulkApply').click()
   await page.locator('#save').click()
@@ -640,8 +646,9 @@ test('shade drafts retain pan names and apply finish only to marked shades', asy
     { n: 'Berry', f: 'Shimmer' },
   ])
   await page.locator('#grid .card').first().click()
+  await page.locator('#entries .panNumber').last().click()
   await expect(page.locator('#entries .panName').last()).toHaveValue('Berry')
-  await page.locator('#entries button').last().click()
+  await page.locator('#entries .removeShade').last().click()
   await expect(page.locator('#entries .entry')).toHaveCount(1)
 })
 
@@ -698,6 +705,190 @@ test('Playground keeps picks, coverage, guidance and scent pairing independent o
   expect((await (await request.get('/library')).json()).rev).toBe(rev + 1)
 })
 
+test('number bubbles stay separated on a 21-pan palette and clustered wardrobe samples', async ({
+  page,
+  request,
+}) => {
+  const { rev } = await (await request.get('/library')).json()
+  const points = Array.from({ length: 21 }, (_, i) => [100 + (i % 7) * 120, 100 + Math.floor(i / 7) * 110])
+  const pans = points
+    .map(
+      ([x, y], i) =>
+        '<circle cx="' + x + '" cy="' + y + '" r="51" fill="hsl(' + (315 + i * 4) + ',45%,65%)"/>',
+    )
+    .join('')
+  const buffer = await sharp(
+    Buffer.from(
+      '<svg width="920" height="420"><rect width="920" height="420" fill="#eee0ce"/>' + pans + '</svg>',
+    ),
+  )
+    .jpeg()
+    .toBuffer()
+  const base = {
+    brand: 'Test',
+    place: 'Drawer',
+    photos: [{ position: 0, src: 'data:image/jpeg;base64,' + buffer.toString('base64') }],
+  }
+  const palette = {
+    ...base,
+    kind: 'Eyeshadow',
+    format: 'Palette',
+    name: 'Test palette',
+    shades: points.map((point, i) => ({
+      point,
+      tier: 0,
+      raw: '#ab4058',
+      area: 0.06,
+      n: 'Pan ' + (i + 1),
+      c: '#ab4058',
+      f: 'Matte',
+    })),
+  }
+  const samples = [
+    [430, 190],
+    [490, 190],
+    [430, 230],
+    [490, 230],
+    [898, 20],
+  ].map((point) => ({ point, tier: 0, raw: '#ab4058', area: 0.032 }))
+  const item = {
+    ...base,
+    kind: 'Tops',
+    collection: 'fashion',
+    name: 'Test fabric',
+    seasons: [],
+    size: '',
+    material: '',
+    shades: [],
+    colourSamples: samples,
+    colours: samples.map((s) => s.raw),
+  }
+  expect((await put(request, '/library', { data: { rev, items: [palette, item] } })).ok()).toBeTruthy()
+  await page.goto('/')
+  for (const [name, count] of [
+    ['Test palette', 21],
+    ['Test fabric', 5],
+  ] as const) {
+    if (count === 5) await page.locator('#fashionTab').click()
+    await page.locator('#grid').getByText(name).first().click()
+    const labels = page.locator('#makeupTools .sampleRing b')
+    await expect(labels).toHaveCount(count)
+    const viewport = page.viewportSize()!
+    for (const width of [viewport.width, 320]) {
+      await page.setViewportSize({ ...viewport, width })
+      await expect
+        .poll(() =>
+          labels.evaluateAll((nodes) => {
+            const bounds = nodes[0].closest('.itemPhoto')!.getBoundingClientRect()
+            const boxes = nodes.map((n) => n.getBoundingClientRect())
+            return boxes.every(
+              (b, i) =>
+                b.left >= bounds.left + 3 &&
+                b.top >= bounds.top + 3 &&
+                b.right <= bounds.right - 3 &&
+                b.bottom <= bounds.bottom - 3 &&
+                boxes.slice(0, i).every((a) => Math.hypot(a.x - b.x, a.y - b.y) >= 27),
+            )
+          }),
+        )
+        .toBe(true)
+    }
+    await page.setViewportSize(viewport)
+    if (count === 21) {
+      const grid = page.locator('#entries')
+      await grid.getByText('Select multiple').click()
+      await grid.locator('.panNumber').nth(2).click()
+      await expect(grid.locator('input[type=color]')).toHaveCount(0)
+      const circle = grid.locator('.panColour').nth(6)
+      await circle.click()
+      await circle.click()
+      await expect(grid.locator('#bulkApply')).toHaveText('Apply to 1')
+      await circle.click()
+      await grid.locator('#bulkType').selectOption('Shimmer')
+      await expect(grid.locator('#bulkApply')).toHaveText('Apply to 2')
+      await expect(grid.locator('.panNumber[aria-pressed=true]')).toHaveText(['3', '7'])
+      await grid.locator('#bulkApply').click()
+      await expect(grid.locator('.panNumber[aria-pressed=true]')).toHaveCount(0)
+      await expect(grid.locator('.finishChip span').getByText('Shimmer')).toHaveCount(2)
+      await grid.getByText('Done').click()
+      await expect(grid.locator('input[type=color]')).toHaveCount(21)
+      await grid.locator('.removeShade').nth(2).click()
+      await grid.getByText('Undo').click()
+      await expect(grid.locator('.entry')).toHaveCount(21)
+      await expect(grid.locator('.finishChip select').nth(2)).toHaveValue('Shimmer')
+      await grid.getByLabel('Show finishes').uncheck()
+      await expect(grid.locator('.finishChip')).toHaveCount(0)
+    }
+    await page.keyboard.press('Escape')
+  }
+})
+
+test('editable beauty swatches show only numbers when needed', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('#add').click()
+  await page.locator('#kind').selectOption('Lip')
+  const entries = page.locator('#entries')
+  await page.locator('#more').click()
+  await expect(entries.locator('.panNumber')).toHaveCount(0)
+  await expect(entries.getByLabel('Shade colour')).toBeVisible()
+  if (page.viewportSize()!.width < 500) await page.setViewportSize({ width: 320, height: 700 })
+  const summary = entries.locator('#finishHelp summary')
+  const definitions = entries.locator('#finishHelp dl')
+  await summary.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  const toggle = await entries.locator('.finishToggle').boundingBox()
+  const guide = await summary.boundingBox()
+  expect(guide!.y).toBeCloseTo(toggle!.y, 0)
+  expect(guide!.x - toggle!.x - toggle!.width).toBeCloseTo(16, 0)
+  await summary.click()
+  await expect(definitions).toBeVisible()
+  expect(await summary.boundingBox()).toEqual(guide)
+  const expanded = await definitions.boundingBox()
+  expect(expanded!.y).toBeGreaterThanOrEqual(guide!.y + guide!.height)
+  expect(expanded!.width).toBeCloseTo((await entries.boundingBox())!.width, 0)
+  await summary.click()
+  await expect(definitions).toBeHidden()
+  await page.locator('#more').click()
+  await expect(entries.locator('.panNumber')).toHaveText(['1', '2'])
+})
+
+test('beauty exterior and interiors share one photo row', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('#add').click()
+  await page.locator('#kind').selectOption('Eyeshadow')
+  await page.locator('#format').selectOption('Palette')
+  const upload = async (id: string, width: number) => {
+    const buffer = await sharp({ create: { width, height: 300, channels: 3, background: '#963c74' } })
+      .jpeg()
+      .toBuffer()
+    await page.locator(id).setInputFiles({ name: 'test.jpg', mimeType: 'image/jpeg', buffer })
+  }
+  const exterior = page.locator('#makeupTools img[alt=Exterior]')
+  const photo = page.locator('#photo')
+  await upload('#outside', 420)
+  await expect(exterior).toBeVisible()
+  for (const width of [480, 520]) {
+    await upload('#inside', width)
+    await expect(photo).toHaveJSProperty('width', width)
+    await photo.click()
+  }
+  const buttons = page.locator('#tiers button[aria-pressed]')
+  await expect(buttons).toHaveText(['Exterior', 'Interior 1', 'Interior 2'])
+  await buttons.first().click()
+  await expect(exterior).toBeVisible()
+  await expect(page.locator('#wb')).toBeHidden()
+  await buttons.last().click()
+  await expect(page.locator('#makeupTools .sampleRing')).toHaveText('2')
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.getByRole('button', { name: 'Remove interior 1' }).click()
+  await expect(buttons).toHaveText(['Exterior', 'Interior 1'])
+  await expect(photo).toHaveJSProperty('width', 520)
+  await expect(page.locator('#makeupTools .sampleRing')).toHaveText('2')
+  await buttons.first().click()
+  await page.getByRole('button', { name: 'Remove exterior' }).click()
+  await expect(buttons).toHaveText(['Interior 1'])
+  await expect(photo).toBeVisible()
+})
+
 test('photo sampling, calibration, grid review and tier switching preserve shade positions', async ({
   page,
   request,
@@ -719,8 +910,14 @@ test('photo sampling, calibration, grid review and tier switching preserve shade
   await page.locator('#format').selectOption('Palette')
   await upload('#afaaa1')
   await page.locator('#photo').click()
+  const rings = page.locator('#makeupTools .sampleRing')
+  await expect(rings).toHaveText(['1'])
   await expect(page.locator('#entries .entry')).toHaveCount(1)
+  const colour = page.locator('#entries input[type=color]').first()
+  await expect(colour).toHaveCSS('border-width', '0px')
+  await expect(colour).toHaveCSS('padding', '0px')
   await page.locator('#wbStart').click()
+  await expect(rings).toHaveCount(0)
   await page.locator('#photo').click()
   await page.locator('#wbApply').click({ timeout: 5000 })
   await expect(page.locator('#wbInfo')).toContainText('White balance on')
@@ -737,19 +934,29 @@ test('photo sampling, calibration, grid review and tier switching preserve shade
   await page.locator('#scanFinish').selectOption('Matte')
   await page.locator('#acceptPans').click()
   await expect(page.locator('#entries .entry')).toHaveCount(3)
-  await page.locator('#panMatches button').first().click()
-  await expect(page.locator('#tiers [aria-pressed=true]')).toContainText('Photo 1')
+  await expect(rings).toHaveText(['2', '3'])
+  await page.locator('#entries .panNumber').first().click()
+  await expect(page.locator('#makeupTools .sampleRing.selected')).toHaveText('1')
+  await expect(page.locator('#tiers [aria-pressed=true]')).toContainText('Interior 1')
   await page.locator('#save').click()
   await expect(page.locator('#editor')).toBeHidden()
   const saved = (await (await request.get('/library')).json()).items[0]
   expect(saved.shades.map((x: { tier: number }) => x.tier)).toEqual([0, 1, 1])
   expect(saved.photos.map((p: { position: number }) => p.position)).toEqual([0, 1])
+  await page.locator('#grid .card').first().click()
+  await page.locator('#entries .removeShade').last().click()
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.locator('#tiers .photoX').first().click()
+  await page.locator('#entries').getByText('Undo').click()
+  await expect(rings).toHaveText(['2', '3'])
+  await page.keyboard.press('Escape')
   await page.locator('#playground').click()
   await page.locator('#lookChoices button').last().click()
   if (!(await page.locator('#lookList').isVisible())) await page.locator('#lookDetails > summary').click()
   await page.locator('#lookList [data-photo]').click()
   await expect(page.locator('#shadeCanvas')).toBeVisible()
   await expect(page.locator('#shadeCanvas')).toHaveAttribute('width', '360')
+  await expect(page.locator('#shadePhoto .sampleRing.selected')).toHaveText(/^[123]$/)
 })
 
 test('locations use natural order in filters and recent order in both editor modes', async ({

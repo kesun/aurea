@@ -36,8 +36,11 @@ export function edit(p?: Product, j = -1, matches: number[] = [], accessory = fa
   })
   syncDetails(p)
   const tiers = p ? interiors(p) : []
-  const rows = p?.shades.map((s, i) => makeShade(s, matches.includes(i))) ?? []
-  const tier = tiers[rows[j]?.tier] ? rows[j].tier : 0
+  const rows =
+    p?.collection === 'fashion'
+      ? (p.colours ?? []).map((c, i) => makeShade({ c, f: 'Unknown', area: 0.015, ...p.colourSamples?.[i] }))
+      : (p?.shades.map((s, i) => makeShade(s, matches.includes(i))) ?? [])
+  const tier = p && !tiers.length && p.photos.length ? -1 : tiers[rows[j]?.tier] ? rows[j].tier : 0
   const focus = j >= 0 ? j : rows.findIndex((row) => row.point && row.tier === tier)
   const action = focus < 0 || browPans(kind, useEditorDraft.getState().format) ? 'add' : 'select'
   useShades.setState((s) => ({

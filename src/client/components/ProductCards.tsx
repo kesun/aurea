@@ -1,4 +1,4 @@
-import { coverOf } from '../../shared/inventory.ts'
+import { cardPhoto, coverOf } from '../../shared/inventory.ts'
 import { selectionId } from '../stores/selection.ts'
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { type CardData } from '../stores/results.ts'
@@ -72,7 +72,7 @@ function Photo({ src, original }: { src: string; original: string }) {
 }
 function Artwork({ card, compact }: { card: CardData; compact: boolean }) {
   const { p, s, matches } = card.row
-  const original = p.photos[0]?.src
+  const original = cardPhoto(p)
   if (
     (p.kind === 'Fragrances' && !coverOf(p)) ||
     (!original &&

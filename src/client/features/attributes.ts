@@ -33,17 +33,13 @@ export function specificKeys(kind: string, type: string) {
   )
 }
 
-export function addColour(value = '#c39282') {
-  useEditorDraft.setState(({ colours }) => ({ colours: colours.length < 5 ? [...colours, value] : colours }))
-}
 export function saveStyle(p: Product, previous?: Product) {
   p.uid = previous?.uid || freshID()
-  const { tags, attributes, colours, wearState, quantity, kind, format } = useEditorDraft.getState()
+  const { tags, attributes, wearState, quantity, kind, format } = useEditorDraft.getState()
   if (tags.length) p.aesthetics = tags
   const keys = [...commonKeys]
   if (p.collection === 'fashion') {
     keys.push(...wearKeys, ...specificKeys(kind, format))
-    if (colours.length) p.colours = colours
     if (wearState !== 'Available') p.wearState = wearState
     if (hasQuantity(kind) && quantity) p.quantity = Number(quantity)
   }

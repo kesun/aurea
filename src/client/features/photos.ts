@@ -1,7 +1,7 @@
 import { useShades } from '../stores/shades'
 import { useEditorDraft } from '../stores/editor'
 import { browPans } from '../../domain/products'
-import type { Tier } from './types'
+import type { PanRow, Tier } from './types'
 export async function readImage(file: File) {
   const url = URL.createObjectURL(file)
   try {
@@ -29,50 +29,32 @@ export function selectTier(tier: number, tiers: Tier[] = useShades.getState().ti
     choosing: false,
   })
 }
-export function removeTier(index: number) {
-  if (!confirm('Remove photo ' + (index + 1) + '? Its shades will stay, without photo positions.')) return
-  const { tiers, tier, rows } = useShades.getState()
-  const remaining = tiers.filter((_, i) => i !== index)
-  useShades.setState({
-    rows: rows.map((r) =>
-      r.tier === index
-        ? { ...r, tier: 0, point: undefined }
-        : r.tier > index
-          ? { ...r, tier: r.tier - 1 }
-          : r,
-    ),
-  })
-  selectTier(Math.max(0, Math.min(tier - Number(index < tier), remaining.length - 1)), remaining)
+export function photoLabel(fashion: boolean, index: number) {
+  if (index === -1) return fashion ? 'Item' : 'Exterior'
+  return (fashion ? 'Swatch ' : 'Interior ') + (index + 1)
 }
-export function fabricColour(img: HTMLImageElement, clientX: number, clientY: number) {
-  const b = img.getBoundingClientRect()
-  const x = ((clientX - b.left) / b.width) * img.naturalWidth
-  const y = ((clientY - b.top) / b.height) * img.naturalHeight
-  const tile = document.createElement('canvas')
-  tile.width = tile.height = 9
-  const ctx = tile.getContext('2d')!
-  ctx.drawImage(
-    img,
-    Math.max(0, Math.min(img.naturalWidth - 9, x - 4)),
-    Math.max(0, Math.min(img.naturalHeight - 9, y - 4)),
-    9,
-    9,
-    0,
-    0,
-    9,
-    9,
+export function removeTier(index: number, isWardrobe: boolean) {
+  if (
+    !confirm(
+      'Remove ' +
+        photoLabel(isWardrobe, index).toLowerCase() +
+        '? Sampled colours will stay without their photo positions.',
+    )
   )
-  const pixels = ctx.getImageData(0, 0, 9, 9).data
-  return (
-    '#' +
-    [0, 1, 2]
-      .map((i) =>
-        pixels
-          .filter((_, j) => j % 4 === i)
-          .sort()[40]
-          .toString(16)
-          .padStart(2, '0'),
-      )
-      .join('')
-  )
+    return
+  const { tiers, tier, rows, removed } = useShades.getState()
+  const remaining = tiers.filter((_, i) => i !== index)
+  function remap(row: PanRow) {
+    if (row.tier === index) return { ...row, tier: 0, point: undefined }
+    return row.tier > index ? { ...row, tier: row.tier - 1 } : row
+  }
+  useShades.setState({
+    rows: rows.map(remap),
+    removed: removed && { ...removed, row: remap(removed.row) },
+  })
+  const next =
+    tier === -1 || (!remaining.length && useEditorDraft.getState().cover)
+      ? -1
+      : Math.max(0, Math.min(tier - Number(index < tier), remaining.length - 1))
+  selectTier(next, remaining)
 }

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { inventorySchema, type Inventory, type Item } from '../../shared/inventory.ts'
+import { cardPhoto, inventorySchema, type Inventory, type Item } from '../../shared/inventory.ts'
 const snapshotSchema = z.strictObject({
   version: z.literal(2),
   saved: z.int().positive(),
@@ -15,7 +15,7 @@ export function offlineFiles(list: Item[]) {
   const files = new Set<string>()
   for (const p of list) {
     for (const { src: url } of p.photos) if (/^\/photo\/[0-9a-f]{64}$/.test(url)) files.add(url)
-    const grid = p.photos[0]?.src
+    const grid = cardPhoto(p)
     if (grid?.startsWith('/photo/'))
       for (const size of [400, 600]) files.add(grid.replace('/photo/', '/thumb/' + size + '/'))
   }

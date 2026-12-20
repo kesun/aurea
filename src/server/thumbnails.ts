@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite'
 import path from 'node:path'
 import { data } from './config.ts'
 import { photo } from './repository.ts'
-import type { Item } from '../shared/inventory.ts'
+import { cardPhoto, type Item } from '../shared/inventory.ts'
 import sharp from 'sharp'
 const previews = new DatabaseSync(path.join(data, 'thumbnails.sqlite'))
 previews.exec('CREATE TABLE IF NOT EXISTS thumbs(id TEXT PRIMARY KEY, small BLOB, regular BLOB)')
@@ -37,7 +37,7 @@ export async function warmPreviews(items: Item[]) {
   const batch = ++generation
   gridPhotos = new Set(
     items
-      .map((p) => p.photos[0]?.src)
+      .map(cardPhoto)
       .filter(Boolean)
       .map((url) => url.slice(7)),
   )

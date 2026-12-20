@@ -1,5 +1,5 @@
 import type { Item, Shade, ProductPhoto } from '../../shared/inventory.ts'
-import type { hairCatalogue } from '../../engines/hair.ts'
+import type { hairCatalogue } from '../../domain/hairstyles.ts'
 import type { MakeupSource } from '../../engines/makeup.ts'
 import type { locateLumina } from '../../engines/photography.ts'
 import type { pairScent } from '../../engines/fragrance.ts'
@@ -37,7 +37,7 @@ export type LookPick = MakeupSource['shades'][number] & {
   scentKey?: string
   checkDepth?: boolean
 }
-export type Photo = { photo: Tier; shade?: Shade }
+export type Photo = { photo: Tier; shade?: Shade; shadeNumber?: number }
 export type XY = { x: number; y: number }
 export type Point = [number, number]
 export type PanRow = {

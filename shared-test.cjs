@@ -1,3 +1,4 @@
+const {protocol}=require('./src/shared/inventory.ts')
 const {spawn}=require('node:child_process'),fs=require('node:fs'),assert=require('node:assert/strict')
 const root=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'aurea-test-'))
 let child,generation
@@ -20,7 +21,7 @@ async function stop(){
  assert.equal((await exited)[0],0)
 }
 function client(){
- return (path='/library',body)=>fetch(url+path,{headers:{'Content-Type':'application/json','X-Aurea-Protocol':'2','X-Aurea-Generation':generation},method:body?'PUT':'GET',body:JSON.stringify(body)})
+ return (path='/library',body)=>fetch(url+path,{headers:{'Content-Type':'application/json','X-Aurea-Protocol':protocol,'X-Aurea-Generation':generation},method:body?'PUT':'GET',body:JSON.stringify(body)})
 }
 async function test(){
  await start()
@@ -28,7 +29,8 @@ async function test(){
  assert.equal((await fetch(url+"/library",{headers:{Origin:"https://example.org"}})).status,403)
  const write=(headers)=>fetch(url+'/library',{method:'PUT',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify({rev:0,items:[]})})
  assert.equal((await write({})).status,426)
- assert.equal((await write({'X-Aurea-Protocol':'2','X-Aurea-Generation':'wrong'})).status,409)
+ assert.equal((await write({'X-Aurea-Protocol':'2'})).status,426)
+ assert.equal((await write({'X-Aurea-Protocol':protocol,'X-Aurea-Generation':'wrong'})).status,409)
  const id=()=>require('node:crypto').randomBytes(16).toString('hex')
  const phone=client(),pc=client()
  const sharp=require('sharp')
@@ -106,13 +108,13 @@ async function test(){
  const stalePoll=await fetch(url+'/library',{headers:{'X-Revision':'1'}})
  assert.equal(stalePoll.status,204)
  assert(stalePoll.headers.get('X-Aurea-Build'))
- const pollHeaders={'X-Revision':'5','X-Aurea-Protocol':'2','X-Aurea-Generation':generation}
+ const pollHeaders={'X-Revision':'5','X-Aurea-Protocol':protocol,'X-Aurea-Generation':generation}
  assert.equal((await fetch(url+'/library',{headers:pollHeaders})).status,204)
  await stop()
  await start()
  assert.notEqual(generation,previousGeneration)
  assert.equal((await fetch(url+'/library',{headers:pollHeaders})).status,200)
- assert.equal((await write({'X-Aurea-Protocol':'2','X-Aurea-Generation':previousGeneration})).status,409)
+ assert.equal((await write({'X-Aurea-Protocol':protocol,'X-Aurea-Generation':previousGeneration})).status,409)
  const again=client()
  assert.equal((await again(preview(400))).status,200)
  assert.deepEqual((await (await again('/export')).json()).items.slice(-9),[dress,top,belt,spray,powder,concealer,clearGel,primer,aegyo])

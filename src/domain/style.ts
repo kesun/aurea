@@ -1,3 +1,4 @@
+import { hairCatalogue, scrunchieTypes } from './hairstyles.ts'
 // Shared catalogue vocabulary for the editor, wardrobe, hairstyle library and server.
 export const styleTags = [
   'Academia',
@@ -30,7 +31,7 @@ export const wardrobeTypes = {
   Bags: 'Backpack|Clutch|Crossbody|Handbag|Shoulder bag|Tote|Wallet',
   Jewellery: 'Anklet|Bracelet|Brooch|Earrings|Necklace|Pendant|Ring|Watch',
   'Hair accessories':
-    'Banana clip|Barrette|Bobby pin|Bow|Butterfly clip|Claw clip|Comb|Elastic|Flower clip|Hair cuff|Hair stick|Hairpin|Headband|Mini clip|Pearl pin|Ribbon|Scarf|Scrunchie|Snap clip|U-pin',
+    `Banana clip|Barrette|Bobby pin|Bow|Butterfly clip|Claw clip|Comb|Elastic|Flower clip|Hair cuff|Hair stick|Hairpin|Headband|Mini clip|Pearl pin|Ribbon|Scarf|${scrunchieTypes.join('|')}|Snap clip|U-pin`,
   Headwear: 'Beanie|Beret|Bonnet|Cap|Fascinator|Hat|Veil',
   Hosiery: 'Leg warmers|Socks|Stockings|Tights',
   Belts: 'Chain belt|Corset belt|Hip belt|Waist belt',
@@ -92,13 +93,14 @@ export function validHairPrefs(p: unknown) {
     !Array.isArray(p) &&
     Object.entries(p).every(
       ([id, flags]) =>
-        /^([1-9]|[12][0-9]|3[0-6])$/.test(id) &&
+        hairCatalogue.some((h) => String(h.id) === id) &&
         Array.isArray(flags) &&
         flags.length <= hairFlags.length &&
         flags.every((f) => hairFlags.includes(f)),
     )
   )
 }
+export const maxWardrobeColours = 5
 export function validStyleData(p: StyleFields) {
   const a = p.attributes
   return (
@@ -114,7 +116,7 @@ export function validStyleData(p: StyleFields) {
         p.aesthetics.every((t) => styleTags.includes(t)))) &&
     (p.colours === undefined ||
       (Array.isArray(p.colours) &&
-        p.colours.length <= 5 &&
+        p.colours.length <= maxWardrobeColours &&
         p.colours.every((c) => typeof c === 'string' && /^#[a-f0-9]{6}$/i.test(c)))) &&
     (p.quantity === undefined ||
       (Number.isSafeInteger(p.quantity) && p.quantity >= 1 && p.quantity <= 999)) &&

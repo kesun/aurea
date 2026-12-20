@@ -29,11 +29,16 @@ export function playSources(list: Product[], photos?: Map<string, Photo>) {
         shades: (p.kind === 'Mascara' && !p.shades.length
           ? [{ uid: 'clear', c: null, f: surfaceFinish(p), tier: undefined, point: undefined }]
           : p.shades
-        ).map((s) => {
+        ).map((s, index) => {
           const key = p.uid + ':' + s.uid
           if (photos) {
             const photo = tiers[s.tier ?? 0]
-            const source = p.shades.length > 1 ? (photo?.src ? { photo, shade: s } : exterior) : exterior
+            const source =
+              p.shades.length > 1
+                ? photo?.src
+                  ? { photo, shade: s, shadeNumber: index + 1 }
+                  : exterior
+                : exterior
             if (source as Photo) photos.set(key, source as Photo)
           }
           if (p.kind === 'Mascara') {
@@ -60,7 +65,7 @@ export function playSources(list: Product[], photos?: Map<string, Photo>) {
             p.kind === 'Face primer' && p.detail,
             stylingBrow(p) && p.detail && p.detail + ' hold',
             finish,
-            tiers.length > 1 && s.point ? 'Photo ' + ((s.tier ?? 0) + 1) : '',
+            tiers.length > 1 && s.point ? 'Interior ' + ((s.tier ?? 0) + 1) : '',
           ]
             .filter(Boolean)
             .join(' · ')

@@ -71,11 +71,20 @@ export function selectShade(row: PanRow) {
     choosing: choosing && (!row.point || row.tier === tier),
     focus: rows.findIndex((x) => x.id === row.id),
     action: 'select',
-    tier: row.point && tiers[row.tier] ? row.tier : tier,
+    tier: row.point && (row.tier === -1 || tiers[row.tier]) ? row.tier : tier,
   }))
 }
-export function removeShade(id: number) {
-  useShades.setState(({ rows }) => ({ rows: rows.filter((r) => r.id !== id), focus: -1, action: 'select' }))
+export function removeShade(id: number, allowUndo = false) {
+  useShades.setState(({ rows, focus }) => {
+    const remaining = rows.filter((row) => row.id !== id)
+    const index = rows.findIndex((row) => row.id === id)
+    return {
+      rows: remaining,
+      focus: remaining.indexOf(rows[focus]),
+      action: 'select',
+      removed: allowUndo && index >= 0 ? { row: rows[index], index } : null,
+    }
+  })
 }
 export function balancedRows(rows: PanRow[], tier: number, ref: string | null) {
   const tables = ref && whiteTables(ref)
@@ -84,14 +93,4 @@ export function balancedRows(rows: PanRow[], tier: number, ref: string | null) {
     const raw = row.raw ?? row.c
     return { ...row, raw, c: tables ? adjustHex(raw, tables) : raw }
   })
-}
-export function ring(point: Point, radius: number, ctx: CanvasRenderingContext2D) {
-  ctx.beginPath()
-  ctx.arc(...point, radius, 0, 2 * Math.PI)
-  ctx.lineWidth = Math.max(2, radius * 0.16)
-  ctx.strokeStyle = '#432732'
-  ctx.stroke()
-  ctx.lineWidth /= 2
-  ctx.strokeStyle = 'white'
-  ctx.stroke()
 }

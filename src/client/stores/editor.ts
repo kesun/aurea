@@ -21,7 +21,6 @@ export function editorDraft(p?: Product) {
     colourless: false,
     tags: p?.aesthetics ?? [],
     attributes: p?.attributes ?? {},
-    colours: p?.colours ?? [],
     wearState: p?.wearState ?? 'Available',
     quantity: String(p?.quantity ?? 1),
     existing: !!p,

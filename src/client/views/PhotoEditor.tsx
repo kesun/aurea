@@ -1,3 +1,5 @@
+import { SampleRings } from '../components/SampleRing'
+import { maxWardrobeColours } from '../../domain/style'
 import { ScanButton } from '../components/ScanButton'
 import {
   useEffect,
@@ -12,11 +14,10 @@ import {
 import { useShades, patchShade } from '../stores/shades'
 import { useEditorDraft } from '../stores/editor'
 import { isReadOnly } from '../stores/connection'
-import { readImage, selectTier, removeTier, fabricColour } from '../features/photos'
-import { balancedRows, makeShade, ring, samplingTip, selectShade } from '../features/sampling'
-import { addColour } from '../features/attributes'
+import { readImage, selectTier, removeTier, photoLabel } from '../features/photos'
+import { balancedRows, makeShade, removeShade, samplingTip, selectShade } from '../features/sampling'
 import { unitLabel, categoryHelp } from '../features/editorOptions'
-import { browPans, usesPans, settingKind } from '../../domain/products'
+import { browPans, usesPans } from '../../domain/products'
 import {
   validReference,
   balanceCanvas,
@@ -26,7 +27,6 @@ import {
   adjustHex,
 } from '../../engines/photography'
 import { ShadeEntries, ShadeMatches } from './ShadeEntries'
-import { FinishGuide } from '../components/FinishGuide'
 import { ReviewDialog } from './ReviewDialog'
 import type { Point } from '../features/types'
 
@@ -39,11 +39,10 @@ function PhotoRemove({ label, remove }: { label: string; remove: () => void }) {
   )
 }
 function PhotoFiles({ fashion, readOnly }: { fashion: boolean; readOnly: boolean }) {
-  const { kind, format, cover, colourless, colours } = useEditorDraft()
+  const { kind, format, cover, colourless } = useEditorDraft()
   const { uploading, version } = useShades()
   const [loadingFile, setLoadingFile] = useState('')
   const scent = kind === 'Fragrances'
-  const [hint, setHint] = useState('Tap the photo to add up to five colours. Pick the main colour first.')
   async function upload(e: ChangeEvent<HTMLInputElement>) {
     const input = e.currentTarget
     const file = input.files?.[0]
@@ -55,8 +54,10 @@ function PhotoFiles({ fashion, readOnly }: { fashion: boolean; readOnly: boolean
     try {
       const src = await readImage(file)
       if (!current() || isReadOnly()) return
-      if (input.id === 'outside') useEditorDraft.setState({ cover: src })
-      else {
+      if (input.id === 'outside') {
+        useEditorDraft.setState({ cover: src })
+        selectTier(-1)
+      } else {
         const { tiers } = useShades.getState()
         useShades.setState({ scan: src })
         selectTier(tiers.length, [...tiers, { src, whiteRef: null }])
@@ -66,14 +67,6 @@ function PhotoFiles({ fashion, readOnly }: { fashion: boolean; readOnly: boolean
     } finally {
       if (current()) useShades.setState({ uploading: false })
     }
-  }
-  function pick(e: MouseEvent<HTMLImageElement>) {
-    if (readOnly || !fashion || !e.currentTarget.naturalWidth) return
-    if (colours.length >= 5) return setHint('Remove a colour in Style & details to pick another.')
-    const colour = fabricColour(e.currentTarget, e.clientX, e.clientY)
-    addColour(colour)
-    useEditorDraft.setState({ styleOpen: true })
-    setHint('Added ' + colour + ' · ' + (colours.length + 1) + ' of 5 colours')
   }
   return (
     <div id="productPhotos">
@@ -92,10 +85,10 @@ function PhotoFiles({ fashion, readOnly }: { fashion: boolean; readOnly: boolean
             {uploading && loadingFile === 'outside'
               ? 'Loading photo…'
               : fashion
-                ? '+ Item photo'
+                ? '+ Item'
                 : scent
                   ? '+ Bottle photo'
-                  : '+ Exterior photo'}
+                  : '+ Exterior'}
           </span>
           <input
             hidden
@@ -112,10 +105,10 @@ function PhotoFiles({ fashion, readOnly }: { fashion: boolean; readOnly: boolean
           id="insideAdd"
           aria-busy={uploading && loadingFile === 'inside'}
           aria-disabled={uploading || readOnly}
-          hidden={scent || fashion || colourless}
+          hidden={scent || colourless}
         >
           <span id="interiorText">
-            {uploading && loadingFile === 'inside' ? 'Loading photo…' : '+ Interior photo'}
+            {uploading && loadingFile === 'inside' ? 'Loading photo…' : fashion ? '+ Swatch' : '+ Interior'}
           </span>
           <input
             hidden
@@ -128,27 +121,97 @@ function PhotoFiles({ fashion, readOnly }: { fashion: boolean; readOnly: boolean
           />
         </label>
       </div>
-      <div id="preview">
-        {cover && (
-          <>
-            {fashion && !readOnly && <small>{hint}</small>}
-            <img
-              src={cover}
-              alt={fashion ? 'Fashion item' : 'Product packaging'}
-              style={{ cursor: fashion && !readOnly ? 'crosshair' : undefined }}
-              onClick={pick}
-            />
-            <PhotoRemove
-              label={fashion ? 'Remove item photo' : 'Remove packaging photo'}
-              remove={() => useEditorDraft.setState({ cover: '' })}
-            />
-          </>
-        )}
-      </div>
+      {fashion && !readOnly && (
+        <small>For calibrated colours, add a swatch photo with your Lumina card beside the item.</small>
+      )}
     </div>
   )
 }
 
+function removeCover() {
+  useEditorDraft.setState({ cover: '' })
+  useShades.setState(({ rows }) => ({
+    rows: rows.map((row) => (row.tier === -1 ? { ...row, tier: 0, point: undefined } : row)),
+  }))
+  selectTier(0)
+}
+function WardrobeSwatches({ readOnly }: { readOnly: boolean }) {
+  const { rows, focus } = useShades()
+  const group = useRef<HTMLElement>(null)
+  const keyboardTarget = useRef<number | null>(null)
+  useLayoutEffect(() => {
+    const index = keyboardTarget.current
+    if (index === null || !group.current) return
+    keyboardTarget.current = null
+    const inputs = group.current.querySelectorAll('input')
+    const next = inputs[Math.min(index, inputs.length - 1)] ?? group.current.querySelector('button')
+    next?.focus({ preventScroll: true })
+  }, [rows.length])
+  return (
+    <section id="colourPicks" ref={group} role="group" aria-label="Wardrobe colours">
+      <div className="paletteTools">
+        <strong>Colour swatches ({rows.length})</strong>
+      </div>
+      <div className="panGrid">
+        {rows.map((row, i) => (
+          <div key={row.id} className={focus === i ? 'fabricSwatch panActive' : 'fabricSwatch'}>
+            <button
+              type="button"
+              aria-label={'Select colour ' + (i + 1)}
+              aria-pressed={focus === i}
+              onClick={() => selectShade(row)}
+            >
+              <span>{i + 1}</span>
+            </button>
+            <input
+              className="panColour"
+              type="color"
+              aria-label={'Edit colour ' + (i + 1)}
+              disabled={readOnly}
+              value={row.c}
+              onClick={() => selectShade(row)}
+              onChange={(e) => patchShade(row.id, { c: e.target.value, manual: true })}
+            />
+            {!readOnly && (
+              <button
+                type="button"
+                aria-label={'Remove colour ' + (i + 1)}
+                onClick={(event) => {
+                  if (event.detail === 0) keyboardTarget.current = i
+                  removeShade(row.id)
+                }}
+              >
+                <span>×</span>
+              </button>
+            )}
+          </div>
+        ))}
+        {!readOnly && rows.length < maxWardrobeColours && (
+          <button
+            type="button"
+            id="newColour"
+            aria-label="Add colour"
+            onClick={(event) => {
+              if (event.detail === 0) keyboardTarget.current = rows.length
+              useShades.setState({
+                rows: [...rows, makeShade({ c: '#c39282', f: 'Unknown', manual: true })],
+                focus: rows.length,
+                action: 'select',
+              })
+            }}
+          >
+            ＋
+          </button>
+        )}
+      </div>
+      {rows.length > 0 && !readOnly && (
+        <small>
+          The first colour is primary. Select a number to revisit a sample or tap a swatch to edit it.
+        </small>
+      )}
+    </section>
+  )
+}
 type Balance = {
   pending: string | null
   compare: boolean
@@ -173,18 +236,18 @@ function locate(original: HTMLCanvasElement) {
       'Lumina preview · Check the ring is inside the large grey patch. Apply balance or cancel to keep the previous colours.',
   }
 }
-function PhotoCanvas({ readOnly }: { readOnly: boolean }) {
-  const { kind, format } = useEditorDraft()
+function PhotoCanvas({ readOnly, fashion }: Props) {
+  const { kind, format, cover } = useEditorDraft()
   const { tier, tiers, rows, focus, action, choosing } = useShades()
   const canvas = useRef<HTMLCanvasElement>(null)
-  const entries = useRef<HTMLDivElement>(null)
   const [image, setImage] = useState<HTMLCanvasElement>()
   const [error, setError] = useState('')
   const [review, setReview] = useState<'auto' | 'grid' | null>(null)
   const [balance, update] = useReducer((s: Balance, patch: Partial<Balance>) => ({ ...s, ...patch }), initial)
   const { pending, compare, message, marker } = balance
   const current = tiers[tier]
-  const src = current?.src
+  const isCover = fashion && tier === -1
+  const src = isCover ? cover : current?.src
   const white = validReference(current?.whiteRef) ? current.whiteRef! : null
   const pans = usesPans(kind, format)
   const active = rows[focus]
@@ -192,7 +255,7 @@ function PhotoCanvas({ readOnly }: { readOnly: boolean }) {
   const scale = image ? Math.min(image.width, image.height) : 1
   const [radius, setRadius] = useState(0.038)
   const area = active?.area ?? radius
-  const label = unitLabel(focus, rows.length, pans)
+  const label = fashion ? 'Colour ' + (focus + 1) : unitLabel(focus, rows.length, pans)
   const sample = useMemo(
     () =>
       image && point
@@ -234,7 +297,7 @@ function PhotoCanvas({ readOnly }: { readOnly: boolean }) {
         }
       },
       () => {
-        if (!cancelled) setError('Photo unavailable. Check your connection and reopen this product.')
+        if (!cancelled) setError('Photo unavailable. Check your connection and reopen this item.')
       },
     )
     return () => {
@@ -255,14 +318,7 @@ function PhotoCanvas({ readOnly }: { readOnly: boolean }) {
     el.height = image.height
     const ctx = el.getContext('2d')!
     ctx.drawImage(compare ? image : corrected, 0, 0)
-    if (choosing) {
-      if (marker) ring([marker.x, marker.y], marker.radius, ctx)
-      return
-    }
-    for (const row of rows)
-      if (row.tier === tier && row.point && (row === active || row.matched))
-        ring(row.point, Math.max(1, Math.round(scale * row.area)), ctx)
-  }, [image, corrected, choosing, compare, marker, rows, active, tier, scale])
+  }, [image, corrected, compare])
   function apply(ref: string | null) {
     useShades.setState({
       tiers: tiers.map((t, i) => (i === tier ? { ...t, whiteRef: ref } : t)),
@@ -327,13 +383,25 @@ function PhotoCanvas({ readOnly }: { readOnly: boolean }) {
       return
     }
     if (readOnly) return
-    if (action !== 'add' && rows.length)
+    if (fashion && rows.length >= maxWardrobeColours) return
+    if (!fashion && action !== 'add' && rows.length)
       return setError('No saved point here. Select a shade by number or choose Add from photo.')
     resample([x, y], area, true)
   }
+  const resampleButton = (
+    <button
+      type="button"
+      id="sampleAgain"
+      disabled={!active}
+      aria-pressed={action === 'move'}
+      onClick={() => useShades.setState({ action: action === 'move' ? 'select' : 'move' })}
+    >
+      {action === 'move' ? 'Cancel resample' : 'Resample ' + (active ? label : 'shade')}
+    </button>
+  )
   return (
     <>
-      <section id="wb" hidden={!image}>
+      <section id="wb" hidden={!image || isCover}>
         <div className="row">
           <ScanButton type="button" id="lumina" hidden={choosing} onClick={() => image && find(image)}>
             Find Lumina card
@@ -380,51 +448,92 @@ function PhotoCanvas({ readOnly }: { readOnly: boolean }) {
           {message ||
             (choosing
               ? pending
-                ? 'Preview only. Apply to update photo shades, or tap another reference.'
-                : 'Tap a matte grey or white patch in the same light as your makeup. Avoid glare and shadows.'
+                ? 'Preview only. Apply to update sampled colours, or tap another reference.'
+                : 'Tap a matte grey or white patch in the same light as your item. Avoid glare and shadows.'
               : white
                 ? 'White balance on · Manually chosen colours stay unchanged.'
                 : 'Auréa looks for the Lumina card in new photos. Keep the QR marker, colour patches and grey square visible.')}
         </p>
       </section>
-      <div id="photoTools" hidden={!image || choosing}>
-        <div className="row">
-          <ScanButton
-            type="button"
-            className="primary"
-            id="autoPans"
-            hidden={!pans}
-            onClick={() => setReview('auto')}
-          >
-            Auto-detect pans
-          </ScanButton>
-          <button type="button" id="gridPans" hidden={!pans} onClick={() => setReview('grid')}>
-            Grid
-          </button>
-          <button
-            type="button"
-            id="sampleAgain"
-            disabled={!active}
-            aria-pressed={action === 'move'}
-            onClick={() => useShades.setState({ action: action === 'move' ? 'select' : 'move' })}
-          >
-            {action === 'move' ? 'Cancel resample' : 'Resample ' + (active ? label : 'shade')}
-          </button>
-          <button
-            type="button"
-            id="newPan"
-            aria-pressed={action === 'add'}
-            onClick={() => useShades.setState({ action: action === 'add' ? 'select' : 'add' })}
-          >
-            Add from photo
-          </button>
+      {!fashion && (
+        <div id="photoTools" hidden={!image || choosing}>
+          <div className="row">
+            <ScanButton
+              type="button"
+              className="primary"
+              id="autoPans"
+              hidden={!pans}
+              onClick={() => setReview('auto')}
+            >
+              Auto-detect pans
+            </ScanButton>
+            <button type="button" id="gridPans" hidden={!pans} onClick={() => setReview('grid')}>
+              Grid
+            </button>
+            {resampleButton}
+            <button
+              type="button"
+              id="newPan"
+              aria-pressed={action === 'add'}
+              onClick={() => useShades.setState({ action: action === 'add' ? 'select' : 'add' })}
+            >
+              Add from photo
+            </button>
+          </div>
         </div>
-      </div>
+      )}
       <p id="tip" role="status">
-        {error || samplingTip(readOnly, !!image, choosing, action, pans)}
+        {error ||
+          (fashion
+            ? image &&
+              !choosing &&
+              !readOnly &&
+              (action === 'move'
+                ? 'Tap the photo to replace this colour.'
+                : rows.length >= maxWardrobeColours
+                  ? 'Select a colour to resample or remove it.'
+                  : 'Tap the photo to add a colour.')
+            : samplingTip(readOnly, !!image, choosing, action, pans))}
       </p>
-      <canvas ref={canvas} hidden={!image} id="photo" onClick={tap} />
-      <ShadeMatches entries={entries} canvas={canvas} />
+      {/* Keep the scroll range while a replacement photo decodes. */}
+      {src && !image && !error && <div aria-hidden="true" style={{ height: '100dvh' }} />}
+      <div className="itemPhoto">
+        <canvas
+          ref={canvas}
+          hidden={!image}
+          id="photo"
+          aria-label={photoLabel(fashion, tier)}
+          onClick={tap}
+        />
+        {image && (
+          <SampleRings
+            image={image}
+            closeButton={isCover}
+            samples={
+              choosing
+                ? marker
+                  ? [{ point: [marker.x, marker.y], radius: marker.radius, selected: true }]
+                  : []
+                : rows.flatMap((row, i) =>
+                    row.point && row.tier === tier
+                      ? [
+                          {
+                            point: row.point,
+                            radius: Math.max(1, Math.round(scale * row.area)),
+                            number: i + 1,
+                            selected: row === active,
+                            matched: row.matched,
+                          },
+                        ]
+                      : [],
+                  )
+            }
+          />
+        )}
+        {isCover && <PhotoRemove label="Remove item photo" remove={removeCover} />}
+      </div>
+      {fashion && image && active && !readOnly && !choosing && <div id="photoTools">{resampleButton}</div>}
+      {!fashion && readOnly && <ShadeMatches canvas={canvas} />}
       <section hidden={!sample || readOnly || choosing} id="picker">
         <div className="row">
           <b id="pickName">{active && label + ' · ' + active.c}</b>
@@ -468,37 +577,53 @@ function PhotoCanvas({ readOnly }: { readOnly: boolean }) {
             : 'Balanced uses the circle. At tap uses the centre pixel.'}
         </small>
       </section>
-      <div id="shadeEdits" className={kind === settingKind ? 'productFinish' : ''}>
-        {kind !== settingKind && <FinishGuide id="finishHelp" />}
-        <ShadeEntries entries={entries} />
-      </div>
-      {review && image && corrected && !readOnly && (
-        <ReviewDialog
-          original={image}
-          display={corrected}
-          white={white}
-          grid={review === 'grid'}
-          close={() => setReview(null)}
-        />
+      {!fashion && (
+        <>
+          {review && image && corrected && !readOnly && (
+            <ReviewDialog
+              original={image}
+              display={corrected}
+              white={white}
+              grid={review === 'grid'}
+              close={() => setReview(null)}
+            />
+          )}
+        </>
       )}
     </>
   )
 }
 
 export function PhotoEditor(props: Props) {
-  const { tier, tiers } = useShades()
-  const { kind, colourless } = useEditorDraft()
+  const { tier, tiers, choosing } = useShades()
+  const { kind, colourless, cover } = useEditorDraft()
+  const coverOnly = kind === 'Fragrances' || colourless
+  const showCover = !!cover && tiers.length > 0 && !coverOnly
+  const exterior = !props.fashion && cover && (tier === -1 || coverOnly)
+  const coverLabel = photoLabel(props.fashion, -1)
   const list = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const box = list.current,
-      active = box?.children[tier] as HTMLElement | undefined
-    if (box && active) box.scrollLeft = active.offsetLeft - (box.firstChild as HTMLElement).offsetLeft
-  }, [tier, tiers])
+      active = box?.children[tier + Number(showCover)] as HTMLElement | undefined
+    if (!box || !active) return
+    const left = active.offsetLeft - (box.firstChild as HTMLElement).offsetLeft
+    const right = left + active.offsetWidth + 4
+    if (left < box.scrollLeft) box.scrollLeft = left
+    else if (right > box.scrollLeft + box.clientWidth) box.scrollLeft = right - box.clientWidth
+  }, [tier, tiers, showCover])
   return (
     <>
       <PhotoFiles {...props} />
-      <div id="makeupTools" hidden={props.fashion || kind === 'Fragrances' || colourless}>
-        <div id="tiers" ref={list} aria-label="Product photos">
+      <div id="makeupTools" hidden={coverOnly && !cover}>
+        <div id="tiers" ref={list} aria-label="Product photos" hidden={coverOnly}>
+          {showCover && (
+            <div className="tier">
+              <button type="button" aria-pressed={tier === -1} onClick={() => selectTier(-1)}>
+                <img src={cover} alt="" />
+                {coverLabel}
+              </button>
+            </div>
+          )}
           {tiers.map((t, i) => (
             <div className="tier" key={i}>
               <button
@@ -509,13 +634,28 @@ export function PhotoEditor(props: Props) {
                 }}
               >
                 <img src={t.src} alt="" />
-                Photo {i + 1}
+                {photoLabel(props.fashion, i)}
               </button>
-              <PhotoRemove label={'Remove photo ' + (i + 1)} remove={() => removeTier(i)} />
+              <PhotoRemove
+                label={'Remove ' + photoLabel(props.fashion, i).toLowerCase()}
+                remove={() => removeTier(i, props.fashion)}
+              />
             </div>
           ))}
         </div>
-        <PhotoCanvas key={tier + ':' + tiers.length} readOnly={props.readOnly} />
+        {exterior && (
+          <div className="itemPhoto">
+            <img src={cover} alt={kind === 'Fragrances' ? 'Bottle' : 'Exterior'} />
+            <PhotoRemove label="Remove exterior" remove={removeCover} />
+          </div>
+        )}
+        {!coverOnly && <PhotoCanvas key={tier + ':' + tiers.length} {...props} />}
+        {!coverOnly && !props.fashion && !props.readOnly && (
+          <div id="shadeEdits">
+            <ShadeEntries key={kind} />
+          </div>
+        )}
+        {props.fashion && !choosing && <WardrobeSwatches readOnly={props.readOnly} />}
       </div>
     </>
   )
