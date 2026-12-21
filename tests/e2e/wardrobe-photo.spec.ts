@@ -20,12 +20,38 @@ test('wardrobe swatches have separate single-tap controls', async ({ page }) => 
   await expect(swatches.nth(1).locator('[aria-pressed]')).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: 'Remove colour 3' }).click()
   await expect(swatches).toHaveCount(4)
+  const desktopHover = await page.evaluate(() => matchMedia('(hover:hover) and (pointer:fine)').matches)
+  const frame = swatches.nth(2)
+  const sample = frame.locator('input')
+  await page.mouse.move(0, 0)
+  const shadow = await frame.evaluate((el) => getComputedStyle(el).boxShadow)
+  await sample.hover()
+  if (desktopHover) {
+    await expect(frame).not.toHaveCSS('box-shadow', shadow)
+    const glow = await frame.evaluate((el) => getComputedStyle(el).boxShadow)
+    await frame.hover({ position: { x: 2, y: 35 } })
+    await expect(frame).toHaveCSS('box-shadow', glow)
+    for (const control of await frame.locator('button').all()) {
+      await control.hover()
+      await expect(frame).toHaveCSS('box-shadow', glow)
+    }
+    const sheen = () => frame.evaluate((el) => getComputedStyle(el, '::before').animationName)
+    await expect.poll(sheen).toBe('none')
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await expect.poll(sheen).toBe('panSheen')
+    await page.mouse.move(0, 0)
+    await expect.poll(sheen).toBe('none')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect(sample).toHaveValue('#716cb0')
+  } else {
+    await expect(frame).toHaveCSS('box-shadow', shadow)
+  }
   for (const button of await swatches.first().locator('button').all()) {
     const lettering = button.locator('span')
     const initial = await lettering.evaluate((el) => getComputedStyle(el).color)
     await button.hover()
     await expect(lettering).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-    if (await page.evaluate(() => matchMedia('(hover:hover) and (pointer:fine)').matches)) {
+    if (desktopHover) {
       await expect(lettering).not.toHaveCSS('color', initial)
     }
     await expect(button).toHaveCSS('-webkit-tap-highlight-color', 'rgba(0, 0, 0, 0)')
