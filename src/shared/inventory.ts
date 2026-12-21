@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { clearFormat, falseLashes } from '../domain/products.ts'
-import { fashionTypes, validHairPrefs, validStyleData } from '../domain/style.ts'
+import { occasions, fashionTypes, validHairPrefs, validStyleData } from '../domain/style.ts'
 
 const uid = z.string().regex(/^[a-f0-9]{32}$/)
 const finish = z.enum([
@@ -84,6 +84,11 @@ const base = z.strictObject({
   colourless: z.literal(true).optional(),
   colourlessFinish: z
     .enum(['Matte', 'Satin', 'Pearlescent', 'Shimmer', 'Metallic', 'Glitter', 'Multichrome', 'Gloss'])
+    .optional(),
+  occasions: z
+    .array(z.enum(occasions))
+    .max(occasions.length)
+    .refine((values) => new Set(values).size === values.length)
     .optional(),
   aesthetics: z.array(z.string()).optional(),
   colours: z.array(z.string()).optional(),

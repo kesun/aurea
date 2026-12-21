@@ -11,7 +11,7 @@ import { useArchivedCount } from '../api/library'
 import { openArchive } from '../stores/summary'
 export function ViewNavigation() {
   const state = useNavigation()
-  const { fashion, hairView } = state
+  const { fashion, fashionView } = state
   const view = currentBeautyView(state)
   const count = useArchivedCount()
   const nav = useRef<HTMLElement>(null)
@@ -243,15 +243,17 @@ export function ViewNavigation() {
             <use href={'#' + view + 'Icon'} id={'viewGlyph'} />
           </svg>
           <h1 ref={title} id={'title'} aria-live={'polite'}>
-            {hairView
-              ? 'Hairstyles'
-              : fashion
-                ? 'My wardrobe'
-                : view === 'playground'
-                  ? 'Playground'
-                  : view === 'library'
-                    ? 'Shade library'
-                    : 'My collection'}
+            {fashionView === 'outfit'
+              ? 'Outfit playground'
+              : fashionView === 'hair'
+                ? 'Hairstyles'
+                : fashion
+                  ? 'My wardrobe'
+                  : view === 'playground'
+                    ? 'Playground'
+                    : view === 'library'
+                      ? 'Shade library'
+                      : 'My collection'}
           </h1>
           <svg
             className={'filigree'}
@@ -293,11 +295,18 @@ export function ViewNavigation() {
         aria-label={'Fashion views'}
         hidden={!fashion}
       >
-        <button id={'wardrobeHome'} aria-pressed={!hairView} onClick={() => switchView('wardrobe')}>
+        <button
+          id={'wardrobeHome'}
+          aria-pressed={fashionView === 'wardrobe'}
+          onClick={() => switchView('wardrobe')}
+        >
           {'Wardrobe'}
         </button>
-        <button id={'hairHome'} aria-pressed={hairView} onClick={() => switchView('hair')}>
+        <button id={'hairHome'} aria-pressed={fashionView === 'hair'} onClick={() => switchView('hair')}>
           {'Hairstyles'}
+        </button>
+        <button id="outfitHome" aria-pressed={fashionView === 'outfit'} onClick={() => switchView('outfit')}>
+          Playground
         </button>
       </div>
     </>

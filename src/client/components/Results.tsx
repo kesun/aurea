@@ -112,7 +112,7 @@ export function Grid({
         {tiles.map(({ index, colour, finish, brand, title, detail }) => (
           <button
             onClick={() => activate?.(model.rows[index])}
-            className="shadeTile"
+            className={compact ? 'shadeTile' : 'shadeTile fabricSwatch'}
             data-row={index}
             key={index}
           >

@@ -1,41 +1,11 @@
 import { useEditorDraft } from '../stores/editor.ts'
 import type { Product } from './types.ts'
 import { freshID } from './identity.ts'
-export const commonKeys = ['Formality', 'Visual prominence']
-export const wearKeys = ['Pattern', 'Temperature', 'Intensity', 'Comfort', 'Warmth']
-export function hasQuantity(kind: string) {
-  return kind === 'Hair accessories'
-}
-export function specificKeys(kind: string, type: string) {
-  if (kind === 'Jewellery')
-    return [
-      'Hardware',
-      ...(['Earrings', 'Necklace', 'Pendant'].includes(type) ? ['Jewellery length'] : []),
-      ...(type === 'Earrings' ? ['Attachment'] : ['Layer friendly']),
-    ]
-  return (
-    {
-      Tops: ['Neckline', 'Sleeves', 'Fit', 'Length'],
-      Bottoms: ['Rise', 'Silhouette', 'Length'],
-      'Dresses & one-pieces': ['Neckline', 'Sleeves', 'Silhouette', 'Length', 'Volume'],
-      Outerwear: ['Length', 'Fit', 'Layering', 'Hardware'],
-      Shoes: ['Heel height', 'Toe', 'Hardware'],
-      Bags: ['Capacity', 'Carry', 'Hardware'],
-      'Hair accessories': ['Attachment', 'Hold', 'Decoration', 'Hardware'],
-      Headwear: ['Brim', 'Decoration'],
-      Hosiery: ['Sock height', 'Coverage'],
-      Belts: ['Width', 'Hardware'],
-      Scarves: ['Width', 'Hair friendly'],
-      Eyewear: ['Frame', 'Frame weight', 'Hardware'],
-      Accessories: ['Hardware', 'Decoration'],
-      Clothing: ['Fit', 'Length'],
-    }[kind] || []
-  )
-}
-
+import { commonKeys, wearKeys, hasQuantity, specificKeys } from '../../domain/style.ts'
 export function saveStyle(p: Product, previous?: Product) {
   p.uid = previous?.uid || freshID()
-  const { tags, attributes, wearState, quantity, kind, format } = useEditorDraft.getState()
+  const { tags, occasions, attributes, wearState, quantity, kind, format } = useEditorDraft.getState()
+  if (occasions.length) p.occasions = occasions
   if (tags.length) p.aesthetics = tags
   const keys = [...commonKeys]
   if (p.collection === 'fashion') {

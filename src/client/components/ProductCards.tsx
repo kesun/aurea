@@ -113,15 +113,11 @@ function Artwork({ card, compact }: { card: CardData; compact: boolean }) {
     </div>
   )
 }
-function Details({ card }: { card: CardData }) {
-  const { p, matches } = card.row
-  const set = card.set
-  if (card.fashion)
+type InfoProps = Pick<CardData, 'labels' | 'set'> & { p: CardData['row']['p']; matches?: number[] }
+function Details({ p, set }: Pick<InfoProps, 'p' | 'set'>) {
+  if (p.collection === 'fashion')
     return (
       <>
-        {p.colours?.map((c, i) => (
-          <i key={i} className="wardSwatch" style={{ background: c }} />
-        ))}
         <small>
           {[p.size, p.material, seasonLabel(p), p.wearState, (p.quantity ?? 0) > 1 ? '× ' + p.quantity : '']
             .filter(Boolean)
@@ -158,49 +154,88 @@ function Details({ card }: { card: CardData }) {
           .join(' / ')}
       </small>
     )
-  const indices = matches.length ? matches : p.shades.map((_, i) => i)
+  const detail = productDetail(p)
+  return detail ? <small>{detail}</small> : null
+}
+
+function ProductSwatches({ p, matches = [] }: Pick<InfoProps, 'p' | 'matches'>) {
+  const clear = isClear(p)
+  const colours =
+    p.collection === 'fashion'
+      ? p.colours
+      : matches.length
+        ? matches.map((i) => p.shades[i].c)
+        : p.shades.map((s) => s.c)
+  if (!clear && !colours?.length) return null
+  return (
+    <div className="productSwatches">
+      {matches.length > 0 && (
+        <b>
+          {matches.length}
+          {matches.length === 1 ? ' match' : ' matches'}
+        </b>
+      )}
+      {clear ? (
+        <i
+          className="lookChip clearChip"
+          role="img"
+          aria-label="Clear / colourless"
+          title="Clear / colourless"
+        >
+          <Crystal finish={surfaceFinish(p)} />
+        </i>
+      ) : (
+        colours?.map((c, i) => (
+          <i key={i} role="img" aria-label={colourFamily(c) + ' ' + c} style={{ backgroundColor: c }} />
+        ))
+      )}
+    </div>
+  )
+}
+
+export function ProductInfo({ p, labels: { line, title, heading, caption }, matches, set }: InfoProps) {
   return (
     <>
-      {productDetail(p) && <small>{productDetail(p)}</small>}
-      <div className="matches">
-        {isClear(p) ? (
-          <i
-            className="lookChip clearChip"
-            role="img"
-            aria-label="Clear / colourless"
-            title="Clear / colourless"
-          >
-            <Crystal finish={surfaceFinish(p)} />
-          </i>
-        ) : (
-          <>
-            {matches.length > 0 && (
-              <b>
-                {matches.length}
-                {matches.length === 1 ? ' match' : ' matches'}
-              </b>
-            )}
-            {indices.map((i) => {
-              const c = p.shades[i].c
-              return (
-                <i
-                  key={i}
-                  role="img"
-                  aria-label={colourFamily(c) + ' ' + c}
-                  style={{ '--swatch': c } as CSSProperties}
-                />
-              )
-            })}
-          </>
-        )}
+      <div className="cardLabel" title={title}>
+        <div className="brand">{line}</div>
+        <h3>
+          <span>{heading}</span>
+          {p.colourLabel && <span className="productCode">{p.colourLabel}</span>}
+        </h3>
+        {caption.map((text, i) => (
+          <div key={i} className="cardType">
+            {text}
+          </div>
+        ))}
       </div>
+
+      <Details p={p} set={set} />
+      {p.archivedAt && (
+        <small>
+          Archived{' '}
+          {new Date(p.archivedAt).toLocaleDateString(undefined, {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+          })}
+        </small>
+      )}
+      <ProductSwatches p={p} matches={matches} />
     </>
   )
 }
-function Content({ card, compact, measuring }: { card: CardData; compact: boolean; measuring: boolean }) {
+
+export function ProductCardContent({
+  card,
+  compact,
+  measuring,
+}: {
+  card: CardData
+  compact: boolean
+  measuring: boolean
+}) {
   const {
     row: { p, s, i },
-    labels: { line, title, heading, caption },
   } = card
   return (
     <>
@@ -227,19 +262,7 @@ function Content({ card, compact, measuring }: { card: CardData; compact: boolea
         <svg className="cardDivider" viewBox="-54 -24 108 48" aria-hidden="true">
           <use href="#diamondDivider" />
         </svg>
-        <div className="cardLabel" title={title}>
-          <div className="brand">{line}</div>
-          <h3>
-            <span>{heading}</span>
-            {p.colourLabel && <span className="productCode">{p.colourLabel}</span>}
-          </h3>
-          {caption.map((text, i) => (
-            <div key={i} className="cardType">
-              {text}
-            </div>
-          ))}
-        </div>
-        <Details card={card} />
+        <ProductInfo p={p} labels={card.labels} matches={card.row.matches} set={card.set} />
       </div>
     </>
   )
@@ -334,7 +357,7 @@ export function ProductCards({
               : undefined
         }
       >
-        {(mounted || measuring) && <Content card={card} compact={compact} measuring={measuring} />}
+        {(mounted || measuring) && <ProductCardContent card={card} compact={compact} measuring={measuring} />}
       </button>
     )
   })

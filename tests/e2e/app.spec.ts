@@ -177,7 +177,14 @@ test('collection, archive, library, playground and hairstyles', async ({ page, r
   await expect(ui('summary').locator('#count')).toHaveCount(0)
   await page.evaluate(() => document.fonts.ready)
   await page.mouse.move(0, 0)
+  const beautyDots = ui('grid').locator('.card').first().locator('.info > .productSwatches:last-child i')
+  await expect(beautyDots).toHaveCount(4)
+  await expect(beautyDots.first()).toHaveCSS('width', '15px')
   await expect(page).toHaveScreenshot('collection.png')
+  await ui('grid')
+    .locator('.card')
+    .first()
+    .screenshot({ path: test.info().outputPath('beauty.png') })
   await ui('grid').locator('.card').first().click()
   await expect(ui('editor')).toBeVisible()
   await expect(page).toHaveScreenshot('editor.png')
@@ -189,6 +196,7 @@ test('collection, archive, library, playground and hairstyles', async ({ page, r
   await expect(ui('archiveList')).toHaveText('No matching archived products.')
   await ui('archiveQuery').fill('STUDIO')
   await expect(ui('archiveList').locator('button')).toHaveCount(1)
+  await expect(ui('archiveList').locator('.archiveInfo > .productSwatches:last-child i')).toHaveCount(4)
   await ui('archiveList').locator('button').first().click()
   await ui('usedUp').uncheck()
   await ui('save').click()
@@ -200,9 +208,28 @@ test('collection, archive, library, playground and hairstyles', async ({ page, r
   await ui('library').click()
   await expect(ui('grid').locator('.shadeTile')).toHaveCount(120)
   await expect(page).toHaveScreenshot('library.png')
+  const shimmer = ui('grid').locator('.shadePaint .finishIcon').first()
+  await expect(shimmer).toHaveCSS('right', '5px')
+  await expect(shimmer).toHaveCSS('bottom', '5px')
+  await expect(ui('grid').locator('.shadeTile.fabricSwatch')).toHaveCount(120)
+  await ui('galleryToggle').click()
+  await expect(ui('grid').locator('.shadeTile.fabricSwatch')).toHaveCount(0)
+  await expect(shimmer).toHaveCSS('right', '3px')
+  await expect(shimmer).toHaveCSS('bottom', '3px')
+  await ui('galleryToggle').click()
   await ui('playground').click()
   await expect(ui('studio')).toBeVisible()
   await expect(page).toHaveScreenshot('playground.png')
+  const pan = page
+    .locator('.lookPans .fabricSwatch')
+    .filter({ has: page.locator('.finishIcon') })
+    .first()
+  await pan.click()
+  await expect(pan).toHaveAttribute('aria-pressed', 'true')
+  await expect(pan.locator('.finishIcon')).toBeVisible()
+  await pan.screenshot({ path: test.info().outputPath('selected-pan.png') })
+  await pan.click()
+  await expect(pan).toHaveAttribute('aria-pressed', 'false')
   await ui('surprise').click()
   await ui('styleChoices').locator('button').first().click()
   if (!(await ui('lookDetails').evaluate((el) => el.hasAttribute('open'))))
@@ -707,10 +734,14 @@ test('wardrobe set members, seasons and standalone edits', async ({ request, pag
     shades: [],
     setId: 'a'.repeat(32),
     setName: 'Meadow',
+    colours: format === 'Clutch' ? ['#325152', '#65808a', '#c19260'] : undefined,
   }))
   expect((await put(request, '/library', { data: { rev, items } })).ok()).toBeTruthy()
   await page.goto('/')
   await page.locator('#fashionTab').click()
+  const clutch = page.locator('#grid .card').filter({ hasText: 'Clutch' })
+  await expect(clutch.locator('.setBadge + .productSwatches:last-child i')).toHaveCount(3)
+  await clutch.screenshot({ path: test.info().outputPath('clutch.png') })
   await page.locator('.setBadge').first().click()
   await expect(page.locator('#setPieces button')).toHaveCount(2)
   await page.locator('#setPieces button').first().click()
@@ -720,6 +751,9 @@ test('wardrobe set members, seasons and standalone edits', async ({ request, pag
   await expect(page.locator('#seasonChoices input:checked')).toHaveCount(5)
   await page.locator('#styleEditor > summary').click()
   await page.locator('#newColour').click()
+  await page.locator('.stylePicker summary').filter({ hasText: 'Occasions' }).click()
+  await page.locator('#occasionTags [value="Dinner"]').check()
+  await expect(page.locator('[data-attribute="Temperature"] option').first()).toContainText('Auto')
   await page.locator('#wearState').selectOption('In laundry')
   await page.locator('[data-attribute="Capacity"]').selectOption({ index: 1 })
   const capacity = await page.locator('[data-attribute="Capacity"]').inputValue()
@@ -728,6 +762,8 @@ test('wardrobe set members, seasons and standalone edits', async ({ request, pag
   await expect(page.locator('#editor')).toBeHidden()
   const saved = (await (await request.get('/library')).json()).items
   expect(saved[0].colours).toEqual(['#c39282'])
+  expect(saved[0].occasions).toEqual(['Dinner'])
+  expect(saved[0].attributes.Temperature).toBeUndefined()
   expect(saved[0].attributes.Capacity).toBe(capacity)
   expect(saved[0].wearState).toBe('In laundry')
   expect(saved[0].seasons).toHaveLength(4)
@@ -1287,4 +1323,124 @@ test('backup action stays disabled through the download and recovers on failure'
   const download = page.waitForEvent('download')
   await button.click()
   expect((await download).suggestedFilename()).toMatch(/^Aurea-.*\.json$/)
+})
+
+test('fashion playground keeps a private outfit draft', async ({ page, request }) => {
+  const { rev } = await (await request.get('/library')).json()
+  const jpeg = await sharp({ create: { width: 80, height: 80, channels: 3, background: '#c88589' } })
+    .jpeg()
+    .toBuffer()
+  const items = [
+    ['Tops', 'Blouse', 'Rose'],
+    ['Tops', 'Shirt', 'Silk'],
+    ['Bags', 'Tote', 'Ivory'],
+    ['Bags', 'Clutch', 'Gold'],
+  ].map(([kind, format, name], i) => ({
+    uid: String(i + 1).repeat(32),
+    kind,
+    format,
+    name,
+    collection: 'fashion',
+    brand: 'Studio',
+    place: 'Closet',
+    size: '',
+    material: '',
+    seasons: ['Spring'],
+    photos: i === 0 ? [{ position: -1, src: 'data:image/jpeg;base64,' + jpeg.toString('base64') }] : [],
+    shades: [],
+    aesthetics: ['Romantic'],
+    colours: [['#c88589', '#cedadc', '#f1e7d3', '#ba9048'][i]],
+    wearState: i === 3 ? 'In laundry' : 'Available',
+  }))
+  expect((await put(request, '/library', { data: { rev, items } })).ok()).toBeTruthy()
+  await page.goto('/')
+  const open = async () => {
+    await page.locator('#fashionTab').click()
+    await page.locator('#outfitHome').click()
+  }
+  await open()
+  const click = async (name: string) => page.getByRole('button', { name, exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Add Gold' })).toHaveCount(0)
+  await expect(page.getByText('Rose', { exact: true }).filter({ visible: true })).toHaveCSS(
+    'font-size',
+    page.viewportSize()!.width <= 650 ? '15px' : '16px',
+  )
+  const silk = page.getByRole('button', { name: 'Add Silk', exact: true })
+  const initialHeight = await silk.evaluate((el) => el.getBoundingClientRect().height)
+  await click('Add Rose')
+  const hint = page.getByRole('button', { name: 'Silk · Shared aesthetic' })
+  await hint.click()
+  await expect(hint.locator('span')).toBeVisible()
+  await expect(silk).toBeVisible()
+  expect(await silk.evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(initialHeight, 2)
+  await hint.press('Escape')
+  await click('Lock Rose')
+  await click('Add Ivory')
+  await expect(page.getByRole('button', { name: 'Remove Rose' })).toHaveCount(0)
+  await expect
+    .poll(() => page.locator('.outfit article img').evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0)
+  await page.context().setOffline(true)
+  for (const [field, reference] of [
+    ['input', '#query'],
+    ['select', '#filterPanel select'],
+  ]) {
+    const styles = await page
+      .locator(reference)
+      .first()
+      .evaluate((el) => {
+        const css = getComputedStyle(el)
+        return {
+          backgroundColor: css.backgroundColor,
+          backgroundImage: css.backgroundImage,
+          boxShadow: css.boxShadow,
+          borderColor: css.borderColor,
+          fontSize: css.fontSize,
+          paddingInline: css.paddingInline,
+        }
+      })
+    for (const [key, value] of Object.entries(styles)) {
+      await expect(page.locator('#outfitStudio .lookSearch ' + field)).toHaveCSS(
+        key.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()),
+        value,
+      )
+    }
+  }
+  const cards = page.locator('.outfitGrid .card')
+  const widths = await cards.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().width))
+  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1)
+  await expect(page.locator('.outfitGrid .cardDivider')).toHaveCount(3)
+  const outfitDots = page.locator('.outfitGrid .info > .productSwatches:last-child i')
+  await expect(outfitDots).toHaveCount(3)
+  await expect(outfitDots.first()).toHaveCSS('width', '15px')
+  await page.screenshot({ path: test.info().outputPath('outfit.png'), fullPage: true })
+  if (test.info().project.name === 'desktop') {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    for (const card of [cards.first(), cards.last()]) {
+      await card.hover()
+      await expect.poll(() => card.evaluate((el) => getComputedStyle(el, '::before').opacity)).toBe('1')
+    }
+    await hint.hover()
+    await expect(hint.locator('span')).toBeVisible()
+    await page
+      .locator('.outfitChoice')
+      .last()
+      .screenshot({ path: test.info().outputPath('hint-hover.png') })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect(page.locator('.outfitGrid .lit')).toHaveCount(0)
+  }
+  await click('Unlock Rose')
+  await click('Swap Rose')
+  await click('Choose Silk')
+  await click('Lock Silk')
+  await click('Clear unlocked')
+  await page.context().setOffline(false)
+  await page.reload()
+  await open()
+  await expect(page.getByRole('button', { name: 'Unlock Silk' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Add Ivory' })).toBeVisible()
+  await click('Unlock Silk')
+  await click('Remove Silk')
+  await expect(page.locator('.outfit article')).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
 })

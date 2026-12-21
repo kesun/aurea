@@ -22,6 +22,23 @@ export const styleTags = [
   'Vintage',
   'Y2K',
 ]
+export const occasionFormality: Record<string, string[]> = {
+  Everyday: ['Casual', 'Smart casual'],
+  Work: ['Smart casual', 'Business'],
+  Dinner: ['Smart casual', 'Cocktail', 'Formal'],
+  Party: ['Casual', 'Cocktail'],
+  Wedding: ['Cocktail', 'Formal', 'Black tie'],
+  Gala: ['Formal', 'Black tie'],
+  Travel: ['Casual', 'Smart casual'],
+}
+export const occasions = Object.keys(occasionFormality)
+export function suitableOccasions(formality?: string, selected?: string[]) {
+  return selected?.length
+    ? selected
+    : formality
+      ? occasions.filter((o) => occasionFormality[o].includes(formality))
+      : []
+}
 export const wardrobeTypes = {
   Tops: 'Top|Knitwear|Blouse|Camisole|Crop top|Halter top|Polo|Shirt|Sweater|T-shirt|Tank top|Tunic|Turtleneck|Vest',
   Bottoms: 'Culottes|Jeans|Leggings|Shorts|Skirt|Skort|Trousers',
@@ -30,8 +47,7 @@ export const wardrobeTypes = {
   Shoes: 'Boots|Flats|Heels|Loafers|Mary Janes|Platforms|Sandals|Slippers|Sneakers|Wedges',
   Bags: 'Backpack|Clutch|Crossbody|Handbag|Shoulder bag|Tote|Wallet',
   Jewellery: 'Anklet|Bracelet|Brooch|Earrings|Necklace|Pendant|Ring|Watch',
-  'Hair accessories':
-    `Banana clip|Barrette|Bobby pin|Bow|Butterfly clip|Claw clip|Comb|Elastic|Flower clip|Hair cuff|Hair stick|Hairpin|Headband|Mini clip|Pearl pin|Ribbon|Scarf|${scrunchieTypes.join('|')}|Snap clip|U-pin`,
+  'Hair accessories': `Banana clip|Barrette|Bobby pin|Bow|Butterfly clip|Claw clip|Comb|Elastic|Flower clip|Hair cuff|Hair stick|Hairpin|Headband|Mini clip|Pearl pin|Ribbon|Scarf|${scrunchieTypes.join('|')}|Snap clip|U-pin`,
   Headwear: 'Beanie|Beret|Bonnet|Cap|Fascinator|Hat|Veil',
   Hosiery: 'Leg warmers|Socks|Stockings|Tights',
   Belts: 'Chain belt|Corset belt|Hip belt|Waist belt',
@@ -44,6 +60,10 @@ export const fashionTypes = Object.fromEntries(
   Object.entries(wardrobeTypes).map(([k, v]) => [k, [...v.split('|'), 'Other']]),
 )
 export const attributeOptions = {
+  'Weather protection': 'Dry only|Water resistant|Waterproof',
+  'Fabric weight': 'Light|Medium|Heavy',
+  Stretch: 'None|Some|High',
+  'Shaft height': 'Ankle|Mid calf|Knee|Over knee',
   Formality: 'Casual|Smart casual|Business|Cocktail|Formal|Black tie',
   'Visual prominence': 'Subtle|Moderate|Statement',
   Pattern: 'Solid|Floral|Lace|Check|Stripe|Polka dot|Animal|Graphic|Abstract|Other',
@@ -142,4 +162,50 @@ export interface StyleFields {
   quantity?: number
   wearState?: string
   attributes?: Record<string, string>
+}
+
+export const commonKeys = ['Formality', 'Visual prominence']
+export const wearKeys = ['Pattern', 'Temperature', 'Intensity', 'Comfort', 'Warmth']
+export function hasQuantity(kind: string) {
+  return kind === 'Hair accessories'
+}
+export function specificKeys(kind: string, type: string) {
+  if (kind === 'Jewellery')
+    return [
+      'Hardware',
+      ...(['Earrings', 'Necklace', 'Pendant'].includes(type) ? ['Jewellery length'] : []),
+      ...(type === 'Earrings' ? ['Attachment'] : ['Layer friendly']),
+    ]
+  return (
+    {
+      Tops: ['Fabric weight', 'Stretch', 'Neckline', 'Sleeves', 'Fit', 'Length'],
+      Bottoms: ['Fabric weight', 'Stretch', 'Rise', 'Silhouette', 'Length'],
+      'Dresses & one-pieces': [
+        'Fabric weight',
+        'Stretch',
+        'Neckline',
+        'Sleeves',
+        'Silhouette',
+        'Length',
+        'Volume',
+      ],
+      Outerwear: ['Weather protection', 'Fabric weight', 'Length', 'Fit', 'Layering', 'Hardware'],
+      Shoes: [
+        'Weather protection',
+        ...(type === 'Boots' ? ['Shaft height'] : []),
+        'Heel height',
+        'Toe',
+        'Hardware',
+      ],
+      Bags: ['Capacity', 'Carry', 'Hardware'],
+      'Hair accessories': ['Attachment', 'Hold', 'Decoration', 'Hardware'],
+      Headwear: ['Brim', 'Decoration'],
+      Hosiery: ['Sock height', 'Coverage'],
+      Belts: ['Width', 'Hardware'],
+      Scarves: ['Width', 'Hair friendly'],
+      Eyewear: ['Frame', 'Frame weight', 'Hardware'],
+      Accessories: ['Hardware', 'Decoration'],
+      Clothing: ['Fabric weight', 'Stretch', 'Fit', 'Length'],
+    }[kind] || []
+  )
 }

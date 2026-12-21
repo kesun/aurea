@@ -87,7 +87,7 @@ export function Hairstyles() {
 
   return (
     <>
-      <section id={'hairRoom'} hidden={useNavigation((state) => !state.hairView)}>
+      <section id={'hairRoom'} hidden={useNavigation((state) => state.fashionView !== 'hair')}>
         <div className={'searchBar'}>
           <button
             id={'hairToggle'}

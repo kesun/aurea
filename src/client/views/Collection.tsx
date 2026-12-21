@@ -13,7 +13,7 @@ import { CollectionStats } from './OverviewDialog'
 import { useNavigation } from '../stores/navigation'
 import { Grid } from '../components/Results'
 export function Collection() {
-  const { fashion, hairView, beautyView } = useNavigation()
+  const { fashion, fashionView, beautyView } = useNavigation()
   const inventory = useInventory()
   const items = inventory?.items
   const { offline, preferredMode, busy } = useConnection()
@@ -60,7 +60,7 @@ export function Collection() {
     !shades &&
     items?.some((p) => !p.archivedAt && isFashion(p) === fashion)
   return (
-    <div id={'browse'} hidden={hairView || (!fashion && beautyView === 'playground')}>
+    <div id={'browse'} hidden={fashionView !== 'wardrobe' || (!fashion && beautyView === 'playground')}>
       <span id={'count'} role={'status'}>
         {count}
       </span>

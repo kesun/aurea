@@ -21,14 +21,14 @@ import { edit } from './editor.ts'
 
 export function reconcileFilters() {
   const navigation = useNavigation.getState()
-  const { fashion, hairView } = navigation
+  const { fashion, fashionView } = navigation
   const view = currentBeautyView(navigation)
   if (
     useSelection.getState().library &&
     (isReadOnly() || currentInventory().items !== useSelection.getState().library)
   )
     endSelection()
-  if (hairView) return
+  if (fashionView !== 'wardrobe') return
   if (view === 'playground') return
   const list = currentInventory().items.filter((p) => !p.archivedAt && isFashion(p) === fashion)
   const f = useFilters.getState()
@@ -132,20 +132,8 @@ export function collectionModel(
     grid = {
       kind: 'products',
       cards: rows.map((row) => {
-        const p = row.p
-        const fashion = isFashion(p)
-        const set = sets.get(p.setId || '')
-        const labels = cardLabels(p)
-        return {
-          row,
-          labels,
-          fashion,
-          shape: fashion ? wardrobeShape(p.kind) : '',
-          set: set ? { name: set.name, count: set.pieces.length } : undefined,
-          label: [p.brand, fashion ? p.setName : p.series, labels.heading, p.colourLabel]
-            .filter(Boolean)
-            .join(' · '),
-        }
+        const set = sets.get(row.p.setId || '')
+        return productCard(row, set ? { name: set.name, count: set.pieces.length } : undefined)
       }),
     }
   }
@@ -159,4 +147,20 @@ export function activateRow({ p, j, matches }: ResultRow, set = false) {
 export function reset() {
   useFilters.setState(emptyFilters)
   setAvailability('all')
+}
+
+export function productCard(row: ResultRow, set?: { name: string; count: number }) {
+  const p = row.p
+  const fashion = isFashion(p)
+  const labels = cardLabels(p)
+  return {
+    row,
+    labels,
+    fashion,
+    shape: fashion ? wardrobeShape(p.kind) : '',
+    set,
+    label: [p.brand, fashion ? p.setName : p.series, labels.heading, p.colourLabel]
+      .filter(Boolean)
+      .join(' · '),
+  }
 }

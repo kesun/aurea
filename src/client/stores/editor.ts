@@ -20,6 +20,7 @@ export function editorDraft(p?: Product) {
     detail: p?.detail ?? '',
     lashPlacement: p?.lashPlacement ?? 'Upper',
     colourless: false,
+    occasions: p?.occasions ?? [],
     tags: p?.aesthetics ?? [],
     attributes: p?.attributes ?? {},
     wearState: p?.wearState ?? 'Available',

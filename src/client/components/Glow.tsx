@@ -55,7 +55,7 @@ export function useCardGlow() {
   }, [])
   function onPointerMove(e: React.PointerEvent) {
     if (e.pointerType !== 'mouse' || !media.current?.matches || !(e.target instanceof Element)) return dim()
-    const card = e.target.closest<HTMLElement>('.card, #grid:not(.compact) .shadeTile')
+    const card = e.target.closest<HTMLElement>('.card')
     if (card !== active.current) dim()
     if (!card) return
     const rect = card.getBoundingClientRect()

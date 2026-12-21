@@ -1,91 +1,18 @@
 import { filterKey } from '../features/collectionSelectors.ts'
 import { Dialog } from '../components/Dialog'
-import { useRef, useState, useLayoutEffect, type CSSProperties } from 'react'
+import { useRef, useState, useLayoutEffect } from 'react'
 import { DialogHeader } from '../components/DialogHeader'
 import { useInventory } from '../api/library'
 import { useSummary, closeSummary } from '../stores/summary'
 import { gridPhoto } from '../features/catalog'
 import { cardLabels } from '../features/cards'
 import { edit } from '../features/editor'
-import { productDetail, isClear, surfaceFinish } from '../../domain/products'
-import { reflectiveFinishes } from '../../engines/makeup'
-import { colourFamily } from '../../engines/colour'
+import { ProductInfo } from '../components/ProductCards'
 import type { Product } from '../features/types'
 function ArchiveInfo({ product: p }: { product: Product }) {
-  const { line, heading, title, caption } = cardLabels(p)
-  const finish = surfaceFinish(p)
   return (
     <div className="archiveInfo">
-      <div className="cardLabel" title={title}>
-        <div className="brand">{line}</div>
-        <h3>
-          <span>{heading}</span>
-          {p.colourLabel && <span className="productCode">{p.colourLabel}</span>}
-        </h3>
-        {caption.map((text, i) => (
-          <div key={i} className="cardType">
-            {text}
-          </div>
-        ))}
-      </div>
-      {p.kind === 'Fragrances' ? (
-        <small>
-          {[
-            p.detail,
-            p.volume && p.volume + ' ml',
-            p.remaining !== '' && p.remaining != null ? p.remaining + '% left' : '',
-          ]
-            .filter(Boolean)
-            .join(' / ')}
-        </small>
-      ) : (
-        <>
-          {productDetail(p) && <small>{productDetail(p)}</small>}
-          <div className="matches">
-            {isClear(p) ? (
-              <i
-                className="lookChip clearChip"
-                role="img"
-                aria-label="Clear / colourless"
-                title="Clear / colourless"
-              >
-                <svg viewBox="0 0 32 32" preserveAspectRatio="none" aria-hidden="true">
-                  <use href="#clearCrystal" />
-                </svg>
-                {reflectiveFinishes.includes(finish) && (
-                  <svg
-                    className="finishIcon"
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    stroke="#744333"
-                    strokeWidth="1.25"
-                    strokeLinejoin="round"
-                  >
-                    <use href={'#finish' + finish} />
-                  </svg>
-                )}
-              </i>
-            ) : (
-              p.shades.map(({ c }, i) => (
-                <i
-                  key={i}
-                  role="img"
-                  aria-label={colourFamily(c) + ' ' + c}
-                  style={{ '--swatch': c } as CSSProperties}
-                />
-              ))
-            )}
-          </div>
-        </>
-      )}
-      <small>
-        Archived{' '}
-        {new Date(p.archivedAt!).toLocaleDateString(undefined, {
-          year: 'numeric',
-          month: 'short',
-          day: 'numeric',
-        })}
-      </small>
+      <ProductInfo p={p} labels={cardLabels(p)} />
     </div>
   )
 }

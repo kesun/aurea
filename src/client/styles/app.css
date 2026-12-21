@@ -4,7 +4,7 @@
 html,body,dialog,button,a,label,summary,input,select,textarea,[role="button"]{touch-action:manipulation}
 @font-face{font-family:"Imperial Script";src:url("/ImperialScript-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 
-h1,dialog h2,.shadeHeading h2,#tones small{word-spacing:.09em}
+h1,dialog h2,.shadeHeading h2{word-spacing:.09em}
 *{box-sizing:border-box}body{margin:0;background:#fcf9f6;color:#36272b;font:15px system-ui}main,header{width:min(1160px,92%);margin:auto}header,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{padding:21px 0;border-bottom:1px solid #e8ddd7}strong,h1,h2,h3{font:normal 32px Georgia;margin:0}strong{letter-spacing:-1px}strong span{color:#99455d}nav{margin-left:5%}button,input,select,.file{font:inherit;color:inherit;border:1px solid #dfd5d0;border-radius:12px;padding:11px 14px;background:white;min-width:0;max-width:100%}button,.file{cursor:pointer}button:hover,.file:hover{border-color:#903b54}.primary,.active{background:#77334a;color:white;border-color:transparent}nav button{background:none;border:none;border-radius:30px}.right{margin-left:auto}h1{font-size:clamp(38px,5vw,58px);letter-spacing:-2px;margin:38px 0 6px}p,small{color:#77656b}p{line-height:1.55;margin:7px 0 18px}.panel{background:white;border:1px solid #eadfd8;border-radius:20px;padding:18px;margin:23px 0}.panel input[type=search]{flex:1;min-width:180px}#tones{margin-top:16px;gap:10px}.dot{border-radius:50%;width:32px;height:32px;padding:0;background:var(--c);border:1px solid #0001}.chosen{outline:2px solid #78344b;outline-offset:3px}input[type=color]{width:48px;padding:3px;height:40px}#grid,#hairGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:22px;margin:16px 0 60px}#grid.shades{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}.card{text-align:left;padding:0;overflow:hidden;border-radius:19px;border-color:#ebdfd9;display:flex;flex-direction:column}.card:hover{transform:translateY(-2px);box-shadow:0 9px 25px #64344912}.info{padding:17px;width:100%;overflow-wrap:any}.brand{font:bold 11px system-ui;letter-spacing:1.6px;text-transform:uppercase;color:#8b5263}h3{font-size:23px;margin:5px 0 8px}.art{width:100%;height:188px;background:linear-gradient(135deg,#fff6ed00,#86544115),var(--bg,#f2e6dd);display:grid;place-items:center;position:relative}.art img{width:100%;height:100%;object-fit:cover;object-position:center;position:absolute;inset:0}
 .art:has(>img){container-type:size}
 @container (min-aspect-ratio: 11/10){
@@ -56,11 +56,10 @@ h1,h2,h3{color:#573236}
 .panel,dialog,.card{background:#fffbf5;border:1px solid #d9baa5;box-shadow:inset 0 0 0 4px #fffdf7,0 5px 18px #5e332710}
 .panel{padding:21px 24px;border-radius:9px 9px 20px 20px;margin:0 0 24px}
 .panel>.row:first-child{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
-.panel select{width:100%;max-width:none;padding-inline:10px;font-size:14px}
-:is(#query,#hairQuery){padding-left:39px;background:#fffdf9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19' viewBox='0 0 20 20' fill='none' stroke='%23885744' stroke-width='1.5'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m12 12 6 6'/%3E%3C/svg%3E") no-repeat 12px center}
+.panel select{width:100%;max-width:none}
+:is(.panel,#outfitStudio) select{padding-inline:10px;font-size:14px}
+:is(#query,#hairQuery,#outfitStudio input[type=search]){padding-left:39px;background:#fffdf9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19' viewBox='0 0 20 20' fill='none' stroke='%23885744' stroke-width='1.5'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m12 12 6 6'/%3E%3C/svg%3E") no-repeat 12px center}
 #tones{border-top:1px solid #ebd7c9;padding-top:16px;gap:12px}
-#tones small{font:28px/1.15 var(--script);color:#653b39}
-#tones small{margin-right:6px}
 .dot{width:30px;height:30px;border:2px solid #fff7ee;box-shadow:0 0 0 1px #bd9480,0 2px 4px #65332326}
 .dot.chosen,.chosen{outline-color:var(--rose)}
 #tones label{margin-left:auto}
@@ -103,7 +102,6 @@ nav button,nav button.active{font-size:17px;padding:7px}
 :is(#reset,#hairReset){padding:8px 14px}
 #tones{margin-top:14px;padding-top:10px;gap:10px}
 
-#tones small{width:55%;margin-right:36%;line-height:32px}
 .dot{width:28px;height:28px}
 #tones label{margin-left:0}
 
@@ -142,7 +140,7 @@ h1{font:58px/1.04 var(--script);margin:0;text-shadow:0 2px #fff}
 .art{border-radius:17px 17px 8px 8px}
 .info{position:relative;padding-top:20px}
 .cardDivider{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);width:76px;height:34px;filter:drop-shadow(0 1px 1px #62233f24);pointer-events:none}
-:is(#grid,#hairGrid):not(.shades) .info{padding-top:19px}
+:is(#grid,#hairGrid,.outfitGrid):not(.shades) .info{padding-top:19px}
 @media(max-width:850px){
 nav{margin-left:0}
 header{padding-bottom:26px}
@@ -165,21 +163,16 @@ h1{font-size:clamp(34px,9.6vw,44px);white-space:nowrap}
 .family[aria-pressed=true] .dot{outline:2px solid var(--wine);outline-offset:2px}
 @media(max-width:960px){
 #families{order:3;flex-basis:100%}
-#tones small{width:auto;margin-right:0}
 #tones label{margin-left:auto}
 }
 @media(max-width:650px){
 #tones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}#families{display:contents}
 #tones label{order:4;margin:0;width:100%;flex-direction:column-reverse;font-size:12px;gap:4px}
-#tones small{grid-column:1/-1;width:auto;margin:0;text-align:center}
 #tones{gap:5px}
 }
 
-.matches{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
-.matches b{font-size:12px;color:var(--wine);font-weight:600}
-.info .matches i{width:22px;height:22px;box-shadow:0 0 0 1px #fff,0 0 0 2px #d9baa580}
-.matches i{width:15px;height:15px;flex:none;border-radius:50%;background:var(--swatch);border:1px solid #0002}
-.info .matches b{width:100%}
+
+
 #panMatches:empty{display:none}
 
 #panMatches button{display:inline-flex;align-items:center;gap:7px;border-radius:22px;padding:9px 12px;font-size:14px;overflow-wrap:any}
@@ -277,10 +270,11 @@ h1{font-size:clamp(34px,9.6vw,44px);white-space:nowrap}
 .shadeHeading b{font:13px system-ui;color:#75473f}
 .shadeHeading:after{content:"";flex:1;border-top:1px solid #cfab98}
 .shadeTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(143px,1fr));gap:12px}
-.shadeTile{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:4px;overflow:hidden;background:#fffbf6;border-radius:14px;border:1px solid #d9bda9;box-shadow:0 2px 5px #572e260b}
-.shadeTile:hover{border-color:var(--wine);box-shadow:0 3px 9px #572e2622}
-.shadePaint{display:block;background:var(--paint);height:87px;border-radius:10px 10px 4px 4px;box-shadow:inset 0 0 0 1px #0000000d}
-.shadeText{display:grid;gap:4px;padding:7px 5px 5px;overflow-wrap:anywhere}
+.shadeTile{display:flex;flex-direction:column;align-items:stretch;min-width:0;text-align:center;border:0;padding:5px}
+.shadeTile.fabricSwatch{width:100%;height:auto}
+.shadeTile.fabricSwatch:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+.shadePaint{display:block;background:var(--paint);height:87px;flex:none}
+.shadeText{position:relative;display:grid;gap:3px;padding:8px 5px 5px;overflow-wrap:anywhere}
 .shadeText span{font:14px/1.2 Georgia;color:#60413c}
 .shadeText b{font-size:11px;line-height:1.25;color:#845245;font-weight:600}
 .shadeText small{font:12px/1.25 system-ui;color:#684a46}
@@ -296,7 +290,7 @@ h1{font-size:clamp(34px,9.6vw,44px);white-space:nowrap}
 @media(max-width:650px){
 .shadeTiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .shadePaint{height:70px}
-.shadeText{padding:6px 3px;gap:3px}
+.shadeText{padding:6px 3px}
 .shadeText span{font-size:13px}
 .shadeText small,.shadeText b{font-size:11px}
 .shadeHeading h2{font-size:32px}
@@ -348,35 +342,34 @@ h1{font-size:clamp(34px,9.6vw,44px);white-space:nowrap}
 .bottle:after{content:"";width:38px;height:38px;background:#fff7f3 url("/aurea.png") center/90% no-repeat;border:1px solid #bd8d69;border-radius:50%}
 
 @media (any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference){
- :is(#grid,#hairGrid) .card,#grid:not(.compact) .shadeTile{position:relative;isolation:isolate}
- #grid:not(.compact) .shadeTile::before{z-index:-1}
- :is(#grid,#hairGrid) .card::before,:is(#grid,#hairGrid) .card .art::before,#grid:not(.compact) .shadeTile::before{
+ :is(#grid,#hairGrid,.outfitGrid) .card{position:relative;isolation:isolate}
+ :is(#grid,#hairGrid,.outfitGrid) .card::before,:is(#grid,#hairGrid,.outfitGrid) .card .art::before{
   content:"";position:absolute;pointer-events:none;opacity:0;
   left:0;top:0;width:310px;height:310px;border-radius:50%;
   background:radial-gradient(ellipse at 50% 50%,#fffef4 0%,#fff1cecc 18%,#f4b9b18c 38%,#e4bfd250 51%,transparent 71%);
   transform:translate3d(var(--glow-x,50%),var(--glow-y,50%),0) translate(-50%,-50%);
   transition:opacity .45s ease,transform .14s ease-out
  }
- :is(#grid,#hairGrid) .card .art::before{left:-6px;top:-6px;z-index:-1}
- :is(#grid,#hairGrid) .card .art{isolation:isolate}
- #grid:not(.compact) .shadeTile.lit::before,:is(#grid,#hairGrid) .card.lit::before,:is(#grid,#hairGrid) .card.lit .art::before{opacity:1}
- #grid:not(.compact) .shadeTile.lit,:is(#grid,#hairGrid) .card.lit{box-shadow:0 7px 23px #a85f5624,0 0 16px #ffc8a954}
+ :is(#grid,#hairGrid,.outfitGrid) .card .art::before{left:-6px;top:-6px;z-index:-1}
+ :is(#grid,#hairGrid,.outfitGrid) .card .art{isolation:isolate}
+ :is(#grid,#hairGrid,.outfitGrid) .card.lit::before,:is(#grid,#hairGrid,.outfitGrid) .card.lit .art::before{opacity:1}
+ :is(#grid,#hairGrid,.outfitGrid) .card.lit{box-shadow:0 7px 23px #a85f5624,0 0 16px #ffc8a954}
 }
 
-:is(#grid,#hairGrid):not(.shades) .info{padding:16px 9px 8px}
+:is(#grid,#hairGrid,.outfitGrid):not(.shades) .info{padding:16px 9px 8px}
 .cardLabel .brand{font:600 12px/1.3 "Segoe UI",system-ui,sans-serif;letter-spacing:.1px;text-transform:none}
 .cardLabel h3{display:flex;align-items:center;gap:6px;margin:3px 0 0;font:16px/1.22 Georgia;color:#603f39}
 .cardLabel .brand,.cardLabel h3 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cardLabel .productCode{flex:none;max-width:50%;border-radius:5px;padding:2px 5px;background:#f4e6dd;color:#78473c;font:600 12px/1.2 system-ui}
-.info .matches{margin-top:9px;gap:7px}
-.info .matches b{width:auto;font-size:11px}
+
+
 .info>small{display:block;margin-top:5px;font-size:12px;line-height:1.35}
 @media(max-width:650px){
- :is(#grid,#hairGrid):not(.shades) .info{padding:16px 5px 6px}
+ :is(#grid,#hairGrid,.outfitGrid):not(.shades) .info{padding:16px 5px 6px}
  .cardLabel .brand{font-size:11px}
  .cardLabel h3{font-size:15px;gap:4px}
  .cardLabel .productCode{font-size:11px;padding:2px 4px}
- .info .matches i{width:18px;height:18px}
+
 }
 
 .actions{display:flex;gap:12px;align-items:center}
@@ -412,12 +405,12 @@ header img.emblem{object-fit:contain;flex-shrink:0}header .emblem{width:54px;hei
 #wordmark:not(.playful),h1,h2,.shadeHeading,nav button.active{color:var(--wine)}
 header:before,header:after{border:0;background:var(--gilt) top/100% 1px no-repeat,radial-gradient(circle,#cf9e56 1px,transparent 1.4px) bottom/10px 3px repeat-x}
 
-:is(#filterToggle,#hairToggle),#data,:is(#reset,#hairReset),.panel,dialog,.shadeTile,.card{
+:is(#filterToggle,#hairToggle),#data,:is(#reset,#hairReset),.panel,dialog,.card{
  background:var(--nacre) padding-box,var(--gilt) border-box;
  border:1px solid transparent;color:var(--wine)
 }
 .panel,dialog,.card{outline-color:#edd5b3;box-shadow:inset 0 0 0 3px #fffcf8aa,0 5px 16px #71284310}
-.card:hover,.shadeTile:hover{border-color:#b77b36;box-shadow:0 5px 17px #78315324}
+.card:hover{border-color:#b77b36;box-shadow:0 5px 17px #78315324}
 #tones{border-color:#dec09b}
 .shadeHeading:after{border:0;height:1px;background:var(--gilt)}
 .primary,:is(#add,#toTop){background:var(--enamel) padding-box,var(--gilt) border-box;border:1px solid transparent;color:#fff9ed}
@@ -436,7 +429,7 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px)}
 /* Rose gold on Imperial Script, with solid ink in high contrast mode. */
 @supports (background-clip:text) or (-webkit-background-clip:text){
  @media screen and (forced-colors:none){
-  #wordmark>span,h1,dialog h2,.shadeHeading h2,#tones small,#collectionStats b{
+  #wordmark>span,h1,dialog h2,.shadeHeading h2,#collectionStats b{
    background-image:var(--rose-gold);
    -webkit-background-clip:text;
    background-clip:text;
@@ -566,11 +559,13 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px)}
 #prepList>summary,#lookList summary{display:flex;align-items:center;gap:8px;min-height:42px;padding:8px 5px 4px 0;font:18px/1.25 Georgia;overflow-wrap:anywhere;list-style:none}
 .lookProduct{border-top:1px solid var(--line);margin:14px 0 0;padding-top:13px}
 #studio h3{font:18px/1.25 Georgia;overflow-wrap:anywhere;margin-bottom:8px}
-.lookPans button{padding:3px;width:68px;font-size:12px;display:grid;gap:3px;justify-items:center}
+.lookPans{align-items:stretch;row-gap:13px}
+.lookPans .shadeTile{width:90px}
+.lookPans .shadeText{padding:6px 1px 4px}
 .lookPans i,.lookPick i{display:block;background:var(--paint);border-radius:6px;box-shadow:inset 0 0 0 1px #3918261c}
-.lookPans i{width:100%;height:46px}
+.lookPans i{width:100%;aspect-ratio:1;flex:none}
 .lookPans button[aria-pressed=true]{outline:2px solid var(--wine);outline-offset:1px}
-.lookPans button[aria-pressed=true] i:after{content:"✓";display:block;margin:4px 4px 0 auto;width:19px;border-radius:50%;background:white;line-height:19px}
+.lookPans button[aria-pressed=true] i:after{content:"✓";position:absolute;top:4px;right:4px;font-style:normal;width:19px;border-radius:50%;background:white;line-height:19px}
 .lookPick{margin:8px 0;font-size:14px}
 .lookPick span{flex:1;overflow-wrap:anywhere}
 .lookPick small{display:block;color:#805764}
@@ -589,9 +584,9 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px)}
  .lookGroup{gap:3px}
  .lookColours{min-height:36px}
  .lookGroup b{font-size:13px}
- .lookPans{gap:7px}
- .lookPans button{width:calc((100% - 21px)/4)}
- .lookSearch input,.lookSearch select{padding-inline:7px;font-size:16px}
+ .lookPans{column-gap:7px}
+ .lookPans .shadeTile{width:calc((100% - 21px)/4)}
+ #studio .lookSearch :is(input,select){padding-inline:7px;font-size:16px}
 }
 #lookStrip button,.lookPans i,.lookPick i,.shadePaint{position:relative}
 .finishIcon{display:block;position:absolute;right:3px;bottom:3px;width:17px;height:17px;pointer-events:none;filter:drop-shadow(0 1px 1px #42132066)}
@@ -835,11 +830,11 @@ header:before,header:after{filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 1px 1p
 
 #beautyNav:not([hidden])+.caption{padding-inline:6px}
 #summary{margin-top:6px}
-:is(#filterPanel,#hairPanel),#studio :is(.lookBar,#lookGuide,#lookDetails,.shadeSource),dialog{
+:is(#filterPanel,#hairPanel),:is(#studio,#outfitStudio) :is(.lookBar,#lookGuide,#lookDetails,.shadeSource),dialog{
  border:2px solid transparent;background:var(--silk) padding-box,var(--porcelain) padding-box,var(--metal) border-box;box-shadow:var(--tray)
 }
 :is(#filterPanel,#hairPanel),#studio .lookBar{margin-bottom:23px}
-:is(#filterToggle,#hairToggle),#data,:is(#reset,#hairReset),#galleryToggle,#studio :is(.lookActions,#lookKinds) button,dialog button:not(.primary,.photoX,.suggestion,[role=option],.tier button,.historyBox button,.fabricSwatch button),dialog .file{
+:is(#filterToggle,#hairToggle),#data,:is(#reset,#hairReset),#galleryToggle,:is(#studio,#outfitStudio) :is(.lookActions,#lookKinds) button,dialog button:not(.primary,.photoX,.suggestion,[role=option],.tier button,.historyBox button,.fabricSwatch button),dialog .file{
  border:1px solid transparent;background:var(--nacre) padding-box,var(--metal) border-box;
  box-shadow:var(--rim);text-shadow:0 1px #fff;color:#692138;
 }
@@ -850,7 +845,7 @@ dialog button.primary{
 }
 dialog button.primary:focus-visible{outline:2px solid var(--wine);outline-offset:4px}
 /* Shared pearl glow sits behind text, icons and pan samples. */
-:is(#filterToggle,#hairToggle),#data,:is(#reset,#hairReset),#galleryToggle,#studio :is(.lookActions,#lookKinds) button,dialog button:not(.primary,.photoX,.suggestion,[role=option],.tier button,.historyBox button,.fabricSwatch button),dialog .file,
+:is(#filterToggle,#hairToggle),#data,:is(#reset,#hairReset),#galleryToggle,:is(#studio,#outfitStudio) :is(.lookActions,#lookKinds) button,dialog button:not(.primary,.photoX,.suggestion,[role=option],.tier button,.historyBox button,.fabricSwatch button),dialog .file,
 dialog button.primary,#beautyNav button:not(.active),.worlds button{
  position:relative;isolation:isolate;
  &::after{
@@ -887,7 +882,7 @@ dialog button.primary,#beautyNav button:not(.active),.worlds button{
  }
 }
 #galleryToggle[aria-pressed=true],#studio #surprise[aria-expanded=true]{box-shadow:var(--well),0 0 0 1px #c18355;background:linear-gradient(#ecc29e,#fff2cc);color:#70203e}
-:is(.panel,dialog,#studio) :is(input:not([type=color],[type=checkbox],[type=file],[type=range]),select:not(:where(.finishChip select)),textarea){
+:is(.panel,dialog,#studio,#outfitStudio) :is(input:not([type=color],[type=checkbox],[type=file],[type=range]),select:not(:where(.finishChip select)),textarea){
  border:1px solid #bd8f79;background-color:#fff9ef;box-shadow:inset 0 2px 4px #74362930,0 1px #fff;color:#552c33
 }
 #tones{border-top:1px solid #c69473;box-shadow:inset 0 1px #fffdf1}
@@ -915,31 +910,27 @@ dialog button.primary,#beautyNav button:not(.active),.worlds button{
  #tones .family::before{transition:opacity .2s ease}
  #tones .family .dot,#tones .customPicker::before{transition:border-color .2s ease,box-shadow .2s ease}
 }
-:is(#grid,#hairGrid):not(.gallery) .card,#grid:not(.compact) .shadeTile{
+:is(#grid,#hairGrid,.outfitGrid):not(.gallery) .card{
  border:2px solid transparent;background:var(--porcelain) padding-box,var(--metal) border-box;box-shadow:var(--tray)
 }
-:is(#grid,#hairGrid):not(.gallery) .card .art{
+:is(#grid,#hairGrid,.outfitGrid):not(.gallery) .card .art{
  background:radial-gradient(ellipse at 50% 38%,#fffcf340,transparent 67%),var(--silk),var(--bg);
  box-shadow:0 0 0 1px #be8668,0 2px 0 #fffbea
 }
-:is(#grid,#hairGrid):not(.gallery) .art:after{
+:is(#grid,#hairGrid,.outfitGrid):not(.gallery) .art:after{
  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
  box-shadow:inset 0 2px 7px #55232e69,inset 0 0 0 1px #723d2866
 }
 .cardDivider{filter:drop-shadow(0 1px #fff6da) drop-shadow(0 2px 1px #731b2a66)}
 .cardLabel,.family,#collectionStats,.shadeText,.lookActions b,#lookDetails summary{text-shadow:0 1px #fff}
 .cardLabel .productCode{box-shadow:inset 0 1px 3px #77392540,0 1px white}
-.matches i{box-shadow:inset 0 1px 2px #48122073,0 0 0 1px #d6a77c,0 1px 1px 1px #fff}
 .art .case{border-radius:13px;background:linear-gradient(150deg,#452133,#99576b 42%,#58263c 72%,#321326);box-shadow:inset 0 1px 1px #fff0cb,inset 0 0 0 2px #b06f45,inset 0 0 0 4px #421732,0 0 0 2px #dfa769,0 3px #6e412f,0 8px 0 #60283a,0 13px 13px #3b101c66}
 .art .blush,.art .shadeDisc{box-shadow:inset 0 3px 6px #57142655,0 0 0 2px #804630,0 0 0 4px #fff0bb,0 0 0 7px #c88b55,0 5px 0 7px #7c423d,0 14px 15px 7px #59243750}
-#grid:not(.compact) .shadePaint,.lookPans i,.lookPick i,#lookGuide i.lookChip{box-shadow:var(--pan)}
-#grid:not(.compact) .shadeTile{padding:7px}
+.lookPick i,#lookGuide i.lookChip{box-shadow:var(--pan)}
 .lookColours{box-shadow:var(--pan);border-radius:9px}
 #lookStrip button{box-shadow:inset 0 3px 3px #42102a38,inset 0 -1px 1px #ffffff40}
-#studio .lookPans button,#studio #styleChoices button{box-shadow:var(--rim);border-color:#c9977b}
-#studio .lookPans button{padding:5px;background:var(--porcelain)}
+#studio #styleChoices button{box-shadow:var(--rim);border-color:#c9977b}
 #studio #styleChoices button:is(:hover,:focus-visible){box-shadow:var(--rim),0 0 12px #cf658399}
-#studio .lookPans button[aria-pressed=true]{box-shadow:var(--well)}
 dialog{box-shadow:var(--tray),0 20px 60px #22082077}
 #hairDialog .editorHeader,#product :is(.editorHeader,footer){background:var(--nacre);border-color:#c78c65;box-shadow:0 1px #fff7e9,0 2px 4px #8e4a3626}
 :is(#add,#toTop){
@@ -947,25 +938,24 @@ dialog{box-shadow:var(--tray),0 20px 60px #22082077}
  box-shadow:inset 0 0 0 1px #fff0cf,inset 0 -4px 8px #542033,0 2px #7f402e,0 4px #e3a876,0 6px #874335,0 9px 16px #51132570
 }
 @media(hover:hover) and (pointer:fine){
- :is(#grid,#hairGrid):not(.gallery,.compact) :is(.card,.shadeTile):hover{box-shadow:var(--tray),0 9px 14px #57213f44;border-color:#d7995b}
+ :is(#grid,#hairGrid,.outfitGrid):not(.gallery,.compact) .card:hover{box-shadow:var(--tray),0 9px 14px #57213f44;border-color:#d7995b}
 }
-:is(#data,:is(#add,#toTop),:is(#filterToggle,#hairToggle),:is(#reset,#hairReset),#galleryToggle,.worlds button,#beautyNav button:not(.active),#studio button,dialog button):enabled:active:not(#lookStrip button,.fabricSwatch button){translate:0 2px;box-shadow:var(--well)}
+:is(#data,:is(#add,#toTop),:is(#filterToggle,#hairToggle),:is(#reset,#hairReset),#galleryToggle,.worlds button,#beautyNav button:not(.active),:is(#studio,#outfitStudio) button,dialog button):enabled:active:not(#lookStrip button,.fabricSwatch button){translate:0 2px;box-shadow:var(--well)}
 
 /* Mechanisms and inlaid controls */
 .historyBox>button{
  height:calc(100% - 6px);top:3px;right:3px;width:31px;border-radius:7px;
  background:var(--nacre);box-shadow:0 1px 2px #73412b66,inset 0 1px #fff,inset 0 -1px #c59675
 }
-#studio :is(.lookActions,#lookKinds) button:disabled{background:#ecdbd3;color:#77534a;opacity:.8;border-color:#cda993;box-shadow:inset 0 1px 3px #5c342d42,0 1px #fff9e9}
-#studio .lookPans{row-gap:13px}
+:is(#studio,#outfitStudio) :is(.lookActions,#lookKinds) button:disabled{background:#ecdbd3;color:#77534a;opacity:.8;border-color:#cda993;box-shadow:inset 0 1px 3px #5c342d42,0 1px #fff9e9}
 #studio #styleChoices{row-gap:12px}
 #studio #lookKinds{row-gap:11px}
-:is(#grid,#hairGrid):not(.gallery) .card .info:before{
+:is(#grid,#hairGrid,.outfitGrid):not(.gallery) .card .info:before{
  content:"";position:absolute;top:0;left:50%;transform:translate(-50%,-50%);
  width:16px;height:16px;border-radius:50%;background:var(--metal);box-shadow:0 2px 3px #67202370,inset 0 1px #fff
 }
-:is(#grid,#hairGrid):not(.gallery) .card .info .cardDivider{z-index:1}
-:is(#grid,#hairGrid):not(.gallery) .art:has(img){background:var(--bg)}
+:is(#grid,#hairGrid,.outfitGrid):not(.gallery) .card .info .cardDivider{z-index:1}
+:is(#grid,#hairGrid,.outfitGrid):not(.gallery) .art:has(img){background:var(--bg)}
 #grid.gallery,#grid.compact .shadeTiles{box-shadow:0 0 0 1px #885337,0 0 0 3px #f9d3a6,0 0 0 4px #aa7355,0 5px 9px #4d1c2959}
 #grid.gallery:empty{box-shadow:none}
 @media(prefers-reduced-motion:reduce){
@@ -993,10 +983,10 @@ dialog{box-shadow:var(--tray),0 20px 60px #22082077}
 #pauseField,#clearField:not([hidden]){display:flex;align-items:center;gap:9px;margin-top:12px;width:fit-content;cursor:pointer}
 #pauseField input,#clearField input{accent-color:var(--wine);width:18px;height:18px;margin:0}
 #clearField i{width:28px;height:28px;border-radius:50%;box-shadow:var(--pan)}
-#clearField i,.matches i.clearChip,#studio i.clearChip,.art.clearChip{
+#clearField i,.productSwatches i.clearChip,#studio i.clearChip,.art.clearChip{
  position:relative;isolation:isolate;background:#f6f4fa
 }
-.matches .clearChip .finishIcon,#clearField .finishIcon{width:13px;height:13px;right:-1px;bottom:-1px}
+.productSwatches .clearChip .finishIcon,#clearField .finishIcon{width:13px;height:13px;right:-1px;bottom:-1px}
 .clearChip svg:not(.finishIcon){position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;z-index:-1}
 #clearField[hidden]{display:none}
 .placeTag{
@@ -1021,7 +1011,6 @@ dialog{box-shadow:var(--tray),0 20px 60px #22082077}
 #archiveList img{width:70px;height:84px;object-fit:cover;border-radius:9px;box-shadow:var(--rim)}
 #archiveList .archiveInfo{min-width:0;overflow-wrap:anywhere}
 #archiveList .cardLabel h3 span,#archiveList .brand{white-space:normal}
-#archiveList .matches{margin:6px 0}
 #archiveList small{display:block;margin-top:4px}
 #summary #archiveOpen{padding:5px 13px;font-size:13px;color:var(--wine);border:1px solid transparent;background:var(--nacre) padding-box,var(--metal) border-box;box-shadow:var(--rim)}
 #usedField:not([hidden]){margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:5px}
@@ -1184,8 +1173,8 @@ body:has(#batchBar:not([hidden])) #add{display:none}
 .styleBox{padding:12px 0;border-top:1px solid var(--line);margin-top:15px}
 .styleBox summary{cursor:pointer;color:var(--wine);font:18px Georgia}
 .styleBox small{font:12px system-ui;margin-left:6px}
-#tagPicker{margin-top:14px}
-#tagPicker summary{font:14px system-ui}
+.stylePicker{margin-top:14px}
+.stylePicker summary{font:14px system-ui}
 .styleTags{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
 .styleTags label{cursor:pointer;display:inline-flex;align-items:center;flex:none;gap:5px;border:1px solid var(--line);border-radius:24px;padding:7px 10px;background:#fffcfa;font:13px system-ui;color:var(--wine)}
 .styleTags label:has(:checked){background:var(--enamel);color:white}
@@ -1209,7 +1198,11 @@ body:has(#batchBar:not([hidden])) #add{display:none}
 #hairTitle{margin:0;min-width:0;overflow-wrap:anywhere;font:26px Georgia}
 @media(max-width:550px){#hairDialog{--inset:14px}#hairContents .hairPortrait{width:45%}.styleFields select{padding-inline:6px}}
 #wearFilter[hidden],#wardrobeNav[hidden]{display:none!important}
-.wardSwatch{display:inline-block;width:15px;height:15px;border:1px solid #8f614766;border-radius:50%;margin-right:3px;vertical-align:middle}
+.card .info:has(.productSwatches){display:flex;flex-direction:column;flex:1}
+.card .info .setBadge{align-self:flex-start}
+.productSwatches{display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin-top:auto;padding-top:7px}
+.productSwatches b{font:600 11px system-ui;color:var(--wine);margin-right:3px}
+.productSwatches i{flex:none;width:15px;height:15px;border:1px solid #8f614766;border-radius:50%}
 
 #app{display:contents}
 
@@ -1296,9 +1289,10 @@ button[aria-busy="true"], .file[aria-busy="true"] { cursor: progress; opacity: .
 .finishToggle input{width:18px;height:18px;margin:0;accent-color:var(--wine)}
 .panGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:12px 4px;margin:10px 0}
 .panGrid .entry{display:grid;justify-items:center;align-content:start;min-width:0}
+:is(#entries,#colourPicks) .panColour,.fabricSwatch .shadePaint,.lookPans .fabricSwatch i{border-radius:4px;box-shadow:0 0 0 1px #0002}
 :is(#entries,#colourPicks) .panColour{
- position:absolute;top:5px;left:5px;width:68px;height:68px;border-radius:4px;padding:0;
- appearance:none;border:0;overflow:hidden;background:none;box-shadow:0 0 0 1px #0002;cursor:pointer;touch-action:manipulation
+ position:absolute;top:5px;left:5px;width:68px;height:68px;padding:0;
+ appearance:none;border:0;overflow:hidden;background:none;cursor:pointer;touch-action:manipulation
 }
 /* In multi-select the colour belongs to the number button at the foot of the pan. */
 #entries .panNumber .panColour{top:auto;bottom:calc(var(--controls-height) - var(--button-height))}

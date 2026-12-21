@@ -82,6 +82,7 @@ function Sources({ added }: { added: (key: string) => void }) {
                   const label = [x.place, x.name, x.label, x.detail, x.c].filter(Boolean).join(' · ')
                   return (
                     <button
+                      className="shadeTile fabricSwatch"
                       data-pick={index++}
                       disabled={needsUpper && x.role === 'lowerLashes'}
                       key={x.key}
@@ -93,8 +94,10 @@ function Sources({ added }: { added: (key: string) => void }) {
                       }}
                     >
                       <Chip x={x} choice />
-                      {x.label || (x.c ? colourFamily(x.c) : 'Clear')}
-                      {x.finish && <small>{x.finish}</small>}
+                      <span className="shadeText">
+                        <span>{x.label || (x.c ? colourFamily(x.c) : 'Clear')}</span>
+                        {x.finish && <small>{x.finish}</small>}
+                      </span>
                     </button>
                   )
                 })}

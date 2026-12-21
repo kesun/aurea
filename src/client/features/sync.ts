@@ -46,7 +46,7 @@ function reloadIfChanged(response: Response) {
       viewKey,
       JSON.stringify({
         fashion: useNavigation.getState().fashion,
-        hairView: useNavigation.getState().hairView,
+        fashionView: useNavigation.getState().fashionView,
         beautyView: useNavigation.getState().beautyView,
         family,
         target,
@@ -70,7 +70,12 @@ function restoreView() {
   if (!view?.filters) return
   const beautyView =
     view.beautyView === 'library' || view.beautyView === 'playground' ? view.beautyView : 'collection'
-  useNavigation.setState({ fashion: !!view.fashion, hairView: !!view.fashion && !!view.hairView, beautyView })
+  useNavigation.setState({
+    fashion: !!view.fashion,
+    fashionView:
+      view.fashion && ['hair', 'outfit'].includes(view.fashionView) ? view.fashionView : 'wardrobe',
+    beautyView,
+  })
 
   restoreCriteria({
     ...view.filters,

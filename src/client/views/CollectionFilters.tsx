@@ -62,7 +62,6 @@ function Tones({
   const { family, custom } = useFilters()
   return (
     <div id="tones" className="row" hidden={hidden}>
-      <small>Find a shade</small>
       <div id="families">
         {Object.entries(families).map(([name, c]) => {
           const n = totals.get(name) ?? 0

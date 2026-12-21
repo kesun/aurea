@@ -1,10 +1,11 @@
 import { create } from 'zustand'
 export const beautyViews = ['collection', 'library', 'playground'] as const
 export type BeautyView = (typeof beautyViews)[number]
-type Navigation = { fashion: boolean; hairView: boolean; beautyView: BeautyView }
+export type FashionView = 'wardrobe' | 'hair' | 'outfit'
+type Navigation = { fashion: boolean; fashionView: FashionView; beautyView: BeautyView }
 export const useNavigation = create<Navigation>(() => ({
   fashion: false,
-  hairView: false,
+  fashionView: 'wardrobe',
   beautyView: 'collection',
 }))
 export function currentBeautyView(state: Navigation) {

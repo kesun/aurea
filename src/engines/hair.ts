@@ -1,3 +1,4 @@
+import { availableForStyling, hairAffinity } from './styling.ts'
 import { hairCatalogue, regular, oversized, jumbo } from '../domain/hairstyles.ts'
 import type { Item } from '../shared/inventory.ts'
 export const kitTypes: Record<string, string[]> = {
@@ -33,7 +34,7 @@ export function kitOptions(code: string) {
 }
 export function matchKit(style: (typeof hairCatalogue)[number], inventory: Item[], focus = '') {
   const stock = inventory
-    .filter((p) => accessoryType(p) && !p.setAside && (!p.wearState || p.wearState === 'Available'))
+    .filter((p) => accessoryType(p) && availableForStyling(p))
     .map((p) => ({ p, type: accessoryType(p)!, left: p.quantity || 1 }))
   const matched: { p: Item; count: number; optional: boolean }[] = [],
     missing = []
@@ -51,7 +52,7 @@ export function matchKit(style: (typeof hairCatalogue)[number], inventory: Item[
     }
     const score = (x: (typeof stock)[number]) =>
       (x.p.aesthetics?.includes(focus) ? 10 : 0) +
-      (x.p.aesthetics?.some((t) => style.tags.includes(t)) ? 3 : 0) +
+      hairAffinity(x.p, style) +
       (x.left >= need ? 2 : 0) -
       types.indexOf(x.type)
     const eligible = stock

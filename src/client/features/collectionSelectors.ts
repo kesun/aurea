@@ -1,3 +1,5 @@
+import { suitableOccasions } from '../../domain/style.ts'
+import { itemTraits } from '../../engines/styling.ts'
 import type { Product, ResultRow } from './types.ts'
 import type { Shade } from '../../shared/inventory.ts'
 import type { Criteria } from '../stores/filters.ts'
@@ -55,7 +57,7 @@ export function selectRows(
     wearFilter: wear,
     setFilter,
   } = filters
-  const q = filters.query.trim().toLowerCase()
+  const query = filters.query.trim().toLowerCase()
   const scentOnly = category === 'Fragrances'
   const totals = new Map<string, number>()
   const rows: ResultRow[] = []
@@ -67,6 +69,18 @@ export function selectRows(
     if (place && filterKey(p.place) !== place) return
     if ((brand && filterKey(p.brand) !== brand) || (series && filterKey(p.series) !== series)) return
     if (category && p.kind !== category) return
+    const q =
+      query &&
+      [
+        ...(p.aesthetics ?? []),
+        ...suitableOccasions(p.attributes?.Formality, p.occasions),
+        ...Object.values(itemTraits(p)),
+      ]
+        .join(' ')
+        .toLowerCase()
+        .includes(query)
+        ? ''
+        : query
     if (fashion) {
       if (
         setFilter &&
@@ -88,8 +102,6 @@ export function selectRows(
         p.colourLabel,
         p.size,
         p.material,
-        ...(p.aesthetics || []),
-        ...Object.values(p.attributes || {}),
         ...(p.colours || []).map((c) => colourFamily(c)),
       ]
       if (terms.join(' ').toLowerCase().includes(q)) rows.push({ p, i, j: -1, d: 0, matches: [] })

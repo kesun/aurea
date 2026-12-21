@@ -1,3 +1,4 @@
+import { suitableOccasions } from '../../domain/style.ts'
 import { hairCatalogue } from '../../domain/hairstyles.ts'
 import { kitOptions, accessoryType, matchKit } from '../../engines/hair.ts'
 import type { Item, HairPrefs } from '../../shared/inventory.ts'
@@ -26,6 +27,8 @@ export function hairResults(
             h.shape,
             h.kit,
             ...h.tags,
+            h.formality,
+            ...suitableOccasions(h.formality),
             ...[...h.needs, h.extra].filter(Boolean).map((code) => kitOptions(code)[0]),
           ]
             .join(' ')

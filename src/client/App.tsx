@@ -1,3 +1,4 @@
+import { OutfitPlayground } from './views/OutfitPlayground'
 import { useEffect } from 'react'
 import { startApp } from './features/sync'
 import { CursorGlow } from './components/Glow'
@@ -39,6 +40,7 @@ export function App() {
         <ViewNavigation />
 
         <Playground />
+        <OutfitPlayground />
         <Hairstyles />
         <Collection />
         <div className={'row connection'} style={{ marginTop: '16px' }}>
