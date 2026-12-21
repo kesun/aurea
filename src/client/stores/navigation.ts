@@ -1,18 +1,35 @@
 import { create } from 'zustand'
-export const beautyViews = ['collection', 'library', 'playground'] as const
-export type BeautyView = (typeof beautyViews)[number]
-export type FashionView = 'wardrobe' | 'hair' | 'outfit'
-type Navigation = { fashion: boolean; fashionView: FashionView; beautyView: BeautyView }
+export const destinations = {
+  beauty: ['collection', 'library', 'playground'],
+  fashion: ['wardrobe', 'hair', 'outfit'],
+  atelier: ['concierge', 'atelierPlayground', 'lookbook'],
+} as const
+export type World = keyof typeof destinations
+export type View = (typeof destinations)[World][number]
+export const worlds = Object.keys(destinations) as World[]
+type Navigation = { world: World; last: { [K in World]: (typeof destinations)[K][number] } }
 export const useNavigation = create<Navigation>(() => ({
-  fashion: false,
-  fashionView: 'wardrobe',
-  beautyView: 'collection',
+  world: 'beauty',
+  last: {
+    beauty: destinations.beauty[0],
+    fashion: destinations.fashion[0],
+    atelier: destinations.atelier[0],
+  },
 }))
-export function currentBeautyView(state: Navigation) {
-  return state.fashion ? 'collection' : state.beautyView
+export function currentView({ world, last }: Navigation) {
+  return last[world]
 }
-export function viewSide(view: BeautyView, current: BeautyView) {
-  return (['centre', 'next', 'prev'] as const)[
-    (beautyViews.indexOf(view) - beautyViews.indexOf(current) + 3) % 3
-  ]
+export function browsesInventory(view: View) {
+  return view === 'collection' || view === 'library' || view === 'wardrobe'
+}
+export function restoreNavigation(saved: Partial<Navigation>) {
+  const last = { ...useNavigation.getInitialState().last }
+  for (const world of worlds) {
+    const view = saved.last?.[world]
+    if (view && destinations[world].some((v) => v === view)) Object.assign(last, { [world]: view })
+  }
+  useNavigation.setState({
+    world: saved.world && worlds.includes(saved.world) ? saved.world : 'beauty',
+    last,
+  })
 }

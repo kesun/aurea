@@ -1,5 +1,8 @@
 @import './tokens.css';
 
+/* Suppress the browser tap overlay without changing keyboard focus or pressed states. */
+*{-webkit-tap-highlight-color:transparent}
+
 /* Avoid double-tap zoom without taking away pinch zoom or native scrolling. */
 html,body,dialog,button,a,label,summary,input,select,textarea,[role="button"]{touch-action:manipulation}
 @font-face{font-family:"Imperial Script";src:url("/ImperialScript-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
@@ -378,7 +381,7 @@ h1{font-size:clamp(34px,9.6vw,44px);white-space:nowrap}
 #hubbyMode span:after{content:"";display:block;width:15px;height:15px;border-radius:50%;background:#fffaf3;box-shadow:0 1px 3px #43232850;transition:transform .16s}
 #hubbyMode[aria-checked=true] span{background:#803b46}
 #hubbyMode[aria-checked=true] span:after{transform:translateX(14px)}
-:is(#add,#toTop)[hidden],#importBackup[hidden],#recoverProducts.locked,
+:is(#add,#toTop)[hidden],#importBackup[hidden],
 #editor.locked :is(footer,.photoX,.historyBox button,#caseAdd,#insideAdd,#categoryHelp,#wb,#photoTools,#picker){display:none!important}
 #editor.locked :is(input,select):disabled{opacity:1;color:var(--wine);-webkit-text-fill-color:var(--wine);background-color:#fffaf3;border-color:#eadacf}
 #editor.locked select{appearance:none}
@@ -624,40 +627,16 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px)}
 .wardrobeStart h2{font:36px var(--script);color:var(--wine)}
 .wardrobeStart svg{width:90px;height:90px}
 header{display:grid;grid-template-columns:1fr auto 1fr;padding-bottom:26px}
-.worlds{position:relative;display:grid;grid-template-columns:repeat(2,1fr);justify-self:center;gap:3px;padding:3px;border-radius:32px;background:var(--nacre) padding-box,var(--gilt) border-box;border:1px solid transparent}
+.worlds{position:relative;display:grid;max-width:100%;grid-template-columns:repeat(3,minmax(0,1fr));justify-self:center;gap:3px;padding:3px;border-radius:32px;background:var(--nacre) padding-box,var(--gilt) border-box;border:1px solid transparent}
 .worlds button{min-width:112px;border:1px solid transparent;border-radius:24px;padding:8px 17px;font:19px Georgia;color:var(--wine);background:transparent}
 
 
-#beautyNav{justify-content:center;margin:14px 0 0;gap:16px}
-#beautyNav[hidden]{display:none}
-#beautyNav button{position:relative;padding:7px 12px;font-size:17px;isolation:isolate}
-#beautyNav button:is(.active,:focus-visible){color:#862d50}
 @media(max-width:940px){
  header{grid-template-columns:1fr auto;row-gap:9px}
  .worlds{grid-column:1/-1;grid-row:2}
  .worlds button{padding:8px 15px;font-size:17px}
 }
-.hero:has(#beautyNav:not([hidden])){
- --side:clamp(44px,9vw,72px);display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--side);
- align-items:center;max-width:850px;margin-inline:auto
-}
-#beautyNav{grid-area:1/1/2/-1;display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--side);grid-template-rows:1fr;gap:0;margin:0;width:100%;touch-action:pan-y pinch-zoom}
-#beautyNav button{grid-row:1;display:grid;place-items:center;padding:0;min-height:46px;color:#975550;box-shadow:none}
-#beautyNav button.active{grid-column:2}
-#beautyNav button[data-side="prev"]{grid-column:1}
-#beautyNav button[data-side="next"]{grid-column:3}
-#beautyNav button.active svg{position:absolute;width:0}
-#beautyNav span{display:none}
 
-#beautyNav svg,.viewIcon{width:clamp(30px,7vw,41px);height:auto;filter:drop-shadow(0 1px 0 white)}
-.viewIcon{color:#892d44;filter:drop-shadow(0 0 5px #e894a480);flex:none}
-#beautyNav[hidden]+.caption .viewIcon{display:none}
-#beautyNav:not([hidden])+.caption{grid-area:1/2;pointer-events:none;gap:clamp(3px,1vw,13px);min-width:0;z-index:1}
-#beautyNav:has(.active:focus-visible)+.caption{outline:2px solid var(--wine);outline-offset:3px;border-radius:16px}
-#beautyNav:not([hidden])+.caption h1{white-space:nowrap;font-size:clamp(25px,8.25vw,58px);margin-right:.07em}
-#beautyNav:not([hidden])+.caption .filigree{min-width:0;flex:1;--vine-height:clamp(25px,7vw,64px);height:var(--vine-height);max-width:calc(3 * var(--vine-height));mask-image:linear-gradient(to right,transparent,#000 16%)}
-#beautyNav:not([hidden])+.caption .filigree:last-child{mask-image:linear-gradient(to left,transparent,#000 16%)}
-#summary{grid-column:1/-1}
 #studio #surprise{background:var(--enamel);color:#fff8ec;border:1px solid #bb8853}
 #studio #surprise[aria-expanded=true]{
  background:linear-gradient(135deg,#fff5dd,#f6c8c3 55%,#ffebcf);color:#70203e;
@@ -793,14 +772,15 @@ header:before,header:after{filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 1px 1p
 /* One gilded frame travels between the two equal-width buttons. */
 .worlds::after{
  content:"";position:absolute;pointer-events:none;z-index:1;
- top:3px;bottom:3px;left:3px;width:calc((100% - 9px)/2);
+ top:3px;bottom:3px;left:3px;width:calc((100% - 12px)/3);
  box-sizing:border-box;padding:2px;border-radius:24px;background:var(--metal);
  -webkit-mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);
  -webkit-mask-composite:xor;
  mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);
  mask-composite:exclude
 }
-.worlds:has(> button:last-child[aria-pressed=true])::after{transform:translateX(calc(100% + 3px))}
+.worlds:has(> button:nth-child(2)[aria-pressed=true])::after{transform:translateX(calc(100% + 3px))}
+.worlds:has(> button:last-child[aria-pressed=true])::after{transform:translateX(calc(200% + 6px))}
 @media(prefers-reduced-motion:no-preference){
  .worlds{--switch-time:.32s cubic-bezier(.22,.75,.25,1);--switch-fade:.45s ease-in-out}
  .worlds::after{transition:transform var(--switch-time)}
@@ -820,15 +800,7 @@ header:before,header:after{filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 1px 1p
 }
 #hubbyMode span{box-shadow:var(--well),0 0 0 1px #bc7650;background-color:#bf9688}
 #hubbyMode span:after{box-shadow:0 1px 2px 1px #47151c88,inset 0 -1px 1px #97574c,0 0 0 1px #ffe4a7}
-#beautyNav button:not(.active){
- width:clamp(40px,8.8vw,56px);min-height:0;aspect-ratio:1;border-radius:50%;justify-self:center;
- background:radial-gradient(circle at 35% 21%,white,#fff1dd 31%,#eac1b6 72%,#fff4e6) padding-box,var(--metal) border-box;
- border:2px solid transparent;box-shadow:var(--rim);color:#91492f
-}
-#beautyNav button:not(.active) svg{width:72%}
 
-
-#beautyNav:not([hidden])+.caption{padding-inline:6px}
 #summary{margin-top:6px}
 :is(#filterPanel,#hairPanel),:is(#studio,#outfitStudio) :is(.lookBar,#lookGuide,#lookDetails,.shadeSource),dialog{
  border:2px solid transparent;background:var(--silk) padding-box,var(--porcelain) padding-box,var(--metal) border-box;box-shadow:var(--tray)
@@ -846,7 +818,7 @@ dialog button.primary{
 dialog button.primary:focus-visible{outline:2px solid var(--wine);outline-offset:4px}
 /* Shared pearl glow sits behind text, icons and pan samples. */
 :is(#filterToggle,#hairToggle),#data,:is(#reset,#hairReset),#galleryToggle,:is(#studio,#outfitStudio) :is(.lookActions,#lookKinds) button,dialog button:not(.primary,.photoX,.suggestion,[role=option],.tier button,.historyBox button,.fabricSwatch button),dialog .file,
-dialog button.primary,#beautyNav button:not(.active),.worlds button{
+dialog button.primary,.worlds button{
  position:relative;isolation:isolate;
  &::after{
   content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;z-index:-1;
@@ -864,7 +836,7 @@ dialog button.primary,#beautyNav button:not(.active),.worlds button{
   background-repeat:no-repeat;
   box-shadow:inset 0 0 3px #ffcda85c
  }
- &:is(#galleryToggle,#beautyNav button)::after{
+ &:is(#galleryToggle)::after{
   background:radial-gradient(ellipse,#fffaf1 6%,#efbcc891 44%,transparent 72%);
   box-shadow:none
  }
@@ -940,7 +912,7 @@ dialog{box-shadow:var(--tray),0 20px 60px #22082077}
 @media(hover:hover) and (pointer:fine){
  :is(#grid,#hairGrid,.outfitGrid):not(.gallery,.compact) .card:hover{box-shadow:var(--tray),0 9px 14px #57213f44;border-color:#d7995b}
 }
-:is(#data,:is(#add,#toTop),:is(#filterToggle,#hairToggle),:is(#reset,#hairReset),#galleryToggle,.worlds button,#beautyNav button:not(.active),:is(#studio,#outfitStudio) button,dialog button):enabled:active:not(#lookStrip button,.fabricSwatch button){translate:0 2px;box-shadow:var(--well)}
+:is(#data,:is(#add,#toTop),:is(#filterToggle,#hairToggle),:is(#reset,#hairReset),#galleryToggle,.worlds button,:is(#studio,#outfitStudio) button,dialog button):enabled:active:not(#lookStrip button,.fabricSwatch button){translate:0 2px;box-shadow:var(--well)}
 
 /* Mechanisms and inlaid controls */
 .historyBox>button{
@@ -959,7 +931,7 @@ dialog{box-shadow:var(--tray),0 20px 60px #22082077}
 #grid.gallery,#grid.compact .shadeTiles{box-shadow:0 0 0 1px #885337,0 0 0 3px #f9d3a6,0 0 0 4px #aa7355,0 5px 9px #4d1c2959}
 #grid.gallery:empty{box-shadow:none}
 @media(prefers-reduced-motion:reduce){
- :is(#data,:is(#add,#toTop),:is(#filterToggle,#hairToggle),:is(#reset,#hairReset),#galleryToggle,.worlds button,#beautyNav button,#studio button,dialog button):enabled:active{translate:none!important}
+ :is(#data,:is(#add,#toTop),:is(#filterToggle,#hairToggle),:is(#reset,#hairReset),#galleryToggle,.worlds button,#studio button,dialog button):enabled:active{translate:none!important}
 }
 
 #wordmark{position:relative;justify-self:start;isolation:isolate}
@@ -1165,7 +1137,6 @@ body:has(#batchBar:not([hidden])) #add{display:none}
 #scentChoices label:has(:checked){background:#f4dad680;border-radius:7px}
 #detailsRow:has(#scentMenu[open]){align-items:flex-start}
 @media(max-width:560px){#scentPicker{flex-basis:100%}}
-#wardrobeNav{width:fit-content;margin:0 auto 17px}
 @media(min-width:901px){#hairPanel>.row:first-child{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:900px){#addHair{grid-column:3;font-size:13px;padding-inline:8px}}
 @media(max-width:380px){#addHair{max-width:104px;white-space:normal}}
@@ -1197,7 +1168,7 @@ body:has(#batchBar:not([hidden])) #add{display:none}
 #hairDialog .editorHeader{position:sticky;top:0;z-index:2}
 #hairTitle{margin:0;min-width:0;overflow-wrap:anywhere;font:26px Georgia}
 @media(max-width:550px){#hairDialog{--inset:14px}#hairContents .hairPortrait{width:45%}.styleFields select{padding-inline:6px}}
-#wearFilter[hidden],#wardrobeNav[hidden]{display:none!important}
+#wearFilter[hidden]{display:none!important}
 .card .info:has(.productSwatches){display:flex;flex-direction:column;flex:1}
 .card .info .setBadge{align-self:flex-start}
 .productSwatches{display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin-top:auto;padding-top:7px}
@@ -1229,7 +1200,6 @@ button[aria-busy="true"], .file[aria-busy="true"] { cursor: progress; opacity: .
 :is(#entries,#colourPicks) input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 :is(#entries,#colourPicks) input[type=color]::-webkit-color-swatch{border:0;border-radius:inherit}
 :is(#entries,#colourPicks) input[type=color]::-moz-color-swatch{border:0;border-radius:inherit}
-.fabricSwatch :is(button,.finishChip,select){-webkit-tap-highlight-color:transparent}
 :is(#entries,#colourPicks) .fabricSwatch button{
  position:absolute;bottom:0;right:0;width:39px;height:var(--button-height);border-radius:6px;padding:0;display:grid;place-items:center;
  background:none;border:none;box-shadow:none;text-shadow:none;touch-action:manipulation

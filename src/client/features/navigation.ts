@@ -1,18 +1,22 @@
 import { useSelection, endSelection } from '../stores/selection.ts'
-import { useNavigation, type BeautyView, type FashionView } from '../stores/navigation.ts'
+import { useNavigation, destinations, worlds, type View, type World } from '../stores/navigation.ts'
+import { useFilters } from '../stores/filters.ts'
+import { setAvailability, useAvailability } from '../stores/availability.ts'
+import { reconcileFilters } from './collection.ts'
 
-import { reset, reconcileFilters } from './collection.ts'
-
-export function switchView(view: BeautyView | FashionView) {
-  const fashion = view === 'wardrobe' || view === 'hair' || view === 'outfit'
-  const switching = useNavigation.getState().fashion !== fashion
+function criteria() {
+  return { filters: useFilters.getState(), availability: useAvailability.getState().value }
+}
+const saved: Partial<Record<World, ReturnType<typeof criteria>>> = {}
+export function switchView(view: View) {
+  const world = worlds.find((w) => destinations[w].some((v) => v === view))!
+  const previous = useNavigation.getState()
   if (useSelection.getState().library) endSelection()
-  useNavigation.setState({
-    fashion,
-    fashionView: fashion ? view : 'wardrobe',
-    beautyView: fashion ? useNavigation.getState().beautyView : view,
-  })
-  if (switching) {
-    reset()
-  } else reconcileFilters()
+  if (previous.world !== world) {
+    if (previous.world !== 'atelier') saved[previous.world] = criteria()
+    useFilters.setState(saved[world]?.filters ?? useFilters.getInitialState())
+    setAvailability(saved[world]?.availability)
+  }
+  useNavigation.setState({ world, last: { ...previous.last, [world]: view } })
+  reconcileFilters()
 }

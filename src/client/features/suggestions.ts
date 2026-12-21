@@ -8,11 +8,12 @@ import { byName } from './controls.ts'
 
 import type { Product } from './types.ts'
 
-export function suggestions(
-  field: string,
-  brand = '',
-  source = currentInventory().items.filter((p) => isFashion(p) === useNavigation.getState().fashion),
-) {
+function collectionItems() {
+  const fashion = useNavigation.getState().world === 'fashion'
+  return currentInventory().items.filter((p) => isFashion(p) === fashion)
+}
+
+export function suggestions(field: string, brand = '', source = collectionItems()) {
   const names = new Map()
   if (field === 'place') source = [...source].sort((a, b) => placeOrder(b) - placeOrder(a))
   for (const p of source) {
@@ -30,11 +31,15 @@ export function historyValues(field: string, query = '') {
     series = filterKey(draft.series),
     name = filterKey(draft.name)
   const term = filterKey(query)
-  let source = currentInventory().items.filter((p) => isFashion(p) === useNavigation.getState().fashion)
+  let source = collectionItems()
   if (field !== 'brand' && field !== 'place') {
     const matchingBrand = source.filter((p) => filterKey(p.brand) === brand)
     if (brand && matchingBrand.length) source = matchingBrand
-    if (!useNavigation.getState().fashion && (field === 'name' || field === 'colourLabel') && series) {
+    if (
+      useNavigation.getState().world !== 'fashion' &&
+      (field === 'name' || field === 'colourLabel') &&
+      series
+    ) {
       const same = source.filter((p) => filterKey(p.series) === series)
       if (same.length) source = same
     }

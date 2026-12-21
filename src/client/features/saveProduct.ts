@@ -16,7 +16,7 @@ import { rememberPlace } from './suggestions.ts'
 import { writeShared } from './sync.ts'
 export function saveProduct(submitter: HTMLElement | null) {
   const { items, hairPrefs } = currentInventory()
-  const { fashion } = useNavigation.getState()
+  const fashion = useNavigation.getState().world === 'fashion'
   const draft = useEditorDraft.getState()
   const { tiers, choosing, rows } = useShades.getState()
   if (isReadOnly()) return
@@ -146,7 +146,11 @@ export function closeEditor() {
 }
 export function removeProduct() {
   const draft = useEditorDraft.getState()
-  if (confirm(useNavigation.getState().fashion ? 'Delete this fashion item?' : 'Delete this product?'))
+  if (
+    confirm(
+      useNavigation.getState().world === 'fashion' ? 'Delete this fashion item?' : 'Delete this product?',
+    )
+  )
     writeShared(
       'remove',
       currentInventory().items.filter((_, i) => i !== draft.current),

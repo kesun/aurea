@@ -10,16 +10,18 @@ import { BatchDialog } from './BatchDialog'
 import { CollectionFilters } from './CollectionFilters'
 import { useCardGlow } from '../components/Glow'
 import { CollectionStats } from './OverviewDialog'
-import { useNavigation } from '../stores/navigation'
+import { browsesInventory, currentView, useNavigation } from '../stores/navigation'
 import { Grid } from '../components/Results'
 export function Collection() {
-  const { fashion, fashionView, beautyView } = useNavigation()
+  const navigation = useNavigation()
+  const view = currentView(navigation)
+  const fashion = navigation.world === 'fashion'
   const inventory = useInventory()
   const items = inventory?.items
   const { offline, preferredMode, busy } = useConnection()
   const { library, ids } = useSelection()
   const selecting = !!library
-  const shades = !fashion && beautyView === 'library'
+  const shades = view === 'library'
   const index = fashion ? 2 : Number(shades)
   const compact = useGallery((s) => s.views[index]) || selecting
   const filters = useFilters()
@@ -60,7 +62,7 @@ export function Collection() {
     !shades &&
     items?.some((p) => !p.archivedAt && isFashion(p) === fashion)
   return (
-    <div id={'browse'} hidden={fashionView !== 'wardrobe' || (!fashion && beautyView === 'playground')}>
+    <div id={'browse'} hidden={!browsesInventory(view)}>
       <span id={'count'} role={'status'}>
         {count}
       </span>

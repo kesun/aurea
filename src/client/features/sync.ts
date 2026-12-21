@@ -1,6 +1,6 @@
 import { useSelection } from '../stores/selection.ts'
 import { useFilters, restoreCriteria } from '../stores/filters.ts'
-import { currentBeautyView, useNavigation } from '../stores/navigation.ts'
+import { useNavigation, restoreNavigation } from '../stores/navigation.ts'
 import { useAvailability, setAvailability } from '../stores/availability.ts'
 
 import { families } from '../../engines/colour.ts'
@@ -45,9 +45,7 @@ function reloadIfChanged(response: Response) {
     sessionStorage.setItem(
       viewKey,
       JSON.stringify({
-        fashion: useNavigation.getState().fashion,
-        fashionView: useNavigation.getState().fashionView,
-        beautyView: useNavigation.getState().beautyView,
+        navigation: useNavigation.getState(),
         family,
         target,
         filters,
@@ -68,21 +66,13 @@ function restoreView() {
     return
   }
   if (!view?.filters) return
-  const beautyView =
-    view.beautyView === 'library' || view.beautyView === 'playground' ? view.beautyView : 'collection'
-  useNavigation.setState({
-    fashion: !!view.fashion,
-    fashionView:
-      view.fashion && ['hair', 'outfit'].includes(view.fashionView) ? view.fashionView : 'wardrobe',
-    beautyView,
-  })
-
+  restoreNavigation(view.navigation ?? {})
   restoreCriteria({
     ...view.filters,
     family: Object.hasOwn(families, view.family) ? view.family : '',
     target: /^#[a-f0-9]{6}$/i.test(view.target) ? view.target : '',
   })
-  setAvailability(useNavigation.getState().fashion ? 'all' : view.filters.availabilityFilter)
+  setAvailability(useNavigation.getState().world === 'fashion' ? 'all' : view.filters.availabilityFilter)
   requestAnimationFrame(() => window.scrollTo(0, view.y))
 }
 
@@ -101,7 +91,7 @@ let offlineEnabled = false,
 function browsingOnly(value: boolean) {
   if (useConnection.getState().offline === value) return
   useConnection.setState({ offline: value })
-  if (value && currentBeautyView(useNavigation.getState()) !== 'playground') reconcileFilters()
+  if (value) reconcileFilters()
   if (copyMessage) progress(copyMessage, connectionDependent)
 }
 

@@ -1,5 +1,5 @@
 import { useCardGlow } from '../components/Glow'
-import { useNavigation } from '../stores/navigation'
+import { currentView, useNavigation } from '../stores/navigation'
 import { useState, type ChangeEvent } from 'react'
 import { hairResults } from '../features/hairResults'
 import { useInventory } from '../api/library'
@@ -87,7 +87,7 @@ export function Hairstyles() {
 
   return (
     <>
-      <section id={'hairRoom'} hidden={useNavigation((state) => state.fashionView !== 'hair')}>
+      <section id={'hairRoom'} hidden={useNavigation(currentView) !== 'hair'}>
         <div className={'searchBar'}>
           <button
             id={'hairToggle'}

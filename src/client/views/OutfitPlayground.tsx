@@ -6,7 +6,7 @@ import { productCard } from '../features/collection'
 import { type Item } from '../../shared/inventory'
 import { availableForStyling, pairingReasons } from '../../engines/styling'
 import { useInventory } from '../api/library'
-import { useNavigation } from '../stores/navigation'
+import { currentView, useNavigation } from '../stores/navigation'
 import { switchView } from '../features/navigation'
 import './outfit.css'
 
@@ -70,7 +70,7 @@ function PairingHint({ name, reason }: { name: string; reason: string }) {
 }
 export function OutfitPlayground() {
   const glow = useCardGlow()
-  const active = useNavigation((s) => s.fashionView === 'outfit')
+  const active = useNavigation(currentView) === 'outfit'
   const inventory = useInventory()
   const [draft, setDraft] = useState(readDraft)
   const [swap, setSwap] = useState('')

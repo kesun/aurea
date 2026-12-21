@@ -1,3 +1,4 @@
+import { staticAssets } from './src/shared/assets.ts'
 import {shortCommit} from './scripts/commit.ts'
 import {build} from 'esbuild'
 import { defineConfig } from 'vite'
@@ -24,16 +25,10 @@ export default defineConfig({
     {
       name: 'aurea-assets',
       buildStart() {
-        for (const file of fs.readdirSync('assets', { recursive: true, encoding: 'utf8' })) {
+        for (const file of Object.keys(staticAssets)) {
           const src = path.join('assets', file)
-          if (!fs.statSync(src).isFile()) continue
           this.addWatchFile(src)
-          if (
-            /^(aurea\.png|aurea-rays\.webp|hair-\d\.webp|ImperialScript-Regular\.ttf|royal-damask\.svg|app\.webmanifest)$/.test(
-              path.basename(file),
-            )
-          )
-            this.emitFile({ type: 'asset', fileName: path.basename(file), source: fs.readFileSync(src) })
+          this.emitFile({ type: 'asset', fileName: path.basename(file), source: fs.readFileSync(src) })
         }
         this.addWatchFile('src/client/index.html')
         this.addWatchFile('src/worker/worker.ts')

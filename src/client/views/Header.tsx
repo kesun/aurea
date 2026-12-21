@@ -6,24 +6,29 @@ import { edit } from '../features/editor'
 import { useRef } from 'react'
 import { BackDialog } from './BackDialog'
 import { useEffect, useState } from 'react'
-import { useNavigation } from '../stores/navigation'
+import { useNavigation, worlds } from '../stores/navigation'
 import { switchView } from '../features/navigation'
 export function Header() {
   const { offline, preferredMode, busy } = useConnection()
   const library = useInventory()
   const back = useRef<HTMLDialogElement>(null)
-  const { fashion, beautyView } = useNavigation()
+  const { world, last } = useNavigation()
+  const fashion = world === 'fashion'
   return (
     <>
       <header>
         <Wordmark playful={preferredMode} />
-        <div className={'worlds'} role={'group'} aria-label={'Collections'}>
-          <button id={'beautyTab'} aria-pressed={!fashion} onClick={() => fashion && switchView(beautyView)}>
-            {'Beauty'}
-          </button>
-          <button id={'fashionTab'} aria-pressed={fashion} onClick={() => !fashion && switchView('wardrobe')}>
-            {'Fashion'}
-          </button>
+        <div className="worlds" role="group" aria-label="Collections">
+          {worlds.map((w) => (
+            <button
+              key={w}
+              id={w + 'Tab'}
+              aria-pressed={world === w}
+              onClick={() => world !== w && switchView(last[w])}
+            >
+              {w[0].toUpperCase() + w.slice(1)}
+            </button>
+          ))}
         </div>
         <div className={'right actions'}>
           <button
@@ -48,7 +53,7 @@ export function Header() {
         <button
           className={'primary'}
           id={'add'}
-          hidden={offline || preferredMode}
+          hidden={world === 'atelier' || offline || preferredMode}
           disabled={!!busy || !library}
           onClick={() => edit()}
           aria-label={fashion ? 'Add fashion item' : 'Add product'}

@@ -1,7 +1,7 @@
 import { seasons, filterKey } from '../features/collectionSelectors.ts'
 import type { CSSProperties } from 'react'
 import { useFilters, useSorting, type Criteria } from '../stores/filters'
-import { useNavigation } from '../stores/navigation'
+import { currentView, useNavigation } from '../stores/navigation'
 import { useAvailability, setAvailability } from '../stores/availability'
 import { useInventory } from '../api/library'
 import { suggestions } from '../features/suggestions'
@@ -104,8 +104,10 @@ function Tones({
   )
 }
 export function CollectionFilters({ totals }: { totals: Map<string, number> }) {
-  const { fashion, beautyView } = useNavigation()
-  const library = !fashion && beautyView === 'library'
+  const navigation = useNavigation()
+  const view = currentView(navigation)
+  const fashion = navigation.world === 'fashion'
+  const library = view === 'library'
   const f = useFilters()
   const availability = useAvailability((s) => s.value)
   const list = (useInventory()?.items ?? []).filter((p) => !p.archivedAt && isFashion(p) === fashion)

@@ -39,7 +39,7 @@ function EditorForm() {
   const readOnly = useConnection((s) => s.preferredMode || s.offline)
   const { kind, format, detail } = draft
   const scent = kind === 'Fragrances'
-  const fashion = useNavigation((s) => s.fashion)
+  const fashion = useNavigation((s) => s.world === 'fashion')
   const saving = busy === 'save'
   const [saveLabel, pendingLabel] =
     draft.archived === draft.usedUp

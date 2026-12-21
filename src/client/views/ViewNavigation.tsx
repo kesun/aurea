@@ -1,166 +1,145 @@
+import { useRef } from 'react'
 import { switchView } from '../features/navigation'
-import { useLayoutEffect, useRef } from 'react'
-import {
-  useNavigation,
-  currentBeautyView,
-  beautyViews,
-  viewSide,
-  type BeautyView,
-} from '../stores/navigation'
+import { currentView, destinations, useNavigation, type View } from '../stores/navigation'
 import { useArchivedCount } from '../api/library'
 import { openArchive } from '../stores/summary'
+import './navigation.css'
+
+const tabs: Record<View, { label: string; title?: string; id?: string }> = {
+  collection: { label: 'Collection', title: 'My collection' },
+  library: { label: 'Shade library' },
+  playground: { label: 'Playground' },
+  wardrobe: { label: 'Wardrobe', title: 'My wardrobe', id: 'wardrobeHome' },
+  hair: { label: 'Hairstyles', id: 'hairHome' },
+  outfit: { label: 'Playground', title: 'Outfit playground', id: 'outfitHome' },
+  concierge: { label: 'Concierge', title: 'Style concierge' },
+  atelierPlayground: { label: 'Playground', title: 'Atelier playground' },
+  lookbook: { label: 'Lookbook' },
+}
+const illustrations = {
+  collection: (
+    <>
+      <path d={'M13 15V12C13 4 27 4 27 12V15M16 14V12C16 8 24 8 24 12V14'} />
+      <rect x={'4'} y={'14'} width={'32'} height={'21'} rx={'5'} fill={'#fff2e6'} />
+      <path d={'M4 21Q20 27 36 21M10 15V34M30 15V34M7 33V35M33 33V35'} />
+      <path d={'M20 19L24 24 20 29 16 24Z'} fill={'#ebafac'} />
+    </>
+  ),
+  library: (
+    <>
+      <g transform={'rotate(68 11 30)'}>
+        <rect x={'6'} y={'4'} width={'10'} height={'31'} rx={'3'} fill={'#ffe3c4'} />
+        <path d={'M7 12H15M7 19H15'} />
+      </g>
+      <g transform={'rotate(34 11 30)'}>
+        <rect x={'6'} y={'4'} width={'10'} height={'31'} rx={'3'} fill={'#efb7bf'} />
+        <path d={'M7 12H15M7 19H15'} />
+      </g>
+      <rect x={'6'} y={'4'} width={'10'} height={'31'} rx={'3'} fill={'#fff4e8'} />
+      <path d={'M7 12H15M7 19H15M7 26H15'} />
+      <circle cx={'11'} cy={'30'} r={'1.3'} fill={'currentColor'} />
+    </>
+  ),
+  playground: (
+    <>
+      <path d={'M5 32L23 14 26 17 8 35Q4 36 5 32Z'} fill={'#efb7bf'} />
+      <path d={'M19 18L22 21M27 3Q28 11 36 12Q28 13 27 21Q26 13 18 12Q26 11 27 3Z'} fill={'#ffe3bc'} />
+      <path d={'M10 8V16M6 12H14M29 25V33M25 29H33'} />
+    </>
+  ),
+  wardrobe: (
+    <>
+      <path d="M16 9a4 4 0 1 1 6 3.4Q20 14 20 17L3 28q-2 3 2 3h30q4 0 2-3L20 17" />
+      <path fill="#efb7bf" d="M20 17l-7-3q-2 4 0 7l7-4 7 4q2-4 0-7zM20 18l-4 8m4-8 4 8" />
+    </>
+  ),
+  hair: (
+    <g transform="rotate(-28 20 20)">
+      <path d="M7 17l2 17m3-17 1 18m4-18 1 18m4-18-1 18m6-18-1 18m6-18-2 17" />
+      <rect x="5" y="12" width="29" height="6" rx="3" fill="#ffe3bc" />
+      <path d="M20 14Q5 14 12 5Q18 5 20 14Q35 14 28 5Q22 5 20 14" fill="#efb7bf" />
+      <circle cx="20" cy="13" r="3" fill="#fff4e8" />
+    </g>
+  ),
+  outfit: (
+    <>
+      <path d="M20 2v34m-7 1q7-5 14 0" />
+      <path fill="#efb7bf" d="M16 5h8q-1 3 5 4l-4 9q5 6 5 11H10q0-5 5-11l-4-9q6-1 5-4Z" />
+      <path d="M15 18h10M12 10l8 5 8-5M15 26l2-5m8 5-2-5" />
+    </>
+  ),
+  concierge: (
+    <g transform="rotate(24 20 20)">
+      <rect x="18" y="22" width="4" height="16" rx="2" fill="#efb7bf" />
+      <ellipse cx="20" cy="14" rx="12" ry="13" fill="#ffe3bc" />
+      <ellipse cx="20" cy="14" rx="9" ry="10" fill="#fff4e8" />
+      <path d="M15 13l5-5m-3 10 8-8M16 27h8" />
+    </g>
+  ),
+  atelierPlayground: (
+    <>
+      <ellipse cx="20" cy="13" rx="9" ry="11" fill="#fff4e8" />
+      <path d="M17 14l5-6m-2 9 4-5M7 29v7m26-7v7" />
+      <path fill="#efb7bf" d="M3 23h34v7H3zM5 23v-9h4v9m22 0v-6h5v6" />
+      <path d="M17 26h6m9-12h3" />
+    </>
+  ),
+  lookbook: (
+    <>
+      <rect x="6" y="4" width="28" height="32" rx="4" fill="#fff4e8" />
+      <path d="M11 4v32m-4-5h27" />
+      <path fill="#efb7bf" d="M22 9l3 5 5 3-5 3-3 5-3-5-5-3 5-3zM25 31v7l3-2 3 2v-7" />
+    </>
+  ),
+}
+function Icon({ view }: { view: View }) {
+  return (
+    <svg
+      viewBox="0 0 40 40"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.55"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    >
+      {illustrations[view]}
+    </svg>
+  )
+}
 export function ViewNavigation() {
   const state = useNavigation()
-  const { fashion, fashionView } = state
-  const view = currentBeautyView(state)
+  const { world } = state
+  const view = currentView(state)
+  const pages: readonly View[] = destinations[world]
+  const title = tabs[view].title ?? tabs[view].label
   const count = useArchivedCount()
-  const nav = useRef<HTMLElement>(null)
-  const title = useRef<HTMLHeadingElement>(null)
-  const icon = useRef<SVGSVGElement>(null)
   const origin = useRef<React.Touch | null>(null)
-  const last = useRef(state)
-  useLayoutEffect(() => {
-    const previous = last.current
-    last.current = state
-    const bar = nav.current!
-    if (
-      previous.fashion ||
-      fashion ||
-      previous.beautyView === view ||
-      !bar.animate ||
-      matchMedia('(prefers-reduced-motion: reduce)').matches
-    )
-      return
-    const side = viewSide(view, previous.beautyView) === 'next' ? 1 : -1
-    const offset = side * bar.clientWidth * 0.38
-    function enter(el: Element, x: number) {
-      return el.animate(
-        [
-          { transform: 'translateX(' + x + 'px) scale(.8)', opacity: 0 },
-          { transform: 'none', opacity: 1 },
-        ],
-        { duration: 320, easing: 'cubic-bezier(.2,.7,.25,1)' },
-      )
-    }
-    const animations = [
-      enter(icon.current!, offset),
-      enter(title.current!, offset * 0.25),
-      enter(bar.querySelector(side === 1 ? '[data-side=prev]' : '[data-side=next]')!, offset),
-      enter(bar.querySelector(side === 1 ? '[data-side=next]' : '[data-side=prev]')!, side * 12),
-    ]
-    return () => animations.forEach((a) => a.cancel())
-  }, [state, fashion, view])
-  function move(direction: 'prev' | 'next') {
-    const target = beautyViews.find((v) => viewSide(v, view) === direction)!
-    switchView(target)
-    nav.current?.querySelector<HTMLButtonElement>('#' + target)?.focus({ preventScroll: true })
-  }
-  function tab(name: BeautyView) {
-    const active = !fashion && view === name
-    return {
-      'aria-current': active ? ('page' as const) : false,
-      'data-side': viewSide(name, view),
-      className: active ? 'active' : '',
-      onClick: () => switchView(name),
-    }
+  function move(step: number) {
+    const next = pages[(pages.indexOf(view) + step + pages.length) % pages.length]
+    switchView(next)
+    document.getElementById(tabs[next].id ?? next)?.focus({ preventScroll: true })
   }
   return (
     <>
-      <section className={'hero'}>
-        <nav
-          ref={nav}
-          hidden={fashion}
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-              e.preventDefault()
-              move(e.key === 'ArrowLeft' ? 'prev' : 'next')
-            }
-          }}
-          onTouchStart={(e) => {
-            origin.current = e.touches.length === 1 ? e.touches[0] : null
-          }}
-          onTouchCancel={() => {
-            origin.current = null
-          }}
-          onTouchEnd={(e) => {
-            const start = origin.current
-            origin.current = null
-            if (!start) return
-            const end = e.changedTouches[0],
-              dx = end.clientX - start.clientX,
-              dy = end.clientY - start.clientY
-            if (Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-              if (e.cancelable) e.preventDefault()
-              move(dx < 0 ? 'next' : 'prev')
-            }
-          }}
-          id={'beautyNav'}
-          aria-label={'Beauty'}
-        >
-          <button id={'collection'} {...tab('collection')} aria-label={'Collection'} title={'Collection'}>
-            <svg
-              id={'collectionIcon'}
-              viewBox={'0 0 40 40'}
-              aria-hidden={'true'}
-              fill={'none'}
-              stroke={'currentColor'}
-              strokeWidth={'1.55'}
-              strokeLinejoin={'round'}
-              strokeLinecap={'round'}
-            >
-              <path d={'M13 15V12C13 4 27 4 27 12V15M16 14V12C16 8 24 8 24 12V14'} />
-              <rect x={'4'} y={'14'} width={'32'} height={'21'} rx={'5'} fill={'#fff2e6'} />
-              <path d={'M4 21Q20 27 36 21M10 15V34M30 15V34M7 33V35M33 33V35'} />
-              <path d={'M20 19L24 24 20 29 16 24Z'} fill={'#ebafac'} />
-            </svg>
-            <span>{'Collection'}</span>
-          </button>
-          <button id={'library'} {...tab('library')} aria-label={'Shade library'} title={'Shade library'}>
-            <svg
-              id={'libraryIcon'}
-              viewBox={'0 0 40 40'}
-              aria-hidden={'true'}
-              fill={'none'}
-              stroke={'currentColor'}
-              strokeWidth={'1.55'}
-              strokeLinejoin={'round'}
-              strokeLinecap={'round'}
-            >
-              <g transform={'rotate(68 11 30)'}>
-                <rect x={'6'} y={'4'} width={'10'} height={'31'} rx={'3'} fill={'#ffe3c4'} />
-                <path d={'M7 12H15M7 19H15'} />
-              </g>
-              <g transform={'rotate(34 11 30)'}>
-                <rect x={'6'} y={'4'} width={'10'} height={'31'} rx={'3'} fill={'#efb7bf'} />
-                <path d={'M7 12H15M7 19H15'} />
-              </g>
-              <rect x={'6'} y={'4'} width={'10'} height={'31'} rx={'3'} fill={'#fff4e8'} />
-              <path d={'M7 12H15M7 19H15M7 26H15'} />
-              <circle cx={'11'} cy={'30'} r={'1.3'} fill={'currentColor'} />
-            </svg>
-            <span>{'Shade library'}</span>
-          </button>
-          <button id={'playground'} {...tab('playground')} aria-label={'Playground'} title={'Playground'}>
-            <svg
-              id={'playgroundIcon'}
-              viewBox={'0 0 40 40'}
-              aria-hidden={'true'}
-              fill={'none'}
-              stroke={'currentColor'}
-              strokeWidth={'1.55'}
-              strokeLinejoin={'round'}
-              strokeLinecap={'round'}
-            >
-              <path d={'M5 32L23 14 26 17 8 35Q4 36 5 32Z'} fill={'#efb7bf'} />
-              <path
-                d={'M19 18L22 21M27 3Q28 11 36 12Q28 13 27 21Q26 13 18 12Q26 11 27 3Z'}
-                fill={'#ffe3bc'}
-              />
-              <path d={'M10 8V16M6 12H14M29 25V33M25 29H33'} />
-            </svg>
-            <span>{'Playground'}</span>
-          </button>
-        </nav>
+      <section
+        className="hero"
+        onTouchStart={(e) => {
+          origin.current = e.touches.length === 1 ? e.touches[0] : null
+        }}
+        onTouchCancel={() => {
+          origin.current = null
+        }}
+        onTouchEnd={(e) => {
+          const start = origin.current
+          origin.current = null
+          if (!start) return
+          const end = e.changedTouches[0],
+            dx = end.clientX - start.clientX,
+            dy = end.clientY - start.clientY
+          if (Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1)
+        }}
+      >
         <div className={'caption'}>
           <svg
             className={'filigree'}
@@ -239,21 +218,8 @@ export function ViewNavigation() {
             <use href={'#spark'} transform={'translate(203 21) scale(.6)'} />
             <use href={'#spark'} transform={'translate(182 52) scale(.44)'} />
           </svg>
-          <svg ref={icon} className={'viewIcon'} viewBox={'0 0 40 40'} aria-hidden={'true'}>
-            <use href={'#' + view + 'Icon'} id={'viewGlyph'} />
-          </svg>
-          <h1 ref={title} id={'title'} aria-live={'polite'}>
-            {fashionView === 'outfit'
-              ? 'Outfit playground'
-              : fashionView === 'hair'
-                ? 'Hairstyles'
-                : fashion
-                  ? 'My wardrobe'
-                  : view === 'playground'
-                    ? 'Playground'
-                    : view === 'library'
-                      ? 'Shade library'
-                      : 'My collection'}
+          <h1 id="title" aria-live="polite">
+            {title}
           </h1>
           <svg
             className={'filigree'}
@@ -280,35 +246,50 @@ export function ViewNavigation() {
             </g>
           </svg>
         </div>
-        <div className={'row'} id={'summary'} aria-live={'polite'}>
-          {!fashion && view === 'collection' && count > 0 && (
+
+        <nav
+          className="destinations"
+          aria-label={world + ' views'}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+              e.preventDefault()
+              move(e.key === 'ArrowLeft' ? -1 : 1)
+            }
+          }}
+        >
+          {pages.map((v) => (
+            <button
+              key={v}
+              id={tabs[v].id ?? v}
+              className={v === view ? 'active' : ''}
+              aria-current={v === view ? 'page' : undefined}
+              onClick={() => switchView(v)}
+            >
+              <Icon view={v} />
+              <span>{tabs[v].label}</span>
+            </button>
+          ))}
+          <span
+            aria-hidden="true"
+            className="tabOrnament"
+            style={{ transform: 'translateX(calc(' + pages.indexOf(view) + ' * (100% + var(--tab-gap))))' }}
+          />
+        </nav>
+        <div className="row" id="summary" aria-live="polite">
+          {view === 'collection' && count > 0 && (
             <button id="archiveOpen" type="button" aria-haspopup="dialog" onClick={() => openArchive()}>
               Used up archive ({count})
             </button>
           )}
         </div>
-      </section>{' '}
-      <div
-        id={'wardrobeNav'}
-        className={'worlds'}
-        role={'group'}
-        aria-label={'Fashion views'}
-        hidden={!fashion}
-      >
-        <button
-          id={'wardrobeHome'}
-          aria-pressed={fashionView === 'wardrobe'}
-          onClick={() => switchView('wardrobe')}
-        >
-          {'Wardrobe'}
-        </button>
-        <button id={'hairHome'} aria-pressed={fashionView === 'hair'} onClick={() => switchView('hair')}>
-          {'Hairstyles'}
-        </button>
-        <button id="outfitHome" aria-pressed={fashionView === 'outfit'} onClick={() => switchView('outfit')}>
-          Playground
-        </button>
-      </div>
+      </section>
+      {world === 'atelier' && (
+        <section className="atelierPreview" aria-label={title + ' preview'}>
+          <Icon view={view} />
+          <h2>{title}</h2>
+          <p>Atelier preview</p>
+        </section>
+      )}
     </>
   )
 }

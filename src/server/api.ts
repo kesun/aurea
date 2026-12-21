@@ -1,7 +1,7 @@
-import { hairCatalogue } from '../domain/hairstyles.ts'
+import { staticAssets } from '../shared/assets.ts'
 import Fastify from 'fastify'
 import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { addresses, homeDir, home, port, project } from './config.ts'
 import {
   readItems,
@@ -60,13 +60,8 @@ const files: Record<string, string> = {
   'app.js': 'text/javascript',
   'app.css': 'text/css',
   'offline-worker.js': 'text/javascript',
-  'app.webmanifest': 'application/manifest+json',
-  'aurea-rays.webp': 'image/webp',
-  'aurea.png': 'image/png',
-  'ImperialScript-Regular.ttf': 'font/ttf',
-  'royal-damask.svg': 'image/svg+xml',
 }
-for (let i = 1; i <= Math.ceil(hairCatalogue.length / 9); i++) files['hair-' + i + '.webp'] = 'image/webp'
+for (const [source, type] of Object.entries(staticAssets)) files[basename(source)] = type
 for (const [file, type] of Object.entries(files))
   app.get('/' + file, (_, reply) => {
     if (type.startsWith('image/') || type.startsWith('font/'))

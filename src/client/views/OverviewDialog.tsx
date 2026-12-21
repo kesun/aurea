@@ -25,7 +25,7 @@ function group<T>(rows: T[], field: (row: T) => string | undefined, shadeCount?:
 }
 
 function useCollection() {
-  const fashion = useNavigation((s) => s.fashion)
+  const fashion = useNavigation((s) => s.world === 'fashion')
   const items = useInventory()?.items ?? []
   const list: Product[] = items.filter((p) => !p.archivedAt && isFashion(p) === fashion)
   const brands = group(
@@ -194,7 +194,7 @@ function Overview() {
   )
 }
 export function OverviewDialog() {
-  const fashion = useNavigation((s) => s.fashion)
+  const fashion = useNavigation((s) => s.world === 'fashion')
   const visible = useSummary((s) => s.panel === 'overview')
   const ref = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {

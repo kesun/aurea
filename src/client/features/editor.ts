@@ -15,7 +15,7 @@ import type { Product } from './types'
 
 export function edit(p?: Product, j = -1, matches: number[] = [], accessory = false) {
   if (isReadOnly() && !p) return
-  const fashion = useNavigation.getState().fashion
+  const fashion = useNavigation.getState().world === 'fashion'
   useHistoryMenu.setState({ active: null })
   useWardrobeDraft.setState({
     invalid: 0,

@@ -1,3 +1,4 @@
+import { portraitSheet, portraitsPerSheet } from '../../domain/hairstyles.ts'
 import { coverOf } from '../../shared/inventory.ts'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Dialog } from '../components/Dialog'
@@ -18,8 +19,8 @@ export function Portrait({ h }: { h: Hair }) {
       aria-hidden="true"
       className="hairPortrait"
       style={{
-        backgroundImage: 'url(hair-' + (1 + Math.floor(i / 9)) + '.webp)',
-        backgroundPosition: (i % 3) * 50 + '% ' + Math.floor((i % 9) / 3) * 50 + '%',
+        backgroundImage: 'url(' + portraitSheet(h.id) + ')',
+        backgroundPosition: (i % 3) * 50 + '% ' + Math.floor((i % portraitsPerSheet) / 3) * 50 + '%',
       }}
     />
   )

@@ -1,5 +1,5 @@
 import { isReadOnly } from '../stores/connection.ts'
-import { currentBeautyView, useNavigation } from '../stores/navigation.ts'
+import { browsesInventory, currentView, useNavigation } from '../stores/navigation.ts'
 import { currentInventory } from '../api/library.ts'
 import { selectRows, filterKey } from './collectionSelectors.ts'
 import type { GridData } from '../stores/results.ts'
@@ -21,15 +21,14 @@ import { edit } from './editor.ts'
 
 export function reconcileFilters() {
   const navigation = useNavigation.getState()
-  const { fashion, fashionView } = navigation
-  const view = currentBeautyView(navigation)
+  const fashion = navigation.world === 'fashion'
+  const view = currentView(navigation)
   if (
     useSelection.getState().library &&
     (isReadOnly() || currentInventory().items !== useSelection.getState().library)
   )
     endSelection()
-  if (fashionView !== 'wardrobe') return
-  if (view === 'playground') return
+  if (!browsesInventory(view)) return
   const list = currentInventory().items.filter((p) => !p.archivedAt && isFashion(p) === fashion)
   const f = useFilters.getState()
   const valid = (value: string, field: string, brand = '') =>
@@ -141,7 +140,7 @@ export function collectionModel(
 }
 export function activateRow({ p, j, matches }: ResultRow, set = false) {
   if (useSelection.getState().library) toggleSelected(p)
-  else if (set && useNavigation.getState().fashion) showSet(p)
+  else if (set && useNavigation.getState().world === 'fashion') showSet(p)
   else edit(p, j, matches)
 }
 export function reset() {

@@ -5,7 +5,7 @@ import { saveToday } from '../features/sync'
 import { useScreenWakeLock } from '../features/useScreenWakeLock'
 import { isReadOnly, useConnection } from '../stores/connection'
 import { todaySchema } from '../../shared/inventory'
-import { useNavigation } from '../stores/navigation'
+import { currentView, useNavigation } from '../stores/navigation'
 import { useLook } from '../stores/look'
 import { PrepGroups, ScentPair, Location } from '../components/Results'
 import { StyleSymbol } from '../components/StyleSymbol'
@@ -117,7 +117,8 @@ function Sources({ added }: { added: (key: string) => void }) {
 }
 
 export function Playground() {
-  const active = useNavigation((s) => !s.fashion && s.beautyView === 'playground')
+  const navigation = useNavigation()
+  const active = currentView(navigation) === 'playground'
   const inventory = useInventory()
   const items = inventory?.items ?? []
   const { look: draft, previousLook, photos, playRows, generation } = useLook()
@@ -189,7 +190,7 @@ export function Playground() {
   )
   return (
     <>
-      {today && !viewing && (
+      {today && !viewing && navigation.world !== 'atelier' && (
         <div className="todayCard">
           <button
             className="openToday"

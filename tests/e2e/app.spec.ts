@@ -261,11 +261,11 @@ test('collection, archive, library, playground and hairstyles', async ({ page, r
   for (const view of ['collection', 'library', 'playground']) {
     await ui(view).click()
     await ui('fashionTab').click()
-    await expect(ui('beautyNav')).toBeHidden()
-    await expect(ui('title')).toHaveText('My wardrobe')
+    await expect(ui('hairHome')).toHaveAttribute('aria-current', 'page')
+    await expect(ui('title')).toHaveText('Hairstyles')
     await expect(ui('studio')).toBeHidden()
     await ui('beautyTab').click()
-    await expect(ui('beautyNav')).toBeVisible()
+    await expect(ui('collection')).toBeVisible()
     await expect(ui(view)).toHaveClass('active')
   }
   expect(errors).toEqual([])
@@ -1443,4 +1443,94 @@ test('fashion playground keeps a private outfit draft', async ({ page, request }
   await click('Remove Silk')
   await expect(page.locator('.outfit article')).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+})
+
+test('Atelier preview and independent destinations', async ({ page }) => {
+  await page.goto('/')
+  const ui = (id: string) => page.locator('#' + id)
+  await ui('library').click()
+  await ui('query').fill('umber')
+  await ui('fashionTab').click()
+  await expect(ui('query')).toHaveValue('')
+  await ui('query').fill('scarf')
+  await ui('outfitHome').click()
+  await ui('atelierTab').click()
+  await expect(ui('add')).toBeHidden()
+  for (const id of ['browse', 'hairRoom', 'studio', 'outfitStudio']) await expect(ui(id)).toBeHidden()
+  await expect(ui('title')).toHaveText('Style concierge')
+  await expect(page).toHaveScreenshot('atelier.png')
+  await ui('concierge').press('ArrowRight')
+  await expect(ui('atelierPlayground')).toBeFocused()
+  await ui('lookbook').click()
+  await ui('beautyTab').click()
+  await expect(ui('library')).toHaveAttribute('aria-current', 'page')
+  await expect(ui('query')).toHaveValue('umber')
+  await ui('fashionTab').click()
+  await expect(ui('query')).toHaveValue('scarf')
+  await expect(ui('outfitHome')).toHaveAttribute('aria-current', 'page')
+  await ui('atelierTab').click()
+  await expect(ui('title')).toHaveText('Lookbook')
+  await page
+    .locator('.destinations')
+    .dispatchEvent('touchstart', { touches: [{ identifier: 1, clientX: 250, clientY: 120 }] })
+  await page
+    .locator('.destinations')
+    .dispatchEvent('touchend', { changedTouches: [{ identifier: 1, clientX: 90, clientY: 125 }] })
+  await expect(ui('title')).toHaveText('Style concierge')
+  for (const width of [320, 375, 768, 960, 1280]) {
+    await page.setViewportSize({ width, height: 850 })
+    for (const tab of ['beautyTab', 'fashionTab', 'atelierTab']) {
+      await ui(tab).click()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    }
+  }
+})
+
+test('navigation ornament slides between tabs and respects reduced motion', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('#atelierTab').click()
+  if (test.info().project.name === 'phone') {
+    for (const id of ['#fashionTab', '#hairHome', '#atelierTab']) {
+      const tab = page.locator(id)
+      await tab.tap()
+    }
+    await expect(page.locator('#concierge')).toHaveAttribute('aria-current', 'page')
+  }
+  const ornament = page.locator('.tabOrnament')
+  await expect(ornament).toHaveCSS('transition-duration', '0s')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const positions = await ornament.evaluate(async (el) => {
+    const x = () => el.getBoundingClientRect().left
+    const start = x()
+    document.getElementById('lookbook')!.click()
+    await new Promise(requestAnimationFrame)
+    const motion = el.getAnimations()[0]
+    motion.pause()
+    motion.currentTime = 100
+    const middle = x()
+    motion.finish()
+    return [start, middle, x(), document.getElementById('lookbook')!.getBoundingClientRect().left]
+  })
+  expect(positions[1]).toBeGreaterThan(positions[0])
+  expect(positions[1]).toBeLessThan(positions[2])
+  expect(positions[2]).toBeCloseTo(positions[3], 0)
+})
+
+test('tap highlights are transparent across the app and new controls', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('#collection').press('ArrowRight')
+  await expect(page.locator('#library')).toBeFocused()
+  await expect(page.locator('#library')).toHaveCSS('outline-style', 'solid')
+  await page.locator('#add').click()
+  await expect(page.locator('#editor')).toBeVisible()
+  const highlighted = await page.evaluate(() => {
+    const future = document.createElement('button')
+    document.body.append(future)
+    return Array.from(document.querySelectorAll('body *'))
+      .filter(
+        (el) => getComputedStyle(el).getPropertyValue('-webkit-tap-highlight-color') !== 'rgba(0, 0, 0, 0)',
+      )
+      .map((el) => el.tagName)
+  })
+  expect(highlighted).toEqual([])
 })

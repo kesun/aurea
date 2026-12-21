@@ -13,7 +13,7 @@ type Field = 'size' | 'material' | 'place'
 type Patch = Partial<Record<Field, string>> & { setAside?: boolean }
 export function BatchDialog({ grid }: { grid: GridData }) {
   const { ids, library } = useSelection()
-  const fashion = useNavigation((s) => s.fashion)
+  const fashion = useNavigation((s) => s.world === 'fashion')
   const { busy, offline, preferredMode } = useConnection()
   const visible = grid.kind === 'products' ? grid.cards.map((c) => selectionId(c.row.p)) : []
   const selected = new Set(library?.filter((p) => ids.has(selectionId(p))))
