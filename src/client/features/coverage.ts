@@ -1,8 +1,8 @@
-import { settingKind } from '../../domain/products.ts'
+import { falseLashes, settingKind } from '../../domain/products.ts'
 import type { LookPick } from './types.ts'
 
 export const lookAreas = {
-  Eyes: ['Eyeshadow', 'Aegyo sal', 'Eyeliner', 'Mascara', 'Eyebrow'],
+  Eyes: ['Eyeshadow', 'Aegyo sal', 'Eyeliner', 'Mascara', falseLashes, 'Eyebrow'],
   Face: [
     'Face primer',
     'Foundation',

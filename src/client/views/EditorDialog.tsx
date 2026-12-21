@@ -2,7 +2,7 @@ import { useShades } from '../stores/shades'
 import { PhotoEditor } from './PhotoEditor'
 import { StyleFields } from './StyleFields'
 import { changeKind, changeFormat, propertyFor } from '../features/editorOptions'
-import { browDefinition, browStyling, clearFormat, settingKind } from '../../domain/products'
+import { browDefinition, browStyling, clearFormat, falseLashes, settingKind } from '../../domain/products'
 import { fashionTypes } from '../../domain/style'
 import { alphabetical } from '../features/controls'
 import { useEditorDraft } from '../stores/editor'
@@ -174,6 +174,22 @@ function EditorForm() {
                 {options(property.values)}
               </select>
             </label>
+            {kind === falseLashes && (
+              <label>
+                Lash placement
+                <select
+                  id="lashPlacement"
+                  disabled={readOnly}
+                  value={draft.lashPlacement}
+                  onChange={(e) =>
+                    useEditorDraft.setState({ lashPlacement: e.target.value === 'Lower' ? 'Lower' : 'Upper' })
+                  }
+                >
+                  <option>Upper</option>
+                  <option>Lower</option>
+                </select>
+              </label>
+            )}
             <div id="scentPicker" hidden={!scent}>
               <span id={'scentLabel'}>{'Scent families'}</span>
               <details
@@ -302,7 +318,7 @@ function EditorForm() {
               />
             </label>
           </fieldset>
-          <label id="clearField" hidden={scent || fashion}>
+          <label id="clearField" hidden={scent || fashion || kind === falseLashes}>
             <input
               type={'checkbox'}
               id="colourless"

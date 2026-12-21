@@ -2,7 +2,15 @@ import { test } from 'vitest'
 import assert from 'node:assert/strict'
 import { createCombo, aesthetics } from '../../src/engines/makeup'
 import { scentScore, scentStyles, pairScent as pair } from '../../src/engines/fragrance'
-import { lashCurl, lashTop, lashMulti, settingKind, scentFamilies, usesPans } from '../../src/domain/products'
+import {
+  falseLashes,
+  lashCurl,
+  lashTop,
+  lashMulti,
+  settingKind,
+  scentFamilies,
+  usesPans,
+} from '../../src/domain/products'
 import { playSources as sourcesFor } from '../../src/client/features/playground'
 import { specs, kinds } from '../../src/client/features/controls'
 import { guideFor } from '../../src/client/features/instructions'
@@ -420,6 +428,90 @@ test('style blends, medicinal herbs and Goth rotation', () => {
       throw Error(style)
   }
 })
+test('false eyelashes replace mascara and its seal while keeping the lash base', () => {
+  const mascara = (format) => ({ kind: 'Mascara', format, shades: [] })
+  const pair = (detail) => ({ kind: falseLashes, format: 'Strip lashes', detail, shades: [] })
+  const items = [mascara(lashCurl), mascara('Regular mascara'), mascara(lashTop), pair('Dramatic')]
+  const sources = playSources(items)
+  const roll = (name, r = 0.5, pool = sources) =>
+    createCombo(
+      pool,
+      aesthetics.findIndex((a) => a.name === name),
+      [],
+      () => r,
+    )
+  const bold = roll('Bold')
+  assert.deepEqual(
+    bold.map((x) => x.format),
+    [lashCurl, 'Strip lashes'],
+  )
+  assert.equal(roll('Natural', 0).at(-1).format, 'Regular mascara')
+  assert.deepEqual(
+    roll('Bold', 0.99).map((x) => x.role),
+    ['lashBase', 'lashes', 'lashTop'],
+  )
+  const cards = guideFor(bold, sources).cards
+  assert.equal(cards[1].title, 'False eyelashes · Upper')
+  const lower = { ...pair('Wispy'), lashPlacement: 'Lower' }
+  const pool = playSources([mascara(lashCurl), pair('Doll-eye'), lower])
+  const both = roll('Coquette', 0.1, pool)
+  assert.deepEqual(
+    both.map((x) => x.role),
+    ['lashBase', 'lashes', 'lowerLashes'],
+  )
+  assert.deepEqual(
+    guideFor(both, pool).cards.map((x) => x.title),
+    ['Lash base', 'False eyelashes · Upper', 'False eyelashes · Lower'],
+  )
+  assert.deepEqual(
+    roll('Coquette', 0.95, pool).map((x) => x.role),
+    ['lashBase', 'lashes'],
+  )
+  assert.deepEqual(roll('Coquette', 0.1, playSources([lower])), [])
+  assert.equal(roll('Coquette', 0.1, playSources([lower, mascara('Regular mascara')]))[0].kind, 'Mascara')
+  assert.equal(roll('Natural', 0.01, playSources([pair('Natural'), lower])).length, 1)
+  assert.equal(
+    roll('Coquette', 0.01, playSources([pair('Natural'), { ...lower, detail: 'Dramatic' }])).length,
+    1,
+  )
+  changeLook(both)
+  togglePick(pool[1].shades[0])
+  assert.deepEqual(
+    useLook.getState().look.map((x) => x.role),
+    ['lashBase'],
+  )
+  assert.equal(togglePick(pool[2].shades[0]), false)
+  assert(!cards.some((c) => c.text.includes('mascara')))
+  const natural = roll('Natural', 0.9, playSources([mascara(lashCurl), pair('Natural')]))
+  assert.deepEqual(
+    natural.map((x) => x.role),
+    ['lashBase', 'lashes'],
+  )
+  for (const { name } of aesthetics) {
+    const pairs = specs[falseLashes].values.map((style) => ({
+      ...pair(style),
+      shades: [{ c: '#312222', f: 'Matte' }],
+    }))
+    assert.equal(roll(name, 0.5, playSources(pairs))[0].kind, falseLashes)
+  }
+  const unavailable = playSources([
+    { ...pair('Dramatic'), setAside: true },
+    { ...pair('Dramatic'), archivedAt: '2026-01-01' },
+  ])
+  assert.equal(unavailable.length, 0)
+  changeLook(roll('Bold', 0.99))
+  togglePick(sources[3].shades[0])
+  assert.deepEqual(
+    useLook.getState().look.map((x) => x.format),
+    [lashCurl, 'Strip lashes'],
+  )
+  togglePick(sources[1].shades[0])
+  assert.deepEqual(
+    useLook.getState().look.map((x) => x.format),
+    [lashCurl, 'Regular mascara'],
+  )
+})
+
 test('mascara ordering and multi-use products', () => {
   const lashTest = (() => {
     const make = (format, c, detail = '') => ({
@@ -535,7 +627,7 @@ test('all application steps include their products and conditional instructions'
     Foundation: '#e3aa78',
     [settingKind]: null,
   }
-  if (kinds.some((k) => !(k in shades) && !['Fragrances', 'Other'].includes(k)))
+  if (kinds.some((k) => !(k in shades) && !['Fragrances', 'Other', falseLashes].includes(k)))
     throw Error('Update Surprise me category coverage')
   const fixture = Object.entries(shades).map(([kind, c]) => ({
     kind,

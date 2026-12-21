@@ -4,6 +4,7 @@ import { seasons } from './collectionSelectors.ts'
 import {
   usesPans,
   browPans,
+  falseLashes,
   lashTop,
   lashRole,
   scentFamilies,
@@ -45,6 +46,7 @@ export function syncDetails(p?: Partial<Product>) {
   useEditorDraft.setState({
     format,
     detail: p?.detail ?? '',
+    lashPlacement: p?.lashPlacement ?? 'Upper',
     families: specs.Fragrances.values.filter((v) => selected.includes(v)),
     colourless: clearFormat(kind, format) || useEditorDraft.getState().colourless,
   })
@@ -53,6 +55,8 @@ export function categoryHelp(kind: string, format: string, clear: boolean) {
   const clearBrow = kind === 'Eyebrow' && format === 'Clear gel',
     setting = kind === settingKind,
     pans = usesPans(kind, format)
+  if (kind === falseLashes)
+    return 'Surprise Me uses upper lashes instead of mascara and may add matching lower lashes. Colour is optional.'
   return clear
     ? 'Applies without colour. No shade sampling needed.'
     : kind === 'Face primer'

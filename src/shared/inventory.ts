@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { clearFormat } from '../domain/products.ts'
+import { clearFormat, falseLashes } from '../domain/products.ts'
 import { fashionTypes, validHairPrefs, validStyleData } from '../domain/style.ts'
 
 const uid = z.string().regex(/^[a-f0-9]{32}$/)
@@ -43,6 +43,7 @@ const category = z.enum([
   'Face primer',
   'Foundation',
   'Mascara',
+  falseLashes,
   'Concealer',
   'Setting & Finishing',
   'Other',
@@ -67,6 +68,7 @@ const base = z.strictObject({
   place: z.string(),
   format: text,
   detail: text,
+  lashPlacement: z.enum(['Upper', 'Lower']).optional(),
   series: text,
   colourLabel: text,
   photos: z
@@ -154,6 +156,7 @@ export const itemSchema = z.union([makeup, fragrance, wardrobe]).refine((p) => {
       (!p.format || fashionTypes[p.kind].includes(p.format))
     )
   if (p.kind === 'Fragrances') return !p.shades.length && !p.colourless
+  if (p.kind === falseLashes) return !p.colourless
   if (p.colourless) return !p.shades.length
   return p.shades.length > 0 && !clearFormat(p.kind, p.format)
 })

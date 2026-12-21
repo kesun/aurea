@@ -735,6 +735,62 @@ test('wardrobe set members, seasons and standalone edits', async ({ request, pag
   expect(saved[1].setName).toBe('Meadow')
 })
 
+test('false eyelashes save without a swatch and follow primer in Surprise Me', async ({ page, request }) => {
+  const { rev } = await (await request.get('/library')).json()
+  const items = [
+    {
+      kind: 'Mascara',
+      format: 'Lash primer / mascara base',
+      brand: 'Studio',
+      name: 'Prep',
+      place: 'Drawer',
+      colourless: true,
+      shades: [],
+      photos: [],
+    },
+  ]
+  expect((await put(request, '/library', { data: { rev, items } })).ok()).toBeTruthy()
+  await page.goto('/')
+  await page.locator('#add').click()
+  await page.locator('#kind').selectOption('False eyelashes')
+  await page.locator('#brand').fill('Studio')
+  await expect(page.locator('#lashPlacement')).toHaveValue('Upper')
+  await page.locator('#lashPlacement').selectOption('Lower')
+  await page.locator('#name').fill('Petal')
+  await page.locator('#detail').selectOption('Wispy')
+  await page.locator('#save').click()
+  await expect(page.locator('#editor')).toBeHidden()
+  await page.locator('#add').click()
+  await page.locator('#kind').selectOption('False eyelashes')
+  await page.locator('#brand').fill('Studio')
+  await expect(page.locator('#lashPlacement')).toHaveValue('Upper')
+  await page.locator('#name').fill('Flutter')
+  await page.locator('#format').selectOption('Half lashes')
+  await page.locator('#detail').selectOption('Wispy')
+  await page.locator('#save').click()
+  await expect(page.locator('#editor')).toBeHidden()
+  await page.reload()
+  await expect(page.locator('#grid')).toContainText('Flutter')
+  await expect(page.locator('#grid')).toContainText('Lower · Wispy')
+  await expect(page.locator('#grid')).toContainText('Upper · Wispy')
+  await page.locator('#playground').click()
+  await page.locator('#surprise').click()
+  await page.locator('#styleChoices button').filter({ hasText: 'Coquette' }).click()
+  await expect(page.locator('[data-role="lashBase"]')).toContainText('Prep')
+  await expect(page.locator('[data-role="lashes"]')).toContainText('False eyelashes')
+  await expect(page.locator('[data-role="lashes"]')).toContainText('Flutter')
+  await expect(page.locator('[data-role="lashTop"]')).toHaveCount(0)
+  await page.locator('#lookKinds button').filter({ hasText: 'False eyelashes' }).click()
+  const upper = page.locator('#lookChoices button').filter({ hasText: 'Upper' })
+  const lower = page.locator('#lookChoices button').filter({ hasText: 'Lower' })
+  await expect(upper).toHaveAttribute('aria-pressed', 'true')
+  if ((await lower.getAttribute('aria-pressed')) === 'false') await lower.click()
+  await expect(page.locator('[data-role="lowerLashes"]')).toContainText('Petal')
+  await upper.click()
+  await expect(lower).toBeDisabled()
+  await expect(lower).toHaveAttribute('aria-pressed', 'false')
+})
+
 test('shade drafts retain pan names and apply finish only to marked shades', async ({ page, request }) => {
   const { rev } = await (await request.get('/library')).json()
   const items = [

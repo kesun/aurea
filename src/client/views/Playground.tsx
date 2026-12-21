@@ -13,7 +13,7 @@ import { aesthetics } from '../../engines/makeup'
 import { families, colourFamily } from '../../engines/colour'
 import { alphabetical } from '../features/controls'
 import { amount, weightedLook } from '../features/coverage'
-import { changeLook, togglePick } from '../features/look'
+import { changeLook, togglePick, hasUpper } from '../features/look'
 import { surprise } from '../features/surprise'
 import { kindCounts, choiceGroups, refreshSources } from '../features/choices'
 import { playKinds, restoreLook } from '../features/playground'
@@ -31,6 +31,7 @@ function Sources({ added }: { added: (key: string) => void }) {
   const { playKind, playRows, look, query, family } = state
   const counts = kindCounts(playRows)
   const groups = choiceGroups(state)
+  const needsUpper = !hasUpper(look) && groups.some((g) => g.pans.some((x) => x.role === 'lowerLashes'))
   const chosen = new Set(look.map((x) => x.key))
   let index = 0
   return (
@@ -71,6 +72,7 @@ function Sources({ added }: { added: (key: string) => void }) {
         </select>
       </div>
       <div id="lookChoices">
+        {needsUpper && <small>Choose upper lashes first to add lower lashes.</small>}
         {groups.length ? (
           groups.map(({ title, pans }) => (
             <div className="lookProduct" key={pans[0].productKey || pans[0].key}>
@@ -81,6 +83,7 @@ function Sources({ added }: { added: (key: string) => void }) {
                   return (
                     <button
                       data-pick={index++}
+                      disabled={needsUpper && x.role === 'lowerLashes'}
                       key={x.key}
                       aria-label={label}
                       title={label}
@@ -367,7 +370,7 @@ export function Playground() {
                         )
                       })}
                       {k === 'Mascara' && !visible.some((x) => x.role === 'lashes') && (
-                        <small>Add a main mascara between primer and top coat.</small>
+                        <small>Choose mascara or false eyelashes to complete the lash step.</small>
                       )}
                     </details>
                   )

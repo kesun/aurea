@@ -2,7 +2,15 @@ import { interiors, coverOf } from '../../shared/inventory.ts'
 import { useLook } from '../stores/look.ts'
 import { kinds } from './controls.ts'
 import type { Product, Photo } from './types.ts'
-import { isClear, productTitle, surfaceFinish, lashRole, stylingBrow } from '../../domain/products.ts'
+import {
+  falseLashes,
+  isLashProduct,
+  isClear,
+  productTitle,
+  surfaceFinish,
+  lashRole,
+  stylingBrow,
+} from '../../domain/products.ts'
 
 export const playKinds = kinds.filter((k) => k !== 'Fragrances')
 
@@ -11,7 +19,7 @@ export const lookKey = 'aurea-playground-2'
 export function playSources(list: Product[], photos?: Map<string, Photo>) {
   photos?.clear()
   return list
-    .filter((p) => playKinds.includes(p.kind) && (p.shades?.length || isClear(p)))
+    .filter((p) => playKinds.includes(p.kind) && (p.shades?.length || isClear(p) || p.kind === falseLashes))
     .map((p) => {
       const name = [p.brand, p.series, productTitle(p), p.colourLabel].filter(Boolean).join(' · ')
       if (p.archivedAt || p.setAside) return null
@@ -26,8 +34,16 @@ export function playSources(list: Product[], photos?: Map<string, Photo>) {
         surface: surfaceFinish(p),
         place: p.place,
         key: p.uid,
-        shades: (p.kind === 'Mascara' && !p.shades.length
-          ? [{ uid: 'clear', c: null, f: surfaceFinish(p), tier: undefined, point: undefined }]
+        shades: (isLashProduct(p.kind) && !p.shades.length
+          ? [
+              {
+                uid: p.kind === falseLashes ? 'unshaded' : 'clear',
+                c: null,
+                f: surfaceFinish(p),
+                tier: undefined,
+                point: undefined,
+              },
+            ]
           : p.shades
         ).map((s, index) => {
           const key = p.uid + ':' + s.uid
@@ -40,6 +56,22 @@ export function playSources(list: Product[], photos?: Map<string, Photo>) {
                   : exterior
                 : exterior
             if (source as Photo) photos.set(key, source as Photo)
+          }
+          if (p.kind === falseLashes) {
+            return {
+              key,
+              kind: p.kind,
+              name,
+              format: p.format || '',
+              role: p.lashPlacement === 'Lower' ? 'lowerLashes' : 'lashes',
+              productKey: p.uid,
+              place: p.place || '',
+              detail: [p.format, p.detail].filter(Boolean).join(' · '),
+              effect: p.detail,
+              label: p.lashPlacement ?? 'Upper',
+              c: s.c,
+              finish: s.f === 'Unknown' ? '' : s.f,
+            }
           }
           if (p.kind === 'Mascara') {
             const format = p.format || 'Regular mascara',

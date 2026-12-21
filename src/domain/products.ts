@@ -9,6 +9,12 @@ export const settingKind = 'Setting & Finishing'
 export const browDefinition = ['Pen', 'Pencil', 'Pomade', 'Powder', 'Powder palette']
 export const browStyling = ['Brow mascara', 'Clear gel', 'Tinted gel', 'Wax']
 export const stylingBrow = (p: ProductLabel) => p.kind === 'Eyebrow' && browStyling.includes(p.format || '')
+export const falseLashes = 'False eyelashes'
+export function productDetail(p: Item) {
+  if (p.kind === falseLashes) return [p.lashPlacement ?? 'Upper', p.detail].filter(Boolean).join(' · ')
+  return !p.shades.length || p.kind === 'Mascara' ? p.detail : undefined
+}
+export const isLashProduct = (kind: string) => kind === 'Mascara' || kind === falseLashes
 export const lashBase = 'Lash primer / mascara base',
   lashCurl = 'Curl-holding base',
   lashTop = 'Mascara top coat',
@@ -17,7 +23,7 @@ export function lashRole(format?: string) {
   return format === lashBase || format === lashCurl ? 'lashBase' : format === lashTop ? 'lashTop' : 'lashes'
 }
 export const optionalShade = (kind: string, format?: string) =>
-  kind === 'Mascara' ||
+  isLashProduct(kind) ||
   kind === settingKind ||
   (kind === 'Eyebrow' && ['Clear gel', 'Wax'].includes(format || ''))
 export const clearFormat = (kind: string, format?: string) =>

@@ -3,7 +3,14 @@ import type { Shade } from '../../shared/inventory.ts'
 import type { Criteria } from '../stores/filters.ts'
 import { matchesAvailability, type Availability } from '../stores/availability.ts'
 import { lab, colourFamily, distance, matchLimit } from '../../engines/colour.ts'
-import { browPans, isClear, surfaceFinish, scentFamilies, usesPans } from '../../domain/products.ts'
+import {
+  browPans,
+  falseLashes,
+  isClear,
+  surfaceFinish,
+  scentFamilies,
+  usesPans,
+} from '../../domain/products.ts'
 export const filterKey = (value: unknown) =>
   String(value ?? '')
     .trim()
@@ -88,11 +95,11 @@ export function selectRows(
       if (terms.join(' ').toLowerCase().includes(q)) rows.push({ p, i, j: -1, d: 0, matches: [] })
       return
     }
-    if (isClear(p)) {
+    if (isClear(p) || (p.kind === falseLashes && !p.shades.length)) {
       if (mode || family || target || (finish && (surfaceFinish(p) || 'Unknown') !== finish)) return
       if (
         [
-          'clear colourless colorless translucent',
+          isClear(p) ? 'clear colourless colorless translucent' : 'false lashes',
           surfaceFinish(p),
           p.kind,
           p.name,
@@ -101,6 +108,7 @@ export function selectRows(
           p.place,
           p.format,
           p.detail,
+          p.lashPlacement,
           p.colourLabel,
         ]
           .join(' ')
@@ -121,6 +129,7 @@ export function selectRows(
         p.place,
         p.format,
         p.detail,
+        p.lashPlacement,
         p.format === 'Eau de Parfum' ? 'EDP' : p.format === 'Eau de Toilette' ? 'EDT' : '',
         p.volume && p.volume + ' ml',
         p.topNotes,
@@ -149,6 +158,7 @@ export function selectRows(
               p.kind,
               p.format,
               p.detail,
+              p.lashPlacement,
               p.colourLabel,
               p.series,
               mode ? colourFamily(s.c) : '',

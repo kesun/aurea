@@ -1,7 +1,7 @@
 import type { LookPick } from './types.ts'
 import type { MakeupSource } from '../../engines/makeup.ts'
 import { aesthetics, steps } from '../../engines/makeup.ts'
-import { browPans, lashCurl } from '../../domain/products.ts'
+import { browPans, falseLashes, lashCurl } from '../../domain/products.ts'
 
 export function guideFor(look: LookPick[], playRows: MakeupSource[]) {
   const style = look.find((x) => typeof x.style === 'string')?.style
@@ -21,7 +21,9 @@ export function guideFor(look: LookPick[], playRows: MakeupSource[]) {
     .map((role) => guideItems.find((x) => x.role === role && x.style === style))
     .filter((x) => x !== undefined)
   const cards = ordered.map((x) => {
-    const [title, direction] = steps[x.role as keyof typeof steps]
+    const [stepTitle, direction] = steps[x.role as keyof typeof steps]
+    const title =
+      x.kind === falseLashes ? (x.role === 'lowerLashes' ? stepTitle : 'False eyelashes · Upper') : stepTitle
     let text = x.role === 'Blush' ? theme.blush : theme[x.role as keyof typeof theme] || direction
     if (x.role === 'Eyebrow' && look.some((y) => y.role === 'tail'))
       text = 'Check against your brow hair. Feather the lighter shade from the front to the arch.'
@@ -72,9 +74,15 @@ export function guideFor(look: LookPick[], playRows: MakeupSource[]) {
     if (x.role === 'Lip' && look.some((y) => y.role === 'lipTop'))
       text = 'Apply a thin layer of lip colour and let it settle before adding gloss.'
     if (x.role === 'Lip' && x.format === 'Lip liner') text = 'Trace the lip edge and feather inward.'
-    if (x.role === 'lashBase' && (x.format === lashCurl || x.effect === 'Curl hold'))
+    if (x.role === 'lashBase' && has(falseLashes))
+      text =
+        'Comb a light layer of primer through your natural lashes. Follow the primer’s drying instructions before adding false lashes.'
+    else if (x.role === 'lashBase' && (x.format === lashCurl || x.effect === 'Curl hold'))
       text = 'After curling, comb a light layer from the roots upwards to hold the lift before mascara.'
-    if (x.role === 'lashes')
+    if (x.kind === falseLashes && x.role === 'lashes')
+      text =
+        'Follow the attachment instructions for this pair. Check the placement on both eyes with your eyes open.'
+    else if (x.role === 'lashes')
       text =
         theme.name === 'Coquette'
           ? 'Lift the centre lashes upwards for a rounded, fluttery shape.'

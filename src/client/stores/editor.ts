@@ -18,6 +18,7 @@ export function editorDraft(p?: Product) {
     kind: String(p?.kind ?? ''),
     format: p?.format ?? '',
     detail: p?.detail ?? '',
+    lashPlacement: p?.lashPlacement ?? 'Upper',
     colourless: false,
     tags: p?.aesthetics ?? [],
     attributes: p?.attributes ?? {},

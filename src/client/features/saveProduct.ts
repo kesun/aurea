@@ -5,7 +5,7 @@ import { useShades } from '../stores/shades.ts'
 import { useWardrobeDraft } from '../stores/wardrobe.ts'
 import { itemSchema } from '../../shared/inventory.ts'
 
-import { clearFormat, settingKind, optionalShade } from '../../domain/products.ts'
+import { falseLashes, clearFormat, settingKind, optionalShade } from '../../domain/products.ts'
 import { editorPans, unitLabel } from './editorOptions.ts'
 import type { Product } from './types.ts'
 import { readStock, validStock, stockFields, stockLabel } from './stock.ts'
@@ -61,6 +61,7 @@ export function saveProduct(submitter: HTMLElement | null) {
     detail: scent ? draft.families.join(', ') : draft.detail,
   } as Product
 
+  if (draft.kind === falseLashes) p.lashPlacement = draft.lashPlacement
   if (!fashion) {
     const counts = readStock(draft)
     if (draft.setAside) p.setAside = true
@@ -97,7 +98,7 @@ export function saveProduct(submitter: HTMLElement | null) {
       material: draft.material.trim(),
       shades: [],
     })
-  } else if (clear || (!scent && !shades.length)) {
+  } else if (clear || (!scent && draft.kind !== falseLashes && !shades.length)) {
     p.colourless = true
     if (p.kind !== settingKind && draft.clearTexture)
       p.colourlessFinish = draft.clearTexture as Product['colourlessFinish']

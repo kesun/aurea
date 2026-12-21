@@ -7,7 +7,7 @@ import { useSummary, closeSummary } from '../stores/summary'
 import { gridPhoto } from '../features/catalog'
 import { cardLabels } from '../features/cards'
 import { edit } from '../features/editor'
-import { isClear, surfaceFinish } from '../../domain/products'
+import { productDetail, isClear, surfaceFinish } from '../../domain/products'
 import { reflectiveFinishes } from '../../engines/makeup'
 import { colourFamily } from '../../engines/colour'
 import type { Product } from '../features/types'
@@ -40,7 +40,7 @@ function ArchiveInfo({ product: p }: { product: Product }) {
         </small>
       ) : (
         <>
-          {(!p.shades.length || p.kind === 'Mascara') && p.detail && <small>{p.detail}</small>}
+          {productDetail(p) && <small>{productDetail(p)}</small>}
           <div className="matches">
             {isClear(p) ? (
               <i

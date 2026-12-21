@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react'
+import { falseLashes } from '../../domain/products'
 import { Crystal, FinishIcon } from '../components/ProductCards'
 import { Location } from '../components/Results'
 import { guideDetail, photoFor } from '../features/lookPhotos'
@@ -8,6 +9,20 @@ import { useLook } from '../stores/look'
 
 type Open = (source?: Photo) => void
 export function Chip({ x, choice = false }: { x: LookPick; choice?: boolean }) {
+  if (!x.c && x.kind === falseLashes)
+    return (
+      <i className="lookChip" title={falseLashes} role="img" aria-label={falseLashes}>
+        <svg viewBox="0 0 32 32" width="100%" height="100%" aria-hidden="true">
+          <path
+            d="M4 13Q16 26 28 13M7 16L3 19M11 18L8 23M16 20V25M21 18L24 23M25 16L29 19"
+            fill="none"
+            stroke="var(--wine)"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        </svg>
+      </i>
+    )
   if (!x.c)
     return (
       <i className="lookChip clearChip" role="img" aria-label="Clear / colourless" title="Clear / colourless">
@@ -46,7 +61,7 @@ export function Swatch({
     (source.shade ? 'interior' : 'exterior') +
     ' photo of ' +
     x.name +
-    (!x.c ? ' (clear)' : '') +
+    (!x.c && x.kind !== falseLashes ? ' (clear)' : '') +
     ' ' +
     (detail || '')
   return (

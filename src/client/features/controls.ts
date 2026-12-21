@@ -1,6 +1,7 @@
 import {
   browDefinition,
   browStyling,
+  falseLashes,
   lashBase,
   lashCurl,
   lashTop,
@@ -72,6 +73,11 @@ export const specs = {
     ],
     detail: 'Effect',
     values: ['Curling', 'Defining', 'Lengthening', 'Lifting', 'Separating', 'Volumising'],
+  },
+  [falseLashes]: {
+    forms: ['Strip lashes', 'Half lashes', 'Clusters', 'Individual lashes', 'Magnetic lashes'],
+    detail: 'Lash style',
+    values: ['Natural', 'Wispy', 'Doll-eye', 'Cat-eye', 'Spiky', 'Dramatic'],
   },
   'Aegyo sal': {
     forms: [

@@ -2,8 +2,8 @@ import { useLook } from '../stores/look.ts'
 import { playSources, playKinds } from './playground.ts'
 import { clearPick, asAegyo, aegyoLiner, type MakeupSource } from '../../engines/makeup.ts'
 import type { LookPick, Product, Photo } from './types.ts'
-import { saveLook } from './look.ts'
-import { lashMulti } from '../../domain/products.ts'
+import { saveLook, pairedLashes, hasUpper } from './look.ts'
+import { falseLashes, lashMulti, isLashProduct } from '../../domain/products.ts'
 import { colourFamily } from '../../engines/colour.ts'
 
 export function refreshSources(items: Product[], revision: number) {
@@ -19,26 +19,30 @@ export function refreshSources(items: Product[], revision: number) {
   // A saved look or Undo must not bring back a product that is no longer available.
   const availableKeys = new Set(playRows.map((p) => p.key))
   function availablePicks(picks: LookPick[]) {
-    return picks
-      .filter((x) => {
+    return pairedLashes(
+      picks.filter((x) => {
         const source = currentShades.get(x.key) ?? currentShades.get(x.key.replace(/-(base|top)$/, ''))
-        return source && (source.kind === x.kind || (x.kind === 'Aegyo sal' && aegyoLiner(source)))
-      })
-      .map((x) => {
-        if (x.clearFinish && !availableKeys.has(x.clearFinish!.key)) {
-          x = { ...x }
-          delete x.clearFinish
-        }
-        if (x.clearBrow && !availableKeys.has(x.clearBrow!.key)) {
-          x = { ...x }
-          delete x.clearBrow
-        }
-        return {
-          ...x,
-          clearBrow: x.clearBrow ? { ...x.clearBrow } : undefined,
-          clearFinish: x.clearFinish ? { ...x.clearFinish } : undefined,
-        }
-      })
+        return (
+          source &&
+          (x.kind !== falseLashes || x.role === source.role) &&
+          (source.kind === x.kind || (x.kind === 'Aegyo sal' && aegyoLiner(source)))
+        )
+      }),
+    ).map((x) => {
+      if (x.clearFinish && !availableKeys.has(x.clearFinish!.key)) {
+        x = { ...x }
+        delete x.clearFinish
+      }
+      if (x.clearBrow && !availableKeys.has(x.clearBrow!.key)) {
+        x = { ...x }
+        delete x.clearBrow
+      }
+      return {
+        ...x,
+        clearBrow: x.clearBrow ? { ...x.clearBrow } : undefined,
+        clearFinish: x.clearFinish ? { ...x.clearFinish } : undefined,
+      }
+    })
   }
   if (revision >= 0) {
     look = availablePicks(look)
@@ -91,17 +95,19 @@ export function kindCounts(playRows: MakeupSource[]) {
 }
 export function choiceGroups({
   playRows,
+  look,
   playKind,
   query,
   family: colour,
 }: ReturnType<typeof useLook.getState>) {
+  const wearingLashes = hasUpper(look)
   const q = query.trim().toLowerCase()
   const groups: { title: string; pans: LookPick[] }[] = []
   for (const p of playRows) {
     const borrowed = playKind === 'Aegyo sal' && p.kind === 'Eyeliner'
     if (p.kind !== playKind && !borrowed) continue
     const pans: LookPick[] = []
-    const choices =
+    const choices: LookPick[] =
       !p.shades.length && !borrowed
         ? [clearPick(p)]
         : borrowed
@@ -114,10 +120,11 @@ export function choiceGroups({
               ])
             : p.shades
     for (const x of choices) {
-      const familyName = x.c ? colourFamily(x.c) : 'Clear'
+      if (wearingLashes && x.role === 'lashTop') continue
+      const familyName = x.c ? colourFamily(x.c) : x.kind === falseLashes ? '' : 'Clear'
       if (
         (colour && familyName !== colour) ||
-        ![x.name, x.format, x.detail, x.place, x.c, familyName].join(' ').toLowerCase().includes(q)
+        ![x.name, x.label, x.format, x.detail, x.place, x.c, familyName].join(' ').toLowerCase().includes(q)
       )
         continue
 
@@ -125,7 +132,7 @@ export function choiceGroups({
     }
     if (pans.length)
       groups.push({
-        title: p.kind === 'Mascara' ? [p.name, p.finish].filter(Boolean).join(' · ') : p.name,
+        title: isLashProduct(p.kind) ? [p.name, p.finish].filter(Boolean).join(' · ') : p.name,
         pans,
       })
   }

@@ -1,5 +1,13 @@
 import { oklch, shadeGap, type Colour } from './colour.ts'
-import { usesPans, browPans, stylingBrow, lashMulti, lashCurl, settingKind } from '../domain/products.ts'
+import {
+  usesPans,
+  browPans,
+  stylingBrow,
+  falseLashes,
+  lashMulti,
+  lashCurl,
+  settingKind,
+} from '../domain/products.ts'
 interface Identity {
   key: string
   kind: string
@@ -209,6 +217,10 @@ export const steps = {
     'Comb on a thin layer before mascara. Follow the base instructions for drying time.',
   ],
   lashes: ['Mascara', 'Brush from roots to tips and separate the lashes.'],
+  lowerLashes: [
+    'False eyelashes · Lower',
+    'Follow the directions for the lower pair. Check the spacing against the upper lashes on both eyes.',
+  ],
   lashTop: ['Lash top coat', 'Finish with a light coat over mascara, following the product directions.'],
   lipEdge: [
     'Lip liner',
@@ -812,21 +824,37 @@ export function createCombo(
       xs.map((x) => ({ x, cost: score(x) })),
       role,
     )?.x
-  const main = lashPick(
-    mascara.filter((x) => x.role === 'lashes'),
-    'lashes',
-    (x) => {
-      const effect = effects.includes(x.effect || '') ? 0 : 0.065
-      if (!x.c) return effect + (name === 'Natural' ? 0.015 : 0.15)
-      const colour =
-        name === 'Bold'
-          ? tint(x, lid) * 0.45 - x.chroma * 0.4
-          : Math.abs(x.lightness - (strong ? 0.24 : soft ? 0.44 : 0.35)) * 0.42 + tint(x, lid) * 0.38
-      return effect + colour
-    },
-  )
+  // Pick the type of lash step before the product so owning many pairs
+  // doesn't crowd mascara out of the rotation.
+  const stylesForLook = {
+    Goth: [['Dramatic', 'Cat-eye', 'Spiky'], 0.75, 0.55],
+    Bold: [['Dramatic', 'Cat-eye', 'Spiky', 'Doll-eye'], 0.75, 0.5],
+    Y2K: [['Spiky', 'Wispy', 'Doll-eye'], 0.6, 0.65],
+    Natural: [['Natural'], 0.15, 0],
+    'Soft glam': [['Wispy', 'Natural', 'Cat-eye'], 0.45, 0.2],
+    Coquette: [['Doll-eye', 'Wispy', 'Natural'], 0.65, 0.7],
+  } as const satisfies Record<typeof name, readonly [readonly string[], number, number]>
+  const [suitable, frequency, lowerChance] = stylesForLook[name]
+  const allPairs = available(falseLashes)
+  const pairs = allPairs
+    .filter((x) => x.role === 'lashes')
+    .filter((x) => (x.effect ? suitable.some((s) => s === x.effect) : name !== 'Natural'))
+  const coats = mascara.filter((x) => x.role === 'lashes')
+  const usePair = pairs.length > 0 && (!coats.length || random() < frequency)
+  const main = lashPick(usePair ? pairs : coats, 'lashes', (x) => {
+    if (usePair) return (x.effect ? 0 : 0.06) + (x.c ? tint(x, lid) * 0.38 : 0)
+    const effect = effects.includes(x.effect || '') ? 0 : 0.065
+    if (!x.c) return effect + (name === 'Natural' ? 0.015 : 0.15)
+    const colour =
+      name === 'Bold'
+        ? tint(x, lid) * 0.45 - x.chroma * 0.4
+        : Math.abs(x.lightness - (strong ? 0.24 : soft ? 0.44 : 0.35)) * 0.42 + tint(x, lid) * 0.38
+    return effect + colour
+  })
   if (main) {
-    const other = mascara.filter((x) => compatible(main, x) && owner.get(x.key) !== owner.get(main.key))
+    const other = usePair
+      ? mascara
+      : mascara.filter((x) => compatible(main, x) && owner.get(x.key) !== owner.get(main.key))
     const base = lashPick(
       other.filter((x) => x.role === 'lashBase' || x.format === lashMulti),
       'lashBase',
@@ -838,6 +866,7 @@ export function createCombo(
     const top = lashPick(
       other.filter(
         (x) =>
+          !usePair &&
           compatible(base, x) &&
           (x.role === 'lashTop' || x.format === lashMulti) &&
           owner.get(x.key) !== (base ? owner.get(base.key) : undefined) &&
@@ -848,7 +877,7 @@ export function createCombo(
       'lashTop',
       (x) => (x.effect === 'Shimmer' && !['Bold', 'Y2K'].includes(name) ? 0.16 : 0),
     )
-    if (base && main.format !== 'Clear mascara' && (name !== 'Natural' || random() < 0.35))
+    if (base && main.format !== 'Clear mascara' && (usePair || name !== 'Natural' || random() < 0.35))
       result.push({
         ...base,
         key: base.format === lashMulti ? base.key + '-base' : base.key,
@@ -857,6 +886,24 @@ export function createCombo(
         weight: 1,
       })
     result.push({ ...main, role: 'lashes', style: name, weight: strong ? 6 : soft ? 3 : 4 })
+    if (usePair && lowerChance) {
+      const lower = allPairs.filter(
+        (x) =>
+          x.role === 'lowerLashes' &&
+          (!x.effect ||
+            x.effect === 'Natural' ||
+            x.effect === 'Wispy' ||
+            suitable.some((s) => s === x.effect)),
+      )
+      if (lower.length && random() < lowerChance) {
+        const accent = lashPick(
+          lower,
+          'lowerLashes',
+          (x) => (x.effect === main.effect ? 0 : 0.06) + (x.c && main.c ? tint(x, main) : 0),
+        )
+        if (accent) result.push({ ...accent, role: 'lowerLashes', style: name, weight: 1 })
+      }
+    }
     if (top && main.format !== 'Clear mascara' && name !== 'Natural')
       result.push({
         ...top,

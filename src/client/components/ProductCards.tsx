@@ -2,7 +2,7 @@ import { cardPhoto, coverOf } from '../../shared/inventory.ts'
 import { selectionId } from '../stores/selection.ts'
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { type CardData } from '../stores/results.ts'
-import { isClear, surfaceFinish, usesPans, settingKind } from '../../domain/products.ts'
+import { productDetail, isClear, surfaceFinish, usesPans, settingKind } from '../../domain/products.ts'
 import { reflectiveFinishes } from '../../engines/makeup.ts'
 import { colourFamily } from '../../engines/colour.ts'
 import { seasonLabel } from '../features/collectionSelectors.ts'
@@ -161,7 +161,7 @@ function Details({ card }: { card: CardData }) {
   const indices = matches.length ? matches : p.shades.map((_, i) => i)
   return (
     <>
-      {(!p.shades.length || p.kind === 'Mascara') && p.detail && <small>{p.detail}</small>}
+      {productDetail(p) && <small>{productDetail(p)}</small>}
       <div className="matches">
         {isClear(p) ? (
           <i
