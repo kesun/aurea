@@ -1,6 +1,6 @@
+import { attributes } from '../domain/styleGuide.ts'
 import type { Item } from '../shared/inventory.ts'
 import { assessPair, availableForStyling, occasionsFor, pieceName, type Adventure } from './styling.ts'
-import { attributeOptions } from '../domain/style.ts'
 
 export const weatherOptions = ['Hot', 'Mild', 'Cool', 'Cold', 'Rainy', 'Snowy'] as const
 export type Brief = {
@@ -42,7 +42,7 @@ export function pairingHints(p: Piece, others: Piece[], adventure: Adventure) {
   }
   return [...hints].map(([reason, name]) => reason + ' · ' + name)
 }
-const warmth = attributeOptions.Warmth.split('|')
+const warmth = Object.keys(attributes.Warmth.options)
 function preference(p: Piece, brief: Brief) {
   let score = 0
   const a = p.attributes ?? {}

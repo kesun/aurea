@@ -1,5 +1,6 @@
+import { attributes } from '../domain/styleGuide.ts'
 import { colourFamily, oklch, shadeGap } from './colour.ts'
-import { attributeOptions, suitableOccasions } from '../domain/style.ts'
+import { suitableOccasions } from '../domain/style.ts'
 import type { Item } from '../shared/inventory.ts'
 import type { hairCatalogue } from '../domain/hairstyles.ts'
 
@@ -38,7 +39,7 @@ export function occasionsFor(p: Item) {
 export function pieceName(p: Item) {
   return p.name || [p.brand, p.format || p.kind].filter(Boolean).join(' ')
 }
-const formality = attributeOptions.Formality.split('|')
+const formality = Object.keys(attributes.Formality.options)
 function colourLink(a: Item, b: Item) {
   let best = Infinity
   let text = ''

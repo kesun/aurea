@@ -1291,3 +1291,18 @@ button[aria-busy="true"], .file[aria-busy="true"] { cursor: progress; opacity: .
 @supports (content-visibility:auto) and (overflow-clip-margin:8px){
  #lookChoices .lookProduct {content-visibility:auto;contain-intrinsic-block-size:auto 185px;overflow-clip-margin:8px}
 }
+
+/* Style & details field guides */
+.styleControl{display:grid;grid-template-rows:1fr auto;min-width:0;gap:5px}
+.styleControl>div{display:flex;align-items:center}
+.styleControl label{flex:none;max-width:calc(100% - 32px)}
+#styleEditor .styleHint{width:26px;height:26px;padding:0;margin-left:6px;border-radius:50%;font:bold 16px/1 Georgia;vertical-align:middle;flex:none}
+.styleGuide{width:min(440px,92%);max-height:78dvh;padding:0;color:var(--wine)}
+.styleGuide>div{padding:0 20px 14px}
+.guideTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:1;background:var(--nacre);padding:12px 20px;margin:0 -20px;border-bottom:1px solid var(--line)}
+.guideTitle h3{font:24px Georgia}
+.guideTitle button{padding:8px 12px}
+.styleGuide p,.styleGuide dl{font:14px/1.45 system-ui;color:#553836;margin:14px 0 0}
+.styleGuide dl>div{display:grid;grid-template-columns:34% 1fr;gap:10px;border-top:1px solid var(--line);padding:9px 0}
+.styleGuide dt{font-weight:600;color:var(--wine);overflow-wrap:anywhere}
+.styleGuide dd{margin:0}

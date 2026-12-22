@@ -1,28 +1,9 @@
+import { attributes, styleGuide } from './styleGuide.ts'
 import { accessoryGroups } from './hairAccessories.ts'
 import { hairCatalogue } from './hairstyles.ts'
 // Shared catalogue vocabulary for the editor, wardrobe, hairstyle library and server.
-export const styleTags = [
-  'Academia',
-  'Balletcore',
-  'Bohemian',
-  'Bold',
-  'Coquette',
-  'Cottagecore',
-  'Edgy',
-  'Elegant',
-  'Fairytale',
-  'Goth',
-  'Minimalist',
-  'Natural',
-  'Parisian',
-  'Preppy',
-  'Princess',
-  'Romantic',
-  'Soft glam',
-  'Streetwear',
-  'Vintage',
-  'Y2K',
-]
+export const styleTags = Object.keys(styleGuide.Aesthetics.options)
+export const availability = Object.keys(styleGuide.Availability.options)
 export const occasionFormality: Record<string, string[]> = {
   Everyday: ['Casual', 'Smart casual'],
   Work: ['Smart casual', 'Business'],
@@ -60,45 +41,6 @@ export const wardrobeTypes = {
 export const fashionTypes = Object.fromEntries(
   Object.entries(wardrobeTypes).map(([k, v]) => [k, [...v.split('|'), 'Other']]),
 )
-export const attributeOptions = {
-  'Weather protection': 'Dry only|Water resistant|Waterproof',
-  'Fabric weight': 'Light|Medium|Heavy',
-  Stretch: 'None|Some|High',
-  'Shaft height': 'Ankle|Mid calf|Knee|Over knee',
-  Formality: 'Casual|Smart casual|Business|Cocktail|Formal|Black tie',
-  'Visual prominence': 'Subtle|Moderate|Statement',
-  Pattern: 'Solid|Floral|Lace|Check|Stripe|Polka dot|Animal|Graphic|Abstract|Other',
-  Warmth: 'Very light|Light|Medium|Warm|Very warm',
-  Comfort: 'Low|Medium|High',
-  Temperature: 'Cool|Neutral|Warm',
-  Intensity: 'Muted|Moderate|Vibrant',
-  Neckline: 'Boat|Collared|Crew|Halter|High|Off shoulder|Scoop|Square|Strapless|Sweetheart|V-neck|Wrap',
-  Sleeves: 'Sleeveless|Short|Elbow|Three-quarter|Long',
-  Fit: 'Fitted|Regular|Relaxed|Oversized',
-  Length: 'Cropped|Waist|Hip|Longline|Mini|Above knee|Knee|Midi|Ankle|Maxi|Full',
-  Silhouette:
-    'A-line|Bodycon|Empire|Fit and flare|Flared|Mermaid|Pencil|Pleated|Sheath|Slim|Straight|Wide|Wrap',
-  Volume: 'Slim|Moderate|Full',
-  Rise: 'Low|Mid|High',
-  Layering: 'Close fit|Room for a light top|Room for knitwear',
-  'Heel height': 'Flat|Low|Mid|High|Very high',
-  Toe: 'Almond|Open|Pointed|Round|Square',
-  Capacity: 'Mini|Small|Medium|Large',
-  Carry: 'Handheld|Shoulder|Crossbody|Back|Waist',
-  Hardware: 'Gold|Silver|Rose gold|Bronze|Black|Mixed|None',
-  Attachment: 'Clip|Comb|Elastic|Pin|Tie|Stick|Band|Clip-on|Hook|Post|Hoop|Other',
-  Hold: 'Decorative|Small section|Full updo',
-  Decoration: 'Beads|Bow|Butterfly|Charm|Crystal|Embroidery|Feather|Flower|Gold|Knot|Lace|Pearl|Plain|Ribbon|Ruffle|Sequins|Silver|Other',
-  'Jewellery length': 'Stud|Short drop|Long drop|Choker|Collarbone|Pendant|Long',
-  'Layer friendly': 'Yes|No',
-  Coverage: 'Sheer|Semi-sheer|Opaque',
-  Frame: 'Cat eye|Oval|Rectangle|Round|Square|Other',
-  'Frame weight': 'Fine|Medium|Bold',
-  Width: 'Narrow|Medium|Wide',
-  'Hair friendly': 'Yes|No',
-  'Sock height': 'Ankle|Crew|Knee|Over knee|Full',
-  Brim: 'None|Narrow|Wide',
-}
 export const hairFlags = [
   'Favourite',
   'Learned',
@@ -141,15 +83,15 @@ export function validStyleData(p: StyleFields) {
         p.colours.every((c) => typeof c === 'string' && /^#[a-f0-9]{6}$/i.test(c)))) &&
     (p.quantity === undefined ||
       (Number.isSafeInteger(p.quantity) && p.quantity >= 1 && p.quantity <= 999)) &&
-    (p.wearState === undefined || ['Available', 'Set aside', 'In laundry'].includes(p.wearState)) &&
+    (p.wearState === undefined || availability.includes(p.wearState)) &&
     (a === undefined ||
       (a &&
         typeof a === 'object' &&
         !Array.isArray(a) &&
         Object.entries(a).every(
           ([k, v]) =>
-            Object.hasOwn(attributeOptions, k) &&
-            attributeOptions[k as keyof typeof attributeOptions].split('|').includes(v),
+            Object.hasOwn(attributes, k) &&
+            Object.hasOwn(attributes[k as keyof typeof attributes].options, v),
         )))
   )
 }
@@ -165,48 +107,48 @@ export interface StyleFields {
   attributes?: Record<string, string>
 }
 
-export const commonKeys = ['Formality', 'Visual prominence']
-export const wearKeys = ['Pattern', 'Temperature', 'Intensity', 'Comfort', 'Warmth']
+export type AttributeName = keyof typeof attributes
+export const commonKeys: AttributeName[] = ['Formality', 'Visual prominence']
+export const wearKeys: AttributeName[] = ['Pattern', 'Temperature', 'Intensity', 'Comfort', 'Warmth']
 export function hasQuantity(kind: string) {
   return kind === 'Hair accessories'
 }
-export function specificKeys(kind: string, type: string) {
+export function specificKeys(kind: string, type: string): AttributeName[] {
   if (kind === 'Jewellery')
     return [
       'Hardware',
-      ...(['Earrings', 'Necklace', 'Pendant'].includes(type) ? ['Jewellery length'] : []),
-      ...(type === 'Earrings' ? ['Attachment'] : ['Layer friendly']),
+      ...(['Earrings', 'Necklace', 'Pendant'].includes(type) ? (['Jewellery length'] as const) : []),
+      type === 'Earrings' ? 'Attachment' : 'Layer friendly',
     ]
-  return (
-    {
-      Tops: ['Fabric weight', 'Stretch', 'Neckline', 'Sleeves', 'Fit', 'Length'],
-      Bottoms: ['Fabric weight', 'Stretch', 'Rise', 'Silhouette', 'Length'],
-      'Dresses & one-pieces': [
-        'Fabric weight',
-        'Stretch',
-        'Neckline',
-        'Sleeves',
-        'Silhouette',
-        'Length',
-        'Volume',
-      ],
-      Outerwear: ['Weather protection', 'Fabric weight', 'Length', 'Fit', 'Layering', 'Hardware'],
-      Shoes: [
-        'Weather protection',
-        ...(type === 'Boots' ? ['Shaft height'] : []),
-        'Heel height',
-        'Toe',
-        'Hardware',
-      ],
-      Bags: ['Capacity', 'Carry', 'Hardware'],
-      'Hair accessories': ['Attachment', 'Hold', 'Decoration', 'Hardware'],
-      Headwear: ['Brim', 'Decoration'],
-      Hosiery: ['Sock height', 'Coverage'],
-      Belts: ['Width', 'Hardware'],
-      Scarves: ['Width', 'Hair friendly'],
-      Eyewear: ['Frame', 'Frame weight', 'Hardware'],
-      Accessories: ['Hardware', 'Decoration'],
-      Clothing: ['Fabric weight', 'Stretch', 'Fit', 'Length'],
-    }[kind] || []
-  )
+  const fields: Record<string, AttributeName[]> = {
+    Tops: ['Fabric weight', 'Stretch', 'Neckline', 'Sleeves', 'Fit', 'Length'],
+    Bottoms: ['Fabric weight', 'Stretch', 'Rise', 'Silhouette', 'Length'],
+    'Dresses & one-pieces': [
+      'Fabric weight',
+      'Stretch',
+      'Neckline',
+      'Sleeves',
+      'Silhouette',
+      'Length',
+      'Volume',
+    ],
+    Outerwear: ['Weather protection', 'Fabric weight', 'Length', 'Fit', 'Layering', 'Hardware'],
+    Shoes: [
+      'Weather protection',
+      ...(type === 'Boots' ? (['Shaft height'] as const) : []),
+      'Heel height',
+      'Toe',
+      'Hardware',
+    ],
+    Bags: ['Capacity', 'Carry', 'Hardware'],
+    'Hair accessories': ['Attachment', 'Hold', 'Decoration', 'Hardware'],
+    Headwear: ['Brim', 'Decoration'],
+    Hosiery: ['Sock height', 'Coverage'],
+    Belts: ['Width', 'Hardware'],
+    Scarves: ['Width', 'Hair friendly'],
+    Eyewear: ['Frame', 'Frame weight', 'Hardware'],
+    Accessories: ['Hardware', 'Decoration'],
+    Clothing: ['Fabric weight', 'Stretch', 'Fit', 'Length'],
+  }
+  return fields[kind] ?? []
 }
