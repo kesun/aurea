@@ -1,16 +1,27 @@
-# Auréa database replacement and maintenance
+# Auréa migrations, compatibility and cleanup
 
-## Pending cleanup on the Windows PC
+## Open work
 
-The Windows PC holds the authoritative inventory. Defer database migrations and removal of backward-compatibility code until working on that PC. Keep the current storage format in the meantime.
+Track all deferred cleanup here, including work that needs no database change. For each entry, record what remains, why it still exists, and how to verify that it can be removed. Close the entry when the cleanup and verification are complete.
 
-Update the Windows app and refresh installed clients before sharing items with intermediate aesthetic slider positions. These items include an optional `aestheticWeights` field that older inventory validators reject. Existing checked aesthetics open at full strength without a database conversion.
+### Inventory and compatibility on Windows
+
+The Windows PC holds the authoritative inventory. Defer destructive conversions and removal of support for existing records until the inventory has been reviewed there.
+
+- [ ] **Material tags.** The editor splits the stored `material` string on commas, preserving spaces inside names. Review ambiguous values before deciding whether to store a list. If converting, update the editor, bulk edits, suggestions, search, cards and styling together. Remove comma parsing from storage reads and verify that multiword materials survive editing and export.
+- [ ] **Hair accessory types.** Older records can use names in `previousAccessories` in `src/domain/hairAccessories.ts`. Check photos and Attachment for ambiguous pieces such as bows. Record the fastening mechanism, Size and Decoration without losing existing details. Once no old types remain, remove the mapping, validation exception, editor option and hairstyle matching branch. Update fixtures and verify kit matches, quantities and saved items.
+- [ ] **Aesthetic sliders.** Update the Windows app and refresh installed clients before sharing items with intermediate positions. Older validators reject `aestheticWeights`. Verify that checked items reopen at full strength and mixed positions survive sync, offline reload and export/import. The current format stores selected names in `aesthetics` and only partial strengths in `aestheticWeights`. Full strength intentionally has no weight entry. No conversion is required. If consolidating these fields later, preserve that meaning in the conversion and update filters and recommendations together.
+
+### Other cleanup
+
+- [ ] **Old offline shell.** The activation handler in `src/worker/worker.ts` deletes `aurea-shell-1` for older installations. Once all supported devices have upgraded, retire that deletion and the corresponding old-shell setup and assertion in `tests/e2e/app.spec.ts`. Keep the active `aurea-photos-1` cache. Verify offline browsing, photo reuse and reconnect on an installed phone.
+- [ ] **Historical transfer instructions.** Once the Windows transfer and rollback checks are confirmed complete, retire the revision 297 procedure below. Keep current recovery instructions. This documentation cleanup does not require deleting any backups.
+
+## Before changing inventory formats
 
 1. Finish syncing all devices, stop the server, record the Git revision and create a separate, verified backup of the current inventory. Record inventory counts and checksums of the original photos.
-2. Review existing fashion materials before choosing a new format. The editor currently splits the `material` string on commas and preserves spaces within names. Check for ambiguous values before converting them.
-3. Review older hair accessory types listed in `src/domain/hairAccessories.ts`. Use the actual fastening mechanism, Size and Decoration. Check ambiguous pieces such as bows against photos and Attachment before assigning a type. Preserve existing details and remove the old names from validation, editing and hairstyle matching after conversion.
-4. Rehearse on a copy, then migrate the data and all callers together and remove obsolete compatibility code in the same change.
-5. Compare inventory counts and original photo checksums with the backup. Verify editing, offline browsing, automatic synchronization and conflict detection on the PC and installed phone.
+2. Rehearse on a copy, then migrate the data and all callers together and remove obsolete compatibility code in the same change.
+3. Compare inventory counts and original photo checksums with the backup. Verify editing, offline browsing, automatic synchronization and conflict detection on the PC and installed phone.
 
 ## Historical one-time Windows transfer
 

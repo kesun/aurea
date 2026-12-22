@@ -7,6 +7,10 @@ verify the result, and remove obsolete code paths. Downtime during migration
 is acceptable. Avoid backward-compatibility layers, fallbacks for old formats,
 and parallel implementations unless explicitly requested.
 
+Record deferred migrations, cleanup, and any temporary support for multiple
+formats in `MIGRATION.md`. Include why each remains and when it can be removed.
+Close entries after verifying the cleanup.
+
 Favor a simpler finished implementation even when it requires a larger diff.
 Restructure affected code when that improves clarity. Remove redundant logic,
 unused dependencies, and obsolete assets as part of the change.
