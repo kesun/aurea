@@ -283,7 +283,7 @@ export function ViewNavigation() {
           )}
         </div>
       </section>
-      {world === 'atelier' && (
+      {view === 'lookbook' && (
         <section className="atelierPreview" aria-label={title + ' preview'}>
           <Icon view={view} />
           <h2>{title}</h2>

@@ -90,6 +90,10 @@ export function selectRows(
       const season = seasonFilter
       if (seasonFilter && (season === 'All year' ? wornIn(p).length !== 4 : !wornIn(p).includes(season)))
         return
+      if (!q) {
+        rows.push({ p, i, j: -1, d: 0, matches: [] })
+        return
+      }
       const terms = [
         p.kind,
         p.name,

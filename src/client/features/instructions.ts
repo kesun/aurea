@@ -1,30 +1,62 @@
 import type { LookPick } from './types.ts'
 import type { MakeupSource } from '../../engines/makeup.ts'
-import { aesthetics, steps } from '../../engines/makeup.ts'
-import { browPans, falseLashes, lashCurl } from '../../domain/products.ts'
+import { aesthetics, steps, reflectiveFinishes } from '../../engines/makeup.ts'
+import { browPans, falseLashes, lashCurl, settingKind, stylingBrow } from '../../domain/products.ts'
 
-export function guideFor(look: LookPick[], playRows: MakeupSource[]) {
-  const style = look.find((x) => typeof x.style === 'string')?.style
-  const theme = aesthetics.find((a) => a.name === style)
-  if (!theme) return null
-  const has = (k: string) => look.some((x) => x.kind === k)
-  const lineWith = look
-    .filter((x) => ['wash', 'crease', 'depth'].includes(x.role!) && !x.shine)
-    .sort((a, b) => a.lightness! - b.lightness!)[0]
-  const guideItems = look.flatMap((x) => {
+const order = Object.keys(steps)
+
+function manualRole(x: LookPick, eyes: number) {
+  if (x.kind === 'Eyeshadow') {
+    if (!eyes) return 'wash'
+    if (reflectiveFinishes.includes(x.finish)) return 'gleam'
+    return eyes === 1 ? 'crease' : 'depth'
+  }
+  if (x.kind === settingKind) return 'setting'
+  if (stylingBrow(x)) return 'browStyle'
+  if (x.kind === 'Lip' && x.format === 'Lip liner') return 'lipEdge'
+  if (x.kind === 'Aegyo sal')
+    return x.purpose === 'Shading' ? 'aegyoShade' : x.purpose === 'Sparkle' ? 'aegyoGleam' : 'aegyoLight'
+  return x.kind
+}
+
+export function applicationCards(picks: LookPick[]) {
+  let eyes = 0
+  const look = picks.map((x) => {
+    const role = x.role || manualRole(x, eyes)
+    if (x.kind === 'Eyeshadow') eyes++
+    return { ...x, role, shine: x.shine ?? reflectiveFinishes.includes(x.finish) }
+  })
+  const ordered = guideEntries(look).sort((a, b) => order.indexOf(a.role!) - order.indexOf(b.role!))
+  return cardsFor(look, ordered)
+}
+
+function guideEntries(look: LookPick[]) {
+  return look.flatMap((x) => {
     const entries = [x]
     if (x.clearBrow) entries.push(x.clearBrow)
     if (x.clearFinish) entries.push({ ...x.clearFinish, role: 'setting', style: x.style })
     return entries
   })
-  const ordered = Object.keys(steps)
-    .map((role) => guideItems.find((x) => x.role === role && x.style === style))
-    .filter((x) => x !== undefined)
-  const cards = ordered.map((x) => {
-    const [stepTitle, direction] = steps[x.role as keyof typeof steps]
+}
+function cardsFor(look: LookPick[], ordered: LookPick[]) {
+  const has = (k: string) => look.some((x) => x.kind === k)
+  const lineWith = look
+    .filter((x) => ['wash', 'crease', 'depth'].includes(x.role!) && !x.shine)
+    .sort((a, b) => a.lightness! - b.lightness!)[0]
+
+  return ordered.map((x) => {
+    const style = x.style
+    const theme = aesthetics.find((a) => a.name === style)
+    const [stepTitle, direction] = steps[x.role as keyof typeof steps] ?? [
+      x.kind,
+      'Follow the application instructions for this product.',
+    ]
     const title =
       x.kind === falseLashes ? (x.role === 'lowerLashes' ? stepTitle : 'False eyelashes · Upper') : stepTitle
-    let text = x.role === 'Blush' ? theme.blush : theme[x.role as keyof typeof theme] || direction
+    let text =
+      x.role === 'Blush'
+        ? (theme?.blush ?? 'Blend a light layer over the cheeks, softening the edges towards the temples.')
+        : theme?.[x.role as keyof (typeof aesthetics)[number]] || direction
     if (x.role === 'Eyebrow' && look.some((y) => y.role === 'tail'))
       text = 'Check against your brow hair. Feather the lighter shade from the front to the arch.'
     if (x.role === 'browStyle' && x.format === 'Wax')
@@ -66,9 +98,9 @@ export function guideFor(look: LookPick[], playRows: MakeupSource[]) {
     if (x.role === 'crease' && x.shine)
       text =
         'Keep the reflective colour low, close to the outer upper lashes. Blend sideways in a short stroke.'
-    if (x === lineWith && !has('Eyeliner'))
+    if (theme && x === lineWith && !has('Eyeliner'))
       text +=
-        theme.name === 'Goth'
+        style === 'Goth'
           ? ' Extend the outer upper lashes with a dark, sharply angled flick of shadow.'
           : ' Smudge a little along the outer upper lashes for soft definition.'
     if (x.role === 'Lip' && look.some((y) => y.role === 'lipTop'))
@@ -84,11 +116,11 @@ export function guideFor(look: LookPick[], playRows: MakeupSource[]) {
         'Follow the attachment instructions for this pair. Check the placement on both eyes with your eyes open.'
     else if (x.role === 'lashes')
       text =
-        theme.name === 'Coquette'
+        style === 'Coquette'
           ? 'Lift the centre lashes upwards for a rounded, fluttery shape.'
-          : theme.name === 'Natural'
+          : style === 'Natural'
             ? 'Use one light coat and separate the lashes.'
-            : theme.name === 'Goth' || theme.name === 'Bold'
+            : style === 'Goth' || style === 'Bold'
               ? 'Concentrate colour at the roots and fan the outer lashes outward.'
               : direction
     if (x.role === 'setting' && /spray/i.test(x.format))
@@ -102,6 +134,17 @@ export function guideFor(look: LookPick[], playRows: MakeupSource[]) {
           : ''
     return { x, index, title, text: String(text), extra }
   })
+}
+export function guideFor(look: LookPick[], playRows: MakeupSource[]) {
+  const style = look.find((x) => typeof x.style === 'string')?.style
+  const theme = aesthetics.find((a) => a.name === style)
+  if (!theme) return null
+  const has = (k: string) => look.some((x) => x.kind === k)
+  const guideItems = guideEntries(look)
+  const ordered = order
+    .map((role) => guideItems.find((x) => x.role === role && x.style === style))
+    .filter((x) => x !== undefined)
+  const cards = cardsFor(look, ordered)
   const notes = []
   if (has('Eyeshadow') || has('Eyeliner'))
     notes.push(

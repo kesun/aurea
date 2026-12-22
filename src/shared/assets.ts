@@ -3,6 +3,7 @@ import { hairCatalogue, portraitSheet } from '../domain/hairstyles.ts'
 // Source paths are relative to assets/. The app serves each file by its basename.
 export const staticAssets: Record<string, string> = {
   'branding/app.webmanifest': 'application/manifest+json',
+  'branding/eggplant.webp': 'image/webp',
   'branding/aurea-rays.webp': 'image/webp',
   'branding/aurea.png': 'image/png',
   'fonts/ImperialScript-Regular.ttf': 'font/ttf',

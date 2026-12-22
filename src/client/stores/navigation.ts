@@ -33,3 +33,11 @@ export function restoreNavigation(saved: Partial<Navigation>) {
     last,
   })
 }
+
+export const atelierSections = ['makeup', 'outfit', 'hair', 'fragrance'] as const
+export type AtelierEditor = (typeof atelierSections)[number]
+export const useEditing = create<{ section: AtelierEditor | null }>(() => ({ section: null }))
+useNavigation.subscribe((state) => {
+  if (currentView(state) !== 'atelierPlayground' && useEditing.getState().section)
+    useEditing.setState({ section: null })
+})

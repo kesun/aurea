@@ -1,0 +1,205 @@
+import type { Item } from '../shared/inventory.ts'
+import { assessPair, availableForStyling, occasionsFor, pieceName, type Adventure } from './styling.ts'
+import { attributeOptions } from '../domain/style.ts'
+
+export const weatherOptions = ['Hot', 'Mild', 'Cool', 'Cold', 'Rainy', 'Snowy'] as const
+export type Brief = {
+  aesthetics: string[]
+  occasion: string
+  weather: (typeof weatherOptions)[number] | ''
+  adventure: Adventure
+}
+export const defaultBrief: Brief = { aesthetics: [], occasion: '', weather: '', adventure: 'Balanced' }
+type Piece = Extract<Item, { collection: 'fashion' }>
+const dress = 'Dresses & one-pieces'
+const basics = ['Tops', 'Bottoms', dress]
+function slot(p: Piece) {
+  if (p.kind === 'Clothing' && p.format === 'Suit') return dress
+  if (p.kind === 'Jewellery') return p.format === 'Pendant' ? 'Necklace' : p.format || p.kind
+  return p.kind
+}
+function conflicts(a: Piece, b: Piece) {
+  const first = slot(a),
+    second = slot(b)
+  if (first === second) return true
+  if ([first, second].includes(dress) && basics.includes(first) && basics.includes(second)) return true
+  const inner = first === 'Outerwear' ? b : second === 'Outerwear' ? a : null
+  const coat = inner === a ? b : a
+  return (
+    !!inner &&
+    ['Tops', dress].includes(slot(inner)) &&
+    coat.attributes?.Layering === 'Close fit' &&
+    (inner.attributes?.Fit === 'Oversized' || inner.attributes?.['Fabric weight'] === 'Heavy')
+  )
+}
+export function pairingHints(p: Piece, others: Piece[], adventure: Adventure) {
+  if (others.some((q) => conflicts(p, q))) return []
+  const hints = new Map<string, string>()
+  for (const q of others) {
+    for (const reason of assessPair(q, p, adventure).reasons) {
+      if (!hints.has(reason)) hints.set(reason, pieceName(q))
+    }
+  }
+  return [...hints].map(([reason, name]) => reason + ' · ' + name)
+}
+const warmth = attributeOptions.Warmth.split('|')
+function preference(p: Piece, brief: Brief) {
+  let score = 0
+  const a = p.attributes ?? {}
+  const occasions = occasionsFor(p)
+  if (brief.occasion && occasions.length) score += occasions.includes(brief.occasion) ? 9 : -6
+  if (brief.aesthetics.length && p.aesthetics?.length)
+    score += p.aesthetics.some((t) => brief.aesthetics.includes(t)) ? 9 : -2
+  const selected = brief.weather
+  const snowy = selected === 'Snowy'
+  const weather = snowy ? 'Cold' : selected
+  if (weather === 'Rainy' || snowy) {
+    if (a['Weather protection']) score += a['Weather protection'] === 'Dry only' ? -12 : 9
+    if (a.Toe === 'Open') score -= 4
+  }
+  if (snowy) {
+    if (a['Weather protection'] === 'Waterproof') score += 3
+    if (p.kind === 'Shoes') {
+      if (p.format === 'Boots') score += 5
+      if (['Sandals', 'Slippers'].includes(p.format ?? '')) score -= 8
+      if (['High', 'Very high'].includes(a['Heel height'])) score -= 8
+      if (['Flat', 'Low'].includes(a['Heel height'])) score += 2
+    }
+    if (p.kind === 'Outerwear' && ['Coat', 'Parka'].includes(p.format ?? '')) score += 3
+  }
+  if (weather && weather !== 'Rainy') {
+    const target = { Hot: 0, Mild: 1, Cool: 3, Cold: 4 }[weather]
+    const level = warmth.indexOf(a.Warmth)
+    if (level !== -1) score += 4 - 3 * Math.abs(target - level)
+    if (p.seasons.length && p.seasons.length < 4) {
+      const fit = weather === 'Hot' ? ['Summer'] : weather === 'Cold' ? ['Winter'] : ['Spring', 'Autumn']
+      score += p.seasons.some((s) => fit.includes(s)) ? 3 : -2
+    }
+    if (a['Fabric weight'] === 'Heavy') score += weather === 'Hot' ? -5 : weather === 'Cold' ? 2 : 0
+  }
+  if (a.Comfort === 'High') score += brief.occasion === 'Travel' ? 6 : 1
+  if (a.Comfort === 'Low') score -= brief.occasion === 'Travel' ? 6 : 1
+  return score
+}
+
+export function suggestOutfit(
+  stock: Piece[],
+  locked: Piece[],
+  brief: Brief,
+  previous: string[],
+  random = Math.random,
+  affinity?: (piece: Piece) => number,
+) {
+  const unavailable = locked.find((p) => !availableForStyling(p))
+  if (unavailable) return { message: 'Unlock ' + pieceName(unavailable) + ' first. It is unavailable.' }
+  for (const [i, p] of locked.entries()) {
+    const clash = locked.slice(i + 1).find((q) => conflicts(q, p))
+    if (clash)
+      return { message: 'Unlock either ' + pieceName(p) + ' or ' + pieceName(clash) + ' to suggest a look.' }
+  }
+  const pool = stock.filter(
+    (p) =>
+      availableForStyling(p) &&
+      !locked.some((q) => p.uid === q.uid || conflicts(p, q)) &&
+      (p.kind !== 'Clothing' || p.format === 'Suit'),
+  )
+  const groups = new Map<string, Piece[]>()
+  for (const p of pool) {
+    const key = slot(p)
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key)!.push(p)
+  }
+
+  const paths: string[][] = []
+  if (groups.has(dress)) paths.push([dress])
+  const separates = ['Tops', 'Bottoms'].filter((k) => groups.has(k))
+  if (separates.length === 2 || !paths.length) paths.push(separates)
+  const cold = ['Cool', 'Cold', 'Rainy', 'Snowy'].includes(brief.weather)
+  const extras = [...groups.keys()].filter(
+    (k) =>
+      !basics.includes(k) &&
+      !['Shoes', 'Bags'].includes(k) &&
+      !(cold && k === 'Outerwear') &&
+      !(brief.weather === 'Hot' && k === 'Outerwear'),
+  )
+  const adventure = brief.adventure
+  const noise = { Safe: 1, Balanced: 3, Experimental: 5 }[adventure]
+  const weights = new Map(
+    pool.map((p) => [
+      p,
+      preference(p, brief) + (affinity?.(p) ?? 0) + random() * noise - (previous.includes(p.uid) ? 2 : 0),
+    ]),
+  )
+  // Keep several promising combinations through each slot instead of committing to the first match.
+  type Look = { pieces: Piece[]; score: number }
+  function extend(looks: Look[], options: Piece[], optional = false) {
+    const next: Look[] = []
+    for (const look of looks) {
+      let added = false
+      for (const p of options) {
+        if (look.pieces.some((q) => conflicts(p, q))) continue
+        const affinity =
+          look.pieces.reduce((n, q) => n + assessPair(q, p, adventure).score, 0) /
+          Math.max(1, look.pieces.length)
+        const blend = brief.aesthetics.some(
+          (t) => p.aesthetics?.includes(t) && !look.pieces.some((q) => q.aesthetics?.includes(t)),
+        )
+          ? 4
+          : 0
+        const score = weights.get(p)! + affinity + blend
+        if (optional && score < 0 && look.pieces.length > locked.length) continue
+        next.push({ pieces: [...look.pieces, p], score: look.score + score })
+        added = true
+      }
+      if (!added) next.push(look)
+    }
+    return next.sort((a, b) => b.score - a.score).slice(0, 6)
+  }
+  const candidates = paths
+    .flatMap((path) => {
+      let looks: Look[] = [{ pieces: locked, score: 0 }]
+      for (const key of [...path, 'Shoes', ...(cold ? ['Outerwear'] : []), 'Bags']) {
+        const options = groups.get(key)
+        if (options) looks = extend(looks, options, key === 'Bags')
+      }
+      const accessories = extras.flatMap((k) => groups.get(k)!)
+      const count = adventure === 'Safe' ? 1 : 2
+      for (let i = 0; i < count && accessories.length; i++) looks = extend(looks, accessories, true)
+      return looks
+    })
+    .filter((l) => l.pieces.length > locked.length)
+  const ranked = candidates.sort(
+    (a, b) => b.score / (b.pieces.length - locked.length) - a.score / (a.pieces.length - locked.length),
+  )
+  const result = ranked.find(
+    (l) => l.pieces.length !== previous.length || l.pieces.some((p) => !previous.includes(p.uid)),
+  )
+  if (!result)
+    return {
+      message: ranked.length
+        ? 'This is the only combination found. Try changing your preferences or locks.'
+        : 'No other available pieces fit. Try unlocking a piece or adding more to your wardrobe.',
+    }
+  const pieces = result.pieces
+  const slots = pieces.map(slot)
+  const missing = slots.includes(dress) ? [] : ['Tops', 'Bottoms'].filter((k) => !slots.includes(k))
+  const message = missing.length
+    ? 'Partial look · ' +
+      (missing.length === 2
+        ? 'Add a dress or separates to complete it.'
+        : missing[0] === 'Tops'
+          ? 'Add a top to complete it.'
+          : 'Add bottoms to complete it.')
+    : ''
+  for (const [i, piece] of pieces.entries()) {
+    if (locked.includes(piece)) continue
+    for (const other of pieces.slice(0, i)) {
+      const reason = assessPair(other, piece, brief.adventure).reasons[0]
+      if (reason) {
+        const pairing = pieceName(other) + ' + ' + pieceName(piece) + ' — ' + reason
+        return { pieces, message: [message, pairing].filter(Boolean).join('\n') }
+      }
+    }
+  }
+  return { pieces, message }
+}

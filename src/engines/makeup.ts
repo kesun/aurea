@@ -281,6 +281,7 @@ export function createCombo(
   prior: (Swatch & Partial<Picked>)[] = [],
   random = Math.random,
   onePalette = false,
+  affinity?: (choice: Choice) => number,
 ) {
   const theme = aesthetics[style],
     name = theme.name,
@@ -339,7 +340,7 @@ export function createCombo(
       const id = owner.get(row.x.key)
       if (!groups.has(id)) groups.set(id, { rows: [], weight: 0 })
       const group = groups.get(id)!
-      const fit = Math.exp(-gap)
+      const fit = Math.exp(-gap + (affinity?.(row.x) ?? 0))
       group.weight = Math.max(group.weight, fit)
       const repeat = used.has(row.x.key) || last?.c === row.x.c
       group.rows.push({ ...row, weight: fit * (repeat ? 0.12 : 1) })

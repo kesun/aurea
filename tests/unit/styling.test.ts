@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest'
 import { itemSchema } from '../../src/shared/inventory'
-import { colourTraits, pairingReasons, itemTraits, availableForStyling } from '../../src/engines/styling'
+import { colourTraits, assessPair, itemTraits, availableForStyling } from '../../src/engines/styling'
 import { suitableOccasions, specificKeys } from '../../src/domain/style'
 const base = {
   uid: 'b'.repeat(32),
@@ -12,7 +12,7 @@ const base = {
 }
 test('optional and validated styling metadata', () => {
   const item = itemSchema.parse({ ...base, kind: 'Fragrances', shades: [] })
-  expect(pairingReasons(item, item)).toEqual([])
+  expect(assessPair(item, item).reasons).toEqual([])
   expect(availableForStyling({ ...item, setAside: true })).toBe(false)
   for (const occasions of [['Dinner', 'Dinner'], ['Unknown']])
     expect(itemSchema.safeParse({ ...base, occasions }).success).toBe(false)
@@ -43,5 +43,9 @@ test('cross-collection signals respect overrides', () => {
   })
   expect(colourTraits('#ff8800').Temperature).toBe('Warm')
   expect(itemTraits(dress).Temperature).toBe('Cool')
-  expect(pairingReasons(lip, dress)).toEqual(['Shared aesthetic', 'Shared occasion', 'Balanced accents'])
+  expect(assessPair(lip, dress).reasons).toEqual([
+    'Shared aesthetic · Goth',
+    'Shared occasion · Dinner',
+    'Balanced accents',
+  ])
 })

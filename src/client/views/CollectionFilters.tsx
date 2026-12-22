@@ -1,7 +1,7 @@
 import { seasons, filterKey } from '../features/collectionSelectors.ts'
-import type { CSSProperties } from 'react'
+import { useMemo, type CSSProperties } from 'react'
 import { useFilters, useSorting, type Criteria } from '../stores/filters'
-import { currentView, useNavigation } from '../stores/navigation'
+import { browsesInventory, currentView, useNavigation } from '../stores/navigation'
 import { useAvailability, setAvailability } from '../stores/availability'
 import { useInventory } from '../api/library'
 import { suggestions } from '../features/suggestions'
@@ -110,9 +110,22 @@ export function CollectionFilters({ totals }: { totals: Map<string, number> }) {
   const library = view === 'library'
   const f = useFilters()
   const availability = useAvailability((s) => s.value)
-  const list = (useInventory()?.items ?? []).filter((p) => !p.archivedAt && isFashion(p) === fashion)
+  const inventory = useInventory()
+  const items = browsesInventory(view) ? inventory?.items : undefined
+  const list = useMemo(
+    () => (items ?? []).filter((p) => !p.archivedAt && isFashion(p) === fashion),
+    [items, fashion],
+  )
   const scent = f.category === 'Fragrances'
-  const sets = [...setsFor(list).values()].sort((a, b) => byName(a.name, b.name))
+  const { brands, locations, sets } = useMemo(
+    () => ({
+      brands: suggestions('brand', '', list),
+      locations: suggestions('place', '', list).sort(byName),
+      sets: fashion ? [...setsFor(list).values()].sort((a, b) => byName(a.name, b.name)) : [],
+    }),
+    [list, fashion],
+  )
+  const series = useMemo(() => suggestions('series', f.brandFilter, list), [f.brandFilter, list])
   function field(id: keyof Criteria) {
     return {
       id,
@@ -149,7 +162,7 @@ export function CollectionFilters({ totals }: { totals: Map<string, number> }) {
           <SortOrder index={fashion ? 2 : Number(library)} />
         </div>
         <select {...field('brandFilter')} aria-label="Brand">
-          {options('All brands', suggestions('brand', '', list), true)}
+          {options('All brands', brands, true)}
         </select>
         <select {...field('setFilter')} aria-label="Fashion set" hidden={!fashion}>
           <option value="">All items</option>
@@ -162,7 +175,7 @@ export function CollectionFilters({ totals }: { totals: Map<string, number> }) {
           ))}
         </select>
         <select {...field('seriesFilter')} aria-label="Series" hidden={fashion}>
-          {options('All series', suggestions('series', f.brandFilter, list), true)}
+          {options('All series', series, true)}
         </select>
         <select {...field('category')} aria-label="Category">
           {options(
@@ -180,7 +193,7 @@ export function CollectionFilters({ totals }: { totals: Map<string, number> }) {
           {options('All scent families', alphabetical(specs.Fragrances.values))}
         </select>
         <select {...field('placeFilter')} aria-label="Where it's stored">
-          {options('All locations', suggestions('place', '', list).sort(byName), true)}
+          {options('All locations', locations, true)}
         </select>
         <select {...field('aestheticFilter')} aria-label="Aesthetic">
           {options('All aesthetics', styleTags)}

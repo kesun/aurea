@@ -1,6 +1,6 @@
 import { filterKey, wornIn } from '../features/collectionSelectors.ts'
 import { Dialog } from '../components/Dialog'
-import { useRef, useLayoutEffect, type CSSProperties } from 'react'
+import { memo, useRef, useLayoutEffect, type CSSProperties } from 'react'
 import { DialogHeader } from '../components/DialogHeader'
 import { useNavigation } from '../stores/navigation'
 import { useInventory } from '../api/library'
@@ -42,7 +42,7 @@ function useCollection() {
 function plural(n: number, label: string) {
   return n === 1 ? label : label === 'category' ? 'categories' : label + 's'
 }
-export function CollectionStats() {
+export const CollectionStats = memo(function CollectionStats() {
   const { fashion, list, brands, categories } = useCollection()
   const third = fashion ? categories.length : list.reduce((n, p) => n + p.shades.length, 0)
   return (
@@ -71,7 +71,7 @@ export function CollectionStats() {
       </span>
     </button>
   )
-}
+})
 function Chart({
   title,
   groups,

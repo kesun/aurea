@@ -1,0 +1,272 @@
+import { hairCatalogue } from '../../domain/hairstyles'
+import { suitableOccasions } from '../../domain/style'
+import { colourTraits, hairAffinity, itemTraits, pieceName } from '../../engines/styling'
+import { accessoryType, matchKit } from '../../engines/hair'
+import { aesthetics, createCombo, type MakeupSource } from '../../engines/makeup'
+import { pairScent, availableFragrance, scentScore, scentStyles } from '../../engines/fragrance'
+import { defaultBrief, suggestOutfit, type Brief } from '../../engines/outfit'
+import type { Inventory } from '../../shared/inventory'
+import type { Canvas } from '../stores/atelier'
+import type { AtelierEditor } from '../stores/navigation'
+import { wardrobeChoices, resolveOutfit } from '../stores/outfit'
+import { pairedLashes } from './look'
+
+export const directions = ['Warm', 'Cool', 'Neutral', 'Muted', 'Vibrant']
+export type StylingBrief = Brief & { colour: string; minutes: number }
+export const initialBrief: StylingBrief = { ...defaultBrief, colour: '', minutes: 0 }
+export type Scope = AtelierEditor | 'all'
+const themes: Record<string, string> = {
+  Romantic: 'Coquette',
+  Princess: 'Coquette',
+  Cottagecore: 'Coquette',
+  Balletcore: 'Coquette',
+  Fairytale: 'Soft glam',
+  Elegant: 'Soft glam',
+  Vintage: 'Soft glam',
+  Parisian: 'Soft glam',
+  Academia: 'Natural',
+  Minimalist: 'Natural',
+  Bohemian: 'Natural',
+  Preppy: 'Natural',
+  Streetwear: 'Y2K',
+  Edgy: 'Bold',
+}
+const themeFor = (tag: string) => themes[tag] ?? tag
+function matches(direction: string, traits: ReturnType<typeof colourTraits>) {
+  return !!direction && (traits.Temperature === direction || traits.Intensity === direction)
+}
+function makeupMinutes(picks: Canvas['makeup']) {
+  return picks.reduce((n, p) => n + 1 + Number(!!p.clearBrow) + Number(!!p.clearFinish), 0)
+}
+function signature(look: Canvas) {
+  return JSON.stringify([
+    look.outfit.map((p) => p.uid).sort(),
+    look.makeup.map((x) => [x.key, x.role, x.clearFinish?.key, x.clearBrow?.key]),
+    look.hair,
+    look.fragrance,
+  ])
+}
+
+export function suggestCanvas(
+  inventory: Pick<Inventory, 'items' | 'hairPrefs'>,
+  rows: MakeupSource[],
+  base: Canvas,
+  brief: StylingBrief,
+  scope: Scope,
+  prior = base,
+  random = Math.random,
+) {
+  const { items, hairPrefs } = inventory
+  const look = { ...base }
+  const can = (section: AtelierEditor) =>
+    (scope === 'all' || scope === section) && !base.locks.includes(section)
+  const reasons: string[] = []
+  const notes: string[] = []
+  const stock = wardrobeChoices(items)
+  const wardrobePalette = (piece: (typeof stock)[number]) =>
+    piece.colours && piece.colours.length > 1
+      ? piece.colours.map((hex) => ({ ...colourTraits(hex), ...piece.attributes }))
+      : [itemTraits(piece)]
+  const existing = resolveOutfit(stock, base.outfit)
+  const keepHair = hairCatalogue.find((h) => h.id === base.hair && !can('hair'))
+  const keepMakeup = !can('makeup') ? base.makeup : []
+  const fixedScent = items
+    .filter(availableFragrance)
+    .find((p) => !can('fragrance') && p.uid === base.fragrance)
+  const direction =
+    brief.colour ||
+    keepMakeup.map((x) => colourTraits(x.c ?? undefined).Temperature).find((t) => t && t !== 'Neutral') ||
+    ''
+  const weatherSensitive = ['Rainy', 'Snowy', 'Hot'].includes(brief.weather)
+  if (can('outfit')) {
+    const fixed = existing
+      .filter((d) => d.locked || (!can('hair') && d.p.kind === 'Hair accessories'))
+      .map((d) => d.p)
+    const result = suggestOutfit(
+      stock.filter((p) => p.kind !== 'Hair accessories'),
+      fixed,
+      brief,
+      prior.outfit.map((x) => x.uid),
+      random,
+      (p) => {
+        let score = direction && wardrobePalette(p).some((t) => matches(direction, t)) ? 6 : 0
+        if (keepHair) score += hairAffinity(p, keepHair)
+        if (keepMakeup[0]?.style && p.aesthetics?.some((t) => themeFor(t) === keepMakeup[0].style)) score += 4
+        return score
+      },
+    )
+    if (result.pieces) {
+      look.outfit = result.pieces.map((p) => ({
+        uid: p.uid,
+        locked: base.outfit.some((x) => x.uid === p.uid && x.locked),
+      }))
+      if (result.message) reasons.push(...result.message.split('\n'))
+    } else if (scope === 'outfit') notes.push(result.message)
+  }
+  const pieces = resolveOutfit(stock, look.outfit).map((d) => d.p)
+  const tags = [
+    ...new Set([
+      ...brief.aesthetics,
+      ...pieces.flatMap((p) => p.aesthetics ?? []),
+      ...(keepHair?.tags ?? []),
+    ]),
+  ]
+  const palette = pieces.flatMap(wardrobePalette)
+  const tone =
+    direction || palette.find((t) => t.Temperature && t.Temperature !== 'Neutral')?.Temperature || ''
+  if (palette.some((t) => matches(direction, t)))
+    reasons.push('The outfit picks up the ' + direction.toLowerCase() + ' palette.')
+  const short = brief.minutes > 0 && brief.minutes <= 10
+  const mood = chooseMood()
+  function chooseMood() {
+    const dressy = ['Dinner', 'Wedding', 'Gala'].includes(brief.occasion)
+    return aesthetics
+      .map((a, index) => {
+        let score = random() * (brief.adventure === 'Experimental' ? 4 : 1)
+        if (tags.some((t) => themeFor(t) === a.name)) score += 4
+        if (brief.aesthetics.some((t) => themeFor(t) === a.name)) score += 6
+        if (fixedScent) score += scentScore(fixedScent, scentStyles[a.name])
+        if (
+          a.name === 'Natural' &&
+          (short || ['Work', 'Travel', 'Everyday'].includes(brief.occasion) || brief.adventure === 'Safe')
+        )
+          score += 4
+        if (a.name === 'Soft glam' && dressy) score += 4
+        if (
+          a.name === 'Bold' &&
+          (brief.occasion === 'Party' || palette.some((t) => t.Intensity === 'Vibrant'))
+        )
+          score += 3
+        return { a, index, score }
+      })
+      .sort((a, b) => b.score - a.score)[0]
+  }
+  if (can('makeup') && rows.length) {
+    const reserve = keepHair?.time ?? (can('hair') ? 1 : 0)
+    const budget = brief.minutes ? Math.max(1, brief.minutes - reserve) : Infinity
+    const wear = new Set(
+      rows
+        .filter((row) =>
+          /waterproof|water-resistant|long[- ]wear|smudge-proof/i.test(
+            [row.format, row.finish, row.surface].join(' '),
+          ),
+        )
+        .map((row) => row.key),
+    )
+    const picks = createCombo(rows, mood.index, prior.makeup, random, short, (x) => {
+      const traits = colourTraits(x.c ?? undefined)
+      let bonus = matches(tone, traits) ? 1.8 : 0
+      if (traits.Intensity && palette.some((t) => t.Intensity === traits.Intensity)) bonus += 0.5
+      if (weatherSensitive && wear.has(x.productKey ?? x.key)) bonus += 2
+      return bonus
+    })
+    const limited = picks.slice(0, budget)
+    // A lash base has no purpose without the mascara or lashes that follow it.
+    if (limited.at(-1)?.role === 'lashBase') limited.pop()
+    const next = pairedLashes(limited)
+    if (next.length) {
+      look.makeup = next
+      const coordinated = next.some((x) => matches(tone, colourTraits(x.c ?? undefined)))
+      reasons.push(
+        mood.a.name +
+          ' · ' +
+          mood.a.mood +
+          (coordinated ? ' with ' + tone.toLowerCase() + ' tones' : '') +
+          '.',
+      )
+    }
+  }
+  const makeupTime = makeupMinutes(look.makeup)
+  const activeStyle = look.makeup[0]?.style
+  const style = activeStyle && Object.hasOwn(scentStyles, activeStyle) ? activeStyle : mood.a.name
+  function chooseHair() {
+    const kitStock = stock.filter((p) => accessoryType(p))
+    const selected = pieces.filter((p) => accessoryType(p))
+
+    const choices = hairCatalogue
+      .flatMap((h) => {
+        const flags = hairPrefs?.[h.id] ?? []
+        if (flags.some((f) => ['Unsuitable', 'Uncomfortable', 'Too difficult'].includes(f))) return []
+        const kit = matchKit(h, kitStock, brief.aesthetics[0])
+        const links = matchKit(h, selected).matched.length
+        let score = pieces.reduce((sum, p) => sum + hairAffinity(p, h), 0) + links * 8
+        if (h.tags.some((t) => tags.includes(t))) score += 4
+        if (h.tags.some((t) => themeFor(t) === style)) score += 2
+        if (suitableOccasions(h.formality).includes(brief.occasion)) score += 4
+        if (weatherSensitive && ['Up', 'Braid', 'Ponytail'].includes(h.shape)) score += 4
+        if (flags.includes('Favourite')) score += 3
+        if (brief.adventure === 'Safe' && flags.includes('Learned')) score += 3
+        if (brief.adventure === 'Experimental' && flags.includes('Want to try')) score += 3
+        score += random() * (brief.adventure === 'Experimental' ? 6 : 2)
+        score -= kit.missing.length
+        const over = brief.minutes ? Math.max(0, h.time + makeupTime - brief.minutes) : 0
+        return [{ h, kit, score, over }]
+      })
+      .sort(
+        (a, b) =>
+          a.over - b.over ||
+          Number(!!a.kit.missing.length) - Number(!!b.kit.missing.length) ||
+          b.score - a.score,
+      )
+    return (
+      choices.find((c) => c.h.id !== prior.hair && c.h.id !== base.hair && c.over === choices[0].over) ??
+      choices[0]
+    )
+  }
+
+  if (can('hair')) {
+    const best = chooseHair()
+    if (best) {
+      const { h, kit } = best
+      look.hair = h.id
+      if (can('outfit')) {
+        for (const { p } of kit.matched)
+          if (p.kind === 'Hair accessories' && !look.outfit.some((d) => d.uid === p.uid))
+            look.outfit = [...look.outfit, { uid: p.uid, locked: false }]
+      }
+      const link =
+        pieces.some((p) => p.attributes?.Neckline === 'High') && h.neck === 'Open'
+          ? 'keeps the high neckline clear'
+          : pieces.some((p) => p.format === 'Earrings') && h.ears === 'Visible'
+            ? 'shows off the earrings'
+            : weatherSensitive && ['Up', 'Braid', 'Ponytail'].includes(h.shape)
+              ? 'keeps hair gathered for ' + brief.weather.toLowerCase() + ' weather'
+              : h.tags.find((t) => tags.includes(t)) || h.level
+      reasons.push(h.name + ' · ' + link + ' · ' + h.time + ' min.')
+      if (kit.matched.length)
+        reasons.push(
+          'Hair kit · ' +
+            kit.matched.map(({ p, count }) => (count > 1 ? count + ' × ' : '') + pieceName(p)).join(', '),
+        )
+      if (kit.missing.length)
+        notes.push('Hair accessories missing from inventory · ' + kit.missing.join(', '))
+    }
+  }
+  if (can('fragrance')) {
+    const pool =
+      scope === 'fragrance'
+        ? items.filter((p) => p.uid !== prior.fragrance && p.uid !== base.fragrance)
+        : items
+    const scent = pairScent(pool, style, prior.fragrance, random)
+    if (scent) {
+      look.fragrance = scent.key
+      reasons.push(
+        scent.score > 0
+          ? style + ' fragrance pairing · ' + scent.idea + '.'
+          : scent.name + ' is available, with no close scent match for ' + style + '.',
+      )
+    }
+  }
+  const minutes = makeupTime + (hairCatalogue.find((h) => h.id === look.hair)?.time ?? 0)
+  if (minutes)
+    reasons.push(
+      'Hair and makeup · about ' +
+        minutes +
+        ' min' +
+        (brief.minutes && minutes > brief.minutes ? ' (over your target)' : '') +
+        '.',
+    )
+  const key = signature(look)
+  const changed = key !== signature(base) && key !== signature(prior)
+  return { look, reasons, notes, changed }
+}

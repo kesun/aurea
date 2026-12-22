@@ -1,0 +1,106 @@
+import { expect, test } from 'vitest'
+import { initialBrief, suggestCanvas } from '../../src/client/features/concierge'
+import { blank, type Canvas } from '../../src/client/stores/atelier'
+import { itemSchema } from '../../src/shared/inventory'
+import { hairCatalogue } from '../../src/domain/hairstyles'
+
+const random = () => 0.5
+function piece(id: number, kind: string, format: string, colour: string, extra = {}) {
+  return itemSchema.parse({
+    uid: String(id).padStart(32, '0'),
+    collection: 'fashion',
+    kind,
+    format,
+    brand: 'House',
+    name: format,
+    place: 'Rail',
+    photos: [],
+    shades: [],
+    size: '',
+    material: '',
+    seasons: [],
+    colours: [colour],
+    ...extra,
+  })
+}
+const blue = piece(1, 'Tops', 'Blouse', '#2168da')
+const coral = piece(2, 'Tops', 'Blouse', '#ee6838')
+const clip = piece(3, 'Hair accessories', 'Barrette', '#fab982')
+const available = { items: [blue, coral, clip], hairPrefs: {} }
+test('a palette can guide the outfit without replacing fixed pieces or changing the original', () => {
+  const warm = { ...initialBrief, colour: 'Warm' }
+  const cool = { ...initialBrief, colour: 'Cool' }
+  const ids = (base: Canvas, brief: typeof warm) =>
+    suggestCanvas(available, [], base, brief, 'outfit', base, random).look.outfit
+  expect(ids(blank, warm)).toEqual([{ uid: coral.uid, locked: false }])
+  expect(ids(blank, cool)).toEqual([{ uid: blue.uid, locked: false }])
+  const fixed = { ...blank, outfit: [{ uid: blue.uid, locked: true }] }
+  expect(ids(fixed, warm)).toEqual(fixed.outfit)
+  expect(blank.outfit).toEqual([])
+})
+test('whole-look suggestions match the kit and retain every section lock', () => {
+  const base: Canvas = { ...blank, outfit: [{ uid: blue.uid, locked: true }] }
+  const next = suggestCanvas(available, [], base, initialBrief, 'all', base, random).look
+  expect(next.hair).toBe(1)
+  expect(next.outfit).toContainEqual({ uid: clip.uid, locked: false })
+  expect(next.outfit).toContainEqual(base.outfit[0])
+  const fixed: Canvas = { ...next, locks: ['outfit', 'hair', 'fragrance', 'makeup'] }
+  const result = suggestCanvas(available, [], fixed, initialBrief, 'all')
+  expect(result.changed).toBe(false)
+  expect(result.look).toEqual(fixed)
+})
+test('empty inventory still supports quick hair ideas, honours exclusions and identifies missing kit', () => {
+  const base: Canvas = { ...blank, hair: 1 }
+  const result = suggestCanvas(
+    { items: [], hairPrefs: { 2: ['Unsuitable'] } },
+    [],
+    base,
+    { ...initialBrief, minutes: 5 },
+    'hair',
+    base,
+    random,
+  )
+  expect(result.changed).toBe(true)
+  expect(result.look.hair).not.toBe(2)
+  expect(hairCatalogue.find((h) => h.id === result.look.hair)?.time).toBeLessThanOrEqual(5)
+  expect(result.notes.join()).toContain('missing')
+  expect(result.look.outfit).toEqual([])
+})
+test('a hair-only preview respects outfit locks and never inserts accessories', () => {
+  const base: Canvas = { ...blank, locks: ['outfit'], outfit: [{ uid: blue.uid, locked: false }] }
+  const result = suggestCanvas(available, [], base, initialBrief, 'hair', base, random)
+  expect(result.look.outfit).toEqual(base.outfit)
+  expect(result.look.hair).toBe(1)
+  expect(result.reasons.join()).toContain('Barrette')
+})
+
+test('an evening outfit guides the fragrance without any makeup inventory', () => {
+  const top = piece(4, 'Tops', 'Blouse', '#222222', { aesthetics: ['Goth'] })
+  const bottle = (name: string, detail: string, id: string) =>
+    itemSchema.parse({
+      uid: id.repeat(32),
+      name,
+      detail,
+      kind: 'Fragrances',
+      format: 'Eau de Parfum',
+      brand: 'House',
+      place: 'Shelf',
+      shades: [],
+      photos: [],
+    })
+  const amber = bottle('Night', 'Amber', 'a')
+  const fruit = bottle('Day', 'Fruity', 'b')
+  const base: Canvas = { ...blank, outfit: [{ uid: top.uid, locked: true }] }
+  const result = suggestCanvas(
+    { items: [top, fruit, amber], hairPrefs: {} },
+    [],
+    base,
+    initialBrief,
+    'fragrance',
+    base,
+    random,
+  )
+  expect(result.look.fragrance).toBe(amber.uid)
+  expect(result.look.makeup).toEqual([])
+  expect(result.look.hair).toBeNull()
+})

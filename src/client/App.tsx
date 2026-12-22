@@ -1,5 +1,10 @@
+import { refreshAtelier } from './stores/atelier'
+import { Atelier } from './views/Atelier'
+import { useEffect, useLayoutEffect } from 'react'
+import { useInventory } from './api/library'
+import { refreshSources } from './features/choices'
+import { refreshOutfit } from './stores/outfit'
 import { OutfitPlayground } from './views/OutfitPlayground'
-import { useEffect } from 'react'
 import { startApp } from './features/sync'
 import { CursorGlow } from './components/Glow'
 import { restorePreferences, setHubbyMode } from './features/preferences'
@@ -14,6 +19,19 @@ import { EditorDialog } from './views/EditorDialog'
 import { SetViewDialog } from './views/SetViewDialog'
 import { UsedArchiveDialog } from './views/UsedArchiveDialog'
 import { OverviewDialog } from './views/OverviewDialog'
+function PlaygroundDrafts() {
+  const inventory = useInventory()
+  useLayoutEffect(() => {
+    if (!inventory) return
+    const resolvePicks = refreshSources(inventory.items, inventory.rev)
+    if (inventory.rev >= 0) {
+      const wardrobe = refreshOutfit(inventory.items)
+      refreshAtelier(inventory.items, wardrobe, resolvePicks)
+    }
+  }, [inventory])
+
+  return null
+}
 export function App() {
   useEffect(() => {
     const controller = new AbortController()
@@ -39,6 +57,8 @@ export function App() {
         <CopyStatus />
         <ViewNavigation />
 
+        <PlaygroundDrafts />
+        <Atelier />
         <Playground />
         <OutfitPlayground />
         <Hairstyles />

@@ -1,68 +1,77 @@
-import { useRef, useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+
 const query = '(any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference)'
 export function CursorGlow() {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const glow = ref.current!
+    const media = matchMedia(query)
+    let card: HTMLElement | null = null
+    let pending: PointerEvent | null = null
+    let frame = 0
+    function clearCard() {
+      card?.classList.remove('lit')
+      card = null
+      pending = null
+      cancelAnimationFrame(frame)
+      frame = 0
+    }
+    function dim() {
+      clearCard()
+      glow.classList.remove('visible')
+    }
+    function paint() {
+      frame = 0
+      const event = pending
+      pending = null
+      if (!event || !(event.target instanceof Element) || !event.target.isConnected) return dim()
+      const { clientX, clientY } = event
+      const next = event.target.closest<HTMLElement>(':is(#grid,#hairGrid,.outfitGrid) .card')
+      // Read geometry once before writing either glow, even on high-rate pointers.
+      if (next) {
+        const rect = next.getBoundingClientRect()
+        const x = clientX - rect.left - next.clientLeft
+        const y = clientY - rect.top - next.clientTop
+        next.style.setProperty('--glow-x', x + 'px')
+        next.style.setProperty('--glow-y', y + 'px')
+      }
+      if (next !== card) {
+        card?.classList.remove('lit')
+        next?.classList.add('lit')
+        card = next
+      }
+      glow.style.transform = 'translate3d(' + clientX + 'px,' + clientY + 'px,0)'
+      glow.classList.add('visible')
+    }
+    function move(e: PointerEvent) {
+      if (e.pointerType !== 'mouse' || (e.target instanceof Element && e.target.closest('dialog')))
+        return dim()
+      pending = e
+      if (!frame) frame = requestAnimationFrame(paint)
+    }
+    function out(e: PointerEvent) {
+      if (!e.relatedTarget) dim()
+      else if (card && !card.contains(e.relatedTarget as Node)) clearCard()
+    }
+    function listen() {
+      dim()
+      if (media.matches) window.addEventListener('pointermove', move)
+      else window.removeEventListener('pointermove', move)
+    }
+    listen()
+    media.addEventListener('change', listen)
     const controller = new AbortController()
     const options = { signal: controller.signal }
-    const media = matchMedia(query)
-    const dim = () => glow.classList.remove('visible')
-    window.addEventListener(
-      'pointermove',
-      (e) => {
-        if (
-          !media.matches ||
-          e.pointerType !== 'mouse' ||
-          (e.target instanceof Element && e.target.closest('dialog'))
-        )
-          return dim()
-        glow.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)'
-        glow.classList.add('visible')
-      },
-      options,
-    )
-    window.addEventListener(
-      'pointerout',
-      (e) => {
-        if (!e.relatedTarget) dim()
-      },
-      options,
-    )
+    window.addEventListener('pointerout', out, options)
+    window.addEventListener('pointercancel', dim, options)
     window.addEventListener('blur', dim, options)
-    media.addEventListener('change', dim, options)
-    return () => controller.abort()
-  }, [])
-  return <div id="opalGlow" ref={ref} />
-}
-export function useCardGlow() {
-  const active = useRef<HTMLElement | null>(null)
-  const media = useRef<MediaQueryList | null>(null)
-  function dim() {
-    active.current?.classList.remove('lit')
-    active.current = null
-  }
-  useEffect(() => {
-    const preference = matchMedia(query)
-    media.current = preference
-    window.addEventListener('blur', dim)
-    preference.addEventListener('change', dim)
+    window.addEventListener('click', clearCard, { ...options, capture: true })
     return () => {
-      window.removeEventListener('blur', dim)
-      preference.removeEventListener('change', dim)
+      controller.abort()
+      window.removeEventListener('pointermove', move)
+      media.removeEventListener('change', listen)
       dim()
     }
   }, [])
-  function onPointerMove(e: React.PointerEvent) {
-    if (e.pointerType !== 'mouse' || !media.current?.matches || !(e.target instanceof Element)) return dim()
-    const card = e.target.closest<HTMLElement>('.card')
-    if (card !== active.current) dim()
-    if (!card) return
-    const rect = card.getBoundingClientRect()
-    card.style.setProperty('--glow-x', e.clientX - rect.left - card.clientLeft + 'px')
-    card.style.setProperty('--glow-y', e.clientY - rect.top - card.clientTop + 'px')
-    active.current = card
-    card.classList.add('lit')
-  }
-  return { onPointerMove, onPointerLeave: dim, onPointerCancel: dim, onClickCapture: dim }
+  return <div id="opalGlow" ref={ref} />
 }

@@ -1,7 +1,6 @@
 import type { Item, Shade, ProductPhoto } from '../../shared/inventory.ts'
 import type { hairCatalogue } from '../../domain/hairstyles.ts'
 import type { MakeupSource } from '../../engines/makeup.ts'
-import type { locateLumina } from '../../engines/photography.ts'
 import type { pairScent } from '../../engines/fragrance.ts'
 export type Product = Item & {
   setId?: string
@@ -54,5 +53,4 @@ export type PanRow = {
   matched: boolean
   marked: boolean
 }
-export type Reference = ReturnType<typeof locateLumina>
 export type Scent = ReturnType<typeof pairScent>

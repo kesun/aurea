@@ -1,15 +1,29 @@
-import { useLook } from '../stores/look.ts'
+import { useLook, makeupEditor } from '../stores/look.ts'
 import { playSources, playKinds } from './playground.ts'
 import { clearPick, asAegyo, aegyoLiner, type MakeupSource } from '../../engines/makeup.ts'
 import type { LookPick, Product, Photo } from './types.ts'
-import { saveLook, pairedLashes, hasUpper } from './look.ts'
+import { pairedLashes, hasUpper } from './look.ts'
 import { falseLashes, lashMulti, isLashProduct } from '../../domain/products.ts'
 import { colourFamily } from '../../engines/colour.ts'
 
 export function refreshSources(items: Product[], revision: number) {
   const photos = new Map<string, Photo>()
   const playRows = playSources(items, photos)
-  let { look, previousLook, playKind } = useLook.getState()
+
+  const resolvePicks = pickResolver(playRows)
+  const counts = kindCounts(playRows)
+  for (const store of [useLook, makeupEditor]) {
+    let { look, previousLook, playKind } = store.getState()
+    if (revision >= 0) {
+      look = resolvePicks(look)
+      if (previousLook) previousLook = resolvePicks(previousLook)
+    }
+    if (!counts.get(playKind)) playKind = playRows[0]?.kind || 'Eyeshadow'
+    store.setState({ look, previousLook, playKind, playRows, photos })
+  }
+  return resolvePicks
+}
+function pickResolver(playRows: MakeupSource[]) {
   // Refresh picks by stable IDs after edits or a reload.
   const currentShades = new Map<string, LookPick>()
   for (const p of playRows) {
@@ -17,71 +31,42 @@ export function refreshSources(items: Product[], revision: number) {
     for (const x of p.shades) currentShades.set(x.key, x)
   }
   // A saved look or Undo must not bring back a product that is no longer available.
-  const availableKeys = new Set(playRows.map((p) => p.key))
-  function availablePicks(picks: LookPick[]) {
-    return pairedLashes(
-      picks.filter((x) => {
-        const source = currentShades.get(x.key) ?? currentShades.get(x.key.replace(/-(base|top)$/, ''))
-        return (
-          source &&
-          (x.kind !== falseLashes || x.role === source.role) &&
-          (source.kind === x.kind || (x.kind === 'Aegyo sal' && aegyoLiner(source)))
-        )
-      }),
-    ).map((x) => {
-      if (x.clearFinish && !availableKeys.has(x.clearFinish!.key)) {
-        x = { ...x }
-        delete x.clearFinish
-      }
-      if (x.clearBrow && !availableKeys.has(x.clearBrow!.key)) {
-        x = { ...x }
-        delete x.clearBrow
-      }
-      return {
-        ...x,
-        clearBrow: x.clearBrow ? { ...x.clearBrow } : undefined,
-        clearFinish: x.clearFinish ? { ...x.clearFinish } : undefined,
-      }
-    })
-  }
-  if (revision >= 0) {
-    look = availablePicks(look)
-    if (previousLook) previousLook = availablePicks(previousLook)
-  }
-  for (const x of [...look, ...(previousLook ?? [])]) {
-    const saved = currentShades.get(x.key) || currentShades.get(x.key?.replace(/-(base|top)$/, ''))
-    if (saved) {
-      const source = x.kind === 'Aegyo sal' ? asAegyo(saved) : saved
-      x.productKey = source.productKey
-      x.c = source.c
-      x.format = source.format
-      x.name = source.name
-      x.place = source.place
-      x.purpose = source.purpose
-      x.finish = source.finish
-      x.detail = source.detail
-      x.label = source.label
+  const products = new Map(playRows.map((p) => [p.key, p]))
+  return (picks: LookPick[]) => {
+    const next: LookPick[] = []
+    for (const pick of picks) {
+      const saved = currentShades.get(pick.key) ?? currentShades.get(pick.key.replace(/-(base|top)$/, ''))
+      if (!saved || (pick.kind === falseLashes && pick.role !== saved.role)) continue
+      if (saved.kind !== pick.kind && !(pick.kind === 'Aegyo sal' && aegyoLiner(saved))) continue
+      const source = pick.kind === 'Aegyo sal' ? asAegyo(saved) : saved
+      const finish = pick.clearFinish && products.get(pick.clearFinish.key)
+      const brow = pick.clearBrow && products.get(pick.clearBrow.key)
+      next.push({
+        ...pick,
+        productKey: source.productKey,
+        c: source.c,
+        format: source.format,
+        name: source.name,
+        place: source.place,
+        purpose: source.purpose,
+        finish: source.finish,
+        detail: source.detail,
+        label: source.label,
+        clearFinish: finish && pick.clearFinish ? { ...pick.clearFinish, name: finish.name } : undefined,
+        clearBrow:
+          brow && pick.clearBrow
+            ? {
+                ...pick.clearBrow,
+                finish: brow.surface,
+                name: brow.name,
+                place: brow.place,
+                detail: brow.finish ? brow.finish + ' hold' : '',
+              }
+            : undefined,
+      })
     }
-    if (x.clearFinish) {
-      const product = playRows.find((p) => p.key === x.clearFinish!.key)
-      if (product) x.clearFinish.name = product.name
-    }
-    if (x.clearBrow) {
-      const brow = playRows.find((p) => p.key === x.clearBrow!.key)
-      if (brow)
-        Object.assign(x.clearBrow, {
-          finish: brow.surface,
-          name: brow.name,
-          place: brow.place,
-          detail: [brow.finish && brow.finish + ' hold'].filter(Boolean).join(' · '),
-        })
-    }
+    return pairedLashes(next)
   }
-
-  const counts = kindCounts(playRows)
-  if (!counts.get(playKind)) playKind = playRows[0]?.kind || 'Eyeshadow'
-  useLook.setState({ look, previousLook, playKind, playRows, photos })
-  if (revision >= 0) saveLook()
 }
 export function kindCounts(playRows: MakeupSource[]) {
   const counts = new Map(playKinds.map((k) => [k, 0]))
@@ -121,6 +106,10 @@ export function choiceGroups({
             : p.shades
     for (const x of choices) {
       if (wearingLashes && x.role === 'lashTop') continue
+      if (!colour && !q) {
+        pans.push(x)
+        continue
+      }
       const familyName = x.c ? colourFamily(x.c) : x.kind === falseLashes ? '' : 'Clear'
       if (
         (colour && familyName !== colour) ||

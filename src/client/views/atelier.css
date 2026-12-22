@@ -1,0 +1,265 @@
+#atelier {
+  scroll-margin-top: 12px;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+#atelier .lookBar {
+  position: static;
+  min-width: 0;
+  padding: 16px;
+}
+.canvasGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.canvasColumn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: inherit;
+}
+.canvasGrid .lookBar {
+  margin: 0;
+}
+.canvasGrid .atelierActions {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+.colourStory,
+.canvasDetail {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font: 18px/1.3 Georgia;
+  color: var(--wine);
+}
+.colourStory {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.storyRow {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr);
+  align-items: center;
+  min-height: 20px;
+}
+.colourStory small,
+.canvasDetail small,
+#atelier .lookPick small {
+  font: 13px/1.45 system-ui;
+  display: block;
+}
+.storyPans {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 7px;
+  box-shadow: var(--pan);
+}
+.storyPans i {
+  flex: 1;
+  height: 36px;
+}
+#atelier .lookPick {
+  margin: 0;
+  padding: 8px 0;
+}
+#atelier .lookPick + .lookPick {
+  border-top: 1px solid var(--line);
+}
+#atelier .lookPick .lookActions {
+  margin: 0 0 0 auto;
+}
+#atelier .lookPick .lookActions button {
+  border-radius: 50%;
+  min-width: 34px;
+}
+.canvasDetail .hairPortrait,
+.canvasDetail img {
+  flex: none;
+  width: 86px;
+  border-radius: 12px;
+  box-shadow: var(--rim);
+}
+.canvasDetail img {
+  height: 100px;
+  object-fit: cover;
+}
+.canvasDetail .scentFamilies {
+  margin: 4px 0;
+}
+.canvasDetail + .lookActions,
+.canvasGrid p + .lookActions {
+  margin: 12px 0 0;
+}
+#atelier.compactLook .lookPick small,
+#atelier.compactLook .canvasDetail small,
+#atelier.compactLook .canvasGrid section > p {
+  display: none;
+}
+.compactLook .canvasDetail :is(img, .hairPortrait) {
+  width: 44px;
+  height: 55px;
+}
+.compactLook .storyPans i {
+  height: 20px;
+}
+.compactLook .lookPick i.lookChip {
+  width: 26px;
+  height: 28px;
+}
+@media (max-width: 850px) {
+  .canvasGrid {
+    grid-template-columns: 100%;
+    gap: 12px;
+  }
+  .canvasColumn {
+    display: contents;
+  }
+  .canvasColumn > :last-child {
+    order: 1;
+  }
+  #atelier .lookBar {
+    padding: 10px;
+  }
+  .colourStory,
+  .canvasDetail {
+    font-size: 16px;
+    gap: 8px;
+  }
+  .canvasDetail .hairPortrait,
+  .canvasDetail img {
+    width: 68px;
+  }
+  .canvasGrid .atelierActions {
+    padding-bottom: 9px;
+    margin-bottom: 9px;
+  }
+}
+
+#atelier .pieceTools {
+  justify-content: center;
+  margin: auto 0 5px;
+  gap: 5px;
+}
+#atelier .pieceTools button {
+  min-height: 34px;
+  padding: 6px 10px;
+}
+#atelier .lookSearch select {
+  max-width: 100%;
+}
+.compactPiece {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 16px Georgia;
+  color: var(--wine);
+  padding: 10px;
+}
+.compactPiece .productSwatches {
+  padding: 0;
+  margin: 0;
+}
+#atelier.compactLook .outfitGrid {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+#atelier.compactLook article.card {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 6px;
+}
+#atelier.compactLook .pieceTools {
+  margin: 4px 0;
+  flex-shrink: 0;
+}
+
+#atelier .stylingPanel .lookActions:last-child {
+  margin-bottom: 0;
+}
+#atelier .stylingPanel p,
+.stylingReasons {
+  font: 14px/1.5 system-ui;
+  color: var(--wine);
+  margin: 10px 0;
+}
+.stylingReasons {
+  padding-left: 20px;
+  white-space: pre-line;
+}
+#atelier.previewLook .colourStory {
+  border: 0;
+  padding: 0;
+}
+#atelier .briefFields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 650px) {
+  #atelier .briefFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+#atelier #lookGuide {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+}
+#atelier #lookGuide ol {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+}
+#atelier #lookGuide li {
+  width: 100%;
+  align-items: center;
+}
+#atelier #lookGuide li .lookActions {
+  position: relative;
+  z-index: 1;
+}
+#atelier #lookGuide li details[open] summary {
+  padding-top: 2px;
+}
+#atelier #lookGuide li summary {
+  line-height: 1.4;
+}
+#atelier #lookGuide li b {
+  color: var(--wine);
+}
+#atelier #lookGuide li button[data-photo] {
+  align-self: center;
+}
+#atelier #lookGuide li:has(details[open]) {
+  box-shadow: none;
+}
+.routineHeader button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 6px 0 10px;
+  background: none;
+  border: none;
+  font: 18px Georgia;
+  color: var(--wine);
+}
+.routineHeader button span {
+  font: 13px system-ui;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#atelier.compactLook #lookGuide li i.lookChip {
+  width: 26px;
+  height: 28px;
+}

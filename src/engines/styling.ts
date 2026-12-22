@@ -1,5 +1,5 @@
-import { colourFamily, oklch } from './colour.ts'
-import { suitableOccasions } from '../domain/style.ts'
+import { colourFamily, oklch, shadeGap } from './colour.ts'
+import { attributeOptions, suitableOccasions } from '../domain/style.ts'
 import type { Item } from '../shared/inventory.ts'
 import type { hairCatalogue } from '../domain/hairstyles.ts'
 
@@ -30,20 +30,119 @@ export function hairAffinity(p: Item, h: (typeof hairCatalogue)[number]) {
   return score
 }
 
-export function pairingReasons(a: Item, b: Item) {
+export const adventures = ['Safe', 'Balanced', 'Experimental'] as const
+export type Adventure = (typeof adventures)[number]
+export function occasionsFor(p: Item) {
+  return suitableOccasions(p.attributes?.Formality, p.occasions)
+}
+export function pieceName(p: Item) {
+  return p.name || [p.brand, p.format || p.kind].filter(Boolean).join(' ')
+}
+const formality = attributeOptions.Formality.split('|')
+function colourLink(a: Item, b: Item) {
+  let best = Infinity
+  let text = ''
+  for (const first of a.colours ?? []) {
+    const x = oklch(first)
+    for (const second of b.colours ?? []) {
+      const y = oklch(second)
+      const gap = shadeGap(x, y)
+      if (gap >= best) continue
+      best = gap
+      const family = colourFamily(first, x).toLowerCase()
+      const angle = Math.abs(x.hue - y.hue)
+      const arc = Math.min(angle, 360 - angle)
+      if (gap < 0.003) text = 'Repeats a ' + family + ' shade'
+      else if (family === 'neutral' || colourFamily(second, y) === 'Neutral')
+        text = Math.abs(x.lightness - y.lightness) > 0.38 ? 'Light and dark contrast' : ''
+      else if (arc < 18) text = 'Tonal colour pairing'
+      else if (arc < 55) text = 'Neighbouring colours'
+      else if (arc > 150) text = 'Complementary colours'
+      else text = ''
+    }
+  }
+  return text
+}
+
+// The generator and the wardrobe badges use the same evidence. Unknown fields are neutral.
+export function assessPair(a: Item, b: Item, adventure: Adventure = 'Balanced') {
   const reasons: string[] = []
-  const x = itemTraits(a),
-    y = itemTraits(b)
-  if (a.aesthetics?.some((t) => b.aesthetics?.includes(t))) reasons.push('Shared aesthetic')
-  const occasions = suitableOccasions(b.attributes?.Formality, b.occasions)
-  if (suitableOccasions(a.attributes?.Formality, a.occasions).some((o) => occasions.includes(o)))
-    reasons.push('Shared occasion')
-  if (x.Temperature && x.Temperature === y.Temperature) reasons.push('Matching colour temperature')
-  const prominence = [a.attributes?.['Visual prominence'], b.attributes?.['Visual prominence']]
-  if (prominence.includes('Statement') && prominence.includes('Subtle')) reasons.push('Balanced accents')
-  const top = a.kind === 'Tops' ? a : b.kind === 'Tops' ? b : undefined
-  const bottom = a.kind === 'Bottoms' ? a : b.kind === 'Bottoms' ? b : undefined
-  if (top?.attributes?.Fit === 'Oversized' && bottom?.attributes?.Silhouette === 'Slim')
-    reasons.push('Balanced silhouette')
-  return reasons
+  let score = 0
+  function reward(reason: string, weight = 2) {
+    reasons.push(reason)
+    score += weight
+  }
+  const safe = adventure === 'Safe',
+    bold = adventure === 'Experimental'
+  const x = a.attributes ?? {},
+    y = b.attributes ?? {}
+  const shared = a.aesthetics?.find((t) => b.aesthetics?.includes(t))
+  if (shared) reward('Shared aesthetic · ' + shared, 3)
+  else if (bold && a.aesthetics?.length && b.aesthetics?.length) reward('Mixed aesthetics', 2)
+  const occasions = occasionsFor(b)
+  const occasion = occasionsFor(a).find((o) => occasions.includes(o))
+  if (occasion) reward('Shared occasion · ' + occasion)
+  const f = formality.indexOf(x.Formality),
+    g = formality.indexOf(y.Formality)
+  if (f >= 0 && g >= 0) {
+    const gap = Math.abs(f - g)
+    if (!gap) reward('Matching formality', 1)
+    else if (gap >= 2) {
+      if (bold && gap === 2) reward('Dressy and casual contrast', 1)
+      else score -= safe ? 5 : 2
+    }
+  }
+  if (a.collection === 'fashion' && b.collection === 'fashion') {
+    if (a.setId && a.setId === b.setId) reward('Matching set · ' + a.setName, 6)
+    if (a.material.trim() && a.material.trim().toLowerCase() === b.material.trim().toLowerCase())
+      reward('Matching material · ' + a.material.trim())
+    if (a.seasons.length && b.seasons.length && !a.seasons.some((s) => b.seasons.includes(s))) score -= 3
+  }
+  const colour = colourLink(a, b)
+  if (colour) {
+    const contrast = colour === 'Complementary colours' || colour === 'Light and dark contrast'
+    reward(colour, contrast ? (bold ? 5 : safe ? 1 : 3) : safe ? 4 : 2)
+  }
+  const ta = itemTraits(a),
+    tb = itemTraits(b)
+  if (ta.Temperature && ta.Temperature === tb.Temperature) reward('Matching colour temperature', 1)
+  if (
+    ta.Intensity &&
+    tb.Intensity &&
+    [ta.Intensity, tb.Intensity].includes('Muted') &&
+    [ta.Intensity, tb.Intensity].includes('Vibrant')
+  )
+    reward('Muted and vivid contrast', 1)
+  const prominence = [x['Visual prominence'], y['Visual prominence']]
+  if (prominence.includes('Statement') && prominence.includes('Subtle')) reward('Balanced accents')
+  if (prominence.every((p) => p === 'Statement')) score -= bold ? 0 : safe ? 5 : 3
+  if (x.Pattern && y.Pattern && ![x.Pattern, y.Pattern].includes('Other')) {
+    if ((x.Pattern === 'Solid') !== (y.Pattern === 'Solid')) reward('Print balanced by a solid')
+    else if (x.Pattern !== y.Pattern) {
+      if (bold) reward('Mixed prints')
+      else score -= safe ? 5 : 2
+    }
+  }
+  if (x.Hardware && x.Hardware === y.Hardware && !['None', 'Mixed'].includes(x.Hardware))
+    reward('Matching hardware · ' + x.Hardware)
+  const top = a.kind === 'Tops' ? x : b.kind === 'Tops' ? y : undefined
+  const bottom = a.kind === 'Bottoms' ? x : b.kind === 'Bottoms' ? y : undefined
+  const outer = a.kind === 'Outerwear' ? x : b.kind === 'Outerwear' ? y : undefined
+  if (top && bottom) {
+    if (
+      (top.Fit === 'Oversized' && bottom.Silhouette === 'Slim') ||
+      (top.Fit === 'Fitted' && bottom.Silhouette === 'Wide')
+    )
+      reward('Balanced silhouette', 3)
+    if (top.Length === 'Cropped' && bottom.Rise === 'High') reward('Cropped top and high waist', 3)
+  }
+  if (outer && top) {
+    const bulky =
+      top.Fit === 'Oversized' ||
+      top['Fabric weight'] === 'Heavy' ||
+      (top.Sleeves === 'Long' && top.Fit === 'Relaxed')
+    if (bulky && outer.Layering === 'Room for knitwear') reward('Room for layers', 3)
+    if (bulky && outer.Layering === 'Room for a light top') score -= 5
+  }
+  return { score, reasons }
 }

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { hairCatalogue, jumbo, oversized, regular } from '../../src/domain/hairstyles'
 import { matchKit } from '../../src/engines/hair'
 import { styleTags, validHairPrefs } from '../../src/domain/style'
-import { hairResults } from '../../src/client/features/hairResults'
+import { hairIndex, hairResults } from '../../src/client/features/hairResults'
 
 test('all hairstyle tags are searchable and accessory matches respect quantity and availability', () => {
   expect(new Set(hairCatalogue.map((h) => h.id)).size).toBe(72)
@@ -49,9 +49,10 @@ test('all hairstyle tags are searchable and accessory matches respect quantity a
 })
 
 test('lace sizes are searchable and saved preferences cover the catalogue', () => {
-  const filters = { focus: '', flag: '', kit: '', level: '', shape: '', time: '' }
+  const index = hairIndex([], '')
+  const filters = { flag: '', kit: '', level: '', shape: '', time: '' }
   const find = (query: string) =>
-    hairResults([], {}, { ...filters, query })
+    hairResults(index, {}, { ...filters, query })
       .rows.map((r) => r.h.id)
       .sort((a, b) => a - b)
   expect(find('jumbo')).toEqual([5, 27, 37, 38, 39])

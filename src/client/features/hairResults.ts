@@ -4,7 +4,6 @@ import { kitOptions, accessoryType, matchKit } from '../../engines/hair.ts'
 import type { Item, HairPrefs } from '../../shared/inventory.ts'
 
 type Filters = {
-  focus: string
   flag: string
   kit: string
   query: string
@@ -12,15 +11,22 @@ type Filters = {
   shape: string
   time: string
 }
-export function hairResults(
-  items: Item[],
-  prefs: HairPrefs,
-  { focus, flag, kit, query, level, shape, time }: Filters,
-) {
+export function hairIndex(items: Item[], focus: string) {
   const inventory = items.filter(accessoryType)
   const rows = hairCatalogue
+    .filter((h) => !focus || h.tags.includes(focus))
+    .map((h) => ({ h, missing: matchKit(h, inventory, focus).missing }))
+    .sort((a, b) => a.h.time - b.h.time || a.h.id - b.h.id)
+  return { rows, accessories: inventory.length }
+}
+export function hairResults(
+  index: ReturnType<typeof hairIndex>,
+  prefs: HairPrefs,
+  { flag, kit, query, level, shape, time }: Filters,
+) {
+  const rows = index.rows
     .filter(
-      (h) =>
+      ({ h }) =>
         (!query ||
           [
             h.name,
@@ -37,11 +43,9 @@ export function hairResults(
         (!level || h.level === level) &&
         (!shape || h.shape === shape) &&
         (!time || h.time <= Number(time)) &&
-        (!focus || h.tags.includes(focus)) &&
         (!flag || prefs[h.id]?.includes(flag)),
     )
-    .map((h) => ({ h, missing: matchKit(h, inventory, focus).missing, flags: prefs[h.id] ?? [] }))
+    .map(({ h, missing }) => ({ h, missing, flags: prefs[h.id] ?? [] }))
     .filter((r) => !kit || (kit === 'ready' ? !r.missing.length : r.missing.length))
-    .sort((a, b) => a.h.time - b.h.time || a.h.id - b.h.id)
-  return { rows, accessories: inventory.length, total: hairCatalogue.length }
+  return { rows, accessories: index.accessories, total: hairCatalogue.length }
 }

@@ -114,19 +114,21 @@ export function scentScore(p: Fragrance, profile: Profile) {
 export function scentId(p: Fragrance) {
   return p.uid
 }
+export function availableFragrance(p: Item): p is Fragrance {
+  return (
+    p.collection !== 'fashion' &&
+    p.kind === 'Fragrances' &&
+    !p.archivedAt &&
+    !p.setAside &&
+    String(p.remaining) !== '0'
+  )
+}
 export function pairScent(list: Item[], style: string, previous = '', random = Math.random) {
   const profile = scentStyles[style],
     idea = profile.idea
   const choices = []
   for (const p of list) {
-    if (
-      p.archivedAt ||
-      p.collection === 'fashion' ||
-      p.kind !== 'Fragrances' ||
-      p.setAside ||
-      String(p.remaining) === '0'
-    )
-      continue
+    if (!availableFragrance(p)) continue
     const key = scentId(p)
     const score = scentScore(p, profile)
     const name = [p.brand, p.series, productTitle(p)].filter(Boolean).join(' · ')

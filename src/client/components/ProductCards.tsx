@@ -1,6 +1,7 @@
+import { useCardVisibility } from './useCardVisibility'
 import { cardPhoto, coverOf } from '../../shared/inventory.ts'
 import { selectionId } from '../stores/selection.ts'
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { type CardData } from '../stores/results.ts'
 import { productDetail, isClear, surfaceFinish, usesPans, settingKind } from '../../domain/products.ts'
 import { reflectiveFinishes } from '../../engines/makeup.ts'
@@ -158,7 +159,7 @@ function Details({ p, set }: Pick<InfoProps, 'p' | 'set'>) {
   return detail ? <small>{detail}</small> : null
 }
 
-function ProductSwatches({ p, matches = [] }: Pick<InfoProps, 'p' | 'matches'>) {
+export function ProductSwatches({ p, matches = [] }: Pick<InfoProps, 'p' | 'matches'>) {
   const clear = isClear(p)
   const colours =
     p.collection === 'fashion'
@@ -225,23 +226,13 @@ export function ProductInfo({ p, labels: { line, title, heading, caption }, matc
   )
 }
 
-export function ProductCardContent({
-  card,
-  compact,
-  measuring,
-}: {
-  card: CardData
-  compact: boolean
-  measuring: boolean
-}) {
+export function ProductCardContent({ card, compact }: { card: CardData; compact: boolean }) {
   const {
     row: { p, s, i },
   } = card
   return (
     <>
-      {measuring ? (
-        <div className="art" />
-      ) : isClear(p) && !coverOf(p) ? (
+      {isClear(p) && !coverOf(p) ? (
         <div className="art clearChip">
           <Crystal finish={surfaceFinish(p)} />
         </div>
@@ -259,106 +250,57 @@ export function ProductCardContent({
         </div>
       )}
       <div className="info">
-        <svg className="cardDivider" viewBox="-54 -24 108 48" aria-hidden="true">
-          <use href="#diamondDivider" />
-        </svg>
+        <CardDivider />
         <ProductInfo p={p} labels={card.labels} matches={card.row.matches} set={card.set} />
       </div>
     </>
   )
 }
 
-// Keep focusable buttons in grid order. Measure labels before loading photos,
-// then mount artwork only within the viewport and its overscan margin.
-export function ProductCards({
-  cards,
-  compact,
-  selected,
-  activate,
-}: {
+interface GridProps {
   cards: CardData[]
   compact: boolean
   selected?: Set<string>
   activate?: (row: CardData['row'], set?: boolean) => void
-}) {
-  const virtual =
-    cards.length >= 24 && typeof IntersectionObserver !== 'undefined' && typeof ResizeObserver !== 'undefined'
-  const nodes = useRef(new Map<number, HTMLButtonElement>())
-  const [visible, setVisible] = useState(new Set<number>())
-  const [layout, setLayout] = useState<{ cards: CardData[]; heights: number[] } | null>(null)
-  const measuring = virtual && !compact && layout?.cards !== cards
-  useLayoutEffect(() => {
-    if (!virtual) return
-    const grid = nodes.current.get(0)!.parentElement!
-    let width = grid.clientWidth
-    let active = true
-    const resize = new ResizeObserver(() => {
-      if (grid.clientWidth && grid.clientWidth !== width) {
-        width = grid.clientWidth
-        setLayout(null)
-      }
-    })
-    resize.observe(grid)
-    if (document.fonts?.status === 'loading')
-      document.fonts.ready.then(() => {
-        if (active) setLayout(null)
-      })
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!active) return
-        setVisible((old) => {
-          const next = new Set(old)
-          for (const entry of entries) {
-            const i = Number((entry.target as HTMLElement).dataset.row)
-            if (entry.isIntersecting) next.add(i)
-            else next.delete(i)
-          }
-          return next
-        })
-      },
-      { rootMargin: Math.max(550, Math.round(innerHeight * 0.85)) + 'px 0px' },
-    )
-    nodes.current.forEach((node) => observer.observe(node))
-    return () => {
-      active = false
-      observer.disconnect()
-      resize.disconnect()
-    }
-  }, [cards, virtual])
-  useLayoutEffect(() => {
-    if (measuring)
-      setLayout({ cards, heights: cards.map((_, i) => nodes.current.get(i)!.getBoundingClientRect().height) })
-  }, [cards, measuring])
-  return cards.map((card, i) => {
-    const mounted = !virtual || visible.has(i)
-    return (
-      <button
-        className="card"
-        data-row={i}
-        key={card.row.p.uid ?? i}
-        ref={(node) => {
-          if (node) nodes.current.set(i, node)
-          else nodes.current.delete(i)
-        }}
-        aria-pressed={selected?.has(selectionId(card.row.p))}
-        onClick={(e) => activate?.(card.row, !!(e.target as HTMLElement).closest('.setBadge'))}
-        onKeyDown={(e) => {
-          if ((e.target as HTMLElement).matches('.setBadge') && ['Enter', ' '].includes(e.key)) {
-            e.preventDefault()
-            activate?.(card.row, true)
-          }
-        }}
-        aria-label={mounted ? undefined : card.label}
-        style={
-          measuring
-            ? { alignSelf: 'start' }
-            : virtual && !compact
-              ? { minHeight: layout?.heights[i] }
-              : undefined
+}
+function ProductButton({
+  card,
+  i,
+  compact,
+  selected,
+  activate,
+  windowed,
+}: Omit<GridProps, 'cards'> & { card: CardData; i: number; windowed: boolean }) {
+  const { ref, mounted, height } = useCardVisibility(windowed, i)
+  return (
+    <button
+      className="card"
+      data-row={i}
+      ref={ref}
+      aria-pressed={selected?.has(selectionId(card.row.p))}
+      onClick={(e) => activate?.(card.row, !!(e.target as HTMLElement).closest('.setBadge'))}
+      onKeyDown={(e) => {
+        if ((e.target as HTMLElement).matches('.setBadge') && ['Enter', ' '].includes(e.key)) {
+          e.preventDefault()
+          activate?.(card.row, true)
         }
-      >
-        {(mounted || measuring) && <ProductCardContent card={card} compact={compact} measuring={measuring} />}
-      </button>
-    )
-  })
+      }}
+      aria-label={mounted ? undefined : card.label}
+      style={!mounted && !compact ? { height: height ?? 320 } : undefined}
+    >
+      {mounted && <ProductCardContent card={card} compact={compact} />}
+    </button>
+  )
+}
+export function ProductCards({ cards, ...props }: GridProps) {
+  return cards.map((card, i) => (
+    <ProductButton key={card.row.p.uid ?? i} card={card} i={i} windowed={cards.length >= 24} {...props} />
+  ))
+}
+export function CardDivider() {
+  return (
+    <svg className="cardDivider" viewBox="-54 -24 108 48" aria-hidden="true">
+      <use href="#diamondDivider" />
+    </svg>
+  )
 }

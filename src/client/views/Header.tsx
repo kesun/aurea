@@ -1,4 +1,3 @@
-import logo from '../components/eggplant.webp'
 import { useConnection } from '../stores/connection'
 import { useInventory } from '../api/library'
 import { setHubbyMode } from '../features/preferences'
@@ -243,6 +242,7 @@ function ScrollToTop() {
   )
 }
 
+const logo = 'eggplant.webp'
 function Wordmark({ playful }: { playful: boolean }) {
   const emblem = useRef<HTMLImageElement>(null)
   useEffect(() => {

@@ -1,5 +1,4 @@
 import { interiors, coverOf } from '../../shared/inventory.ts'
-import { useLook } from '../stores/look.ts'
 import { kinds } from './controls.ts'
 import type { Product, Photo } from './types.ts'
 import {
@@ -13,8 +12,6 @@ import {
 } from '../../domain/products.ts'
 
 export const playKinds = kinds.filter((k) => k !== 'Fragrances')
-
-export const lookKey = 'aurea-playground-2'
 
 export function playSources(list: Product[], photos?: Map<string, Photo>) {
   photos?.clear()
@@ -117,22 +114,4 @@ export function playSources(list: Product[], photos?: Map<string, Photo>) {
       }
     })
     .filter((x) => x !== null)
-}
-export function restoreLook() {
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(lookKey) ?? 'null')
-    if (Array.isArray(saved))
-      useLook.setState({
-        look: saved.filter(
-          (x) =>
-            x &&
-            playKinds.includes(x.kind) &&
-            typeof x.key === 'string' &&
-            typeof x.place === 'string' &&
-            typeof x.name === 'string' &&
-            typeof x.detail === 'string' &&
-            (/^#[0-9a-f]{6}$/i.test(x.c) || x.c === null),
-        ),
-      })
-  } catch {}
 }

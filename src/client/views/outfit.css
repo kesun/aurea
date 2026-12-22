@@ -21,10 +21,6 @@
 .outfit .lookActions b {
   overflow-wrap: anywhere;
 }
-.outfit p {
-  font: 14px/1.45 system-ui;
-  margin: 10px 0 0;
-}
 .outfitGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 165px), 1fr));
@@ -51,6 +47,7 @@
   outline-offset: 2px;
 }
 .outfitChoice {
+  container-type: inline-size;
   position: relative;
   display: grid;
   min-width: 0;
@@ -80,7 +77,9 @@
   top: calc(100% + 5px);
   right: 0;
   width: max-content;
-  max-width: 120px;
+  max-width: calc(100cqw - 20px);
+  max-height: 180px;
+  overflow: auto;
   padding: 6px 8px;
   background: #fffbf6;
   color: var(--wine);
@@ -89,8 +88,22 @@
   border-radius: 10px;
   border: 1px solid var(--line);
   box-shadow: var(--rim);
-  pointer-events: none;
+  text-align: left;
 }
+.outfitChoice:has(.pairingHint:is(:hover, :focus-visible, [aria-expanded='true'])) {
+  z-index: 2;
+}
+.pairingHint em {
+  display: block;
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+.pairingHint em + em {
+  border-top: 1px solid var(--line);
+  margin-top: 5px;
+  padding-top: 5px;
+}
+
 .pairingHint:is(:focus-visible, [aria-expanded='true']) span {
   display: block;
 }
@@ -111,13 +124,6 @@
   min-height: 34px;
   padding: 6px 8px;
 }
-#outfitStudio .lookActions.pieceTools button[aria-pressed='true'] {
-  background:
-    var(--enamel) padding-box,
-    var(--metal) border-box;
-  color: white;
-  text-shadow: 0 1px #632339;
-}
 .outfitFooter {
   margin: 12px 0 0;
 }
@@ -134,4 +140,30 @@
     display: flex;
     justify-content: center;
   }
+}
+
+.outfitBrief {
+  margin: 0 0 12px;
+  color: var(--wine);
+  font: 14px system-ui;
+}
+.outfitBrief summary {
+  cursor: pointer;
+  list-style: none;
+}
+.briefFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.briefFields label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 13px;
+}
+.briefFields select {
+  width: 100%;
+  min-width: 0;
 }

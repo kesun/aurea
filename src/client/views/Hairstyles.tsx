@@ -1,7 +1,10 @@
-import { useCardGlow } from '../components/Glow'
-import { currentView, useNavigation } from '../stores/navigation'
-import { useState, type ChangeEvent } from 'react'
-import { hairResults } from '../features/hairResults'
+import { CardDivider } from '../components/ProductCards'
+import { SearchPanel } from '../components/SearchPanel'
+import { closeEditor } from '../features/atelier'
+import { updateCanvas } from '../stores/atelier'
+import { currentView, useEditing, useNavigation } from '../stores/navigation'
+import { useMemo, useState, type ChangeEvent } from 'react'
+import { hairIndex, hairResults } from '../features/hairResults'
 import { useInventory } from '../api/library'
 import { hairFlags, styleTags } from '../../domain/style'
 import { addAccessory } from '../features/hairstyles'
@@ -10,7 +13,6 @@ import type { Hair } from '../features/types'
 import { HairstyleDialog, Portrait } from './HairstyleDialog'
 
 const empty = { query: '', focus: '', kit: '', flag: '', level: '', shape: '', time: '' }
-const key = 'aurea-hair-search-open'
 function HairResults({
   results,
   onPick,
@@ -24,7 +26,7 @@ function HairResults({
       <p id="hairCount" role="status">
         {rows.length} of {total} styles · {accessories} accessories listed
       </p>
-      <div id="hairGrid" {...useCardGlow()}>
+      <div id="hairGrid">
         {rows.length ? (
           rows.map(({ h, missing, flags }) => {
             return (
@@ -33,9 +35,7 @@ function HairResults({
                   <Portrait h={h} />
                 </div>
                 <div className="info">
-                  <svg className="cardDivider" viewBox="-54 -24 108 48" aria-hidden="true">
-                    <use href="#diamondDivider" />
-                  </svg>
+                  <CardDivider />
                   <div className="cardLabel">
                     <div className="brand">
                       {h.level} · {h.time} min
@@ -58,16 +58,13 @@ function HairResults({
   )
 }
 export function Hairstyles() {
+  const viewing = useNavigation(currentView) === 'hair'
+  const editing = useEditing((s) => s.section === 'hair')
   const [filters, setFilters] = useState(empty)
   const [active, setActive] = useState<Hair | null>(null)
-  const [open, setOpen] = useState(() => {
-    try {
-      return localStorage.getItem(key) !== 'false'
-    } catch {
-      return true
-    }
-  })
   const inventory = useInventory()
+  const items = viewing || editing ? inventory?.items : undefined
+  const index = useMemo(() => (items ? hairIndex(items, filters.focus) : null), [items, filters.focus])
   const readOnly = useConnection((s) => s.offline || s.preferredMode)
   const criteria = { ...filters, query: filters.query.trim().toLowerCase() }
   const count = Object.values(criteria).filter(Boolean).length
@@ -78,50 +75,25 @@ export function Hairstyles() {
         setFilters({ ...filters, [name]: e.target.value }),
     }
   }
-  function toggle() {
-    setOpen(!open)
-    try {
-      localStorage.setItem(key, String(!open))
-    } catch {}
-  }
-
   return (
     <>
-      <section id={'hairRoom'} hidden={useNavigation(currentView) !== 'hair'}>
-        <div className={'searchBar'}>
-          <button
-            id={'hairToggle'}
-            type={'button'}
-            aria-controls={'hairPanel'}
-            aria-expanded={open}
-            onClick={toggle}
-          >
-            <svg
-              width={'17'}
-              height={'17'}
-              viewBox={'0 0 20 20'}
-              fill={'none'}
-              stroke={'currentColor'}
-              strokeWidth={'1.6'}
-              aria-hidden={'true'}
+      <section id={'hairRoom'} hidden={!viewing && !editing}>
+        <SearchPanel
+          hair
+          activeLabel={count ? count + ' active' : ''}
+          reset={() => setFilters(empty)}
+          tools={
+            <button
+              id="addHair"
+              hidden={readOnly || editing}
+              onClick={addAccessory}
+              type={'button'}
+              className={'right'}
             >
-              <circle cx={'8'} cy={'8'} r={'6'} />
-              <path d={'M12 12L18 18'} />
-            </svg>
-            <span className={'filterLabel'}>{'Search & filters'}</span>
-            <span id={'hairActive'}>{count ? count + ' active' : ''}</span>
-            <svg width={'13'} height={'8'} aria-hidden={'true'}>
-              <path d={'M1 1L6.5 6.5L12 1'} fill={'none'} stroke={'currentColor'} strokeWidth={'1.5'} />
-            </svg>
-          </button>
-          <button id={'hairClear'} type="button" hidden={open || !count} onClick={() => setFilters(empty)}>
-            {'Clear all'}
-          </button>
-          <button id={'addHair'} hidden={readOnly} onClick={addAccessory} type={'button'} className={'right'}>
-            {'+ Hair accessory'}
-          </button>
-        </div>
-        <section className={'panel'} id={'hairPanel'} hidden={!open}>
+              {'+ Hair accessory'}
+            </button>
+          }
+        >
           <div className={'row'}>
             <div className={'searchLine'}>
               <input
@@ -173,11 +145,20 @@ export function Hairstyles() {
               <option value={'missing'}>{'Missing essentials'}</option>
             </select>
           </div>
-        </section>
-        <HairResults
-          results={hairResults(inventory?.items ?? [], inventory?.hairPrefs ?? {}, criteria)}
-          onPick={setActive}
-        />
+        </SearchPanel>
+        {index && (
+          <HairResults
+            results={hairResults(index, inventory?.hairPrefs ?? {}, criteria)}
+            onPick={
+              editing
+                ? (h) => {
+                    updateCanvas({ hair: h.id })
+                    closeEditor()
+                  }
+                : setActive
+            }
+          />
+        )}
       </section>
       <HairstyleDialog h={active} focus={filters.focus} dismiss={() => setActive(null)} />
     </>

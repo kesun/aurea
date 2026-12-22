@@ -1,7 +1,7 @@
 import { Fragment, useRef, type CSSProperties, type PointerEvent } from 'react'
 import { amount, lookAreas, resizePair } from '../features/coverage'
 import { FinishIcon } from '../components/ProductCards'
-import { useLook } from '../stores/look'
+import { workingLook } from '../stores/look'
 import type { LookPick } from '../features/types'
 import { changeLook } from '../features/look'
 export function tracks(look: LookPick[]) {
@@ -15,7 +15,11 @@ export function tracks(look: LookPick[]) {
 }
 export const removeLabel = (x: LookPick) => 'Remove ' + x.name + ' ' + x.detail
 export function drop(index: number) {
-  changeLook(useLook.getState().look.filter((_, i) => i !== index))
+  changeLook(
+    workingLook()
+      .getState()
+      .look.filter((_, i) => i !== index),
+  )
 }
 export function LookStrip({
   look,
@@ -44,14 +48,14 @@ export function LookStrip({
   }
   function move(e: PointerEvent) {
     const d = drag.current
-    if (!d || d.id !== e.pointerId || d.original !== useLook.getState().look) return
+    if (!d || d.id !== e.pointerId || d.original !== workingLook().getState().look) return
     d.next = resizePair(d.original, d.a, d.b, d.left, d.right, e.clientX - d.x)
     preview(d.next)
   }
   function end(e: PointerEvent) {
     const d = drag.current
     if (!d || d.id !== e.pointerId) return
-    if (e.type === 'pointerup' && d.next && d.original === useLook.getState().look) changeLook(d.next)
+    if (e.type === 'pointerup' && d.next && d.original === workingLook().getState().look) changeLook(d.next)
     drag.current = null
     preview(null)
   }

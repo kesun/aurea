@@ -1,28 +1,17 @@
-import { useCardGlow } from '../components/Glow'
-import { useState, useEffect, useRef } from 'react'
-import { z } from 'zod'
-import { ProductCardContent } from '../components/ProductCards'
-import { productCard } from '../features/collection'
+import { useCardVisibility } from '../components/useCardVisibility'
+import { useState, useRef } from 'react'
+import { workingOutfit, changeOutfit, undoOutfit, wardrobeChoices, resolveOutfit } from '../stores/outfit'
+import { SurpriseButton } from '../components/SurpriseButton'
+import { PlaygroundCardContent, SelectedPiece } from '../components/PlaygroundCard'
 import { type Item } from '../../shared/inventory'
-import { availableForStyling, pairingReasons } from '../../engines/styling'
+import { BriefFields } from '../components/BriefFields'
+import { suggestOutfit, defaultBrief, pairingHints, type Brief } from '../../engines/outfit'
+import { pieceName as title, occasionsFor } from '../../engines/styling'
 import { useInventory } from '../api/library'
-import { currentView, useNavigation } from '../stores/navigation'
+import { currentView, useEditing, useNavigation } from '../stores/navigation'
 import { switchView } from '../features/navigation'
 import './outfit.css'
 
-const draftKey = 'aurea-outfit'
-const draftSchema = z.array(z.object({ uid: z.string(), locked: z.boolean() }))
-type Draft = z.infer<typeof draftSchema>
-function readDraft(): Draft {
-  try {
-    return draftSchema.parse(JSON.parse(sessionStorage.getItem(draftKey) ?? '[]'))
-  } catch {
-    return []
-  }
-}
-function title(p: Item) {
-  return p.name || [p.brand, p.format || p.kind].filter(Boolean).join(' ')
-}
 function reveal(section: HTMLElement | null) {
   section?.focus({ preventScroll: true })
   if (
@@ -35,22 +24,13 @@ function reveal(section: HTMLElement | null) {
     behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
   })
 }
-function Piece({ p, index }: { p: Item; index: number }) {
-  return (
-    <ProductCardContent
-      card={productCard({ p, i: index, j: -1, d: 0, matches: [] })}
-      compact={false}
-      measuring={false}
-    />
-  )
-}
-function PairingHint({ name, reason }: { name: string; reason: string }) {
+function PairingHint({ name, reasons }: { name: string; reasons: string[] }) {
   const [open, setOpen] = useState(false)
   return (
     <button
       type="button"
       className="pairingHint"
-      aria-label={name + ' · ' + reason}
+      aria-label={name + ' · ' + reasons.join('; ')}
       aria-expanded={open}
       onClick={(e) => {
         e.currentTarget.focus({ preventScroll: true })
@@ -64,48 +44,106 @@ function PairingHint({ name, reason }: { name: string; reason: string }) {
         }
       }}
     >
-      ✦<span>{reason}</span>
+      ✦
+      <span>
+        {reasons.map((reason) => (
+          <em key={reason}>{reason}</em>
+        ))}
+      </span>
     </button>
   )
 }
+type Piece = ReturnType<typeof wardrobeChoices>[number]
+function WardrobeChoice({
+  p,
+  index,
+  position,
+  windowed,
+  anchors,
+  adventure,
+  swapping,
+  select,
+}: {
+  p: Piece
+  index: number
+  position: number
+  windowed: boolean
+  anchors: Piece[]
+  adventure: Brief['adventure']
+  swapping: boolean
+  select: (p: Item) => void
+}) {
+  const { ref, mounted, height } = useCardVisibility(windowed, position)
+  const reasons = mounted && anchors.length ? pairingHints(p, anchors, adventure) : []
+  return (
+    <div className="outfitChoice">
+      <button
+        ref={ref}
+        className="card"
+        style={mounted ? undefined : { height: height ?? 290 }}
+        aria-label={(swapping ? 'Choose ' : 'Add ') + title(p)}
+        onClick={() => select(p)}
+      >
+        {mounted && <PlaygroundCardContent p={p} index={index} />}
+      </button>
+      {reasons.length > 0 && <PairingHint name={title(p)} reasons={reasons} />}
+    </div>
+  )
+}
 export function OutfitPlayground() {
-  const glow = useCardGlow()
-  const active = useNavigation(currentView) === 'outfit'
+  const editing = useEditing((s) => s.section === 'outfit')
+  const active = useNavigation(currentView) === 'outfit' || editing
+  const useDraft = useEditing(workingOutfit)
   const inventory = useInventory()
-  const [draft, setDraft] = useState(readDraft)
+  const { draft, previous, message } = useDraft()
+  const setMessage = (message: string) => useDraft.setState({ message })
+  const [brief, setBrief] = useState(defaultBrief)
+  const [showBrief, setShowBrief] = useState(false)
   const [swap, setSwap] = useState('')
   const [kind, setKind] = useState('')
   const [query, setQuery] = useState('')
   const picker = useRef<HTMLElement>(null)
   const board = useRef<HTMLElement>(null)
-  useEffect(() => {
-    try {
-      sessionStorage.setItem(draftKey, JSON.stringify(draft))
-    } catch {
-      /* The board still works in memory. */
-    }
-  }, [draft])
   if (!active) return null
   if (!inventory) return <p>Loading wardrobe…</p>
-  const pieces = inventory.items.filter((p) => p.collection === 'fashion')
-  const byId = new Map(pieces.map((p, index) => [p.uid, { p, index }]))
-  const chosen = draft.flatMap((d) => {
-    const entry = byId.get(d.uid)
-    return entry ? [{ ...d, ...entry }] : []
-  })
+  const pieces = wardrobeChoices(inventory.items)
+  const chosen = resolveOutfit(pieces, draft)
   const target = chosen.find((d) => d.uid === swap && !d.locked)
   const categories = [...new Set(pieces.map((p) => p.kind))].sort()
   const category = categories.some((k) => k === kind) ? kind : ''
-  const choices = Array.from(byId.values()).filter(
-    ({ p }) =>
-      availableForStyling(p) &&
-      !chosen.some((d) => d.uid === p.uid) &&
-      (!category || p.kind === category) &&
-      [p.name, p.brand, p.kind, p.format, ...(p.aesthetics ?? []), ...(p.occasions ?? [])]
-        .join(' ')
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
-  )
+  const anchors = chosen.filter((d) => d !== target).map((d) => d.p)
+  const search = query.trim().toLowerCase()
+  const selected = new Set(chosen.map((d) => d.uid))
+  const choices = pieces
+    .map((p, index) => ({ p, index }))
+    .filter(
+      ({ p }) =>
+        !selected.has(p.uid) &&
+        (!category || p.kind === category) &&
+        (!search ||
+          [p.name, p.brand, p.kind, p.format, ...(p.aesthetics ?? []), ...occasionsFor(p)]
+            .join(' ')
+            .toLowerCase()
+            .includes(search)),
+    )
+  function generate() {
+    const locked = chosen.filter((d) => d.locked).map((d) => d.p)
+    const result = suggestOutfit(
+      pieces,
+      locked,
+      brief,
+      chosen.map((d) => d.uid),
+    )
+    if (result.pieces) {
+      changeOutfit(
+        result.pieces.map((p) => ({ uid: p.uid, locked: locked.includes(p) })),
+        result.message || 'Suggested outfit',
+      )
+      setSwap('')
+      setKind('')
+      setQuery('')
+    } else setMessage(result.message)
+  }
   function browse(p?: Item) {
     setSwap(p?.uid ?? '')
     setKind(p?.kind ?? '')
@@ -114,7 +152,7 @@ export function OutfitPlayground() {
   }
   function select(p: Item) {
     const next = { uid: p.uid, locked: false }
-    setDraft(target ? draft.map((d) => (d.uid === target.uid ? next : d)) : [...draft, next])
+    changeOutfit(target ? draft.map((d) => (d.uid === target.uid ? next : d)) : [...draft, next])
     setSwap('')
     if (target) {
       setKind('')
@@ -123,62 +161,84 @@ export function OutfitPlayground() {
     reveal(board.current)
   }
   return (
-    <div id="outfitStudio" className="outfit" {...glow}>
+    <div id="outfitStudio" className="outfit">
       <section className="lookBar" ref={board} tabIndex={-1} aria-label="Outfit board">
         <div className="lookActions">
           <b aria-live="polite">My outfit{chosen.length ? ' · ' + chosen.length : ''}</b>
-          {chosen.length > 0 && (
-            <button
-              disabled={!chosen.some((d) => !d.locked)}
-              onClick={() => {
-                setDraft(draft.filter((d) => d.locked))
-                setSwap('')
-              }}
-            >
-              Clear unlocked
-            </button>
-          )}
+          <SurpriseButton
+            id="outfitSurprise"
+            controls="outfitOptions"
+            open={showBrief && !!pieces.length}
+            disabled={!pieces.length}
+            toggle={() => setShowBrief(!showBrief)}
+          />
+          <button
+            disabled={!previous}
+            onClick={() => {
+              undoOutfit()
+              setSwap('')
+            }}
+          >
+            Undo
+          </button>
+
+          <button
+            disabled={!chosen.some((d) => !d.locked)}
+            onClick={() => {
+              changeOutfit(draft.filter((d) => d.locked))
+              setSwap('')
+            }}
+          >
+            {chosen.some((d) => d.locked) ? 'Clear unlocked' : 'Clear outfit'}
+          </button>
         </div>
-        {!chosen.length && (
+        {showBrief && pieces.length > 0 && (
+          <div id="outfitOptions">
+            <BriefFields
+              brief={brief}
+              change={(b) => {
+                setBrief(b)
+                setMessage('')
+              }}
+            />
+            <div className="lookActions">
+              <button className="generateOutfit" onClick={generate}>
+                ✦ Suggest outfit
+              </button>
+              <button
+                onClick={() => {
+                  setBrief(defaultBrief)
+                  setMessage('')
+                }}
+              >
+                Reset preferences
+              </button>
+            </div>
+          </div>
+        )}
+        {message && <p role="status">{message}</p>}
+        {!chosen.length && !message && (
           <p>
             {pieces.length
               ? 'Choose a piece from your wardrobe to start an outfit.'
-              : 'Add your first wardrobe piece to start an outfit.'}
+              : inventory.items.some((p) => p.collection === 'fashion' && !p.archivedAt)
+                ? 'No pieces are available. Check wear status and pieces set aside in Wardrobe.'
+                : 'Add your first wardrobe piece to start an outfit.'}
           </p>
         )}
         <div className="outfitGrid">
-          {chosen.map(({ p, index, locked, uid }) => (
-            <article key={uid} className={target?.uid === uid ? 'card replacing' : 'card'}>
-              <Piece p={p} index={index} />
-              <div className="lookActions pieceTools">
-                <button
-                  aria-label={(locked ? 'Unlock ' : 'Lock ') + title(p)}
-                  aria-pressed={locked}
-                  onClick={() => {
-                    setDraft(draft.map((d) => (d.uid === uid ? { uid, locked: !locked } : d)))
-                    if (uid === swap) setSwap('')
-                  }}
-                >
-                  {locked ? 'Unlock' : 'Lock'}
-                </button>
-                {!locked && (
-                  <>
-                    <button aria-label={'Swap ' + title(p)} onClick={() => browse(p)}>
-                      Swap
-                    </button>
-                    <button
-                      aria-label={'Remove ' + title(p)}
-                      onClick={() => {
-                        setDraft(draft.filter((d) => d.uid !== uid))
-                        if (uid === swap) setSwap('')
-                      }}
-                    >
-                      ×
-                    </button>
-                  </>
-                )}
-              </div>
-            </article>
+          {chosen.map((piece) => (
+            <SelectedPiece
+              key={piece.uid}
+              piece={piece}
+              draft={draft}
+              replacing={target?.uid === piece.uid}
+              swap={() => browse(piece.p)}
+              change={(next) => {
+                changeOutfit(next)
+                if (piece.uid === swap) setSwap('')
+              }}
+            />
           ))}
         </div>
         <div className="lookActions outfitFooter">
@@ -215,24 +275,38 @@ export function OutfitPlayground() {
             />
           </div>
           <div className="outfitGrid">
-            {choices.map(({ p, index }) => {
-              const reason = chosen.filter((d) => d !== target).flatMap((d) => pairingReasons(d.p, p))[0]
-              return (
-                <div className="outfitChoice" key={p.uid}>
-                  <button
-                    className="card"
-                    aria-label={(target ? 'Choose ' : 'Add ') + title(p)}
-                    onClick={() => select(p)}
-                  >
-                    <Piece p={p} index={index} />
-                  </button>
-                  {reason && <PairingHint name={title(p)} reason={reason} />}
-                </div>
-              )
-            })}
+            {choices.map(({ p, index }, i) => (
+              <WardrobeChoice
+                key={p.uid}
+                p={p}
+                index={index}
+                position={i}
+                windowed={choices.length >= 24}
+                anchors={anchors}
+                adventure={brief.adventure}
+                swapping={!!target}
+                select={select}
+              />
+            ))}
           </div>
           {!choices.length && (
-            <p>No other available pieces match. Try another category or clear your search.</p>
+            <div className="lookActions">
+              <p>
+                {chosen.length === pieces.length
+                  ? 'All available pieces are in your outfit.'
+                  : 'No other pieces match these filters.'}
+              </p>
+              {chosen.length < pieces.length && (
+                <button
+                  onClick={() => {
+                    setQuery('')
+                    setKind('')
+                  }}
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
           )}
         </section>
       )}

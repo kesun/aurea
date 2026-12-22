@@ -19,7 +19,7 @@ const finish = z.enum([
   'Unknown',
 ])
 const hex = z.string().regex(/^#[0-9a-f]{6}$/i)
-export const shadeSchema = z.strictObject({
+const shadeSchema = z.strictObject({
   uid,
   raw: hex.optional(),
   area: z.number().positive().max(0.13).optional(),
@@ -203,20 +203,18 @@ const swatch = z.object({
   detail: text,
   label: text,
 })
-export const todaySchema = z
-  .array(
-    swatch.extend({
-      clearBrow: swatch.optional(),
-      clearFinish: swatch.optional(),
-      weight: z.number().nonnegative().optional(),
-      scentKey: text,
-      shine: z.boolean().optional(),
-      lightness: z.number().optional(),
-      checkDepth: z.boolean().optional(),
-    }),
-  )
-  .min(1)
-  .nullable()
+export const makeupDraftSchema = z.array(
+  swatch.extend({
+    clearBrow: swatch.optional(),
+    clearFinish: swatch.optional(),
+    weight: z.number().nonnegative().optional(),
+    scentKey: text,
+    shine: z.boolean().optional(),
+    lightness: z.number().optional(),
+    checkDepth: z.boolean().optional(),
+  }),
+)
+export const todaySchema = makeupDraftSchema.min(1).nullable()
 export type Today = z.infer<typeof todaySchema>
 export const todayWriteSchema = z.strictObject({ rev: collectionSchema.shape.rev, today: todaySchema })
 export const protocol = '4'

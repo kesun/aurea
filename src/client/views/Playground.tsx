@@ -1,12 +1,14 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { isLashProduct } from '../../domain/products'
+import { SurpriseButton } from '../components/SurpriseButton'
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useInventory } from '../api/library'
 import { switchView } from '../features/navigation'
 import { saveToday } from '../features/sync'
 import { useScreenWakeLock } from '../features/useScreenWakeLock'
 import { isReadOnly, useConnection } from '../stores/connection'
 import { todaySchema } from '../../shared/inventory'
-import { currentView, useNavigation } from '../stores/navigation'
-import { useLook } from '../stores/look'
+import { currentView, useEditing, useNavigation } from '../stores/navigation'
+import { useWorkingLook, workingLook } from '../stores/look'
 import { PrepGroups, ScentPair, Location } from '../components/Results'
 import { StyleSymbol } from '../components/StyleSymbol'
 import { aesthetics } from '../../engines/makeup'
@@ -15,8 +17,8 @@ import { alphabetical } from '../features/controls'
 import { amount, weightedLook } from '../features/coverage'
 import { changeLook, togglePick, hasUpper } from '../features/look'
 import { surprise } from '../features/surprise'
-import { kindCounts, choiceGroups, refreshSources } from '../features/choices'
-import { playKinds, restoreLook } from '../features/playground'
+import { kindCounts, choiceGroups } from '../features/choices'
+import { playKinds } from '../features/playground'
 import { guideFor } from '../features/instructions'
 import { currentScent, prepFor, scentInfo, exteriorFor } from '../features/preparation'
 import type { LookPick, Photo } from '../features/types'
@@ -26,11 +28,45 @@ import { LookStrip, drop, removeLabel, tracks } from './LookStrip'
 
 const colours = alphabetical([...Object.keys(families), 'Clear'])
 const paletteKey = 'aurea-one-palette'
-function Sources({ added }: { added: (key: string) => void }) {
-  const state = useLook()
+const ShadeButton = memo(function ShadeButton({
+  x,
+  index,
+  needsUpper,
+  selected,
+  added,
+}: {
+  x: LookPick
+  index: number
+  needsUpper: boolean
+  selected: boolean
+  added: (key: string) => void
+}) {
+  const label = [x.place, x.name, x.label, x.detail, x.c].filter(Boolean).join(' · ')
+  return (
+    <button
+      className="shadeTile fabricSwatch"
+      data-pick={index}
+      disabled={needsUpper && x.role === 'lowerLashes'}
+      aria-label={label}
+      title={label}
+      aria-pressed={selected}
+      onClick={() => {
+        if (togglePick(x)) added(x.key)
+      }}
+    >
+      <Chip x={x} choice />
+      <span className="shadeText">
+        <span>{x.label || (x.c ? colourFamily(x.c) : 'Clear')}</span>
+        {x.finish && <small>{x.finish}</small>}
+      </span>
+    </button>
+  )
+})
+const Sources = memo(function Sources({ added }: { added: (key: string) => void }) {
+  const state = useWorkingLook()
   const { playKind, playRows, look, query, family } = state
-  const counts = kindCounts(playRows)
-  const groups = choiceGroups(state)
+  const counts = useMemo(() => kindCounts(playRows), [playRows])
+  const groups = useMemo(() => choiceGroups(state), [state])
   const needsUpper = !hasUpper(look) && groups.some((g) => g.pans.some((x) => x.role === 'lowerLashes'))
   const chosen = new Set(look.map((x) => x.key))
   let index = 0
@@ -43,7 +79,7 @@ function Sources({ added }: { added: (key: string) => void }) {
             data-kind={i}
             aria-pressed={playKind === k}
             disabled={!counts.get(k)}
-            onClick={() => useLook.setState({ playKind: k })}
+            onClick={() => workingLook().setState({ playKind: k })}
           >
             {k}
             <small>{counts.get(k)}</small>
@@ -57,13 +93,13 @@ function Sources({ added }: { added: (key: string) => void }) {
           placeholder="Search shades…"
           aria-label="Search playground shades"
           value={query}
-          onChange={(e) => useLook.setState({ query: e.target.value })}
+          onChange={(e) => workingLook().setState({ query: e.target.value })}
         />
         <select
           id="lookFamily"
           aria-label="Colour family"
           value={family}
-          onChange={(e) => useLook.setState({ family: e.target.value })}
+          onChange={(e) => workingLook().setState({ family: e.target.value })}
         >
           <option value="">All colours</option>
           {colours.map((c) => (
@@ -78,53 +114,51 @@ function Sources({ added }: { added: (key: string) => void }) {
             <div className="lookProduct" key={pans[0].productKey || pans[0].key}>
               <h3>{title}</h3>
               <div className="lookPans">
-                {pans.map((x) => {
-                  const label = [x.place, x.name, x.label, x.detail, x.c].filter(Boolean).join(' · ')
-                  return (
-                    <button
-                      className="shadeTile fabricSwatch"
-                      data-pick={index++}
-                      disabled={needsUpper && x.role === 'lowerLashes'}
-                      key={x.key}
-                      aria-label={label}
-                      title={label}
-                      aria-pressed={chosen.has(x.key)}
-                      onClick={() => {
-                        if (togglePick(x)) added(x.key)
-                      }}
-                    >
-                      <Chip x={x} choice />
-                      <span className="shadeText">
-                        <span>{x.label || (x.c ? colourFamily(x.c) : 'Clear')}</span>
-                        {x.finish && <small>{x.finish}</small>}
-                      </span>
-                    </button>
-                  )
-                })}
+                {pans.map((x) => (
+                  <ShadeButton
+                    key={x.key}
+                    x={x}
+                    selected={chosen.has(x.key)}
+                    index={index++}
+                    needsUpper={needsUpper}
+                    added={added}
+                  />
+                ))}
               </div>
             </div>
           ))
         ) : (
-          <p>
-            {playRows.length
-              ? 'No matching shades. Try another colour or search.'
-              : 'Add a makeup product with shades in Collection to start a look.'}
-          </p>
+          <div className="lookActions">
+            {playRows.length ? (
+              <>
+                <p>No matching shades.</p>
+                <button onClick={() => workingLook().setState({ query: '', family: '' })}>
+                  Clear filters
+                </button>
+              </>
+            ) : (
+              <>
+                <p>Add a makeup product with shades to start a look.</p>
+                <button onClick={() => switchView('collection')}>Open collection</button>
+              </>
+            )}
+          </div>
         )}
       </div>
     </section>
   )
-}
+})
 
 export function Playground() {
   const navigation = useNavigation()
-  const active = currentView(navigation) === 'playground'
+  const editing = useEditing((s) => s.section === 'makeup')
+  const active = currentView(navigation) === 'playground' || editing
   const inventory = useInventory()
   const items = inventory?.items ?? []
-  const { look: draft, previousLook, photos, playRows, generation } = useLook()
+  const { look: draft, previousLook, photos, playRows, generation } = useWorkingLook()
   const busy = useConnection((s) => s.busy)
   const readOnly = useConnection(isReadOnly)
-  const today = inventory?.today
+  const today = editing ? undefined : inventory?.today
   const [reading, setReading] = useState(false)
   const viewing = !!today && reading && active
   const look = viewing ? today : draft
@@ -136,6 +170,7 @@ export function Playground() {
   useLayoutEffect(() => {
     if (!active || !today) setReading(false)
   }, [active, today])
+  const [failedStyle, setFailedStyle] = useState('')
   const [styles, setStyles] = useState(false)
   const [one, setOne] = useState(() => {
     try {
@@ -151,27 +186,35 @@ export function Playground() {
   const adjustable = new Set(tracks(visible).flatMap((t) => (t.indices.length > 1 ? t.indices : [])))
   const bar = useRef<HTMLDivElement>(null)
   const pending = useRef('')
-  const [expanded] = useState(() => !matchMedia('(max-width:760px)').matches)
-  useLayoutEffect(() => {
-    restoreLook()
+  const added = useCallback((key: string) => {
+    pending.current = key
   }, [])
-  useLayoutEffect(() => {
-    if (inventory) refreshSources(inventory.items, inventory.rev)
-  }, [inventory])
+  const [expanded] = useState(() => !matchMedia('(max-width:760px)').matches)
   useLayoutEffect(() => {
     if (!active) close()
     setPreview(null)
+    setFailedStyle('')
   }, [active, close, look])
   useLayoutEffect(() => {
+    if (!active) return
     const el = bar.current!
-    const observer = new ResizeObserver(() =>
-      el.parentElement?.style.setProperty('--look-offset', el.offsetHeight + 22 + 'px'),
-    )
+    function measure() {
+      const height = el.offsetHeight
+      const pin = height <= window.innerHeight * 0.45 && window.innerHeight > 580 && (viewing || !styles)
+      el.classList.toggle('unpinned', !pin)
+      el.parentElement?.style.setProperty('--look-offset', (pin ? height + 22 : 12) + 'px')
+    }
+    const observer = new ResizeObserver(measure)
     observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
+    measure()
+    window.addEventListener('resize', measure)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [styles, active, viewing])
   useLayoutEffect(() => {
-    if (!pending.current) return
+    if (!active || !pending.current) return
     const index = look.findIndex((x) => x.key === pending.current)
     pending.current = ''
     const swatch = bar.current?.querySelector('[data-drop="' + index + '"]')
@@ -181,12 +224,21 @@ export function Playground() {
       b = track.getBoundingClientRect()
     track.scrollLeft += Math.min(0, a.left - b.left) + Math.max(0, a.right - b.right)
   }, [look])
-  const guide = guideFor(look, playRows)
-  const scent = currentScent(look, items)
-  const prep = prepFor(look, scent, guide?.ordered ?? [], photos)
+  const guide = useMemo(() => (active ? guideFor(look, playRows) : null), [active, look, playRows])
+  const scent = useMemo(() => (active ? currentScent(look, items) : undefined), [active, look, items])
+  const prep = useMemo(
+    () => prepFor(active ? look : [], scent, guide?.ordered ?? [], photos),
+    [active, look, scent, guide, photos],
+  )
   const count = prep.products.length
-  const canGenerate = playRows.some((p) =>
-    p.kind === 'Mascara' ? p.shades.some((s) => s.role === 'lashes') : p.shades.length && p.kind !== 'Other',
+  const canGenerate = useMemo(
+    () =>
+      playRows.some((p) =>
+        isLashProduct(p.kind)
+          ? p.shades.some((s) => s.role === 'lashes')
+          : p.shades.length && p.kind !== 'Other',
+      ),
+    [playRows],
   )
   return (
     <>
@@ -223,177 +275,185 @@ export function Playground() {
           </button>
         </div>
       )}
-      <section id="studio" hidden={!active}>
-        <div className="lookBar" ref={bar}>
-          {viewing ? (
-            <div className="lookActions">
-              <b>Today’s look</b>
-              <button onClick={() => setReading(false)}>Back to my look</button>
-            </div>
-          ) : (
-            <>
+      {active && (
+        <section id="studio">
+          <div className="lookBar" ref={bar}>
+            {viewing ? (
               <div className="lookActions">
-                <b id="lookCount" aria-live="polite">
-                  My look{look.length ? ' · ' + look.length : ''}
-                </b>
-                <button
-                  id="surprise"
-                  aria-expanded={styles}
-                  aria-controls="styleChoices"
-                  disabled={!canGenerate}
-                  onClick={() => setStyles(!styles)}
-                >
-                  <span aria-hidden="true">✦</span> Surprise me
-                </button>
-                {snapshot && (
-                  <button disabled={locked || saved} onClick={() => void saveToday(snapshot)}>
-                    <span aria-hidden="true">{saved ? '✓' : '♥'}</span>{' '}
-                    {busy === 'today' ? 'Saving…' : saved ? 'Saved' : 'Save as today’s look'}
+                <b>Today’s look</b>
+                <button onClick={() => setReading(false)}>Back to my look</button>
+              </div>
+            ) : (
+              <>
+                <div className="lookActions">
+                  <b id="lookCount" aria-live="polite">
+                    My look{look.length ? ' · ' + look.length : ''}
+                  </b>
+                  <SurpriseButton
+                    id="surprise"
+                    controls="styleChoices"
+                    open={styles && canGenerate}
+                    disabled={!canGenerate}
+                    toggle={() => setStyles(!styles)}
+                  />
+                  {snapshot && !editing && (
+                    <button disabled={locked || saved} onClick={() => void saveToday(snapshot)}>
+                      <span aria-hidden="true">{saved ? '✓' : '♥'}</span>{' '}
+                      {busy === 'today' ? 'Saving…' : saved ? 'Saved' : 'Save as today’s look'}
+                    </button>
+                  )}
+                  <button
+                    id="evenLook"
+                    hidden={!adjustable.size}
+                    disabled={!look.some((x) => amount(x) !== 30)}
+                    title="Give shades equal widths"
+                    aria-label="Give shades equal widths"
+                    onClick={() => changeLook(look.map((x) => ({ ...x, weight: 30 })))}
+                  >
+                    Even
                   </button>
+                  <button
+                    id="undoLook"
+                    disabled={!previousLook}
+                    onClick={() => previousLook && changeLook(previousLook, true)}
+                  >
+                    Undo
+                  </button>
+                  <button id="clearLook" disabled={!look.length} onClick={() => changeLook([])}>
+                    Clear look
+                  </button>
+                </div>
+                <div id="styleChoices" hidden={!styles || !canGenerate}>
+                  {aesthetics.map((a, i) => (
+                    <button
+                      key={a.name}
+                      data-style={i}
+                      onClick={() => setFailedStyle(surprise(i, items, one) ? '' : a.name)}
+                    >
+                      <b>
+                        <StyleSymbol name={a.name} />
+                        {a.name}
+                      </b>
+                      <small>{a.mood}</small>
+                    </button>
+                  ))}
+                </div>
+                {styles && canGenerate && failedStyle && (
+                  <p role="status">
+                    No available shades fit {failedStyle}. Try another style or choose shades below.
+                  </p>
                 )}
-                <button
-                  id="evenLook"
-                  hidden={!adjustable.size}
-                  disabled={!look.some((x) => amount(x) !== 30)}
-                  title="Give shades equal widths"
-                  aria-label="Give shades equal widths"
-                  onClick={() => changeLook(look.map((x) => ({ ...x, weight: 30 })))}
-                >
-                  Even
-                </button>
-                <button
-                  id="undoLook"
-                  disabled={!previousLook}
-                  onClick={() => previousLook && changeLook(previousLook, true)}
-                >
-                  Undo
-                </button>
-                <button id="clearLook" disabled={!look.length} onClick={() => changeLook([])}>
-                  Clear look
-                </button>
-              </div>
-              <div id="styleChoices" hidden={!styles}>
-                {aesthetics.map((a, i) => (
-                  <button key={a.name} data-style={i} onClick={() => surprise(i, items, one)}>
-                    <b>
-                      <StyleSymbol name={a.name} />
-                      {a.name}
-                    </b>
-                    <small>{a.mood}</small>
-                  </button>
-                ))}
-              </div>
-              <label id="paletteRule">
-                <input
-                  type="checkbox"
-                  id="onePalette"
-                  checked={one}
-                  onChange={(e) => {
-                    setOne(e.target.checked)
-                    try {
-                      localStorage.setItem(paletteKey, String(e.target.checked))
-                    } catch {}
-                  }}
-                />
-                <span>
-                  One palette per category
-                  <small>Mix singles only with other singles. Clear layers are still allowed.</small>
-                </span>
-              </label>
-            </>
-          )}
-          <div inert={viewing}>
-            <LookStrip look={visible} preview={setPreview} />
+                {!canGenerate && playRows.length > 0 && (
+                  <p role="status">
+                    Choose products manually below. Surprise me needs a colour shade or upper lashes.
+                  </p>
+                )}
+                <label id="paletteRule">
+                  <input
+                    type="checkbox"
+                    id="onePalette"
+                    checked={one}
+                    onChange={(e) => {
+                      setOne(e.target.checked)
+                      try {
+                        localStorage.setItem(paletteKey, String(e.target.checked))
+                      } catch {}
+                    }}
+                  />
+                  <span>
+                    One palette per category
+                    <small>Mix singles only with other singles. Clear layers are still allowed.</small>
+                  </span>
+                </label>
+              </>
+            )}
+            <div inert={viewing}>
+              <LookStrip look={visible} preview={setPreview} />
+            </div>
+            <aside id="scentPair" hidden={!scent}>
+              <ScentPair match={scentInfo(scent, look)} />
+            </aside>
           </div>
-        </div>
-        <aside id="scentPair" hidden={!scent}>
-          <ScentPair match={scentInfo(scent, look)} />
-        </aside>
-        <LookGuide key={viewing ? 'today' : generation} guide={guide} open={setPhoto} readOnly={viewing} />
-        <div className={viewing ? 'todayDetails' : 'workbench'}>
-          <details id="lookDetails" key={String(viewing)} open={viewing || expanded}>
-            <summary>My picks</summary>
-            <details id="prepList" key={Number(!!count)} open hidden={!count}>
-              <summary>
-                Prep list{' '}
-                <small id="prepCount">
-                  {count} {count === 1 ? 'product' : 'products'}
-                </small>
-              </summary>
-              <div id="prepGroups">
-                <PrepGroups
-                  groups={prep.groups}
-                  open={(i) => setPhoto(exteriorFor(prep.products[i], photos))}
-                />
+          <LookGuide key={viewing ? 'today' : generation} guide={guide} open={setPhoto} readOnly={viewing} />
+          <div className={viewing ? 'todayDetails' : 'workbench'}>
+            <details id="lookDetails" key={String(viewing)} open={viewing || expanded}>
+              <summary>My picks</summary>
+              <details id="prepList" key={Number(!!count)} open hidden={!count}>
+                <summary>
+                  Prep list{' '}
+                  <small id="prepCount">
+                    {count} {count === 1 ? 'product' : 'products'}
+                  </small>
+                </summary>
+                <div id="prepGroups">
+                  <PrepGroups
+                    groups={prep.groups}
+                    open={(i) => setPhoto(exteriorFor(prep.products[i], photos))}
+                  />
+                </div>
+              </details>
+              <div id="lookList">
+                {visible.length ? (
+                  playKinds.map((k) => {
+                    const ids = visible.flatMap((x, i) => (x.kind === k ? [i] : []))
+                    if (!ids.length) return null
+                    return (
+                      <details key={k} data-category={k} open>
+                        <summary>{k}</summary>
+                        {ids.map((i) => {
+                          const x = visible[i]
+                          return (
+                            <div className="lookPick" key={x.key}>
+                              <Swatch x={x} index={i} open={setPhoto} />
+                              <span>
+                                <Location place={x.place} />
+                                {x.name}
+                                <small>{x.detail}</small>
+                                {!viewing && adjustable.has(i) && (
+                                  <input
+                                    type="range"
+                                    min="1"
+                                    max="100"
+                                    step="any"
+                                    value={amount(x)}
+                                    data-weight={i}
+                                    aria-label={'Relative amount of ' + x.name + ' ' + x.detail}
+                                    onChange={(e) => {
+                                      const next = weightedLook(look, i, e.target.valueAsNumber)
+                                      if (e.currentTarget.matches(':active')) setPreview(next)
+                                      else changeLook(next)
+                                    }}
+                                    onPointerUp={() => {
+                                      if (preview) changeLook(preview)
+                                    }}
+                                    onPointerCancel={() => setPreview(null)}
+                                  />
+                                )}
+                              </span>
+                              {!viewing && (
+                                <button data-drop={i} aria-label={removeLabel(x)} onClick={() => drop(i)}>
+                                  ×
+                                </button>
+                              )}
+                            </div>
+                          )
+                        })}
+                        {k === 'Mascara' && !visible.some((x) => x.role === 'lashes') && (
+                          <small>Choose mascara or false eyelashes to complete the lash step.</small>
+                        )}
+                      </details>
+                    )
+                  })
+                ) : (
+                  <p>Your products and shade details will appear here.</p>
+                )}
               </div>
             </details>
-            <div id="lookList">
-              {visible.length ? (
-                playKinds.map((k) => {
-                  const ids = visible.flatMap((x, i) => (x.kind === k ? [i] : []))
-                  if (!ids.length) return null
-                  return (
-                    <details key={k} data-category={k} open>
-                      <summary>{k}</summary>
-                      {ids.map((i) => {
-                        const x = visible[i]
-                        return (
-                          <div className="lookPick" key={x.key}>
-                            <Swatch x={x} index={i} open={setPhoto} />
-                            <span>
-                              <Location place={x.place} />
-                              {x.name}
-                              <small>{x.detail}</small>
-                              {!viewing && adjustable.has(i) && (
-                                <input
-                                  type="range"
-                                  min="1"
-                                  max="100"
-                                  step="any"
-                                  value={amount(x)}
-                                  data-weight={i}
-                                  aria-label={'Relative amount of ' + x.name + ' ' + x.detail}
-                                  onChange={(e) => {
-                                    const next = weightedLook(look, i, e.target.valueAsNumber)
-                                    if (e.currentTarget.matches(':active')) setPreview(next)
-                                    else changeLook(next)
-                                  }}
-                                  onPointerUp={() => {
-                                    if (preview) changeLook(preview)
-                                  }}
-                                  onPointerCancel={() => setPreview(null)}
-                                />
-                              )}
-                            </span>
-                            {!viewing && (
-                              <button data-drop={i} aria-label={removeLabel(x)} onClick={() => drop(i)}>
-                                ×
-                              </button>
-                            )}
-                          </div>
-                        )
-                      })}
-                      {k === 'Mascara' && !visible.some((x) => x.role === 'lashes') && (
-                        <small>Choose mascara or false eyelashes to complete the lash step.</small>
-                      )}
-                    </details>
-                  )
-                })
-              ) : (
-                <p>Your products and shade details will appear here.</p>
-              )}
-            </div>
-          </details>
-          {!viewing && (
-            <Sources
-              added={(key) => {
-                pending.current = key
-              }}
-            />
-          )}
-        </div>
-      </section>
-      <ShadePhotoDialog source={photo} close={close} />
+            {!viewing && <Sources added={added} />}
+          </div>
+        </section>
+      )}
+      {active && <ShadePhotoDialog source={photo} close={close} />}
     </>
   )
 }
