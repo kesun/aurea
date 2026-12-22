@@ -153,30 +153,14 @@ function GuideSteps({
               }}
             >
               <span>
-                {shadeNames ? (
-                  <>
-                    <b>{title}</b>
-                    <br />
-                    {[x.name, shadeNames.get(x.key)].filter(Boolean).join(' · ')}
-                    <small>{[x.kind, x.label || guideDetail(x), x.finish].filter(Boolean).join(' · ')}</small>
-                  </>
-                ) : (
-                  <>
-                    <b>{title}</b> · <Location place={x.place} />
-                    {[x.name, guideDetail(x)].filter(Boolean).join(' · ')}
-                  </>
-                )}
+                <b>{title}</b>
+                {shadeNames ? ' ' : ' · '}
+                <Location place={x.place} />
+                {shadeNames && <br />}
+                {[x.name, shadeNames ? shadeNames.get(x.key) : guideDetail(x)].filter(Boolean).join(' · ')}
               </span>
             </summary>
-            <p>
-              {text}
-              {shadeNames && x.place && (
-                <>
-                  <br />
-                  <Location place={x.place} />
-                </>
-              )}
-            </p>
+            <p>{text}</p>
           </details>
           {remove && (
             <div className="lookActions">

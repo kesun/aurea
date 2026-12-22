@@ -795,7 +795,7 @@ header:before,header:after{filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 1px 1p
 #hubbyMode span:after{box-shadow:0 1px 2px 1px #47151c88,inset 0 -1px 1px #97574c,0 0 0 1px #ffe4a7}
 
 #summary{margin-top:6px}
-:is(#filterPanel,#hairPanel),:is(#studio,#outfitStudio,#atelier) :is(.lookBar,#lookGuide,#lookDetails,.shadeSource),dialog{
+:is(#filterPanel,#hairPanel),:is(#studio,#outfitStudio,#atelier) :is(.lookBar,details#lookGuide,#lookDetails,.shadeSource),dialog{
  border:2px solid transparent;background:var(--silk) padding-box,var(--porcelain) padding-box,var(--metal) border-box;box-shadow:var(--tray)
 }
 :is(#filterPanel,#hairPanel),#studio .lookBar{margin-bottom:23px}

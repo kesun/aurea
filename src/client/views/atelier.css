@@ -49,8 +49,7 @@
   min-height: 20px;
 }
 .colourStory small,
-.canvasDetail small,
-#atelier .lookPick small {
+.canvasDetail small {
   font: 13px/1.45 system-ui;
   display: block;
 }
@@ -98,7 +97,6 @@
 .canvasGrid p + .lookActions {
   margin: 12px 0 0;
 }
-#atelier.compactLook .lookPick small,
 #atelier.compactLook .canvasDetail small,
 #atelier.compactLook .canvasGrid section > p {
   display: none;
