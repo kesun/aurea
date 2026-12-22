@@ -1,4 +1,5 @@
-import { hairCatalogue, scrunchieTypes } from './hairstyles.ts'
+import { accessoryGroups } from './hairAccessories.ts'
+import { hairCatalogue } from './hairstyles.ts'
 // Shared catalogue vocabulary for the editor, wardrobe, hairstyle library and server.
 export const styleTags = [
   'Academia',
@@ -47,7 +48,7 @@ export const wardrobeTypes = {
   Shoes: 'Boots|Flats|Heels|Loafers|Mary Janes|Platforms|Sandals|Slippers|Sneakers|Wedges',
   Bags: 'Backpack|Clutch|Crossbody|Handbag|Shoulder bag|Tote|Wallet',
   Jewellery: 'Anklet|Bracelet|Brooch|Earrings|Necklace|Pendant|Ring|Watch',
-  'Hair accessories': `Banana clip|Barrette|Bobby pin|Bow|Butterfly clip|Claw clip|Comb|Elastic|Flower clip|Hair cuff|Hair stick|Hairpin|Headband|Mini clip|Pearl pin|Ribbon|Scarf|${scrunchieTypes.join('|')}|Snap clip|U-pin`,
+  'Hair accessories': Object.values(accessoryGroups).flat().join('|'),
   Headwear: 'Beanie|Beret|Bonnet|Cap|Fascinator|Hat|Veil',
   Hosiery: 'Leg warmers|Socks|Stockings|Tights',
   Belts: 'Chain belt|Corset belt|Hip belt|Waist belt',
@@ -87,7 +88,7 @@ export const attributeOptions = {
   Hardware: 'Gold|Silver|Rose gold|Bronze|Black|Mixed|None',
   Attachment: 'Clip|Comb|Elastic|Pin|Tie|Stick|Band|Clip-on|Hook|Post|Hoop|Other',
   Hold: 'Decorative|Small section|Full updo',
-  Decoration: 'Bow|Butterfly|Crystal|Flower|Gold|Lace|Pearl|Plain|Ribbon|Silver|Other',
+  Decoration: 'Beads|Bow|Butterfly|Charm|Crystal|Embroidery|Feather|Flower|Gold|Knot|Lace|Pearl|Plain|Ribbon|Ruffle|Sequins|Silver|Other',
   'Jewellery length': 'Stud|Short drop|Long drop|Choker|Collarbone|Pendant|Long',
   'Layer friendly': 'Yes|No',
   Coverage: 'Sheer|Semi-sheer|Opaque',

@@ -4,9 +4,8 @@ export function portraitSheet(id: number) {
 }
 
 export const regular = 'Scrunchie'
-export const oversized = 'Oversized statement lace scrunchie'
-export const jumbo = 'Jumbo statement lace scrunchie'
-export const scrunchieTypes = [regular, oversized, jumbo]
+export const oversized = 'Oversized scrunchie'
+export const jumbo = 'Jumbo scrunchie'
 
 export const hairCatalogue = [
   {
@@ -425,7 +424,7 @@ export const hairCatalogue = [
     shape: 'Down',
     kit: 'Two mini butterfly clips',
     how: 'Keep a centre part. Lift a slim section from each temple and clip it back above the glasses arms. Angle the butterflies slightly upward.',
-    needs: ['mini2'],
+    needs: ['miniButterfly2'],
     extra: '',
     tags: ['Y2K', 'Fairytale'],
     frame: 'Soft',

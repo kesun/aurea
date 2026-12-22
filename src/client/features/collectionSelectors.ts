@@ -100,6 +100,7 @@ export function selectRows(
         p.brand,
         p.setName,
         p.place,
+        p.attributes?.Decoration,
         p.format,
         ...wornIn(p),
         seasonLabel(p),

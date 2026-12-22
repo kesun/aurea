@@ -1,19 +1,18 @@
 import { expect, test } from '@playwright/test'
 
-test('wardrobe lists scrunchies together and saves a jumbo scrunchie', async ({ page, request }) => {
+test('hair accessories separate mechanism, size and decoration', async ({ page, request }) => {
   await page.goto('/')
   await page.locator('#fashionTab').click()
   await page.locator('#add').click()
   await page.locator('#kind').selectOption('Hair accessories')
   const format = page.locator('#format')
   const options = await format.locator('option').allTextContents()
-  const start = options.indexOf('Scrunchie')
-  const sizes = ['Scrunchie', 'Oversized statement lace scrunchie', 'Jumbo statement lace scrunchie']
-  expect(options.slice(start, start + sizes.length)).toEqual(sizes)
-  for (const size of sizes) {
-    await format.selectOption(size)
-    await expect(format).toHaveValue(size)
-  }
+  expect(options).toEqual(expect.arrayContaining(['Pin', 'U-pin', 'Scrunchie', 'Barrette', 'Alligator clip']))
+  expect(options.join('|')).not.toMatch(/Pearl|Flower|Butterfly|Bow|Mini|lace|Jumbo/i)
+  await format.selectOption('Scrunchie')
+  await page.locator('#itemSize').fill('Jumbo')
+  await page.locator('#styleEditor > summary').click()
+  await page.locator('[data-attribute="Decoration"]').selectOption('Lace')
   const name = 'Lace ' + test.info().project.name
   await page.locator('#name').fill(name)
   const checkbox = page.locator('#setAside')
@@ -29,6 +28,17 @@ test('wardrobe lists scrunchies together and saves a jumbo scrunchie', async ({ 
   await expect(page.locator('#editor')).toBeHidden()
   const { items } = await (await request.get('/library')).json()
   expect(items).toContainEqual(
-    expect.objectContaining({ name, kind: 'Hair accessories', format: sizes[2], wearState: 'Set aside' }),
+    expect.objectContaining({
+      name,
+      kind: 'Hair accessories',
+      format: 'Scrunchie',
+      size: 'Jumbo',
+      attributes: expect.objectContaining({ Decoration: 'Lace' }),
+      wearState: 'Set aside',
+    }),
   )
+  await page.locator('#grid .card').filter({ hasText: name }).click()
+  await expect(format).toHaveValue('Scrunchie')
+  await expect(page.locator('#itemSize')).toHaveValue('Jumbo')
+  await expect(page.locator('[data-attribute="Decoration"]')).toHaveValue('Lace')
 })

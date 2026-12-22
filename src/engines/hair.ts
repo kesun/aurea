@@ -1,41 +1,74 @@
+import { previousAccessories } from '../domain/hairAccessories.ts'
 import { availableForStyling, hairAffinity } from './styling.ts'
 import { hairCatalogue, regular, oversized, jumbo } from '../domain/hairstyles.ts'
 import type { Item } from '../shared/inventory.ts'
-export const kitTypes: Record<string, string[]> = {
-  bar: ['Barrette', 'Snap clip', 'Bow', 'Flower clip', 'Butterfly clip'],
-  band: ['Headband'],
-  pin: ['Bobby pin', 'Hairpin', 'U-pin'],
-  tie: ['Elastic', regular],
+const clips = ['Barrette', 'Snap clip', 'Alligator clip', 'Duckbill clip', 'Clip']
+const pins = ['Pin', 'Bobby pin', 'U-pin', 'Spin pin']
+const smallClips = ['Snap clip', 'Alligator clip', 'Duckbill clip', 'Clip', 'Claw clip']
+const decorations: Record<string, string> = {
+  miniButterfly: 'Butterfly',
+  bow: 'Bow',
+  ribbon: 'Ribbon',
+  butterfly: 'Butterfly',
+  flower: 'Flower',
+  pearl: 'Pearl',
+  jumbo: 'Lace',
+  oversized: 'Lace',
+  jumboAccent: 'Lace',
+  oversizedAccent: 'Lace',
+}
+const kitTypes: Record<string, string[]> = {
+  bar: clips,
+  band: ['Headband', 'Elastic headband'],
+  pin: pins,
+  tie: ['Elastic', regular, 'Spiral hair tie', 'Hair bungee'],
   miniTie: ['Elastic'],
-  bow: ['Bow', 'Ribbon'],
+  bow: ['Ribbon', ...clips, 'Claw clip'],
   oversized: [oversized],
   jumbo: [jumbo],
   oversizedAccent: [oversized, regular],
   jumboAccent: [jumbo, oversized, regular],
-  ribbon: ['Ribbon', 'Bow'],
+  ribbon: ['Ribbon', ...clips],
   claw: ['Claw clip'],
-  pearl: ['Pearl pin', 'Hairpin'],
+  pearl: pins,
   cuff: ['Hair cuff'],
-  comb: ['Comb', 'Flower clip'],
-  butterfly: ['Butterfly clip', 'Barrette', 'Bow', 'Flower clip'],
-  flower: ['Flower clip', 'Barrette'],
+  comb: ['Comb'],
+  butterfly: [...clips, 'Claw clip'],
+  flower: [...clips, 'Claw clip', 'Comb', ...pins],
   scarf: ['Scarf'],
-  smallClaw: ['Claw clip', 'Mini clip'],
-  mini: ['Butterfly clip', 'Mini clip', 'Snap clip'],
+  smallClaw: ['Claw clip', 'Clip'],
+  mini: smallClips,
+  miniButterfly: smallClips,
   banana: ['Banana clip'],
-  stick: ['Hair stick'],
+  stick: ['Hair stick', 'Hair fork'],
+}
+function previous(p: Item) {
+  if (p.kind === 'Hair accessories' && p.format && Object.hasOwn(previousAccessories, p.format))
+    return previousAccessories[p.format]
 }
 export function accessoryType(p: Item) {
   if (p.kind === 'Scarves' && p.attributes?.['Hair friendly'] === 'Yes') return 'Scarf'
-  if (p.kind === 'Hair accessories') return p.format
+  if (p.kind !== 'Hair accessories') return
+  const old = previous(p)
+  const type = old?.type ?? p.format
+  if (type === regular) {
+    const size = old?.size ?? p.size
+    if (/\bjumbo\b/i.test(size)) return jumbo
+    if (/\boversized\b/i.test(size)) return oversized
+  }
+  return type
 }
 export function kitOptions(code: string) {
   return kitTypes[code.replace(/\d+$/, '')]
 }
 export function matchKit(style: (typeof hairCatalogue)[number], inventory: Item[], focus = '') {
-  const stock = inventory
-    .filter((p) => accessoryType(p) && availableForStyling(p))
-    .map((p) => ({ p, type: accessoryType(p)!, left: p.quantity || 1 }))
+  const stock = inventory.flatMap((p) => {
+    const type = accessoryType(p)
+    if (!type || !availableForStyling(p)) return []
+    const decoration = p.attributes?.Decoration ?? previous(p)?.decoration
+    const mini = /\bmini\b/i.test(previous(p)?.size ?? (p.collection === 'fashion' ? p.size : ''))
+    return [{ p, type, decoration, mini, left: p.quantity || 1 }]
+  })
   const matched: { p: Item; count: number; optional: boolean }[] = [],
     missing = []
   const accents = style.extra && kitOptions(style.extra)
@@ -43,15 +76,20 @@ export function matchKit(style: (typeof hairCatalogue)[number], inventory: Item[
   for (const code of [...style.needs, style.extra].filter(Boolean)) {
     const key = code.replace(/\d+$/, '')
     const types =
-      key === 'tie' && accents && accents.includes(regular) ? [...accents, 'Elastic'] : kitTypes[key]
+      key === 'tie' && accents && accents.includes(regular)
+        ? [...accents, ...kitTypes.tie.filter((type) => type !== regular)]
+        : kitTypes[key]
     const optional = code === style.extra
     let need = Number(code.slice(key.length)) || 1
     if (optional && types.includes(regular)) {
       need -= tiesWithScrunchies
       if (need <= 0) continue
     }
+    const small = ['mini', 'miniButterfly', 'smallClaw'].includes(key)
     const score = (x: (typeof stock)[number]) =>
       (x.p.aesthetics?.includes(focus) ? 10 : 0) +
+      (x.decoration && x.decoration === decorations[key] ? 15 : 0) +
+      (small && x.mini ? 6 : 0) +
       hairAffinity(x.p, style) +
       (x.left >= need ? 2 : 0) -
       types.indexOf(x.type)
@@ -59,8 +97,16 @@ export function matchKit(style: (typeof hairCatalogue)[number], inventory: Item[
       .filter((x) => {
         const hold = x.p.attributes?.Hold
         if (!types.includes(x.type) || !x.left) return false
+        if (
+          ['bow', 'ribbon'].includes(key) &&
+          x.type !== 'Ribbon' &&
+          x.decoration !== 'Bow' &&
+          x.decoration !== 'Ribbon'
+        )
+          return false
+        if (small && hold === 'Full updo') return false
         if (!optional && hold === 'Decorative' && key !== 'oversized' && key !== 'jumbo') return false
-        if (['claw', 'banana'].includes(key) && hold === 'Small section') return false
+        if (['claw', 'banana'].includes(key) && (hold === 'Small section' || x.mini)) return false
         return true
       })
       .sort((a, b) => {
@@ -69,7 +115,7 @@ export function matchKit(style: (typeof hairCatalogue)[number], inventory: Item[
       })
     for (const x of eligible) {
       const count = Math.min(need, x.left)
-      if (key === 'tie' && x.type !== 'Elastic') tiesWithScrunchies += count
+      if (key === 'tie' && [regular, oversized, jumbo].includes(x.type)) tiesWithScrunchies += count
       matched.push({ p: x.p, count, optional })
       x.left -= count
       need -= count

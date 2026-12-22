@@ -6,8 +6,9 @@ The Windows PC holds the authoritative inventory. Defer database migrations and 
 
 1. Finish syncing all devices, stop the server, record the Git revision and create a separate, verified backup of the current inventory. Record inventory counts and checksums of the original photos.
 2. Review existing fashion materials before choosing a new format. The editor currently splits the `material` string on commas and preserves spaces within names. Check for ambiguous values before converting them.
-3. Rehearse on a copy, then migrate the data and all callers together and remove obsolete compatibility code in the same change.
-4. Compare inventory counts and original photo checksums with the backup. Verify editing, offline browsing, automatic synchronization and conflict detection on the PC and installed phone.
+3. Review older hair accessory types listed in `src/domain/hairAccessories.ts`. Use the actual fastening mechanism, Size and Decoration. Check ambiguous pieces such as bows against photos and Attachment before assigning a type. Preserve existing details and remove the old names from validation, editing and hairstyle matching after conversion.
+4. Rehearse on a copy, then migrate the data and all callers together and remove obsolete compatibility code in the same change.
+5. Compare inventory counts and original photo checksums with the backup. Verify editing, offline browsing, automatic synchronization and conflict detection on the PC and installed phone.
 
 ## Historical one-time Windows transfer
 

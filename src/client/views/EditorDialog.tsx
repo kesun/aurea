@@ -3,6 +3,7 @@ import { PhotoEditor } from './PhotoEditor'
 import { StyleFields } from './StyleFields'
 import { changeKind, changeFormat, propertyFor } from '../features/editorOptions'
 import { browDefinition, browStyling, clearFormat, falseLashes, settingKind } from '../../domain/products'
+import { accessoryGroups, previousAccessories } from '../../domain/hairAccessories'
 import { fashionTypes } from '../../domain/style'
 import { alphabetical } from '../features/controls'
 import { useEditorDraft } from '../stores/editor'
@@ -49,9 +50,7 @@ function EditorForm() {
         : ['Restore', 'Restoring…']
   const property = propertyFor(kind, format)
   const forms = Object.hasOwn(fashionTypes, kind)
-    ? kind === 'Hair accessories'
-      ? fashionTypes[kind]
-      : alphabetical(fashionTypes[kind as keyof typeof fashionTypes])
+    ? alphabetical(fashionTypes[kind as keyof typeof fashionTypes])
     : (specs[kind as keyof typeof specs] ?? specs.Other).forms
   const options = (values: string[]) => values.map((v) => <option key={v}>{v}</option>)
   const counts = readStock(draft)
@@ -150,7 +149,17 @@ function EditorForm() {
                 onChange={(e) => changeFormat(e.target.value)}
               >
                 <option value="">Not specified</option>
-                {kind === 'Eyebrow' ? (
+                {kind === 'Hair accessories' ? (
+                  <>
+                    {Object.hasOwn(previousAccessories, format) && <option>{format}</option>}
+                    {Object.entries(accessoryGroups).map(([group, types]) => (
+                      <optgroup key={group} label={group}>
+                        {options(types)}
+                      </optgroup>
+                    ))}
+                    <option>Other</option>
+                  </>
+                ) : kind === 'Eyebrow' ? (
                   <>
                     <optgroup label="Definition">{options(browDefinition)}</optgroup>
                     <optgroup label="Styling">{options(browStyling)}</optgroup>
@@ -232,7 +241,11 @@ function EditorForm() {
             </div>
           </div>
           <div className={'row'} id="fashionFields" hidden={!fashion}>
-            <HistoryField id="itemSize" label="Size" placeholder="S, EU 38, one size" />
+            <HistoryField
+              id="itemSize"
+              label="Size"
+              placeholder={kind === 'Hair accessories' ? 'Mini, oversized, jumbo' : 'S, EU 38, one size'}
+            />
             <HistoryField id="material" label="Material" placeholder="Add with Enter or comma" />
           </div>
           <section id="wardrobeOptions" hidden={!fashion}>
