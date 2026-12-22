@@ -3,6 +3,7 @@ import {
   availability,
   occasionFormality,
   styleTags,
+  selectedAesthetics,
   occasions,
   suitableOccasions,
   commonKeys,
@@ -105,12 +106,20 @@ function Attributes({ names, help }: { names: AttributeName[]; help: Help }) {
 }
 
 export function StyleFields({ fashion }: { fashion: boolean }) {
-  const { tags, occasions: selected, attributes, wearState, quantity, kind, format } = useEditorDraft()
+  const {
+    aestheticLevels,
+    occasions: selected,
+    attributes,
+    wearState,
+    quantity,
+    kind,
+    format,
+  } = useEditorDraft()
   const styleOpen = useEditorDraft((s) => s.styleOpen)
   const readOnly = useConnection((s) => s.offline || s.preferredMode)
   const [guide, setGuide] = useState<Field | null>(null)
   const help: Help = (name) =>
-    fashion && (
+    (fashion || name === 'Aesthetics') && (
       <button
         className="styleHint"
         type="button"
@@ -121,6 +130,7 @@ export function StyleFields({ fashion }: { fashion: boolean }) {
         ?
       </button>
     )
+  const tags = selectedAesthetics(aestheticLevels)
   const inferred = suitableOccasions(attributes.Formality)
   return (
     <details
@@ -129,50 +139,62 @@ export function StyleFields({ fashion }: { fashion: boolean }) {
       onToggle={(e) => useEditorDraft.setState({ styleOpen: e.currentTarget.open })}
       className="styleBox"
     >
-      <summary>
-        Style &amp; details{' '}
-        <small id="tagCount">
-          {tags.length + selected.length ? tags.length + selected.length + ' selected' : 'Optional'}
-        </small>
-      </summary>
-      {(['tags', 'occasions'] as const).map((key) => {
-        const aesthetic = key === 'tags'
-        const options = aesthetic ? styleTags : occasions
-        const values = aesthetic ? tags : selected
-        return (
-          <details className="stylePicker" key={key}>
-            <summary>
-              {aesthetic ? 'Aesthetics' : 'Occasions'}
-              {help(aesthetic ? 'Aesthetics' : 'Occasions')}{' '}
-              <small>
-                {values.length
-                  ? values.join(', ')
-                  : !aesthetic && inferred.length
-                    ? 'Auto · ' + inferred.join(', ')
-                    : 'Choose any that fit'}
-              </small>
-            </summary>
-            <div id={aesthetic ? 'styleTags' : 'occasionTags'} className="styleTags">
-              {options.map((v) => (
-                <label key={v}>
-                  <input
-                    disabled={readOnly}
-                    type="checkbox"
-                    value={v}
-                    checked={values.includes(v)}
-                    onChange={(e) =>
-                      useEditorDraft.setState({
-                        [key]: options.filter((x) => (x === v ? e.target.checked : values.includes(x))),
-                      })
-                    }
-                  />
-                  {v}
-                </label>
-              ))}
-            </div>
-          </details>
-        )
-      })}
+      <summary>Style &amp; details {!tags.length && !selected.length && <small>Optional</small>}</summary>
+      <details className="stylePicker aestheticPicker">
+        <summary>
+          Aesthetics{help('Aesthetics')}
+          <small>{tags.join(', ') || 'Optional'}</small>
+        </summary>
+        <div id="styleTags" className="aestheticSliders">
+          {styleTags.map((tag) => (
+            <label key={tag}>
+              {tag}
+              <input
+                disabled={readOnly}
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value={aestheticLevels[tag] ?? 0}
+                onChange={(e) =>
+                  useEditorDraft.setState({
+                    aestheticLevels: { ...aestheticLevels, [tag]: e.target.valueAsNumber },
+                  })
+                }
+              />
+            </label>
+          ))}
+        </div>
+      </details>
+      <details className="stylePicker">
+        <summary>
+          Occasions{help('Occasions')}
+          <small>
+            {selected.join(', ') ||
+              (inferred.length ? 'Auto · ' + inferred.join(', ') : 'Choose any that fit')}
+          </small>
+        </summary>
+        <div id="occasionTags" className="styleTags">
+          {occasions.map((occasion) => (
+            <label key={occasion}>
+              <input
+                disabled={readOnly}
+                type="checkbox"
+                value={occasion}
+                checked={selected.includes(occasion)}
+                onChange={(e) =>
+                  useEditorDraft.setState({
+                    occasions: occasions.filter((v) =>
+                      v === occasion ? e.target.checked : selected.includes(v),
+                    ),
+                  })
+                }
+              />
+              {occasion}
+            </label>
+          ))}
+        </div>
+      </details>
       <div id="styleCommon" className="styleFields">
         <Attributes help={help} names={commonKeys} />
       </div>

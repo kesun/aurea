@@ -377,7 +377,8 @@ export const attributes = {
 export const styleGuide = {
   ...attributes,
   Aesthetics: {
-    description: 'Choose all the styles this item suits. These tags help Auréa put looks together.',
+    description:
+      'Tap or drag anywhere on each line. Leave the slider at the far left if the style doesn’t apply. Move it farther right as the style feels more like this piece. Each line is independent.',
     options: {
       Academia: 'Scholarly tailoring, plaids and knits.',
       Balletcore: 'Dancewear, wraps and satin details.',

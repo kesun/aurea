@@ -1,3 +1,4 @@
+import { aestheticWeight } from '../domain/style.ts'
 import { previousAccessories } from '../domain/hairAccessories.ts'
 import { availableForStyling, hairAffinity } from './styling.ts'
 import { hairCatalogue, regular, oversized, jumbo } from '../domain/hairstyles.ts'
@@ -87,7 +88,7 @@ export function matchKit(style: (typeof hairCatalogue)[number], inventory: Item[
     }
     const small = ['mini', 'miniButterfly', 'smallClaw'].includes(key)
     const score = (x: (typeof stock)[number]) =>
-      (x.p.aesthetics?.includes(focus) ? 10 : 0) +
+      10 * aestheticWeight(x.p, focus) +
       (x.decoration && x.decoration === decorations[key] ? 15 : 0) +
       (small && x.mini ? 6 : 0) +
       hairAffinity(x.p, style) +

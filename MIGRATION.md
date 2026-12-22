@@ -4,6 +4,8 @@
 
 The Windows PC holds the authoritative inventory. Defer database migrations and removal of backward-compatibility code until working on that PC. Keep the current storage format in the meantime.
 
+Update the Windows app and refresh installed clients before sharing items with intermediate aesthetic slider positions. These items include an optional `aestheticWeights` field that older inventory validators reject. Existing checked aesthetics open at full strength without a database conversion.
+
 1. Finish syncing all devices, stop the server, record the Git revision and create a separate, verified backup of the current inventory. Record inventory counts and checksums of the original photos.
 2. Review existing fashion materials before choosing a new format. The editor currently splits the `material` string on commas and preserves spaces within names. Check for ambiguous values before converting them.
 3. Review older hair accessory types listed in `src/domain/hairAccessories.ts`. Use the actual fastening mechanism, Size and Decoration. Check ambiguous pieces such as bows against photos and Attachment before assigning a type. Preserve existing details and remove the old names from validation, editing and hairstyle matching after conversion.

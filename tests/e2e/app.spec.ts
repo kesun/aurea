@@ -280,6 +280,8 @@ test('an installed copy opens offline, blocks edits and reconnects', async ({ pa
     brand: 'Test',
     format: 'Lipstick',
     name: 'Offline Rose',
+    aesthetics: ['Edgy', 'Coquette'],
+    aestheticWeights: { Edgy: 0.35 },
     place: 'Drawer',
     photos: [{ position: -1, src: 'data:image/jpeg;base64,' + jpeg.toString('base64') }],
     shades: [{ n: 'Rose', c: '#ad5577', f: 'Gloss' }],
@@ -323,6 +325,13 @@ test('an installed copy opens offline, blocks edits and reconnects', async ({ pa
     .toBeGreaterThan(0)
   await expect(page.locator('#add')).toBeHidden()
   await expect(page.locator('#offlineNotice')).toBeVisible()
+  await page.locator('#grid .card').first().click()
+  await page.locator('#styleEditor > summary').click()
+  await page.locator('.aestheticPicker summary').click()
+  await expect(page.getByRole('slider', { name: 'Edgy' })).toBeDisabled()
+  await expect(page.getByRole('slider', { name: 'Edgy' })).toHaveValue('0.35')
+  await expect(page.getByRole('slider', { name: 'Coquette' })).toHaveValue('1')
+  await page.keyboard.press('Escape')
   await context.setOffline(false)
   await expect(page.locator('#add')).toBeVisible({ timeout: 12000 })
   await expect(page.locator('#state')).toContainText('Connected')

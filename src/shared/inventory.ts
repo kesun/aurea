@@ -92,6 +92,7 @@ const base = z.strictObject({
     .refine((values) => new Set(values).size === values.length)
     .optional(),
   aesthetics: z.array(z.string()).optional(),
+  aestheticWeights: z.record(z.string(), z.number().gt(0).lt(1)).optional(),
   colours: z.array(z.string()).optional(),
   quantity: z.int().optional(),
   attributes: z.record(z.string(), z.string()).optional(),

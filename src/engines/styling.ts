@@ -1,6 +1,6 @@
 import { attributes } from '../domain/styleGuide.ts'
 import { colourFamily, oklch, shadeGap } from './colour.ts'
-import { suitableOccasions } from '../domain/style.ts'
+import { aestheticMatch, aestheticWeight, suitableOccasions } from '../domain/style.ts'
 import type { Item } from '../shared/inventory.ts'
 import type { hairCatalogue } from '../domain/hairstyles.ts'
 
@@ -23,7 +23,7 @@ export function availableForStyling(p: Item) {
 
 export function hairAffinity(p: Item, h: (typeof hairCatalogue)[number]) {
   const a = p.attributes
-  let score = p.aesthetics?.some((t) => h.tags.includes(t)) ? 3 : 0
+  let score = 3 * aestheticMatch(p, (t) => h.tags.includes(t))
   const occasions = suitableOccasions(a?.Formality, p.occasions)
   if (suitableOccasions(h.formality).some((o) => occasions.includes(o))) score++
   if (a?.Neckline === 'High' && h.neck === 'Open') score++
@@ -77,8 +77,16 @@ export function assessPair(a: Item, b: Item, adventure: Adventure = 'Balanced') 
     bold = adventure === 'Experimental'
   const x = a.attributes ?? {},
     y = b.attributes ?? {}
-  const shared = a.aesthetics?.find((t) => b.aesthetics?.includes(t))
-  if (shared) reward('Shared aesthetic · ' + shared, 3)
+  let shared = ''
+  let overlap = 0
+  for (const tag of a.aesthetics ?? []) {
+    const strength = Math.min(aestheticWeight(a, tag), aestheticWeight(b, tag))
+    if (strength > overlap) {
+      shared = tag
+      overlap = strength
+    }
+  }
+  if (shared) reward('Shared aesthetic · ' + shared, 3 * overlap)
   else if (bold && a.aesthetics?.length && b.aesthetics?.length) reward('Mixed aesthetics', 2)
   const occasions = occasionsFor(b)
   const occasion = occasionsFor(a).find((o) => occasions.includes(o))

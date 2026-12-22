@@ -49,3 +49,14 @@ test('cross-collection signals respect overrides', () => {
     'Balanced accents',
   ])
 })
+
+test('the strongest shared aesthetic contributes proportionally, including existing checked styles', () => {
+  const checked = itemSchema.parse({ ...base, aesthetics: ['Edgy', 'Fairytale'] })
+  const mixed = itemSchema.parse({ ...checked, aestheticWeights: { Edgy: 0.1, Fairytale: 0.75 } })
+  const plain = itemSchema.parse(base)
+  expect(assessPair(checked, mixed).reasons).toContain('Shared aesthetic · Fairytale')
+  expect(assessPair(checked, mixed).score - assessPair(checked, plain).score).toBeCloseTo(2.25)
+  for (const aestheticWeights of [{ Edgy: 0 }, { Edgy: 1.1 }, { Coquette: 0.4 }]) {
+    expect(itemSchema.safeParse({ ...checked, aestheticWeights }).success).toBe(false)
+  }
+})

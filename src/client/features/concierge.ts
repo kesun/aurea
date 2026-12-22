@@ -1,5 +1,5 @@
 import { hairCatalogue } from '../../domain/hairstyles'
-import { suitableOccasions } from '../../domain/style'
+import { aestheticMatch, aestheticWeight, suitableOccasions } from '../../domain/style'
 import { colourTraits, hairAffinity, itemTraits, pieceName } from '../../engines/styling'
 import { accessoryType, matchKit } from '../../engines/hair'
 import { aesthetics, createCombo, type MakeupSource } from '../../engines/makeup'
@@ -91,7 +91,7 @@ export function suggestCanvas(
       (p) => {
         let score = direction && wardrobePalette(p).some((t) => matches(direction, t)) ? 6 : 0
         if (keepHair) score += hairAffinity(p, keepHair)
-        if (keepMakeup[0]?.style && p.aesthetics?.some((t) => themeFor(t) === keepMakeup[0].style)) score += 4
+        if (keepMakeup[0]?.style) score += 4 * aestheticMatch(p, (t) => themeFor(t) === keepMakeup[0].style)
         return score
       },
     )
@@ -104,13 +104,14 @@ export function suggestCanvas(
     } else if (scope === 'outfit') notes.push(result.message)
   }
   const pieces = resolveOutfit(stock, look.outfit).map((d) => d.p)
-  const tags = [
-    ...new Set([
-      ...brief.aesthetics,
-      ...pieces.flatMap((p) => p.aesthetics ?? []),
-      ...(keepHair?.tags ?? []),
-    ]),
-  ]
+  const tagWeights = new Map<string, number>()
+  for (const tag of [...brief.aesthetics, ...(keepHair?.tags ?? [])]) tagWeights.set(tag, 1)
+  for (const piece of pieces) {
+    for (const tag of piece.aesthetics ?? []) {
+      tagWeights.set(tag, Math.max(tagWeights.get(tag) ?? 0, aestheticWeight(piece, tag)))
+    }
+  }
+  const tags = [...tagWeights.keys()].sort((a, b) => tagWeights.get(b)! - tagWeights.get(a)!)
   const palette = pieces.flatMap(wardrobePalette)
   const tone =
     direction || palette.find((t) => t.Temperature && t.Temperature !== 'Neutral')?.Temperature || ''
@@ -123,7 +124,8 @@ export function suggestCanvas(
     return aesthetics
       .map((a, index) => {
         let score = random() * (brief.adventure === 'Experimental' ? 4 : 1)
-        if (tags.some((t) => themeFor(t) === a.name)) score += 4
+        const match = tags.find((t) => themeFor(t) === a.name)
+        if (match) score += 4 * tagWeights.get(match)!
         if (brief.aesthetics.some((t) => themeFor(t) === a.name)) score += 6
         if (fixedScent) score += scentScore(fixedScent, scentStyles[a.name])
         if (
@@ -190,7 +192,7 @@ export function suggestCanvas(
         const kit = matchKit(h, kitStock, brief.aesthetics[0])
         const links = matchKit(h, selected).matched.length
         let score = pieces.reduce((sum, p) => sum + hairAffinity(p, h), 0) + links * 8
-        if (h.tags.some((t) => tags.includes(t))) score += 4
+        score += 4 * Math.max(0, ...h.tags.map((t) => tagWeights.get(t) ?? 0))
         if (h.tags.some((t) => themeFor(t) === style)) score += 2
         if (suitableOccasions(h.formality).includes(brief.occasion)) score += 4
         if (weatherSensitive && ['Up', 'Braid', 'Ponytail'].includes(h.shape)) score += 4
@@ -231,7 +233,7 @@ export function suggestCanvas(
             ? 'shows off the earrings'
             : weatherSensitive && ['Up', 'Braid', 'Ponytail'].includes(h.shape)
               ? 'keeps hair gathered for ' + brief.weather.toLowerCase() + ' weather'
-              : h.tags.find((t) => tags.includes(t)) || h.level
+              : tags.find((t) => h.tags.includes(t)) || h.level
       reasons.push(h.name + ' · ' + link + ' · ' + h.time + ' min.')
       if (kit.matched.length)
         reasons.push(

@@ -1,3 +1,4 @@
+import { aestheticMatch, aestheticWeight } from '../domain/style.ts'
 import { attributes } from '../domain/styleGuide.ts'
 import type { Item } from '../shared/inventory.ts'
 import { assessPair, availableForStyling, occasionsFor, pieceName, type Adventure } from './styling.ts'
@@ -48,8 +49,10 @@ function preference(p: Piece, brief: Brief) {
   const a = p.attributes ?? {}
   const occasions = occasionsFor(p)
   if (brief.occasion && occasions.length) score += occasions.includes(brief.occasion) ? 9 : -6
-  if (brief.aesthetics.length && p.aesthetics?.length)
-    score += p.aesthetics.some((t) => brief.aesthetics.includes(t)) ? 9 : -2
+  if (brief.aesthetics.length && p.aesthetics?.length) {
+    const match = aestheticMatch(p, (t) => brief.aesthetics.includes(t))
+    score += match ? 9 * match : -2 * aestheticMatch(p, () => true)
+  }
   const selected = brief.weather
   const snowy = selected === 'Snowy'
   const weather = snowy ? 'Cold' : selected
@@ -141,11 +144,15 @@ export function suggestOutfit(
         const affinity =
           look.pieces.reduce((n, q) => n + assessPair(q, p, adventure).score, 0) /
           Math.max(1, look.pieces.length)
-        const blend = brief.aesthetics.some(
-          (t) => p.aesthetics?.includes(t) && !look.pieces.some((q) => q.aesthetics?.includes(t)),
-        )
-          ? 4
-          : 0
+        const blend =
+          4 *
+          Math.max(
+            0,
+            ...brief.aesthetics.map(
+              (tag) =>
+                aestheticWeight(p, tag) - Math.max(0, ...look.pieces.map((q) => aestheticWeight(q, tag))),
+            ),
+          )
         const score = weights.get(p)! + affinity + blend
         if (optional && score < 0 && look.pieces.length > locked.length) continue
         next.push({ pieces: [...look.pieces, p], score: look.score + score })

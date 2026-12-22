@@ -1,3 +1,4 @@
+import { styleTags } from '../../src/domain/style'
 import { expect, test } from '@playwright/test'
 
 test('fashion details show ordered scales and explain choices without changing the draft', async ({
@@ -49,4 +50,66 @@ test('fashion details show ordered scales and explain choices without changing t
   await page.locator('#kind').selectOption('Hair accessories')
   await about('Pieces owned').click()
   await expect(guide).toContainText('matching pair')
+})
+
+test('aesthetic sliders save independent positions and clear at the left edge', async ({
+  page,
+  request,
+}, testInfo) => {
+  await page.goto('/')
+  await page.locator('#fashionTab').click()
+  await page.locator('#add').click()
+  const name = 'Mixed style ' + testInfo.project.name
+  await page.locator('#name').fill(name)
+  const open = async () => {
+    await page.locator('#styleEditor > summary').click()
+    await page.locator('.aestheticPicker summary').click()
+  }
+  await open()
+  const slider = (name: string) => page.getByRole('slider', { name, exact: true })
+  const edgy = slider('Edgy')
+  const coquette = slider('Coquette')
+  const fairytale = slider('Fairytale')
+  await expect(edgy).toHaveValue('0')
+  for (const [field, position] of [
+    [edgy, 0.25],
+    [coquette, 0.5],
+    [fairytale, 1],
+  ] as const) {
+    await field.scrollIntoViewIfNeeded()
+    const box = (await field.boundingBox())!
+    const point = { x: (box.width - 1) * position, y: box.height / 2 }
+    if (testInfo.project.use.hasTouch) await field.tap({ position: point })
+    else await field.click({ position: point })
+  }
+  const first = Number(await edgy.inputValue())
+  const second = Number(await coquette.inputValue())
+  expect(first).toBeGreaterThan(0)
+  expect(first).toBeLessThan(second)
+  expect(second).toBeLessThan(1)
+  await expect(fairytale).toHaveValue('1')
+  await expect(page.locator('#styleTags label')).toHaveText(styleTags)
+  await page.locator('#styleTags').screenshot({ path: testInfo.outputPath('aesthetics.png') })
+  const save = async () => {
+    await page.locator('#save').click()
+    await expect(page.locator('#editor')).toBeHidden()
+  }
+  await save()
+  await page.reload()
+  await page.locator('#fashionTab').click()
+  await page.locator('#grid .card').filter({ hasText: name }).click()
+  await open()
+  await expect(edgy).toHaveValue(String(first))
+  await expect(coquette).toHaveValue(String(second))
+  await expect(fairytale).toHaveValue('1')
+  await edgy.press('Home')
+  await save()
+  const { items } = await (await request.get('/library')).json()
+  expect(items).toContainEqual(
+    expect.objectContaining({
+      name,
+      aesthetics: ['Coquette', 'Fairytale'],
+      aestheticWeights: { Coquette: second },
+    }),
+  )
 })

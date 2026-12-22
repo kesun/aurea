@@ -77,6 +77,8 @@ export function validStyleData(p: StyleFields) {
       (Array.isArray(p.aesthetics) &&
         p.aesthetics.length <= styleTags.length &&
         p.aesthetics.every((t) => styleTags.includes(t)))) &&
+    (p.aestheticWeights === undefined ||
+      Object.keys(p.aestheticWeights).every((tag) => p.aesthetics?.includes(tag))) &&
     (p.colours === undefined ||
       (Array.isArray(p.colours) &&
         p.colours.length <= maxWardrobeColours &&
@@ -101,10 +103,27 @@ export interface StyleFields {
   collection?: string
   archivedAt?: number
   aesthetics?: string[]
+  aestheticWeights?: Record<string, number>
   colours?: string[]
   quantity?: number
   wearState?: string
   attributes?: Record<string, string>
+}
+
+// Selected aesthetics default to full strength. Only intermediate positions need extra storage.
+export function aestheticWeight(p: StyleFields, tag: string) {
+  return p.aesthetics?.includes(tag) ? (p.aestheticWeights?.[tag] ?? 1) : 0
+}
+export function aestheticMatch(p: StyleFields, matches: (tag: string) => boolean) {
+  let best = 0
+  for (const tag of p.aesthetics ?? []) {
+    if (matches(tag)) best = Math.max(best, aestheticWeight(p, tag))
+  }
+  return best
+}
+
+export function selectedAesthetics(levels: Record<string, number>) {
+  return styleTags.filter((tag) => levels[tag] > 0)
 }
 
 export type AttributeName = keyof typeof attributes

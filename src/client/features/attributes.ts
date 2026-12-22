@@ -1,12 +1,17 @@
 import { useEditorDraft } from '../stores/editor.ts'
 import type { Product } from './types.ts'
 import { freshID } from './identity.ts'
-import { commonKeys, wearKeys, hasQuantity, specificKeys } from '../../domain/style.ts'
+import { selectedAesthetics, commonKeys, wearKeys, hasQuantity, specificKeys } from '../../domain/style.ts'
 export function saveStyle(p: Product, previous?: Product) {
   p.uid = previous?.uid || freshID()
-  const { tags, occasions, attributes, wearState, quantity, kind, format } = useEditorDraft.getState()
+  const { aestheticLevels, occasions, attributes, wearState, quantity, kind, format } =
+    useEditorDraft.getState()
   if (occasions.length) p.occasions = occasions
+  const tags = selectedAesthetics(aestheticLevels)
   if (tags.length) p.aesthetics = tags
+  const partial = tags.filter((tag) => aestheticLevels[tag] < 1)
+  if (partial.length)
+    p.aestheticWeights = Object.fromEntries(partial.map((tag) => [tag, aestheticLevels[tag]]))
   const keys = [...commonKeys]
   if (p.collection === 'fashion') {
     keys.push(...wearKeys, ...specificKeys(kind, format))

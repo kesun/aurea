@@ -1,3 +1,4 @@
+import { aestheticWeight } from '../../domain/style.ts'
 import { materialNames } from '../../domain/materials.ts'
 import { coverOf } from '../../shared/inventory.ts'
 import { create } from 'zustand'
@@ -22,7 +23,7 @@ export function editorDraft(p?: Product) {
     lashPlacement: p?.lashPlacement ?? 'Upper',
     colourless: false,
     occasions: p?.occasions ?? [],
-    tags: p?.aesthetics ?? [],
+    aestheticLevels: Object.fromEntries((p?.aesthetics ?? []).map((tag) => [tag, aestheticWeight(p ?? {}, tag)])),
     attributes: p?.attributes ?? {},
     wearState: p?.wearState ?? 'Available',
     quantity: String(p?.quantity ?? 1),
