@@ -9,8 +9,15 @@ export type Brief = {
   occasion: string
   weather: (typeof weatherOptions)[number] | ''
   adventure: Adventure
+  preferSets: boolean
 }
-export const defaultBrief: Brief = { aesthetics: [], occasion: '', weather: '', adventure: 'Balanced' }
+export const defaultBrief: Brief = {
+  aesthetics: [],
+  occasion: '',
+  weather: '',
+  adventure: 'Balanced',
+  preferSets: false,
+}
 type Piece = Extract<Item, { collection: 'fashion' }>
 const dress = 'Dresses & one-pieces'
 const basics = ['Tops', 'Bottoms', dress]
@@ -80,6 +87,20 @@ function preference(p: Piece, brief: Brief) {
     }
     if (a['Fabric weight'] === 'Heavy') score += weather === 'Hot' ? -5 : weather === 'Cold' ? 2 : 0
   }
+  if (brief.occasion === 'Travel') {
+    if (['High', 'Very high'].includes(a['Heel height'])) score -= 5
+    if (['Back', 'Crossbody'].includes(a.Carry)) score += 3
+    if (a.Capacity === 'Mini') score -= 3
+    if (a.Stretch === 'High') score += 2
+  }
+  if (weather === 'Hot') {
+    if (a.Sleeves === 'Sleeveless' || a.Toe === 'Open' || a.Brim === 'Wide') score += 2
+    if (['Knee', 'Over knee'].includes(a['Shaft height']) || p.format === 'Winter scarf') score -= 6
+  }
+  if (weather === 'Cold') {
+    if (a.Sleeves === 'Long' || a.Coverage === 'Opaque' || p.format === 'Winter scarf') score += 2
+    if (a.Toe === 'Open' || a.Sleeves === 'Sleeveless' || a.Coverage === 'Sheer') score -= 4
+  }
   if (a.Comfort === 'High') score += brief.occasion === 'Travel' ? 6 : 1
   if (a.Comfort === 'Low') score -= brief.occasion === 'Travel' ? 6 : 1
   return score
@@ -127,6 +148,16 @@ export function suggestOutfit(
   )
   const adventure = brief.adventure
   const noise = { Safe: 1, Balanced: 3, Experimental: 5 }[adventure]
+  const setBonus = 8
+  const setSlots = new Map<string, Set<string>>()
+  if (brief.preferSets) {
+    for (const piece of pool) {
+      if (!piece.setId) continue
+      const slots = setSlots.get(piece.setId) ?? new Set<string>()
+      slots.add(slot(piece))
+      setSlots.set(piece.setId, slots)
+    }
+  }
   const weights = new Map(
     pool.map((p) => [
       p,
@@ -153,14 +184,25 @@ export function suggestOutfit(
                 aestheticWeight(p, tag) - Math.max(0, ...look.pieces.map((q) => aestheticWeight(q, tag))),
             ),
           )
-        const score = weights.get(p)! + affinity + blend
+        const completesSet = brief.preferSets && p.setId && look.pieces.some((q) => q.setId === p.setId)
+        const score = weights.get(p)! + affinity + blend + (completesSet ? setBonus : 0)
         if (optional && score < 0 && look.pieces.length > locked.length) continue
         next.push({ pieces: [...look.pieces, p], score: look.score + score })
         added = true
       }
       if (!added) next.push(look)
     }
-    return next.sort((a, b) => b.score - a.score).slice(0, 6)
+    const ranked = next.sort((a, b) => b.score - a.score)
+    // Reserve a few paths for sets whose partner comes in a later slot.
+    const best = ranked.slice(0, 6)
+    if (setSlots.size) {
+      for (const candidate of ranked.slice(6)) {
+        const id = candidate.pieces.at(-1)?.setId
+        if (id && (setSlots.get(id)?.size ?? 0) > 1) best.push(candidate)
+        if (best.length === 12) break
+      }
+    }
+    return best
   }
   const candidates = paths
     .flatMap((path) => {

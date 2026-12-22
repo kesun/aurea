@@ -96,7 +96,7 @@ test('coordinated outfits across 210 briefs and lock combinations', () => {
           const look = suggestOutfit(
             stock,
             locked,
-            { weather, occasion, adventure, aesthetics: ['Goth', 'Romantic'] },
+            { ...defaultBrief, weather, occasion, adventure, aesthetics: ['Goth', 'Romantic'] },
             [],
             () => 0.5,
           ).pieces!
@@ -145,4 +145,30 @@ test('snow favours warm protected layers and low boots', () => {
   )
   expect(look.pieces).toContain(parka)
   expect(look.pieces).toContain(flat)
+})
+
+test('set priority keeps late matching pieces in play while respecting suitability', () => {
+  const set = { setId: 'a'.repeat(32), setName: 'Garden' }
+  const blouse = piece('Tops', 'Blouse', {}, { ...set, material: 'Cotton, Silk' })
+  const skirt = piece('Bottoms', 'Skirt', {}, set)
+  const others = Array.from({ length: 8 }, () => piece('Tops', 'Shirt', { Comfort: 'High' }))
+  const pool = [...others, blouse, skirt]
+  const prefer = { ...defaultBrief, preferSets: true }
+  expect(suggestOutfit(pool, [], defaultBrief, [], () => 0).pieces).not.toContain(blouse)
+  expect(suggestOutfit(pool, [], prefer, [], () => 0).pieces).toContain(blouse)
+  expect(suggestOutfit(pool, [skirt], prefer, [], () => 0).pieces).toContain(blouse)
+  expect(
+    suggestOutfit(
+      [{ ...blouse, wearState: 'In laundry' }, ...others],
+      [skirt],
+      prefer,
+      [],
+      () => 0,
+    ).pieces?.some((p) => p.uid === blouse.uid),
+  ).toBe(false)
+  expect(assessPair(blouse, { ...skirt, material: 'silk' }).reasons).toContain('Matching material · Silk')
+  const flats = piece('Shoes', 'Flats', { 'Weather protection': 'Dry only' }, set)
+  expect(
+    suggestOutfit([flats, boots], [skirt], { ...prefer, weather: 'Rainy' }, [], () => 0).pieces,
+  ).toContain(boots)
 })

@@ -147,6 +147,20 @@
   color: var(--wine);
   font: 14px system-ui;
 }
+.setPreference {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 36px;
+  cursor: pointer;
+}
+.setPreference input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--wine);
+}
 .outfitBrief summary {
   cursor: pointer;
   list-style: none;

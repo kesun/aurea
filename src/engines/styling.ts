@@ -1,3 +1,4 @@
+import { materialNames } from '../domain/materials.ts'
 import { attributes } from '../domain/styleGuide.ts'
 import { colourFamily, oklch, shadeGap } from './colour.ts'
 import { aestheticMatch, aestheticWeight, suitableOccasions } from '../domain/style.ts'
@@ -102,9 +103,29 @@ export function assessPair(a: Item, b: Item, adventure: Adventure = 'Balanced') 
     }
   }
   if (a.collection === 'fashion' && b.collection === 'fashion') {
-    if (a.setId && a.setId === b.setId) reward('Matching set · ' + a.setName, 6)
-    if (a.material.trim() && a.material.trim().toLowerCase() === b.material.trim().toLowerCase())
-      reward('Matching material · ' + a.material.trim())
+    if (a.setId && a.setId === b.setId) reasons.push('Matching set · ' + a.setName)
+    const materials = materialNames(b.material.toLowerCase())
+    const common = materialNames(a.material).find((m) => materials.includes(m.toLowerCase()))
+    if (common) reward('Matching material · ' + common)
+    if (x.Decoration && x.Decoration === y.Decoration && !['Plain', 'Other'].includes(x.Decoration))
+      reward('Repeated detail · ' + x.Decoration, 1)
+    const necklace = ['Necklace', 'Pendant'].includes(a.format ?? '')
+      ? x
+      : ['Necklace', 'Pendant'].includes(b.format ?? '')
+        ? y
+        : undefined
+    const neckline = x.Neckline ?? y.Neckline
+    if (necklace && neckline) {
+      const length = necklace['Jewellery length']
+      if (
+        (neckline === 'High' && length === 'Long') ||
+        (['V-neck', 'Wrap', 'Sweetheart'].includes(neckline) && length === 'Pendant') ||
+        (['Off shoulder', 'Strapless', 'Boat'].includes(neckline) &&
+          ['Choker', 'Collarbone'].includes(length))
+      )
+        reward('Necklace follows the neckline')
+      if (neckline === 'High' && length === 'Choker') score -= 3
+    }
     if (a.seasons.length && b.seasons.length && !a.seasons.some((s) => b.seasons.includes(s))) score -= 3
   }
   const colour = colourLink(a, b)
@@ -138,6 +159,9 @@ export function assessPair(a: Item, b: Item, adventure: Adventure = 'Balanced') 
   const bottom = a.kind === 'Bottoms' ? x : b.kind === 'Bottoms' ? y : undefined
   const outer = a.kind === 'Outerwear' ? x : b.kind === 'Outerwear' ? y : undefined
   if (top && bottom) {
+    if (top.Fit === 'Oversized' && bottom.Silhouette === 'Wide' && !bold) score -= safe ? 3 : 1
+    if (top.Length === 'Longline' && ['Slim', 'Pencil'].includes(bottom.Silhouette))
+      reward('Long line over a narrow cut')
     if (
       (top.Fit === 'Oversized' && bottom.Silhouette === 'Slim') ||
       (top.Fit === 'Fitted' && bottom.Silhouette === 'Wide')

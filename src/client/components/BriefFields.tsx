@@ -70,6 +70,14 @@ export function BriefFields({
         </label>
         {children}
       </div>
+      <label className="setPreference">
+        <input
+          type="checkbox"
+          checked={brief.preferSets}
+          onChange={(e) => change({ ...brief, preferSets: e.target.checked })}
+        />
+        Prioritize matching sets
+      </label>
     </div>
   )
 }
