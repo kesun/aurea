@@ -50,7 +50,7 @@ function Guide({ name, close }: { name: Field; close: () => void }) {
     >
       <div>
         <div className="guideTitle">
-          <h3 id="guideHeading">{name}</h3>
+          <h3 id="guideHeading">{name === 'Aesthetics' ? 'Aesthetics glossary' : name}</h3>
           <button type="button" onClick={(e) => e.currentTarget.closest('dialog')?.close()}>
             Close
           </button>
@@ -121,13 +121,13 @@ export function StyleFields({ fashion }: { fashion: boolean }) {
   const help: Help = (name) =>
     (fashion || name === 'Aesthetics') && (
       <button
-        className="styleHint"
+        className={name === 'Aesthetics' ? 'styleHint glossaryButton' : 'styleHint'}
         type="button"
-        aria-label={'About ' + name}
+        aria-label={name === 'Aesthetics' ? 'Aesthetics glossary' : 'About ' + name}
         aria-haspopup="dialog"
         onClick={() => setGuide(name)}
       >
-        ?
+        {name === 'Aesthetics' ? 'Glossary' : '?'}
       </button>
     )
   const tags = selectedAesthetics(aestheticLevels)

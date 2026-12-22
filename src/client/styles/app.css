@@ -1297,6 +1297,7 @@ button[aria-busy="true"], .file[aria-busy="true"] { cursor: progress; opacity: .
 .styleControl>div{display:flex;align-items:center}
 .styleControl label{flex:none;max-width:calc(100% - 32px)}
 #styleEditor .styleHint{width:26px;height:26px;padding:0;margin-left:6px;border-radius:50%;font:bold 16px/1 Georgia;vertical-align:middle;flex:none}
+#styleEditor .glossaryButton{width:auto;padding:0 10px;font:13px system-ui;border-radius:16px}
 .styleGuide{width:min(440px,92%);max-height:78dvh;padding:0;color:var(--wine)}
 .styleGuide>div{padding:0 20px 14px}
 .guideTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:1;background:var(--nacre);padding:12px 20px;margin:0 -20px;border-bottom:1px solid var(--line)}

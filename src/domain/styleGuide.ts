@@ -378,28 +378,42 @@ export const styleGuide = {
   ...attributes,
   Aesthetics: {
     description:
-      'Tap or drag anywhere on each line. Leave the slider at the far left if the style doesn’t apply. Move it farther right as the style feels more like this piece. Each line is independent.',
+      'Follow your impression of the piece. A velvet bow can feel both coquette and edgy. Tap or drag each slider independently, from the far left for no match to the far right for a perfect match.',
     options: {
-      Academia: 'Scholarly tailoring, plaids and knits.',
-      Balletcore: 'Dancewear, wraps and satin details.',
-      Bohemian: 'Flowing layers and artisanal textures.',
-      Bold: 'Strong contrasts and statement pieces.',
-      Coquette: 'Playful bows, lace and delicate details.',
-      Cottagecore: 'Pastoral florals and soft country shapes.',
-      Edgy: 'Sharp lines, leather or striking hardware.',
-      Elegant: 'Refined shapes and polished details.',
-      Fairytale: 'Storybook details and ethereal layers.',
-      Goth: 'Dark palettes and dramatic details.',
-      Minimalist: 'Clean lines with little ornament.',
-      Natural: 'Earthy tones and relaxed textures.',
-      Parisian: 'Understated French-inspired classics.',
-      Preppy: 'Collegiate tailoring and sporty classics.',
-      Princess: 'Regal details and full silhouettes.',
-      Romantic: 'Soft draping, florals and delicate textures.',
-      'Soft glam': 'Polished shades with a gentle glow.',
-      Streetwear: 'Urban casual looks and sporty layers.',
-      Vintage: 'Details inspired by earlier eras.',
-      Y2K: 'Playful early-2000s shapes and finishes.',
+      Academia:
+        'A scholarly, library feel. Think tweed blazers, pleated wool skirts, loafers and deep brown tones.',
+      Balletcore:
+        'Inspired by ballet rehearsal clothes. Look for wrap tops, satin ribbons, soft knits and ballet flats.',
+      Bohemian: 'Free-flowing and textured. Think tiered skirts, crochet, fringe and layers of beads.',
+      Bold: 'Draws the eye immediately through strong colour, striking contrast or an exaggerated shape.',
+      Coquette:
+        'Playful and flirtatious. Tiny bows, lace edging, pearl buttons or a ribbon at the neckline can give this impression.',
+      Cottagecore:
+        'Evokes a country garden. Think small floral prints, gingham, smocking and puffed cotton sleeves.',
+      Edgy: 'Has a rebellious bite. Heavy buckles, exposed zips, torn edges or an asymmetric cut can give even a soft piece an edge.',
+      Elegant:
+        'Feels refined and composed. Look for graceful proportions, precise tailoring or fabric that drapes smoothly.',
+      Fairytale:
+        'Feels enchanted or otherworldly. Sheer layers, trailing sleeves, embroidered vines and scattered shimmer suggest a storybook world.',
+      Goth: 'Dark and theatrical, often with black lace, velvet, corset lacing or ornate silver jewellery.',
+      Minimalist:
+        'Relies on a few deliberate lines, simple shapes and uncluttered surfaces. A plain sculptural cuff is a good example.',
+      Natural:
+        'Feels earthy and relaxed. Think linen texture, soft cotton, wood, warm browns and leafy greens.',
+      Parisian:
+        'An understated mix of tailored and casual pieces, like a trench coat over stripes with straight jeans.',
+      Preppy:
+        'Sporty, polished campus style. Think polo collars, cable knits, crisp pleats and contrast piping.',
+      Princess:
+        'Has a regal, dressed-up quality. Look for a fitted bodice, full skirt, jewelled trim or a tiara-like headband.',
+      Romantic: 'Soft and dreamy, with draped necklines, flowing fabrics, delicate florals or loose ruffles.',
+      'Soft glam':
+        'Polished with a gentle glow. Think satin sheen, softly blended colour, luminous skin and subtle sparkle.',
+      Streetwear:
+        'Casual pieces with roots in skate, music and sports culture. Think oversized hoodies, graphic tees and chunky trainers.',
+      Vintage:
+        'Recalls a particular past era, like a 1950s circle skirt or 1970s flares. A newly made piece can feel vintage too.',
+      Y2K: 'Playful turn-of-the-millennium style. Think low rises, tiny shoulder bags, glossy finishes and butterfly clips.',
     },
   },
   Availability: {
