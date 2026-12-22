@@ -30,3 +30,8 @@ when changing storage, networking, caching, or the build.
 Match verification to the impact of the change. For substantial changes, run
 type checks, lint, a production build, and relevant automated tests. Check
 user-visible behavior directly, including visual changes.
+
+Commit each meaningful unit of work before starting the next. Group changes
+by concern or logical phase. Fold minor follow-ups into the same commit by
+amending or deferring the commit until the next task. Do not push unless
+explicitly requested.
