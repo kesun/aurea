@@ -1,6 +1,17 @@
 # Auréa database replacement and maintenance
 
-## One-time Windows transfer
+## Pending cleanup on the Windows PC
+
+The Windows PC holds the authoritative inventory. Defer database migrations and removal of backward-compatibility code until working on that PC. Keep the current storage format in the meantime.
+
+1. Finish syncing all devices, stop the server, record the Git revision and create a separate, verified backup of the current inventory. Record inventory counts and checksums of the original photos.
+2. Review existing fashion materials before choosing a new format. The editor currently splits the `material` string on commas and preserves spaces within names. Check for ambiguous values before converting them.
+3. Rehearse on a copy, then migrate the data and all callers together and remove obsolete compatibility code in the same change.
+4. Compare inventory counts and original photo checksums with the backup. Verify editing, offline browsing, automatic synchronization and conflict detection on the PC and installed phone.
+
+## Historical one-time Windows transfer
+
+The revision 297 transfer below is historical. Do not replace the current Windows inventory with that file.
 
 The application and SQLite file must be updated together. Keep the original PC database and the previous Git revision until the new installation and phone have been checked. The Windows transfer file is private and excluded from Git.
 
