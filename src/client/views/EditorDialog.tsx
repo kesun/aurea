@@ -66,8 +66,6 @@ function EditorForm() {
       | 'baseNotes'
       | 'backupCount'
       | 'refillCount'
-      | 'itemSize'
-      | 'material'
       | 'clearTexture',
   ) {
     return {
@@ -234,24 +232,8 @@ function EditorForm() {
             </div>
           </div>
           <div className={'row'} id="fashionFields" hidden={!fashion}>
-            <label>
-              {'Size'}
-              <input
-                disabled={readOnly}
-                id={'itemSize'}
-                {...field('itemSize')}
-                placeholder={'S, EU 38, one size'}
-              />
-            </label>
-            <label>
-              {'Material'}
-              <input
-                disabled={readOnly}
-                id={'material'}
-                {...field('material')}
-                placeholder={'Silk, leather…'}
-              />
-            </label>
+            <HistoryField id="itemSize" label="Size" placeholder="S, EU 38, one size" />
+            <HistoryField id="material" label="Material" placeholder="Add with Enter or comma" />
           </div>
           <section id="wardrobeOptions" hidden={!fashion}>
             <fieldset id={'wearSeasons'}>

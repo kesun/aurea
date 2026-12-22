@@ -1,3 +1,4 @@
+import { materialNames } from '../../domain/materials.ts'
 import { isReadOnly } from '../stores/connection.ts'
 import { useNavigation } from '../stores/navigation.ts'
 import { currentInventory } from '../api/library.ts'
@@ -95,7 +96,7 @@ export function saveProduct(submitter: HTMLElement | null) {
           )
         : undefined,
       size: draft.itemSize.trim(),
-      material: draft.material.trim(),
+      material: materialNames(draft.material, draft.materials).join(', '),
       shades: [],
     })
   } else if (clear || (!scent && draft.kind !== falseLashes && !shades.length)) {

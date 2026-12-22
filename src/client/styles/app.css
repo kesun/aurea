@@ -615,8 +615,14 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px);touch-action:non
  @keyframes photoSheen{to{transform:translateX(100%)}}
 }
 #fashionFields[hidden],#seasonFilter[hidden],#availabilityFilter[hidden],#makeupTools[hidden]{display:none}
-#fashionFields label{min-width:0}
-#fashionFields input{width:100%;min-width:0}
+#fashionFields{align-items:flex-start}
+#fashionFields .historyField{flex-basis:235px}
+.materialTags{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 0;padding:0;list-style:none}
+.materialTags li{display:flex;align-items:center;max-width:100%;padding-left:11px;border:1px solid #d79d80;border-radius:18px;background:var(--nacre);color:var(--wine);box-shadow:inset 0 1px #fff,0 1px 2px #73412b33}
+.materialTags span{overflow-wrap:anywhere;padding:5px 0}
+.materialTags span:last-child{padding-right:11px}
+#fashionFields .materialTags button{flex:none;width:32px;height:32px;border:0;border-radius:50%;padding:0;background:transparent;box-shadow:none;color:inherit;font-size:19px}
+#fashionFields .materialTags button:hover{background:#9239511a}
 #grid .wardrobeStart{grid-column:1/-1;text-align:center;padding:30px 16px}
 .wardrobeStart h2{font:36px var(--script);color:var(--wine)}
 .wardrobeStart svg{width:90px;height:90px}
@@ -793,7 +799,7 @@ header:before,header:after{filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 1px 1p
  border:2px solid transparent;background:var(--silk) padding-box,var(--porcelain) padding-box,var(--metal) border-box;box-shadow:var(--tray)
 }
 :is(#filterPanel,#hairPanel),#studio .lookBar{margin-bottom:23px}
-:is(#filterToggle,#hairToggle),#data,:is(#reset,#hairReset,#addHair),#galleryToggle,:is(#studio,#outfitStudio,#atelier) :is(.lookActions,#lookKinds) button,dialog button:not(.primary,.photoX,.suggestion,[role=option],.tier button,.historyBox button,.fabricSwatch button),dialog .file{
+:is(#filterToggle,#hairToggle),#data,:is(#reset,#hairReset,#addHair),#galleryToggle,:is(#studio,#outfitStudio,#atelier) :is(.lookActions,#lookKinds) button,dialog button:not(.primary,.photoX,.suggestion,[role=option],.tier button,.historyBox button,.materialTags button,.fabricSwatch button),dialog .file{
  border:1px solid transparent;background:var(--nacre) padding-box,var(--metal) border-box;
  box-shadow:var(--rim);text-shadow:0 1px #fff;color:#692138;
 }
@@ -804,7 +810,7 @@ dialog button.primary{
 }
 dialog button.primary:focus-visible{outline:2px solid var(--wine);outline-offset:4px}
 /* Shared pearl glow sits behind text, icons and pan samples. */
-:is(#filterToggle,#hairToggle),#data,:is(#reset,#hairReset,#addHair),#galleryToggle,:is(#studio,#outfitStudio,#atelier) :is(.lookActions,#lookKinds) button,dialog button:not(.primary,.photoX,.suggestion,[role=option],.tier button,.historyBox button,.fabricSwatch button),dialog .file,
+:is(#filterToggle,#hairToggle),#data,:is(#reset,#hairReset,#addHair),#galleryToggle,:is(#studio,#outfitStudio,#atelier) :is(.lookActions,#lookKinds) button,dialog button:not(.primary,.photoX,.suggestion,[role=option],.tier button,.historyBox button,.materialTags button,.fabricSwatch button),dialog .file,
 dialog button.primary,.worlds button{
  position:relative;isolation:isolate;
  &::after{

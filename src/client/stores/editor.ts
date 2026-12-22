@@ -1,3 +1,4 @@
+import { materialNames } from '../../domain/materials.ts'
 import { coverOf } from '../../shared/inventory.ts'
 import { create } from 'zustand'
 import type { Product } from '../features/types'
@@ -32,7 +33,8 @@ export function editorDraft(p?: Product) {
     backupCount: String(p?.backupCount || ''),
     refillCount: String(p?.refillCount || ''),
     itemSize: p?.size ?? '',
-    material: p?.material ?? '',
+    materials: materialNames(p?.material),
+    material: '',
     clearTexture: String(p?.colourlessFinish ?? ''),
     volume: String(p?.volume ?? ''),
     remaining: String(p?.remaining ?? ''),

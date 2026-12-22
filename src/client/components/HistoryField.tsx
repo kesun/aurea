@@ -1,10 +1,11 @@
+import { materialNames } from '../../domain/materials.ts'
 import { useConnection } from '../stores/connection'
 import { historyValues } from '../features/suggestions'
 import { useEditorDraft } from '../stores/editor'
 import { useRef, useState, useLayoutEffect, type KeyboardEvent } from 'react'
 import { useHistoryMenu } from '../stores/autocomplete'
 type Props = {
-  id: 'brand' | 'name' | 'place' | 'colourLabel' | 'series'
+  id: 'brand' | 'name' | 'place' | 'colourLabel' | 'series' | 'itemSize' | 'material'
   label: string
   placeholder?: string
   hidden?: boolean
@@ -45,12 +46,19 @@ export function HistoryField({ id, label, placeholder, wrapperId, labelId, hidde
     menu.style.maxHeight = Math.max(70, Math.min(210, (up ? above : below) - 10)) + 'px'
     menu.scrollTop = 0
   }, [open, values])
+  function commitMaterials(text: string, pending = '') {
+    useEditorDraft.setState((draft) => ({
+      materials: materialNames(text, draft.materials),
+      material: pending,
+    }))
+  }
   function choose(value: string) {
     const field = input.current!
     if (field.disabled) return
     field.focus({ preventScroll: true })
     if (id === 'place') useEditorDraft.setState({ placePicked: true })
-    useEditorDraft.setState({ [id]: value })
+    if (id === 'material') commitMaterials(value)
+    else useEditorDraft.setState({ [id]: value })
     close()
   }
   function navigate(event: KeyboardEvent<HTMLInputElement>) {
@@ -64,6 +72,11 @@ export function HistoryField({ id, label, placeholder, wrapperId, labelId, hidde
     if (open && event.key === 'Enter' && cursor >= 0) {
       event.preventDefault()
       choose(values[cursor])
+      return
+    }
+    if (id === 'material' && event.key === 'Enter') {
+      event.preventDefault()
+      choose(value)
       return
     }
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
@@ -105,10 +118,22 @@ export function HistoryField({ id, label, placeholder, wrapperId, labelId, hidde
           }}
           value={value}
           onChange={(e) => {
-            useEditorDraft.setState({ [id]: e.target.value })
-            show(e.target.value)
+            const text = e.target.value
+            const comma = id === 'material' ? text.lastIndexOf(',') : -1
+            if (comma >= 0) {
+              const pending = text.slice(comma + 1).trimStart()
+              commitMaterials(text.slice(0, comma), pending)
+              if (!pending) return close()
+              show(pending)
+            } else {
+              useEditorDraft.setState({ [id]: text })
+              show(text)
+            }
           }}
-          onBlur={close}
+          onBlur={() => {
+            if (id === 'material' && value) commitMaterials(value)
+            close()
+          }}
           onKeyDown={navigate}
         />
         <button
@@ -147,6 +172,30 @@ export function HistoryField({ id, label, placeholder, wrapperId, labelId, hidde
             ))}
         </div>
       </div>
+      {id === 'material' && <MaterialTags readOnly={readOnly} />}
     </div>
+  )
+}
+
+function MaterialTags({ readOnly }: { readOnly: boolean }) {
+  const materials = useEditorDraft((s) => s.materials)
+  if (!materials.length) return null
+  return (
+    <ul className="materialTags" aria-label="Materials">
+      {materials.map((name) => (
+        <li key={name}>
+          <span>{name}</span>
+          {!readOnly && (
+            <button
+              type="button"
+              aria-label={'Remove ' + name}
+              onClick={() => useEditorDraft.setState({ materials: materials.filter((v) => v !== name) })}
+            >
+              ×
+            </button>
+          )}
+        </li>
+      ))}
+    </ul>
   )
 }

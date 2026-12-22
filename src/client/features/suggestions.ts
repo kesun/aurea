@@ -1,3 +1,4 @@
+import { materialNames } from '../../domain/materials.ts'
 import { useNavigation } from '../stores/navigation.ts'
 import { currentInventory } from '../api/library.ts'
 import { useEditorDraft } from '../stores/editor.ts'
@@ -32,7 +33,7 @@ export function historyValues(field: string, query = '') {
     name = filterKey(draft.name)
   const term = filterKey(query)
   let source = collectionItems()
-  if (field !== 'brand' && field !== 'place') {
+  if (['series', 'name', 'colourLabel'].includes(field)) {
     const matchingBrand = source.filter((p) => filterKey(p.brand) === brand)
     if (brand && matchingBrand.length) source = matchingBrand
     if (
@@ -48,7 +49,10 @@ export function historyValues(field: string, query = '') {
       if (same.length) source = same
     }
   }
-  const matches = suggestions(field, '', source).filter((v) => filterKey(v).includes(term))
+  const saved = suggestions(field === 'itemSize' ? 'size' : field, '', source)
+  const options = field === 'material' ? materialNames(saved.join(',')).sort(byName) : saved
+  const selected = new Set(field === 'material' ? draft.materials.map(filterKey) : [])
+  const matches = options.filter((v) => !selected.has(filterKey(v)) && filterKey(v).includes(term))
   return field === 'place'
     ? matches
     : matches.sort((a, b) => Number(filterKey(b).startsWith(term)) - Number(filterKey(a).startsWith(term)))
