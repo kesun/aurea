@@ -151,7 +151,7 @@ async function put(
     headers: { 'X-Aurea-Protocol': protocol, 'X-Aurea-Generation': generation },
   })
 }
-test('collection, archive, library, playground and hairstyles', async ({ page, request }) => {
+test('collection, archive, library, playground and hairstyles', { tag: '@visual' }, async ({ page, request }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   const { rev } = await (await request.get('/library')).json()
@@ -1510,7 +1510,7 @@ test('fashion playground keeps a private outfit draft', async ({ page, request }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
 })
 
-test('Atelier preview and independent destinations', async ({ page }) => {
+test('Atelier preview and independent destinations', { tag: '@visual' }, async ({ page }) => {
   await page.goto('/')
   const ui = (id: string) => page.locator('#' + id)
   await ui('library').click()

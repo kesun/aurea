@@ -68,3 +68,7 @@ Use Node.js 24 or newer and run `npm ci` from the repository root. Windows launc
 - Vite builds the client, artwork from `assets/` and the Workbox worker from `src/worker` into `dist/`.
 
 Run `npm run typecheck`, `npm run lint`, `npm run build`, `npm test` and `npm run test:e2e` before release. Playwright uses Chrome with synthetic data and a separate test server. Its phone viewport checks layout and does not replace testing on iOS.
+
+Playwright screenshot baselines stay local to each checkout and platform. After building, run `npm run test:e2e:baselines` once before the first E2E run. This creates or refreshes desktop and phone screenshots for tests tagged `@visual`. Add that tag to any new test that uses `toHaveScreenshot`.
+
+Normal runs compare against local baselines and fail on missing or changed screenshots. Review differences in `test-results/` before accepting intentional changes with `npm run test:e2e:baselines`. Append `-- --project=phone` or `-- --project=desktop` to limit the refresh to one viewport.

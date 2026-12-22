@@ -6,6 +6,7 @@ const baseURL = 'http://127.0.0.1:14782'
 export default defineConfig({
   testDir: 'tests/e2e',
   workers: 1,
+  updateSnapshots: 'none',
   timeout: 60000,
   webServer: {
     command: 'node serve.cjs',

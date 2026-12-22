@@ -40,6 +40,7 @@
     "typecheck": "tsc && tsc -p tsconfig.worker.json",
     "lint": "eslint src tests",
     "test": "vitest run && node card-test.cjs && node shared-test.cjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:baselines": "playwright test --grep @visual --update-snapshots=changed"
   }
 }

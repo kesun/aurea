@@ -10,6 +10,7 @@
 
 /dist/
 /test-results/
+/tests/e2e/**/*-snapshots/*.png
 /playwright-report/
 /.vite/
 /references/hair/
