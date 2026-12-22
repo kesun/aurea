@@ -130,6 +130,7 @@ function EditorForm() {
             placeholder={fashion ? 'e.g. Dusty rose' : 'e.g. 012 Rosewood'}
           />
           <div className={'row'}>
+            <HistoryField id="place" label="Where it's stored" placeholder="Top drawer" />
             <label>
               {'Category'}
               <select disabled={readOnly} id="kind" value={kind} onChange={(e) => changeKind(e.target.value)}>
@@ -138,7 +139,6 @@ function EditorForm() {
                 ))}
               </select>
             </label>
-            <HistoryField id="place" label="Where it's stored" placeholder="Top drawer" />
           </div>
           <div className={'row'} id={'detailsRow'}>
             <label>
