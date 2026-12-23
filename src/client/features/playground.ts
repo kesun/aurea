@@ -31,6 +31,12 @@ export function playSources(list: Product[], photos?: Map<string, Photo>) {
         surface: surfaceFinish(p),
         place: p.place,
         key: p.uid,
+        styling: {
+          aesthetics: p.aesthetics,
+          aestheticWeights: p.aestheticWeights,
+          attributes: p.attributes,
+          occasions: p.occasions,
+        },
         shades: (isLashProduct(p.kind) && !p.shades.length
           ? [
               {

@@ -1,3 +1,4 @@
+import { beautyAffinity, themeFor } from '../../engines/beauty'
 import { hairCatalogue } from '../../domain/hairstyles'
 import { aestheticMatch, aestheticWeight, suitableOccasions } from '../../domain/style'
 import { colourTraits, hairAffinity, itemTraits, pieceName } from '../../engines/styling'
@@ -15,23 +16,6 @@ export const directions = ['Warm', 'Cool', 'Neutral', 'Muted', 'Vibrant']
 export type StylingBrief = Brief & { colour: string; minutes: number }
 export const initialBrief: StylingBrief = { ...defaultBrief, colour: '', minutes: 0 }
 export type Scope = AtelierEditor | 'all'
-const themes: Record<string, string> = {
-  Romantic: 'Coquette',
-  Princess: 'Coquette',
-  Cottagecore: 'Coquette',
-  Balletcore: 'Coquette',
-  Fairytale: 'Soft glam',
-  Elegant: 'Soft glam',
-  Vintage: 'Soft glam',
-  Parisian: 'Soft glam',
-  Academia: 'Natural',
-  Minimalist: 'Natural',
-  Bohemian: 'Natural',
-  Preppy: 'Natural',
-  Streetwear: 'Y2K',
-  Edgy: 'Bold',
-}
-const themeFor = (tag: string) => themes[tag] ?? tag
 function matches(direction: string, traits: ReturnType<typeof colourTraits>) {
   return !!direction && (traits.Temperature === direction || traits.Intensity === direction)
 }
@@ -127,7 +111,8 @@ export function suggestCanvas(
         const match = tags.find((t) => themeFor(t) === a.name)
         if (match) score += 4 * tagWeights.get(match)!
         if (brief.aesthetics.some((t) => themeFor(t) === a.name)) score += 6
-        if (fixedScent) score += scentScore(fixedScent, scentStyles[a.name])
+        if (fixedScent)
+          score += scentScore(fixedScent, scentStyles[a.name]) + beautyAffinity(fixedScent, a.name)
         if (
           a.name === 'Natural' &&
           (short || ['Work', 'Travel', 'Everyday'].includes(brief.occasion) || brief.adventure === 'Safe')
@@ -155,13 +140,21 @@ export function suggestCanvas(
         )
         .map((row) => row.key),
     )
-    const picks = createCombo(rows, mood.index, prior.makeup, random, short, (x) => {
-      const traits = colourTraits(x.c ?? undefined)
-      let bonus = matches(tone, traits) ? 1.8 : 0
-      if (traits.Intensity && palette.some((t) => t.Intensity === traits.Intensity)) bonus += 0.5
-      if (weatherSensitive && wear.has(x.productKey ?? x.key)) bonus += 2
-      return bonus
-    })
+    const picks = createCombo(
+      rows,
+      mood.index,
+      prior.makeup,
+      random,
+      short,
+      (x) => {
+        const traits = colourTraits(x.c ?? undefined)
+        let bonus = matches(tone, traits) ? 1.8 : 0
+        if (traits.Intensity && palette.some((t) => t.Intensity === traits.Intensity)) bonus += 0.5
+        if (weatherSensitive && wear.has(x.productKey ?? x.key)) bonus += 2
+        return bonus
+      },
+      brief.occasion,
+    )
     const limited = picks.slice(0, budget)
     // A lash base has no purpose without the mascara or lashes that follow it.
     if (limited.at(-1)?.role === 'lashBase') limited.pop()
@@ -249,7 +242,7 @@ export function suggestCanvas(
       scope === 'fragrance'
         ? items.filter((p) => p.uid !== prior.fragrance && p.uid !== base.fragrance)
         : items
-    const scent = pairScent(pool, style, prior.fragrance, random)
+    const scent = pairScent(pool, style, prior.fragrance, random, brief.occasion)
     if (scent) {
       look.fragrance = scent.key
       reasons.push(

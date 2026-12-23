@@ -1,3 +1,4 @@
+import { beautyAffinity, type BeautyStyle } from './beauty.ts'
 import { oklch, shadeGap, type Colour } from './colour.ts'
 import {
   usesPans,
@@ -28,6 +29,7 @@ interface Swatch extends Identity {
   c: string | null
 }
 export interface MakeupSource extends Identity {
+  styling?: BeautyStyle
   shades: Swatch[]
   surface: string
   c?: undefined
@@ -282,11 +284,13 @@ export function createCombo(
   random = Math.random,
   onePalette = false,
   affinity?: (choice: Choice) => number,
+  occasion = '',
 ) {
   const theme = aesthetics[style],
     name = theme.name,
     result: Selected[] = []
   const completed: Picked[] = result
+  const preferences = sources.map((p) => (p.styling ? beautyAffinity(p.styling, name, occasion) : 0))
   const products: Tone[][] = sources.map((p) =>
     p.shades.map((x) => ({
       ...x,
@@ -340,7 +344,7 @@ export function createCombo(
       const id = owner.get(row.x.key)
       if (!groups.has(id)) groups.set(id, { rows: [], weight: 0 })
       const group = groups.get(id)!
-      const fit = Math.exp(-gap + (affinity?.(row.x) ?? 0))
+      const fit = Math.exp(-gap + (id === undefined ? 0 : preferences[id]) + (affinity?.(row.x) ?? 0))
       group.weight = Math.max(group.weight, fit)
       const repeat = used.has(row.x.key) || last?.c === row.x.c
       group.rows.push({ ...row, weight: fit * (repeat ? 0.12 : 1) })
@@ -365,6 +369,7 @@ export function createCombo(
       best = Infinity
     for (const { x, cost } of candidates) {
       if (!palette(x) || (open.size && !open.has(owner.get(x.key)))) continue
+      if (preferences[owner.get(x.key)!] + 0.5 < preferences[owner.get(target.key)!]) continue
       if (cost > pick.cost + 0.035 || !paletteMatch(target, x)) continue
       const gap = shadeGap(target, x)
       if (gap < best) {

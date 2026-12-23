@@ -691,3 +691,31 @@ test('resizing conserves weight without changing the original picks', () => {
   assert.deepEqual(resizePair(picks, 0, 1, 100, 100, 50).map(amount), [45, 15, 30])
   assert.deepEqual(picks.map(amount), [30, 30, 30])
 })
+
+test('saved aesthetics and occasions guide comparable shades without overriding shade suitability', () => {
+  const eye = { ...demo[0], kind: 'Eyeshadow', shades: [{ c: '#885566', n: 'Rose', f: 'Matte' }] }
+  const index = aesthetics.findIndex((a) => a.name === 'Natural')
+  const draw = (a, b, occasion = '') => {
+    const sources = playSources([
+      { ...eye, ...a },
+      { ...eye, ...b },
+    ])
+    return Array.from(
+      { length: 100 },
+      (_, i) =>
+        createCombo(sources, index, [], () => (i + 0.5) / 100, false, undefined, occasion)[0].productKey,
+    ).filter((key) => key === '0').length
+  }
+  const strong = { aesthetics: ['Minimalist'] }
+  const weak = { ...strong, aestheticWeights: { Minimalist: 0.15 } }
+  assert.equal(draw({}, {}), 50)
+  assert.ok(draw(strong, weak) > 65)
+  assert.ok(draw({ occasions: ['Work'] }, { occasions: ['Party'] }, 'Work') > 70)
+  assert.ok(
+    draw(
+      { attributes: { 'Visual prominence': 'Statement' } },
+      { attributes: { 'Visual prominence': 'Subtle' } },
+    ) < 40,
+  )
+  assert.equal(draw({ ...strong, shades: [{ c: '#ff00ee', n: 'Pink', f: 'Glitter' }] }, {}), 0)
+})

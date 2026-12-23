@@ -1,3 +1,4 @@
+import { beautyAffinity } from './beauty.ts'
 import { coverOf } from '../shared/inventory.ts'
 import type { Item } from '../shared/inventory.ts'
 import { productTitle, scentFamilies } from '../domain/products.ts'
@@ -123,7 +124,7 @@ export function availableFragrance(p: Item): p is Fragrance {
     String(p.remaining) !== '0'
   )
 }
-export function pairScent(list: Item[], style: string, previous = '', random = Math.random) {
+export function pairScent(list: Item[], style: string, previous = '', random = Math.random, occasion = '') {
   const profile = scentStyles[style],
     idea = profile.idea
   const choices = []
@@ -139,7 +140,10 @@ export function pairScent(list: Item[], style: string, previous = '', random = M
   const close = choices.filter((x) => x.score >= best - 1.25 && (!best || x.score))
   const fresh = close.filter((x) => x.key !== previous)
   const pool = fresh.length ? fresh : close
-  const weights = pool.map((x) => Math.exp(x.score - best))
+  const preferences = new Map(
+    list.filter(availableFragrance).map((p) => [p.uid, beautyAffinity(p, style, occasion)]),
+  )
+  const weights = pool.map((x) => Math.exp(x.score - best + preferences.get(x.key)!))
   let draw = random() * weights.reduce((sum, w) => sum + w, 0)
   return pool.find((_, i) => (draw -= weights[i]) < 0) || pool[pool.length - 1]
 }
