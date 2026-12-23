@@ -217,7 +217,7 @@ export function suggestOutfit(
     ]),
   )
   // Keep several promising combinations through each slot instead of committing to the first match.
-  type Look = { pieces: Piece[]; score: number }
+  type Look = { pieces: Piece[]; score: number; matches: number }
   function extend(looks: Look[], options: Piece[], optional = false) {
     const next: Look[] = []
     for (const look of looks) {
@@ -240,7 +240,11 @@ export function suggestOutfit(
         const completesSet = brief.preferSets && p.setId && look.pieces.some((q) => q.setId === p.setId)
         const score = weights.get(p)! + affinity + blend + (completesSet ? setBonus : 0)
         if (optional && score < 0 && look.pieces.length) continue
-        next.push({ pieces: [...look.pieces, p], score: look.score + score })
+        next.push({
+          pieces: [...look.pieces, p],
+          score: look.score + score,
+          matches: look.matches + (completesSet ? 1 : 0),
+        })
         added = true
       }
       if (!added) next.push(look)
@@ -259,7 +263,7 @@ export function suggestOutfit(
   }
   const candidates = paths
     .flatMap((path) => {
-      let looks: Look[] = [{ pieces: locked, score: 0 }]
+      let looks: Look[] = [{ pieces: locked, score: 0, matches: 0 }]
       for (const key of [...path, 'Shoes']) {
         const options = groups.get(key)
         if (options) looks = extend(looks, options)
@@ -292,12 +296,24 @@ export function suggestOutfit(
       })
     })
     .filter((l) => l.pieces.length > locked.length)
-  const ranked = candidates.sort(
-    (a, b) => b.score / (b.pieces.length - locked.length) - a.score / (a.pieces.length - locked.length),
-  )
+  // Average everyday suitability per piece, but keep the value of a coordinated
+  // pair stable when the look also includes shoes, outerwear or accents.
+  function rank(look: Look) {
+    const added = look.pieces.length - locked.length
+    const bonus = look.matches * setBonus
+    return (look.score - bonus) / added + bonus / Math.min(added, 2)
+  }
+  const ranked = candidates.sort((a, b) => rank(b) - rank(a))
+  const matches = ranked[0]?.matches ?? 0
   const result = ranked.find(
-    (l) => l.pieces.length !== previous.length || l.pieces.some((p) => !previous.includes(p.uid)),
+    (l) =>
+      l.matches >= matches &&
+      (l.pieces.length !== previous.length || l.pieces.some((p) => !previous.includes(p.uid))),
   )
+  if (!result && matches)
+    return {
+      message: 'This look already uses the best matching set. Turn off set priority to try separates.',
+    }
   if (!result)
     return {
       message: ranked.length

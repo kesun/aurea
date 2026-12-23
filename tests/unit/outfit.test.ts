@@ -215,3 +215,55 @@ test('winter outfits vary accents independently of stock size and keep weather p
     suggestOutfit(winter, [scarf], { ...defaultBrief, weather: 'Cold' }, [], () => 0.99).pieces,
   ).toContain(scarf)
 })
+
+test('rerolling never forces a good set apart when set priority is on', () => {
+  const set = { setId: 'a'.repeat(32), setName: 'Rose' }
+  const blouse = piece('Tops', 'Blouse', {}, set)
+  const skirt = piece('Bottoms', 'Skirt', {}, set)
+  const jeans = piece('Bottoms', 'Jeans')
+  const prefer = { ...defaultBrief, preferSets: true }
+  const previous = [blouse.uid, skirt.uid]
+  const stock = [blouse, skirt, jeans]
+  expect(suggestOutfit(stock, [blouse], defaultBrief, previous, () => 0.5).pieces).toEqual([blouse, jeans])
+  const repeat = suggestOutfit(stock, [blouse], prefer, previous, () => 0.5)
+  expect(repeat.pieces).toBeUndefined()
+  expect(repeat.message).toContain('matching set')
+  const other = { setId: 'b'.repeat(32), setName: 'Ocean' }
+  const shirt = piece('Tops', 'Shirt', {}, other)
+  const shorts = piece('Bottoms', 'Shorts', {}, other)
+  expect(suggestOutfit([...stock, shirt, shorts], [], prefer, previous, () => 0.5).pieces).toEqual([
+    shirt,
+    shorts,
+  ])
+})
+
+test('a coordinated core remains a priority even with high scoring separates and shoes', () => {
+  const set = { setId: 'c'.repeat(32), setName: 'Evening' }
+  const blouse = piece('Tops', 'Blouse', {}, set)
+  const skirt = piece('Bottoms', 'Skirt', {}, set)
+  const outfit = [blouse, skirt, boots]
+  const pool = [...outfit, dress]
+  const brief = { ...defaultBrief, weather: 'Snowy' as const }
+  expect(suggestOutfit(pool, [], brief, [], () => 0.5).pieces).toContain(dress)
+  expect(suggestOutfit(pool, [], { ...brief, preferSets: true }, [], () => 0.5).pieces).toEqual(outfit)
+})
+
+test('with equal styling evidence, only the checked toggle rewards shared set IDs', () => {
+  const pool = ['a', 'b', 'c'].flatMap((letter) => {
+    const set = { setId: letter.repeat(32), setName: letter }
+    return [piece('Tops', 'Blouse', {}, set), piece('Bottoms', 'Skirt', {}, set)]
+  })
+  function paired(preferSets: boolean) {
+    let seed = 152
+    const random = () => (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296
+    let pairs = 0
+    for (let i = 0; i < 600; i++) {
+      const [a, b] = suggestOutfit(pool, [], { ...defaultBrief, preferSets }, [], random).pieces!
+      if (a.setId === b.setId) pairs++
+    }
+    return pairs
+  }
+  expect(paired(false)).toBeGreaterThan(155)
+  expect(paired(false)).toBeLessThan(245)
+  expect(paired(true)).toBe(600)
+})

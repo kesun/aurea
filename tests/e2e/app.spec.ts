@@ -1926,3 +1926,33 @@ test('Concierge keeps twin tails with plain ties or a matching pair of small scr
     }
   }
 })
+
+test('set priority keeps a matching pair on reroll and lets it mix when cleared', async ({ page, request }) => {
+  const { rev } = await (await request.get('/library')).json()
+  const base = atelierItems()[2]
+  const set = { setId: 'a'.repeat(32), setName: 'Rose set' }
+  const items = [
+    { ...base, ...set },
+    { ...base, ...set, name: 'Petal', kind: 'Bottoms', format: 'Skirt' },
+    { ...base, name: 'Denim', kind: 'Bottoms', format: 'Jeans' },
+  ]
+  expect((await put(request, '/library', { data: { rev, items } })).ok()).toBeTruthy()
+  await page.goto('/')
+  await page.locator('#fashionTab').click()
+  await page.locator('#outfitHome').click()
+  const outfit = page.locator('#outfitStudio')
+  await outfit.getByRole('button', { name: 'Surprise me' }).click()
+  const sets = outfit.getByLabel('Prioritize matching sets')
+  const suggest = outfit.locator('.generateOutfit')
+  await sets.check()
+  await suggest.click()
+  await expect(outfit.getByRole('button', { name: 'Lock Petal', exact: true })).toBeVisible()
+  await suggest.click()
+  await expect(outfit.getByRole('status')).toContainText('best matching set')
+  await sets.uncheck()
+  await suggest.click()
+  await expect(outfit.getByRole('button', { name: 'Lock Denim', exact: true })).toBeVisible()
+  await sets.check()
+  await suggest.click()
+  await expect(outfit.getByRole('button', { name: 'Lock Petal', exact: true })).toBeVisible()
+})
