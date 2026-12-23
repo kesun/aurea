@@ -1,6 +1,6 @@
 import { attributes, styleGuide } from './styleGuide.ts'
 import { accessoryGroups } from './hairAccessories.ts'
-import { hairCatalogue } from './hairstyles.ts'
+import { hairCatalogue, retiredHairIds } from './hairstyles.ts'
 // Shared catalogue vocabulary for the editor, wardrobe, hairstyle library and server.
 export const styleTags = Object.keys(styleGuide.Aesthetics.options)
 export const availability = Object.keys(styleGuide.Availability.options)
@@ -56,7 +56,7 @@ export function validHairPrefs(p: unknown) {
     !Array.isArray(p) &&
     Object.entries(p).every(
       ([id, flags]) =>
-        hairCatalogue.some((h) => String(h.id) === id) &&
+        (hairCatalogue.some((h) => String(h.id) === id) || retiredHairIds.some((n) => String(n) === id)) &&
         Array.isArray(flags) &&
         flags.length <= hairFlags.length &&
         flags.every((f) => hairFlags.includes(f)),

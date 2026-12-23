@@ -23,7 +23,6 @@ const kitTypes: Record<string, string[]> = {
   jumbo: [jumbo, oversized, regular],
   claw: ['Claw clip'],
   cuff: ['Hair cuff'],
-  scarf: ['Scarf'],
   smallClaw: ['Claw clip', 'Clip'],
   banana: ['Banana clip'],
   stick: ['Hair stick', 'Hair fork'],
@@ -33,7 +32,6 @@ function previous(p: Item) {
     return previousAccessories[p.format]
 }
 export function accessoryType(p: Item) {
-  if (p.kind === 'Scarves' && p.attributes?.['Hair friendly'] === 'Yes') return 'Scarf'
   if (p.kind !== 'Hair accessories') return
   const old = previous(p)
   const type = old?.type ?? p.format
@@ -62,6 +60,8 @@ export function matchKit(
     const decoration = p.attributes?.Decoration ?? old?.decoration
     const size = old?.size ?? (p.collection === 'fashion' ? p.size : '')
     const mini = /\b(mini|small|tiny)\b/i.test(size)
+    const longRibbon = type === 'Ribbon' && /\b(long|trailing|extra long)\b/i.test(size + ' ' + p.name)
+    if (longRibbon) return []
     const large = /\b(large|wide|jumbo|oversized|xl)\b/i.test(size)
     return [{ p, type, decoration, mini, large }]
   })
@@ -94,7 +94,7 @@ export function matchKit(
       const fit = pairing(p)
       if (optional && fit < 0) continue
       const exact = ornament
-        ? ornament === decoration || (type === 'Ribbon' && ornament === 'Ribbon')
+        ? ornament === decoration || (ornament === 'Bow' && (type === 'Ribbon' || decoration === 'Ribbon'))
         : !pins.includes(type)
       const decorated = decoration && decoration !== 'Plain'
       const focusMatch = aestheticMatch(p, (t) => focus.includes(t))

@@ -730,7 +730,23 @@ test('hairstyle preferences survive reload and filter the catalogue', async ({ p
   }
   await openHair()
   const cards = page.locator('#hairGrid button')
-  await cards.filter({ hasText: 'Side blossom bun' }).click()
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+  })
+  await page.context().setOffline(true)
+  try {
+    for (const sheet of [9, 10]) {
+      await page.evaluate(async (n) => {
+        const image = new Image()
+        image.src = '/hair-' + n + '.webp'
+        await image.decode()
+      }, sheet)
+    }
+  } finally {
+    await page.context().setOffline(false)
+  }
+  await cards.filter({ hasText: 'High flower plait' }).click()
+  await page.locator('#hairDialog').screenshot({ path: test.info().outputPath('flower.png') })
   const first = page.locator('#hairFlags input').first()
   const flag = await first.inputValue()
   await first.check()
@@ -739,7 +755,7 @@ test('hairstyle preferences survive reload and filter the catalogue', async ({ p
   await openHair()
   await page.locator('#hairFilter').selectOption(flag)
   await expect(cards).toHaveCount(1)
-  await expect(cards).toContainText('Side blossom bun')
+  await expect(cards).toContainText('High flower plait')
   await cards.first().click()
   await expect(first).toBeChecked()
   await page.keyboard.press('Escape')
