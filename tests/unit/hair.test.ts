@@ -46,6 +46,30 @@ test('all hairstyle tags are searchable and accessory matches respect quantity a
       hairCatalogue.find((h) => h.id === id)!,
       stock,
     )
+  const crystal = { ...item('Bobby pin', 5), attributes: { Decoration: 'Crystal' } }
+  const floral = { ...item('Snap clip', 5), attributes: { Decoration: 'Flower' } }
+  for (const id of [
+    1, 4, 6, 8, 11, 12, 13, 14, 15, 16, 17, 18, 19, 25, 28, 31, 32, 33, 34, 35, 44, 57, 62, 69, 72,
+  ]) {
+    for (const alternative of [crystal, floral])
+      expect(match(id, alternative).matched, 'style ' + id).toMatchObject([
+        { p: alternative, optional: true },
+      ])
+  }
+  expect(match(25, crystal)).toMatchObject({ name: 'Paired side accents', matched: [{ count: 2 }] })
+  expect(match(44, floral)).toMatchObject({ name: 'Side sweep', matched: [{ count: 5 }] })
+  expect(match(44, { ...floral, quantity: 4 }).matched).toEqual([])
+  expect(match(25, { ...floral, size: 'Large' }).matched).toEqual([])
+  expect(match(1, { ...crystal, format: 'U-pin' }).matched).toEqual([])
+  expect(match(11, { ...crystal, format: 'U-pin' }).matched).toHaveLength(1)
+  expect(match(55, crystal, floral).missing).toEqual(['Barrette'])
+  expect(match(55, item('Barrette')).missing).toEqual([])
+  expect(match(1, { ...crystal, aesthetics: ['Goth'] }).matched).toEqual([])
+  expect(matchKit(pair, [crystal], [], () => -1).matched).toEqual([])
+  expect(matchKit(pair, [clips, { ...crystal, aesthetics: ['Goth'] }], ['Goth']).matched[0].p.format).toBe(
+    'Bobby pin',
+  )
+  expect(match(1, floral, { ...crystal, attributes: { Decoration: 'Pearl' } }).name).toBe('Pearl side sweep')
   const pearls = { ...item('Pin', 5), attributes: { Decoration: 'Pearl' } }
   expect(match(44, item('Pin', 5), pearls).matched[0].p).toBe(pearls)
   expect(match(44, item('Pearl pin', 5)).missing).toEqual([])

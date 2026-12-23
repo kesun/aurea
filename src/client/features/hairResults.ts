@@ -35,7 +35,10 @@ export function hairResults(
             ...h.tags,
             h.formality,
             ...suitableOccasions(h.formality),
-            ...[...h.needs, h.extra].filter(Boolean).map((code) => kitOptions(code)[0]),
+            ...[...h.needs, h.extra].filter(Boolean).flatMap((code) => {
+              const options = kitOptions(code)
+              return options.includes('Scrunchie') ? options.slice(0, 1) : options
+            }),
           ]
             .join(' ')
             .toLowerCase()

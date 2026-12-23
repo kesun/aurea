@@ -4,38 +4,27 @@ import { availableForStyling, hairAffinity } from './styling.ts'
 import { hairCatalogue, regular, oversized, jumbo } from '../domain/hairstyles.ts'
 import type { Item } from '../shared/inventory.ts'
 const clips = ['Barrette', 'Snap clip', 'Alligator clip', 'Duckbill clip', 'Clip']
+// Flat accents can sit against loose hair. A bun or braided base also
+// gives forked pins and combs enough hair to grip.
+const flat = [...clips, 'Pin', 'Bobby pin', 'Claw clip']
 const pins = ['Pin', 'Bobby pin', 'U-pin', 'Spin pin']
-const smallClips = ['Snap clip', 'Alligator clip', 'Duckbill clip', 'Clip', 'Claw clip']
-const decorations: Record<string, string> = {
-  miniButterfly: 'Butterfly',
-  bow: 'Bow',
-  ribbon: 'Ribbon',
-  butterfly: 'Butterfly',
-  flower: 'Flower',
-  pearl: 'Pearl',
-  jumbo: 'Lace',
-  oversized: 'Lace',
-}
 const kitTypes: Record<string, string[]> = {
-  bar: clips,
+  side: flat,
+  overTie: flat,
+  wrap: ['Ribbon', ...flat],
+  bun: ['Pin', 'U-pin', 'Spin pin', 'Comb', ...clips, 'Bobby pin', 'Claw clip'],
+  mini: flat,
+  bar: ['Barrette'],
   band: ['Headband', 'Elastic headband'],
   pin: pins,
   tie: ['Elastic', regular, 'Spiral hair tie', 'Hair bungee'],
   miniTie: ['Elastic'],
-  bow: ['Ribbon', ...clips, 'Claw clip'],
   oversized: [oversized, regular],
   jumbo: [jumbo, oversized, regular],
-  ribbon: ['Ribbon', ...clips],
   claw: ['Claw clip'],
-  pearl: pins,
   cuff: ['Hair cuff'],
-  comb: ['Comb'],
-  butterfly: [...clips, 'Claw clip'],
-  flower: [...clips, 'Claw clip', 'Comb', ...pins],
   scarf: ['Scarf'],
   smallClaw: ['Claw clip', 'Clip'],
-  mini: smallClips,
-  miniButterfly: smallClips,
   banana: ['Banana clip'],
   stick: ['Hair stick', 'Hair fork'],
 }
@@ -71,60 +60,77 @@ export function matchKit(
     if (!type || !availableForStyling(p)) return []
     const old = previous(p)
     const decoration = p.attributes?.Decoration ?? old?.decoration
-    const mini = /\b(mini|small)\b/i.test(old?.size ?? (p.collection === 'fashion' ? p.size : ''))
-    return [{ p, type, decoration, mini }]
+    const size = old?.size ?? (p.collection === 'fashion' ? p.size : '')
+    const mini = /\b(mini|small|tiny)\b/i.test(size)
+    const large = /\b(large|wide|jumbo|oversized|xl)\b/i.test(size)
+    return [{ p, type, decoration, mini, large }]
   })
+  let illustrated = false
   const matched: { p: Item; count: number; optional: boolean }[] = []
   const missing: string[] = []
   for (const code of [...style.needs, style.extra].filter(Boolean)) {
     const key = code.replace(/\d+$/, '')
     const optional = code === style.extra
     if (!optional && basics.has(key)) continue
-    const types = kitTypes[key]
+    const types = kitOptions(code)
     const count = Number(code.slice(key.length)) || 1
-    const small = ['mini', 'miniButterfly', 'smallClaw'].includes(key)
+    const accent = ['side', 'overTie', 'wrap', 'bun', 'mini'].includes(key)
+    const small = key === 'mini' || key === 'smallClaw' || (accent && count > 1)
+    const ornament = optional ? style.ornament : undefined
     let best: Item | undefined
     let bestScore = -Infinity
-    for (const { p, type, decoration, mini } of stock) {
+    for (const { p, type, decoration, mini, large } of stock) {
       // A repeated accent must be a complete group of the same inventory item.
       if (!types.includes(type) || (p.quantity ?? 1) < count || matched.some((m) => m.p.uid === p.uid))
         continue
       const hold = p.attributes?.Hold
       if (!optional && hold === 'Decorative') continue
-      if (small && hold === 'Full updo') continue
-      if (['claw', 'banana'].includes(key) && (hold === 'Small section' || mini)) continue
-      if (
-        ['bow', 'ribbon'].includes(key) &&
-        type !== 'Ribbon' &&
-        decoration !== 'Bow' &&
-        decoration !== 'Ribbon'
-      )
-        continue
-      const ornament = decorations[key]
-      if (ornament && !types.includes(regular) && !['bow', 'ribbon'].includes(key) && decoration !== ornament)
-        continue
+      if (small && (large || hold === 'Full updo')) continue
+      if (['claw', 'banana', 'bar'].includes(key) && (hold === 'Small section' || mini)) continue
+      if (accent) {
+        if (type === 'Claw clip' && !mini && hold !== 'Small section') continue
+        if (key !== 'bun' && hold === 'Full updo') continue
+      }
       const fit = pairing(p)
       if (optional && fit < 0) continue
+      const exact = ornament
+        ? ornament === decoration || (type === 'Ribbon' && ornament === 'Ribbon')
+        : !pins.includes(type)
+      const decorated = decoration && decoration !== 'Plain'
+      const focusMatch = aestheticMatch(p, (t) => focus.includes(t))
+      const styleMatch = aestheticMatch(p, (t) => style.tags.includes(t))
+      if (accent) {
+        // Leave basic fasteners to the tool kit unless they add something to the look.
+        if (
+          !decorated &&
+          type !== 'Ribbon' &&
+          !focusMatch &&
+          !styleMatch &&
+          !p.colours?.length &&
+          fit <= 0 &&
+          (ornament || pins.includes(type))
+        )
+          continue
+        if (p.aesthetics?.length && !focusMatch && !styleMatch && !exact && fit <= 0) continue
+      }
+      const preference = accent ? (decorated ? 1 : 0) : -types.indexOf(type)
       const score =
         fit +
-        5 * aestheticMatch(p, (t) => focus.includes(t)) +
+        5 * focusMatch +
         hairAffinity(p, style) +
-        (ornament && decoration === ornament ? 3 : 0) +
-        (small && mini ? 3 : 0) -
-        types.indexOf(type)
+        preference +
+        (small && mini ? 2 : 0) +
+        (ornament && exact ? 3 : 0)
       if (score > bestScore) {
         bestScore = score
         best = p
+        if (optional) illustrated = exact
       }
     }
     if (best) matched.push({ p: best, count, optional })
     else if (!optional) missing.push(key === 'claw' ? 'Large claw clip' : types[0])
   }
   const accent = matched.find((m) => m.optional)
-  const illustrated =
-    accent &&
-    (!kitOptions(style.extra).includes(regular) ||
-      (accent.p.attributes?.Decoration ?? previous(accent.p)?.decoration) === 'Lace')
   const name = illustrated ? style.name : (style.plainName ?? style.name)
   return { name, matched, missing, tip: accent ? undefined : style.plainTip }
 }

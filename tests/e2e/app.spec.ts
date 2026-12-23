@@ -1859,6 +1859,26 @@ test('Concierge can suggest offline and discards stale previews after sync', asy
   await expect(board).not.toContainText('Night')
 })
 
+test('Concierge substitutes paired crystal pins for butterfly clips', async ({ page, request }) => {
+  const hairPrefs = Object.fromEntries(
+    hairCatalogue.filter((h) => h.id !== 25).map((h) => [h.id, ['Unsuitable']]),
+  )
+  const { rev } = await (await request.get('/library')).json()
+  const items = [{
+    ...atelierItems().at(-1)!, format: 'Bobby pin', name: 'Starlight',
+    attributes: { Decoration: 'Crystal' }, quantity: 2,
+  }]
+  expect((await put(request, '/library', { data: { rev, items, hairPrefs } })).ok()).toBeTruthy()
+  await page.goto('/')
+  await page.locator('#atelierTab').click()
+  const board = page.locator('#atelier')
+  await board.getByRole('button', { name: 'Preview suggestion' }).click()
+  await expect(board.locator('.canvasDetail')).toContainText('Paired side accents')
+  await expect(board.locator('.canvasDetail')).toContainText('2 × Starlight')
+  await board.getByRole('button', { name: 'Use this look' }).click()
+  await expect(board.locator('.canvasDetail')).toContainText('2 × Starlight')
+})
+
 test('Concierge keeps twin tails with plain ties or a matching pair of small scrunchies', async ({
   page,
   request,
