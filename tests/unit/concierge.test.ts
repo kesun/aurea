@@ -41,15 +41,24 @@ test('a palette can guide the outfit without replacing fixed pieces or changing 
 test('whole-look suggestions match the kit and retain every section lock', () => {
   const base: Canvas = { ...blank, outfit: [{ uid: blue.uid, locked: true }] }
   const next = suggestCanvas(available, [], base, initialBrief, 'all', base, random).look
-  expect(next.hair).toBe(1)
-  expect(next.outfit).toContainEqual({ uid: clip.uid, locked: false })
+  const withoutClip = suggestCanvas(
+    { items: [blue, coral], hairPrefs: {} },
+    [],
+    base,
+    initialBrief,
+    'all',
+    base,
+    random,
+  ).look
+  expect(next.hair).toBe(withoutClip.hair)
+  expect(next.outfit).not.toContainEqual({ uid: clip.uid, locked: false })
   expect(next.outfit).toContainEqual(base.outfit[0])
   const fixed: Canvas = { ...next, locks: ['outfit', 'hair', 'fragrance', 'makeup'] }
   const result = suggestCanvas(available, [], fixed, initialBrief, 'all')
   expect(result.changed).toBe(false)
   expect(result.look).toEqual(fixed)
 })
-test('empty inventory still supports quick hair ideas, honours exclusions and identifies missing kit', () => {
+test('empty inventory still supports quick hair ideas, honours exclusions and assumes basic tools', () => {
   const base: Canvas = { ...blank, hair: 1 }
   const result = suggestCanvas(
     { items: [], hairPrefs: { 2: ['Unsuitable'] } },
@@ -63,15 +72,15 @@ test('empty inventory still supports quick hair ideas, honours exclusions and id
   expect(result.changed).toBe(true)
   expect(result.look.hair).not.toBe(2)
   expect(hairCatalogue.find((h) => h.id === result.look.hair)?.time).toBeLessThanOrEqual(5)
-  expect(result.notes.join()).toContain('missing')
+  expect(result.notes).toEqual([])
   expect(result.look.outfit).toEqual([])
 })
 test('a hair-only preview respects outfit locks and never inserts accessories', () => {
   const base: Canvas = { ...blank, locks: ['outfit'], outfit: [{ uid: blue.uid, locked: false }] }
   const result = suggestCanvas(available, [], base, initialBrief, 'hair', base, random)
   expect(result.look.outfit).toEqual(base.outfit)
-  expect(result.look.hair).toBe(1)
-  expect(result.reasons.join()).toContain('Barrette')
+  expect(result.look.hair).not.toBeNull()
+  expect(result.reasons.join()).not.toContain('Barrette')
 })
 
 test('an evening outfit guides the fragrance without any makeup inventory', () => {
@@ -103,4 +112,23 @@ test('an evening outfit guides the fragrance without any makeup inventory', () =
   expect(result.look.fragrance).toBe(amber.uid)
   expect(result.look.makeup).toEqual([])
   expect(result.look.hair).toBeNull()
+})
+
+test('twin tails stay available with basic elastics and only use complete matching pairs', () => {
+  const hairPrefs = Object.fromEntries(
+    hairCatalogue.filter((h) => h.id !== 23).map((h) => [h.id, ['Unsuitable']]),
+  )
+  const scrunchie = piece(10, 'Hair accessories', 'Scrunchie', '#2168da', { size: 'Small' })
+  const other = piece(11, 'Hair accessories', 'Scrunchie', '#cc7722')
+  const suggest = (...items: typeof available.items) =>
+    suggestCanvas({ items, hairPrefs }, [], blank, initialBrief, 'all', blank, random)
+  for (const result of [suggest(), suggest(scrunchie, other)]) {
+    expect(result.look.hair).toBe(23)
+    expect(result.look.outfit).toEqual([])
+    expect(result.notes).toEqual([])
+    expect(result.reasons.join()).toContain('Twin tails')
+  }
+  const paired = suggest({ ...scrunchie, quantity: 2 })
+  expect(paired.look.outfit).toEqual([{ uid: scrunchie.uid, locked: false }])
+  expect(paired.reasons.join()).toContain('2 × Scrunchie')
 })

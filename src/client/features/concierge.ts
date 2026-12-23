@@ -1,7 +1,7 @@
 import { beautyAffinity, themeFor } from '../../engines/beauty'
 import { hairCatalogue } from '../../domain/hairstyles'
 import { aestheticMatch, aestheticWeight, suitableOccasions } from '../../domain/style'
-import { colourTraits, hairAffinity, itemTraits, pieceName } from '../../engines/styling'
+import { assessPair, colourTraits, hairAffinity, itemTraits, pieceName } from '../../engines/styling'
 import { accessoryType, matchKit } from '../../engines/hair'
 import { aesthetics, createCombo, type MakeupSource } from '../../engines/makeup'
 import { pairScent, availableFragrance, scentScore, scentStyles } from '../../engines/fragrance'
@@ -87,7 +87,15 @@ export function suggestCanvas(
       if (result.message) reasons.push(...result.message.split('\n'))
     } else if (scope === 'outfit') notes.push(result.message)
   }
-  const pieces = resolveOutfit(stock, look.outfit).map((d) => d.p)
+  if (can('hair') && can('outfit')) {
+    const previousAccessories = new Set(
+      existing.filter(({ p }) => p.kind === 'Hair accessories').map((d) => d.uid),
+    )
+    look.outfit = look.outfit.filter((d) => d.locked || !previousAccessories.has(d.uid))
+  }
+  const pieces = resolveOutfit(stock, look.outfit)
+    .map((d) => d.p)
+    .filter((p) => p.kind !== 'Hair accessories')
   const tagWeights = new Map<string, number>()
   for (const tag of [...brief.aesthetics, ...(keepHair?.tags ?? [])]) tagWeights.set(tag, 1)
   for (const piece of pieces) {
@@ -175,16 +183,11 @@ export function suggestCanvas(
   const activeStyle = look.makeup[0]?.style
   const style = activeStyle && Object.hasOwn(scentStyles, activeStyle) ? activeStyle : mood.a.name
   function chooseHair() {
-    const kitStock = stock.filter((p) => accessoryType(p))
-    const selected = pieces.filter((p) => accessoryType(p))
-
     const choices = hairCatalogue
       .flatMap((h) => {
         const flags = hairPrefs?.[h.id] ?? []
         if (flags.some((f) => ['Unsuitable', 'Uncomfortable', 'Too difficult'].includes(f))) return []
-        const kit = matchKit(h, kitStock, brief.aesthetics[0])
-        const links = matchKit(h, selected).matched.length
-        let score = pieces.reduce((sum, p) => sum + hairAffinity(p, h), 0) + links * 8
+        let score = pieces.reduce((sum, p) => sum + hairAffinity(p, h), 0)
         score += 4 * Math.max(0, ...h.tags.map((t) => tagWeights.get(t) ?? 0))
         if (h.tags.some((t) => themeFor(t) === style)) score += 2
         if (suitableOccasions(h.formality).includes(brief.occasion)) score += 4
@@ -193,20 +196,31 @@ export function suggestCanvas(
         if (brief.adventure === 'Safe' && flags.includes('Learned')) score += 3
         if (brief.adventure === 'Experimental' && flags.includes('Want to try')) score += 3
         score += random() * (brief.adventure === 'Experimental' ? 6 : 2)
-        score -= kit.missing.length
         const over = brief.minutes ? Math.max(0, h.time + makeupTime - brief.minutes) : 0
-        return [{ h, kit, score, over }]
+        return [{ h, score, over }]
       })
-      .sort(
-        (a, b) =>
-          a.over - b.over ||
-          Number(!!a.kit.missing.length) - Number(!!b.kit.missing.length) ||
-          b.score - a.score,
-      )
-    return (
-      choices.find((c) => c.h.id !== prior.hair && c.h.id !== base.hair && c.over === choices[0].over) ??
-      choices[0]
+      .sort((a, b) => a.over - b.over || b.score - a.score)
+
+    // Check the fastening only after ranking the hairstyle. Accents never gate a style.
+    const kitStock = stock.filter(
+      (p) =>
+        accessoryType(p) &&
+        (p.kind !== 'Scarves' || !pieces.some((q) => q.kind === 'Scarves' && q.uid !== p.uid)),
     )
+    const pairing = (accessory: (typeof items)[number]) => {
+      if (look.outfit.some((d) => d.uid === accessory.uid)) return 20
+      const fit = pieces.reduce((sum, p) => sum + assessPair(p, accessory, brief.adventure).score, 0)
+      return fit / Math.max(1, pieces.length)
+    }
+    let repeat
+    for (const { h, over } of choices) {
+      if (repeat && over > repeat.over) break
+      const kit = matchKit(h, kitStock, brief.aesthetics, pairing)
+      if (kit.missing.length) continue
+      if (h.id !== prior.hair && h.id !== base.hair) return { h, kit }
+      repeat ??= { h, kit, over }
+    }
+    return repeat
   }
 
   if (can('hair')) {
@@ -216,7 +230,7 @@ export function suggestCanvas(
       look.hair = h.id
       if (can('outfit')) {
         for (const { p } of kit.matched)
-          if (p.kind === 'Hair accessories' && !look.outfit.some((d) => d.uid === p.uid))
+          if (!look.outfit.some((d) => d.uid === p.uid))
             look.outfit = [...look.outfit, { uid: p.uid, locked: false }]
       }
       const link =
@@ -227,14 +241,14 @@ export function suggestCanvas(
             : weatherSensitive && ['Up', 'Braid', 'Ponytail'].includes(h.shape)
               ? 'keeps hair gathered for ' + brief.weather.toLowerCase() + ' weather'
               : tags.find((t) => h.tags.includes(t)) || h.level
-      reasons.push(h.name + ' · ' + link + ' · ' + h.time + ' min.')
+      reasons.push(kit.name + ' · ' + link + ' · ' + h.time + ' min.')
       if (kit.matched.length)
         reasons.push(
           'Hair kit · ' +
             kit.matched.map(({ p, count }) => (count > 1 ? count + ' × ' : '') + pieceName(p)).join(', '),
         )
-      if (kit.missing.length)
-        notes.push('Hair accessories missing from inventory · ' + kit.missing.join(', '))
+    } else {
+      notes.push('No available hairstyle fits your preferences and tools.')
     }
   }
   if (can('fragrance')) {

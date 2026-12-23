@@ -1,6 +1,7 @@
 import { LockButton } from '../components/LockButton'
 import { PlaygroundCardContent, SelectedPiece } from '../components/PlaygroundCard'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { matchKit } from '../../engines/hair'
 import { hairCatalogue } from '../../domain/hairstyles'
 import { productTitle, scentFamilies } from '../../domain/products'
 import { colourFamily } from '../../engines/colour'
@@ -291,6 +292,12 @@ export function Atelier() {
       .flatMap((p) => p.shades.map((s) => [p.uid + ':' + s.uid, s.n] as const)),
   )
   const style = hairCatalogue.find((h) => h.id === hair)
+  const kit =
+    style &&
+    matchKit(
+      style,
+      chosen.map(({ p }) => p),
+    )
   const scent = items.filter(availableFragrance).find((p) => p.uid === fragrance)
   const photo = scent && coverOf(scent)
   const clearChange = clearUnlocked(look)
@@ -377,9 +384,18 @@ export function Atelier() {
               <div className="canvasDetail">
                 <Portrait h={style} />
                 <div>
-                  {style.name}
+                  {kit?.name}
+                  {kit?.tip && <small>{kit.tip}</small>}
                   <small>
                     {style.level} · {style.time} min
+                    {kit?.matched
+                      .filter((m) => m.count > 1)
+                      .map(({ p, count }) => (
+                        <span key={p.uid}>
+                          {' '}
+                          · {count} × {pieceName(p)}
+                        </span>
+                      ))}
                   </small>
                 </div>
               </div>

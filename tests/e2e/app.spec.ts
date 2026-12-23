@@ -1,3 +1,4 @@
+import { hairCatalogue } from '../../src/domain/hairstyles'
 import { protocol } from '../../src/shared/inventory'
 import sharp from 'sharp'
 import { shortCommit } from '../../scripts/commit'
@@ -1855,4 +1856,36 @@ test('Concierge can suggest offline and discards stale previews after sync', asy
   await board.getByRole('button', { name: 'Preview suggestion' }).click()
   await expect(board.locator('.hairPortrait')).toHaveCount(1)
   await expect(board).not.toContainText('Night')
+})
+
+test('Concierge keeps twin tails with plain ties or a matching pair of small scrunchies', async ({
+  page,
+  request,
+}) => {
+  const hairPrefs = Object.fromEntries(
+    hairCatalogue.filter((h) => h.id !== 23).map((h) => [h.id, ['Unsuitable']]),
+  )
+  const scrunchie = { ...atelierItems().at(-1)!, format: 'Scrunchie', name: 'Silk pair', size: 'Small' }
+  for (const quantity of [1, 2]) {
+    const { rev } = await (await request.get('/library')).json()
+    const items = [
+      { ...scrunchie, quantity },
+      { ...scrunchie, name: 'Different single', quantity: 1 },
+    ]
+    expect((await put(request, '/library', { data: { rev, items, hairPrefs } })).ok()).toBeTruthy()
+    await page.goto('/')
+    await page.locator('#atelierTab').click()
+    const board = page.locator('#atelier')
+    await board.getByRole('button', { name: 'Preview suggestion' }).click()
+    await expect(board.locator('.canvasDetail')).toContainText('Twin tails')
+    await expect(board.locator('article.card')).toHaveCount(quantity === 2 ? 1 : 0)
+    await expect(board.locator('.canvasDetail')).toContainText(
+      quantity === 2 ? '2 × Silk pair' : 'Use a plain elastic on each side.',
+    )
+    await board.screenshot({ path: test.info().outputPath('twins-' + quantity + '.png') })
+    if (quantity === 2) {
+      await board.getByRole('button', { name: 'Use this look' }).click()
+      await expect(board.locator('.canvasDetail')).toContainText('2 × Silk pair')
+    }
+  }
 })

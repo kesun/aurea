@@ -15,7 +15,7 @@ export function hairIndex(items: Item[], focus: string) {
   const inventory = items.filter(accessoryType)
   const rows = hairCatalogue
     .filter((h) => !focus || h.tags.includes(focus))
-    .map((h) => ({ h, missing: matchKit(h, inventory, focus).missing }))
+    .map((h) => ({ h, missing: matchKit(h, inventory, [focus]).missing }))
     .sort((a, b) => a.h.time - b.h.time || a.h.id - b.h.id)
   return { rows, accessories: inventory.length }
 }

@@ -31,7 +31,7 @@ function Details({ h, focus, close }: { h: Hair; focus: string; close: () => voi
   const { offline, preferredMode, busy } = useConnection()
   const readOnly = offline || preferredMode
   const [flags, setFlags] = useState<string[]>(() => inventory?.hairPrefs?.[h.id] ?? [])
-  const { matched, missing } = matchKit(h, inventory?.items ?? [], focus)
+  const { matched, missing } = matchKit(h, inventory?.items ?? [], [focus])
   function save() {
     if (!inventory || busy || readOnly) return
     void writeShared('saveHair', inventory.items, close, true, {

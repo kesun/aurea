@@ -32,8 +32,8 @@ test('all hairstyle tags are searchable and accessory matches respect quantity a
     expect(itemSchema.parse({ ...clips, format }).format).toBe(format)
   }
   expect(matchKit(pair, [clips]).missing).toHaveLength(0)
-  expect(matchKit(pair, [{ ...clips, quantity: 1 }]).missing.length).toBeGreaterThan(0)
-  expect(matchKit(pair, [{ ...clips, wearState: 'In laundry' }]).missing.length).toBeGreaterThan(0)
+  expect(matchKit(pair, [{ ...clips, quantity: 1 }])).toMatchObject({ matched: [], missing: [] })
+  expect(matchKit(pair, [{ ...clips, wearState: 'In laundry' }]).matched).toEqual([])
   const item = (format: string, quantity = 1) => ({
     ...clips,
     format: [jumbo, oversized].includes(format) ? 'Scrunchie' : format,
@@ -59,10 +59,32 @@ test('all hairstyle tags are searchable and accessory matches respect quantity a
   ])
   expect(match(5, item(regular, 2)).matched).toHaveLength(1)
   const lace = { ...item(jumbo), attributes: { Hold: 'Decorative' } }
-  expect(match(37, lace, item('Bobby pin', 2)).missing).toEqual(['Elastic'])
+  expect(match(37, lace, item('Bobby pin', 2))).toMatchObject({ missing: [], matched: [{ p: lace }] })
   expect(match(37, lace, item('Bobby pin', 2), item('Elastic')).missing).toEqual([])
-  expect(match(38, { ...lace, wearState: 'Set aside' }, item('Elastic')).missing).toEqual([jumbo])
-  expect(match(40, item('Elastic'), item(jumbo)).missing).toEqual([oversized])
+  expect(match(38, { ...lace, wearState: 'Set aside' }, item('Elastic'))).toMatchObject({
+    missing: [],
+    matched: [],
+  })
+  expect(match(40, item('Elastic'), item(jumbo))).toMatchObject({ missing: [], matched: [] })
+  expect(match(40, item(regular))).toMatchObject({ matched: [{ count: 1 }] })
+  expect(match(3)).toMatchObject({ missing: [], matched: [] })
+  expect(match(7)).toMatchObject({ missing: ['Large claw clip'] })
+  expect(match(7, { ...item('Claw clip'), size: 'Small' }).missing).toHaveLength(1)
+  for (const [id, format] of [
+    [10, 'Hair cuff'],
+    [16, 'Ribbon'],
+    [23, regular],
+    [33, 'Flower clip'],
+    [57, 'Pearl pin'],
+  ] as const) {
+    const single = item(format)
+    const other = { ...single, uid: 'b'.repeat(32) }
+    expect(match(id, single, other)).toMatchObject({ matched: [], missing: [] })
+    expect(match(id, single, { ...other, quantity: 2 })).toMatchObject({
+      matched: [{ count: 2, p: { uid: other.uid } }],
+      missing: [],
+    })
+  }
 })
 
 test('lace sizes are searchable and saved preferences cover the catalogue', () => {
