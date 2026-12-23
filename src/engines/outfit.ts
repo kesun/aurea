@@ -106,6 +106,57 @@ function preference(p: Piece, brief: Brief) {
   return score
 }
 
+// Roll once per category, so owning more examples never makes an extra compulsory.
+const extras: Record<string, { base: number; accents: string[] }> = {
+  Bags: { base: 0.57, accents: ['Parisian', 'Elegant', 'Y2K', 'Streetwear'] },
+  Outerwear: { base: 0.18, accents: ['Academia', 'Edgy', 'Preppy', 'Streetwear'] },
+  Jewellery: {
+    base: 0.46,
+    accents: ['Elegant', 'Princess', 'Bohemian', 'Soft glam', 'Goth', 'Bold', 'Romantic'],
+  },
+  'Hair accessories': {
+    base: 0.16,
+    accents: ['Coquette', 'Balletcore', 'Fairytale', 'Princess', 'Y2K', 'Cottagecore'],
+  },
+  Headwear: { base: 0.09, accents: ['Streetwear', 'Vintage', 'Bohemian'] },
+  Scarves: { base: 0.09, accents: ['Parisian', 'Vintage', 'Academia', 'Bohemian'] },
+  Belts: { base: 0.17, accents: ['Edgy', 'Preppy', 'Vintage', 'Goth', 'Y2K'] },
+  Hosiery: { base: 0.16, accents: ['Balletcore', 'Preppy', 'Academia', 'Goth', 'Coquette'] },
+  Eyewear: { base: 0.12, accents: ['Streetwear', 'Y2K', 'Bold', 'Parisian'] },
+  Accessories: { base: 0.07, accents: ['Bold', 'Edgy', 'Fairytale', 'Goth', 'Vintage'] },
+}
+
+function inclusion(kind: string, brief: Brief, core: Piece[]) {
+  const { base, accents } = extras[kind]
+  const strength = (tags: string[]) =>
+    brief.aesthetics.length
+      ? Number(brief.aesthetics.some((t) => tags.includes(t)))
+      : Math.max(0, ...core.map((p) => aestheticMatch(p, (t) => tags.includes(t))))
+  const { weather, occasion } = brief
+  const winter = weather === 'Cold' || weather === 'Snowy'
+  const dressy = ['Gala', 'Dinner', 'Wedding', 'Party'].includes(occasion)
+  let chance = base + 0.26 * strength(accents)
+  if (kind === 'Outerwear') {
+    if (weather === 'Hot') return 0
+    if (winter || weather === 'Rainy') return 1
+    if (weather === 'Cool') chance += 0.54
+  }
+  if (kind === 'Bags' && ['Work', 'Travel'].includes(occasion)) chance += 0.28
+  if (kind === 'Jewellery' && dressy) chance += 0.23
+  if (kind === 'Headwear' || kind === 'Scarves') {
+    if (winter) chance += weather === 'Snowy' ? 0.44 : 0.29
+    if (weather === 'Cool') chance += 0.12
+    if (dressy) chance -= 0.12
+  }
+  if (kind === 'Hosiery' && winter) chance += 0.22
+  if (kind === 'Eyewear' && weather === 'Hot') chance += 0.25
+  if (!['Bags', 'Outerwear'].includes(kind)) {
+    chance *= 1 - 0.5 * strength(['Minimalist', 'Natural'])
+    if (brief.adventure === 'Experimental') chance += 0.08
+  }
+  return Math.min(0.95, Math.max(0, chance))
+}
+
 export function suggestOutfit(
   stock: Piece[],
   locked: Piece[],
@@ -138,14 +189,15 @@ export function suggestOutfit(
   if (groups.has(dress)) paths.push([dress])
   const separates = ['Tops', 'Bottoms'].filter((k) => groups.has(k))
   if (separates.length === 2 || !paths.length) paths.push(separates)
-  const cold = ['Cool', 'Cold', 'Rainy', 'Snowy'].includes(brief.weather)
-  const extras = [...groups.keys()].filter(
-    (k) =>
-      !basics.includes(k) &&
-      !['Shoes', 'Bags'].includes(k) &&
-      !(cold && k === 'Outerwear') &&
-      !(brief.weather === 'Hot' && k === 'Outerwear'),
+  const optional = pool.filter(
+    (p) =>
+      Object.hasOwn(extras, p.kind) &&
+      !(
+        brief.weather === 'Hot' &&
+        (p.kind === 'Outerwear' || p.format === 'Winter scarf' || p.format === 'Beanie')
+      ),
   )
+  const draws = new Map(Array.from(new Set(optional.map((p) => p.kind)), (kind) => [kind, random()]))
   const adventure = brief.adventure
   const noise = { Safe: 1, Balanced: 3, Experimental: 5 }[adventure]
   const setBonus = 8
@@ -171,6 +223,7 @@ export function suggestOutfit(
     for (const look of looks) {
       let added = false
       for (const p of options) {
+        if (optional && look.pieces.some((q) => q.kind === p.kind && !locked.includes(q))) continue
         if (look.pieces.some((q) => conflicts(p, q))) continue
         const affinity =
           look.pieces.reduce((n, q) => n + assessPair(q, p, adventure).score, 0) /
@@ -186,7 +239,7 @@ export function suggestOutfit(
           )
         const completesSet = brief.preferSets && p.setId && look.pieces.some((q) => q.setId === p.setId)
         const score = weights.get(p)! + affinity + blend + (completesSet ? setBonus : 0)
-        if (optional && score < 0 && look.pieces.length > locked.length) continue
+        if (optional && score < 0 && look.pieces.length) continue
         next.push({ pieces: [...look.pieces, p], score: look.score + score })
         added = true
       }
@@ -207,14 +260,36 @@ export function suggestOutfit(
   const candidates = paths
     .flatMap((path) => {
       let looks: Look[] = [{ pieces: locked, score: 0 }]
-      for (const key of [...path, 'Shoes', ...(cold ? ['Outerwear'] : []), 'Bags']) {
+      for (const key of [...path, 'Shoes']) {
         const options = groups.get(key)
-        if (options) looks = extend(looks, options, key === 'Bags')
+        if (options) looks = extend(looks, options)
       }
-      const accessories = extras.flatMap((k) => groups.get(k)!)
-      const count = adventure === 'Safe' ? 1 : 2
-      for (let i = 0; i < count && accessories.length; i++) looks = extend(looks, accessories, true)
-      return looks
+      return looks.flatMap((look) => {
+        const core = look.pieces
+        const selected = new Set(
+          [...draws].filter(([kind, roll]) => roll < inclusion(kind, brief, core)).map(([kind]) => kind),
+        )
+        const eligible = optional.filter((p) => {
+          if (p.kind === 'Hosiery' && core.some((q) => ['Sandals', 'Slippers'].includes(q.format ?? '')))
+            return false
+          return !core.some((q) => conflicts(q, p))
+        })
+        const available = eligible.filter(
+          (p) =>
+            selected.has(p.kind) || (brief.preferSets && p.setId && core.some((q) => q.setId === p.setId)),
+        )
+        // A sparse wardrobe may have only optional pieces to offer.
+        if (!available.length && !core.length) return extend([look], eligible, true)
+        let variants = [look]
+        for (const kind of ['Outerwear', 'Bags']) {
+          const options = available.filter((p) => p.kind === kind)
+          if (options.length) variants = extend(variants, options, kind === 'Bags')
+        }
+        const accents = available.filter((p) => !['Outerwear', 'Bags'].includes(p.kind))
+        const count = adventure === 'Safe' ? 1 : 2
+        for (let i = 0; i < count && accents.length; i++) variants = extend(variants, accents, true)
+        return variants
+      })
     })
     .filter((l) => l.pieces.length > locked.length)
   const ranked = candidates.sort(

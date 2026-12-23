@@ -172,3 +172,46 @@ test('set priority keeps late matching pieces in play while respecting suitabili
     suggestOutfit([flats, boots], [skirt], { ...prefer, weather: 'Rainy' }, [], () => 0).pieces,
   ).toContain(boots)
 })
+
+test('winter outfits vary accents independently of stock size and keep weather protection', () => {
+  const hat = piece('Headwear', 'Beanie')
+  const scarf = piece('Scarves', 'Winter scarf')
+  const base = piece('Dresses & one-pieces', 'Dress')
+  const winter = [base, piece('Outerwear', 'Parka'), boots, hat, scarf]
+  function rates(aesthetic: string, items = winter) {
+    let seed = 19
+    const random = () => (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296
+    let hats = 0,
+      scarves = 0,
+      neither = 0
+    for (let i = 0; i < 400; i++) {
+      const picks = suggestOutfit(
+        items,
+        [],
+        { ...defaultBrief, weather: 'Cold', aesthetics: [aesthetic] },
+        [],
+        random,
+      ).pieces!
+      expect(picks).toContain(winter[1])
+      expect(picks).toContain(boots)
+      const withHat = picks.some((p) => p.kind === 'Headwear')
+      if (withHat) hats++
+      if (picks.includes(scarf)) scarves++
+      if (!withHat && !picks.includes(scarf)) neither++
+    }
+    return { hats, scarves, neither }
+  }
+  const minimal = rates('Minimalist')
+  const street = rates('Streetwear')
+  const paris = rates('Parisian')
+  expect(street.hats).toBeGreaterThan(minimal.hats + 100)
+  expect(paris.scarves).toBeGreaterThan(street.scarves + 50)
+  expect(paris.neither).toBeGreaterThan(10)
+  expect(minimal.hats).toBeGreaterThan(20)
+  expect(
+    rates('Minimalist', [...winter, ...Array.from({ length: 8 }, () => piece('Headwear', 'Beanie'))]).hats,
+  ).toBeLessThan(120)
+  expect(
+    suggestOutfit(winter, [scarf], { ...defaultBrief, weather: 'Cold' }, [], () => 0.99).pieces,
+  ).toContain(scarf)
+})

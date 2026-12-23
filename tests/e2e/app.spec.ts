@@ -1368,6 +1368,7 @@ test('fashion playground keeps a private outfit draft', async ({ page, request }
     ['Bags', 'Clutch', 'Gold'],
   ].map(([kind, format, name], i) => ({
     uid: String(i + 1).repeat(32),
+    ...([0, 2].includes(i) ? { setId: 'f'.repeat(32), setName: 'Rose and ivory' } : {}),
     kind,
     format,
     name,
@@ -1410,7 +1411,7 @@ test('fashion playground keeps a private outfit draft', async ({ page, request }
     await expect(hint.locator('span')).toBeVisible()
   }
   await hint.click()
-  await expect(hint.locator('em')).toHaveCount(2)
+  await expect(hint.locator('em')).toHaveCount(3)
   await page
     .locator('.outfitChoice')
     .last()
