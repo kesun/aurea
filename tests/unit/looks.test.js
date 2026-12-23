@@ -1,6 +1,6 @@
 import { test } from 'vitest'
 import assert from 'node:assert/strict'
-import { createCombo, aesthetics } from '../../src/engines/makeup'
+import { selectMakeupShades, createCombo, aesthetics } from '../../src/engines/makeup'
 import { scentScore, scentStyles, pairScent as pair } from '../../src/engines/fragrance'
 import {
   falseLashes,
@@ -65,7 +65,7 @@ test('six styles, category counts, weights, undo and sparse inventory', () => {
         shades: [{ c: kind === 'Foundation' ? '#edcbaa' : '#805f48', f: 'Matte' }],
       })),
     ])
-    return aesthetics.map((_, i) => createCombo(sources, i, [], () => 0.5))
+    return aesthetics.map((_, i) => selectMakeupShades(sources, i, [], () => 0.5))
   })()
   for (const combo of combos) {
     assert.equal(new Set(combo.map((x) => x.key)).size, combo.length)
@@ -90,9 +90,9 @@ test('six styles, category counts, weights, undo and sparse inventory', () => {
   assert(lids[1].shine)
   assert(lids[2].chroma > lids[3].chroma)
   assert.equal(combos[3].filter((x) => x.kind === 'Eyeshadow').length, 2)
-  const reroll = createCombo(playSources(demo), 0, [], () => 0.5)
+  const reroll = selectMakeupShades(playSources(demo), 0, [], () => 0.5)
   const firstRoll = reroll
-  assert.notEqual(createCombo(playSources(demo), 0, firstRoll, () => 0.5)[0].key, reroll[0].key)
+  assert.notEqual(selectMakeupShades(playSources(demo), 0, firstRoll, () => 0.5)[0].key, reroll[0].key)
 
   changeLook(combos[0])
   changeLook(combos[1])
@@ -110,7 +110,7 @@ test('layering, placement, and variable shadow counts', () => {
         Eyeshadow: ['#fff3e1', '#e1ceb5', '#b5957e', '#806059', '#563633', '#342324'],
       }).map(([kind, colours]) => ({ ...demo[0], kind, shades: colours.map((c) => ({ c, f: 'Matte' })) })),
     )
-    return aesthetics.map((theme, i) => [0, 0.99].map((r) => createCombo(sources, i, [], () => r)))
+    return aesthetics.map((theme, i) => [0, 0.99].map((r) => selectMakeupShades(sources, i, [], () => r)))
   })()
   for (const [i, rolls] of layered.entries()) {
     for (const combo of rolls) {
@@ -164,7 +164,7 @@ test('unique shadow placements', () => {
       '#fff9d1',
     ].map((c, i) => ({ c, f: i >= 12 ? 'Shimmer' : 'Matte' }))
     const sources = playSources([{ ...demo[0], shades }])
-    return aesthetics.map((_, i) => createCombo(sources, i, [], () => 0.999))
+    return aesthetics.map((_, i) => selectMakeupShades(sources, i, [], () => 0.999))
   })()
   assert.deepEqual(
     Array.from(richLooks, (x) => x.length),
@@ -184,7 +184,7 @@ test('same-palette brow pairs, depth and undertones', () => {
       shades: colours.map((c) => ({ c, f: 'Matte' })),
     })
     const pair = (sources, style) =>
-      createCombo(playSources(sources), style, [], () => 0.999).filter((x) => x.kind === 'Eyebrow')
+      selectMakeupShades(playSources(sources), style, [], () => 0.999).filter((x) => x.kind === 'Eyebrow')
     const split = [product(['#342322', '#bf9f88']), product(['#684938', '#eee8df'])]
     const tonal = product(['#362a28', '#584645', '#836860', '#a48c80', '#bba79b'])
     const warmCool = product(['#917665', '#73574a', '#867586', '#675767'])
@@ -232,7 +232,7 @@ test('rerolls preserve foundation and avoid repeated brows', () => {
     const brands = new Set(),
       contours = new Set()
     for (let i = 0; i < 200; i++) {
-      const next = createCombo(
+      const next = selectMakeupShades(
         list,
         3,
         prior,
@@ -573,7 +573,7 @@ test('Aegyo sal palettes and shared gel liners', () => {
       format: 'Gel liner',
       shades: [{ c, f: 'Matte' }],
     })
-    const roll = (products, style) => createCombo(playSources(products), style, [], () => 0.5)
+    const roll = (products, style) => selectMakeupShades(playSources(products), style, [], () => 0.5)
     const items = [palette, liner('#fff3df'), liner('#281217')]
     refreshSources(fixtureIDs(items), 1)
     useLook.setState({ playKind: 'Aegyo sal' })
@@ -611,7 +611,7 @@ test('open-eye placement across all six styles', () => {
       throw Error(theme.name)
   }
 })
-test('all application steps include their products and conditional instructions', () => {
+function fullCollection() {
   const shades = {
     Eyeshadow: '#a37569',
     Blush: '#c97881',
@@ -638,9 +638,38 @@ test('all application steps include their products and conditional instructions'
   fixture.find((x) => x.kind === 'Eyebrow').format = 'Pencil'
   fixture.find((x) => x.kind === 'Mascara').format = 'Regular mascara'
   fixture.find((x) => x.kind === 'Aegyo sal').format = 'Palette'
+  return { fixture, shades }
+}
+
+test('routine frequency follows the aesthetic and keeps optional finishes attached', () => {
+  const rows = playSources(fullCollection().fixture)
+  let seed = 123
+  const random = () => (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296
+  const counts = {}
+  for (const [i, theme] of aesthetics.entries()) {
+    const totals = (counts[theme.name] = {})
+    for (let n = 0; n < 400; n++) {
+      const look = createCombo(rows, i, [], random)
+      const groups = new Set(look.map((x) => x.kind))
+      assert.ok(groups.size)
+      if (look[0].clearFinish) groups.add(settingKind)
+      for (const k of groups) totals[k] = (totals[k] || 0) + 1
+      assert.ok(guideFor(look, rows).cards.length)
+    }
+  }
+  assert.ok(counts.Natural.Eyeliner < 90 && counts.Goth.Eyeliner > 350)
+  assert.ok(counts.Coquette.Blush > 350 && counts.Goth.Blush < 150)
+  assert.ok(counts.Natural.Foundation < 130 && counts['Soft glam'].Foundation > 260)
+  assert.ok(counts.Natural[settingKind] < 90 && counts.Bold[settingKind] > 160)
+  assert.ok(counts.Coquette['Aegyo sal'] > 170 && counts.Natural['Aegyo sal'] < 80)
+  assert.equal(createCombo(rows, 3, [], () => 0.999)[0].kind, 'Blush')
+})
+
+test('all application steps include their products and conditional instructions', () => {
+  const { fixture, shades } = fullCollection()
   for (const i of aesthetics.keys()) {
     const playRows = playSources(fixture)
-    const look = createCombo(playRows, i)
+    const look = createCombo(playRows, i, [], () => 0)
     const text = guideFor(look, playRows)
       .cards.map((c) => c.x.name + ' ' + c.text)
       .join(' ')
