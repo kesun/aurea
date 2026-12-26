@@ -3,209 +3,428 @@
   outline: none;
   overflow-wrap: anywhere;
 }
-#atelier .lookBar {
+#atelier .lookBar,
+#savedLooks .lookBar {
   position: static;
   min-width: 0;
   padding: 16px;
 }
-.canvasGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  align-items: start;
+#atelier .studioControls {
+  padding: 12px 16px;
+  margin: 0 0 12px;
+  text-align: center;
 }
-.canvasColumn {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: inherit;
-}
-.canvasGrid .lookBar {
-  margin: 0;
-}
-.canvasGrid .atelierActions {
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 12px;
-}
-.colourStory,
-.canvasDetail {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  font: 18px/1.3 Georgia;
-  color: var(--wine);
-}
-.colourStory {
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-}
-.storyRow {
-  display: grid;
-  grid-template-columns: 4em minmax(0, 1fr);
-  align-items: center;
-  min-height: 20px;
-}
-.colourStory small,
-.canvasDetail small {
-  font: 13px/1.45 system-ui;
-  display: block;
-}
-.storyPans {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  border-radius: 7px;
-  box-shadow: var(--pan);
-}
-.storyPans i {
-  flex: 1;
-  height: 36px;
-}
-#atelier .lookPick {
-  margin: 0;
-  padding: 8px 0;
-}
-#atelier .lookPick + .lookPick {
-  border-top: 1px solid var(--line);
-}
-#atelier .lookPick .lookActions {
-  margin: 0 0 0 auto;
-}
-#atelier .lookPick .lookActions button {
-  border-radius: 50%;
-  min-width: 34px;
-}
-.canvasDetail .hairPortrait,
-.canvasDetail img {
-  flex: none;
-  width: 86px;
-  border-radius: 12px;
-  box-shadow: var(--rim);
-}
-.canvasDetail img {
-  height: 100px;
-  object-fit: cover;
-}
-.canvasDetail .scentFamilies {
-  margin: 4px 0;
-}
-.canvasDetail + .lookActions,
-.canvasGrid p + .lookActions {
-  margin: 12px 0 0;
-}
-#atelier.compactLook .canvasDetail small,
-#atelier.compactLook .canvasGrid section > p {
-  display: none;
-}
-.compactLook .canvasDetail :is(img, .hairPortrait) {
-  width: 44px;
-  height: 55px;
-}
-.compactLook .storyPans i {
-  height: 20px;
-}
-.compactLook .lookPick i.lookChip {
-  width: 26px;
-  height: 28px;
-}
-@media (max-width: 850px) {
-  .canvasGrid {
-    grid-template-columns: 100%;
-    gap: 12px;
-  }
-  .canvasColumn {
-    display: contents;
-  }
-  .canvasColumn > :last-child {
-    order: 1;
-  }
-  #atelier .lookBar {
-    padding: 10px;
-  }
-  .colourStory,
-  .canvasDetail {
-    font-size: 16px;
-    gap: 8px;
-  }
-  .canvasDetail .hairPortrait,
-  .canvasDetail img {
-    width: 68px;
-  }
-  .canvasGrid .atelierActions {
-    padding-bottom: 9px;
-    margin-bottom: 9px;
-  }
-}
-
-#atelier .pieceTools {
+#atelier .studioControls .lookActions {
   justify-content: center;
-  margin: auto 0 5px;
-  gap: 5px;
-}
-#atelier .pieceTools button {
-  min-height: 34px;
-  padding: 6px 10px;
-}
-#atelier .lookSearch select {
-  max-width: 100%;
-}
-.compactPiece {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font: 16px Georgia;
-  color: var(--wine);
-  padding: 10px;
-}
-.compactPiece .productSwatches {
-  padding: 0;
+  flex-wrap: wrap;
   margin: 0;
+  gap: 8px;
 }
-#atelier.compactLook .outfitGrid {
-  grid-template-columns: 1fr;
-  gap: 6px;
-}
-#atelier.compactLook article.card {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  padding-right: 6px;
-}
-#atelier.compactLook .pieceTools {
-  margin: 4px 0;
-  flex-shrink: 0;
-}
-
-#atelier .stylingPanel .lookActions:last-child {
-  margin-bottom: 0;
-}
-#atelier .stylingPanel p,
-.stylingReasons {
-  font: 14px/1.5 system-ui;
+.studioControls > small {
+  display: block;
+  margin-top: 8px;
   color: var(--wine);
-  margin: 10px 0;
 }
-.stylingReasons {
-  padding-left: 20px;
-  white-space: pre-line;
-}
-#atelier.previewLook .colourStory {
-  border: 0;
-  padding: 0;
+.studioControls p {
+  margin: 8px 0 0;
 }
 #atelier .briefFields {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-@media (max-width: 650px) {
+#atelierOptions {
+  text-align: left;
+  margin: 14px 0;
+}
+.studioGrid {
+  display: grid;
+  grid-template-columns: 1fr 1.28fr 1fr;
+  grid-template-areas: 'makeup outfit hair' 'scent outfit hair';
+  gap: 12px;
+  align-items: start;
+}
+.studioSection {
+  min-width: 0;
+  padding: 12px;
+  border-radius: 17px;
+  color: var(--wine);
+  background: #fffcf7b8;
+  border: 1px solid #d5ac8866;
+  text-align: center;
+}
+.studioSection.makeup {
+  grid-area: makeup;
+}
+.studioSection.studioOutfit {
+  grid-area: outfit;
+  align-self: stretch;
+}
+.studioSection.hair {
+  grid-area: hair;
+}
+.studioSection.fragrance {
+  grid-area: scent;
+}
+.sectionTitle,
+.sectionEdit,
+.studioPiece .pieceTools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sectionTitle {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 10px;
+}
+.sectionTitle h2 {
+  font: 24px/1.2 Georgia;
+  color: var(--wine);
+  margin-right: auto;
+}
+.studioSection button,
+.studioSection select {
+  padding: 6px 9px;
+  border-radius: 12px;
+  line-height: 1.25;
+  font-size: 13px;
+  min-height: 34px;
+  color: var(--wine);
+}
+#atelier .studioSection .lockButton {
+  font-size: 0;
+  display: inline-grid;
+  place-items: center;
+  gap: 0;
+  width: 34px;
+}
+.studioSection .lockButton[aria-pressed='true'] {
+  background: var(--wine);
+  color: white;
+}
+.studioSection .spin,
+.studioPiece button:not(.lockButton),
+.studioPans button {
+  font: 20px/1 Georgia;
+  min-width: 34px;
+}
+.sectionEdit {
+  margin-top: 10px;
+}
+.sectionEdit button {
+  background: transparent;
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sectionEdit button:hover {
+  background: #f8e6de;
+}
+.studioSection summary,
+.studioWhy summary {
+  cursor: pointer;
+}
+.studioPieces {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.studioPiece,
+.studioGap {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  border-radius: 14px;
+  background: #fffaf6;
+}
+.studioGap {
+  border: 1px dashed #c69a78;
+  padding: 10px;
+  color: #81534a;
+  min-height: 116px;
+  font: italic 15px Georgia;
+}
+.studioGap svg {
+  width: 80px;
+  max-width: 80%;
+  margin-bottom: 4px;
+}
+.studioPiece details {
+  width: 100%;
+}
+.studioPiece summary {
+  list-style: none;
+  font: 16px Georgia;
+}
+.studioPiece summary::-webkit-details-marker {
+  display: none;
+}
+.studioPiece summary > span,
+.studioPiece small {
+  display: block;
+  padding: 6px;
+}
+.studioPiece .art {
+  height: clamp(94px, 12vw, 148px);
+}
+.studioPiece .art img {
+  object-fit: contain;
+}
+.studioPiece .art svg {
+  max-height: 90%;
+  max-width: 90%;
+}
+
+.studioPiece .pieceTools {
+  margin: auto 0 6px;
+  gap: 3px;
+}
+.studioPiece .pieceTools button {
+  padding: 3px;
+}
+.studioGap[data-kind='Tops'],
+.studioPiece[data-kind='Tops']:not([data-kind='Tops'] ~ article),
+.studioPiece[data-kind='Dresses & one-pieces']:not([data-kind='Dresses & one-pieces'] ~ article) {
+  grid-column: 1;
+  grid-row: 1;
+}
+.studioGap[data-kind='Bottoms'],
+.studioPiece[data-kind='Bottoms']:not([data-kind='Bottoms'] ~ article) {
+  grid-column: 1;
+  grid-row: 2;
+}
+.studioGap[data-kind='Shoes'],
+.studioPiece[data-kind='Shoes'] {
+  order: 4;
+}
+.studioSection.hair .art {
+  height: 94px;
+}
+.studioSection.hair select {
+  width: 100%;
+  margin-top: 10px;
+}
+.canvasDetail {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font: 18px/1.35 Georgia;
+}
+.canvasDetail small,
+.studioPiece small {
+  font: 13px/1.5 system-ui;
+  display: block;
+}
+.canvasDetail .hairPortrait {
+  width: min(74%, 185px);
+  border-radius: 100px 100px 16px 16px;
+  box-shadow: var(--rim);
+}
+.canvasDetail img {
+  width: min(80%, 132px);
+  height: 110px;
+  object-fit: contain;
+  border-radius: 14px;
+}
+.studioBottle {
+  width: 84px;
+  max-width: 80%;
+  margin: auto;
+}
+.studioPans,
+.emptyPans {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.studioPans > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  width: 78px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.studioPans img {
+  width: 60px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 8px;
+  margin-bottom: -10px;
+}
+.studioPans .lookChip,
+.emptyPans i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--pan);
+  border-radius: 50%;
+  width: 53px;
+  height: 53px;
+  border: 3px solid #f3dfc4;
+  margin-bottom: 5px;
+}
+.studioPans button {
+  position: absolute;
+  right: 0;
+  top: 24px;
+  padding: 0;
+  border-radius: 50%;
+  z-index: 1;
+}
+.studioPans img ~ button {
+  top: 60px;
+}
+.emptyPans {
+  padding: 22px 0;
+  opacity: 0.75;
+}
+.emptyPans i {
+  width: 34px;
+  height: 34px;
+}
+.studioGuide,
+.studioWhy {
+  margin-top: 14px;
+  text-align: left;
+  font-size: 14px;
+}
+.studioWhy {
+  text-align: center;
+  color: var(--wine);
+}
+.studioWhy ul {
+  text-align: left;
+  line-height: 1.6;
+}
+.colourStory,
+.storyPans {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+}
+.colourStory {
+  margin: 0 0 14px;
+  gap: 4px;
+}
+.storyPans {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: var(--pan);
+}
+.storyPans i {
+  height: 22px;
+  flex: 1;
+}
+
+.savedGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+}
+.savedGrid .lookBar {
+  overflow-wrap: anywhere;
+}
+.savedPhotos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin: 12px 0;
+}
+.savedPhotos > * {
+  width: 100%;
+  object-fit: contain;
+  max-height: 106px;
+  border-radius: 10px;
+}
+.savedGrid .lookActions {
+  margin: 15px 0 0;
+  flex-wrap: wrap;
+}
+@media (max-width: 900px) {
+  .studioGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: 'makeup hair' 'outfit outfit' 'scent scent';
+    gap: 8px;
+  }
+  #atelier .studioBoard,
+  #atelier .studioControls {
+    padding: 8px;
+  }
+  .studioSection {
+    padding: 8px;
+  }
+  .studioSection.studioOutfit .studioPieces {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sectionTitle h2 {
+    font-size: 18px;
+    flex: 1 0 100%;
+    margin: 0;
+  }
+  .studioSection.hair .studioPieces {
+    grid-template-columns: 1fr;
+  }
+  .studioPans > div {
+    width: 60px;
+  }
+  .studioPans .lookChip {
+    width: 42px;
+    height: 42px;
+  }
+  .studioPans button {
+    min-height: 28px;
+    min-width: 28px;
+    top: 17px;
+    right: -3px;
+  }
+  .studioPans img ~ button {
+    top: 56px;
+  }
+  .studioSection.fragrance .canvasDetail {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .studioSection.fragrance img {
+    width: 90px;
+    height: 86px;
+  }
   #atelier .briefFields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .studioGuide[open] {
+    position: fixed;
+    inset: auto 0 0;
+    max-height: 72dvh;
+    background: #fff9f2;
+    overflow: auto;
+    z-index: 40;
+    padding: 16px;
+    box-shadow: 0 -8px 40px #54213244;
+    border-radius: 22px 22px 0 0;
+  }
+  .studioGuide[open] > summary {
+    position: sticky;
+    top: -16px;
+    background: #fff9f2;
+    z-index: 2;
+    padding: 14px 0;
+  }
+  .studioGuide[open] > summary:after {
+    content: ' ×';
+    float: right;
+  }
 }
-
 #atelier #lookGuide {
   padding: 0;
   margin: 0;
@@ -257,7 +476,191 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-#atelier.compactLook #lookGuide li i.lookChip {
-  width: 26px;
-  height: 28px;
+
+@media (max-width: 900px) {
+  .emptyPans i {
+    width: 20px;
+    height: 20px;
+  }
+  .emptyPans {
+    gap: 3px;
+  }
+  .studioSection .sectionTitle h2 {
+    flex: 1 0 auto;
+    text-align: left;
+  }
+  .sectionTitle {
+    gap: 3px;
+  }
+  .studioSection .sectionTitle button {
+    min-width: 28px;
+    width: 28px;
+    padding: 2px;
+  }
+  .studioPiece .pieceTools button {
+    min-width: 30px;
+  }
+  .studioPans > div {
+    font-size: 11px;
+  }
+}
+
+.studioPiece .art {
+  height: 125px;
+}
+.studioPiece .art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.studioPiece summary {
+  text-align: center;
+}
+.overview .studioPans {
+  gap: 6px;
+}
+.overview .studioPans > div {
+  width: 61px;
+}
+.overview .studioPans .lookChip {
+  width: 42px;
+  height: 42px;
+}
+.overview .studioPans img {
+  height: 32px;
+  width: 40px;
+}
+.overview .studioPans button {
+  top: 18px;
+  min-height: 26px;
+  min-width: 26px;
+  font-size: 17px;
+}
+.overview .studioPans img ~ button {
+  top: 40px;
+}
+.overview .studioPiece .art {
+  height: 105px;
+}
+.overview .hair .studioPiece .art {
+  height: 68px;
+}
+.overview .studioGap {
+  min-height: 88px;
+}
+.overview .studioGap svg {
+  width: 55px;
+}
+@media (max-width: 900px) {
+  .overview .studioGrid {
+    grid-template-areas: 'outfit makeup' 'outfit hair' 'scent hair';
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .overview .studioSection {
+    padding: 6px;
+    align-self: start;
+  }
+  .overview .sectionTitle {
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+  }
+  .overview .sectionTitle h2 {
+    font-size: 16px;
+  }
+  .overview .studioPieces,
+  .overview .studioOutfit .studioPieces {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .overview .studioPiece .art,
+  .overview .hair .studioPiece .art {
+    height: 68px;
+  }
+  .overview .studioPiece:has(details[open]) {
+    grid-column: 1/-1;
+    grid-row: auto;
+  }
+  .overview .studioPiece details:not([open]) + .pieceTools,
+  .overview .studioPiece details:not([open]) summary > span {
+    display: none;
+  }
+  .overview .studioPiece summary {
+    font-size: 14px;
+  }
+  .overview .studioGap {
+    padding: 3px;
+    min-height: 64px;
+    font-size: 11px;
+  }
+  .overview .studioGap svg {
+    width: 38px;
+  }
+  .overview .studioPans {
+    gap: 4px;
+  }
+  .overview .studioPans > div {
+    width: 33px;
+  }
+  .overview .studioPans img,
+  .overview .studioPans span {
+    display: none;
+  }
+  .overview .studioPans .lookChip {
+    width: 32px;
+    height: 32px;
+    margin: 0;
+  }
+  .overview .studioPans button {
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .overview .studioPans > div:focus-within {
+    outline: 2px solid var(--wine);
+  }
+  .overview .studioPans:after {
+    content: 'Tap a shade to reroll';
+    font-size: 11px;
+    width: 100%;
+  }
+  .overview .makeup:has(.lockButton[aria-pressed='true']) .studioPans:after {
+    display: none;
+  }
+  .overview .canvasDetail {
+    font-size: 14px;
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+  .overview .canvasDetail .hairPortrait {
+    width: 88px;
+  }
+  .overview .studioSection.fragrance img,
+  .overview .studioBottle {
+    height: 65px;
+  }
+  .overview .sectionEdit {
+    margin-top: 4px;
+    gap: 2px;
+  }
+  .overview .sectionEdit button {
+    font-size: 12px;
+    padding: 4px;
+    min-height: 28px;
+  }
+  .overview .studioGuide {
+    margin-top: 6px;
+    font-size: 12px;
+  }
+  .overview .studioSection select {
+    font-size: 12px;
+    padding: 4px;
+  }
+  .overview .storyPans i {
+    height: 14px;
+  }
+  .overview .colourStory {
+    margin-bottom: 6px;
+  }
 }

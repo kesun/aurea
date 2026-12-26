@@ -1,25 +1,14 @@
 import { BriefFields } from '../components/BriefFields'
-import { directions, initialBrief, type Scope, type StylingBrief } from '../features/concierge'
-import { atelierSections } from '../stores/navigation'
-import type { Canvas } from '../stores/atelier'
+import { directions, initialBrief, type StylingBrief } from '../features/concierge'
 
 export const names = { outfit: 'Outfit', makeup: 'Makeup', hair: 'Hairstyle', fragrance: 'Fragrance' }
 export function StylingOptions({
   brief,
   change,
-  scope,
-  choose,
-  locks,
-  generate,
 }: {
   brief: StylingBrief
   change: (b: StylingBrief) => void
-  scope: Scope
-  choose: (s: Scope) => void
-  locks: Canvas['locks']
-  generate: () => void
 }) {
-  const allLocked = locks.length === atelierSections.length
   return (
     <div id="atelierOptions">
       <BriefFields brief={brief} change={(b) => change({ ...brief, ...b })}>
@@ -46,35 +35,9 @@ export function StylingOptions({
             ))}
           </select>
         </label>
-        <label>
-          Suggest
-          <select value={scope} onChange={(e) => choose(e.target.value as Scope)}>
-            <option value="all">Whole look</option>
-            {atelierSections.map((k) => (
-              <option key={k} value={k} disabled={locks.includes(k)}>
-                {names[k]}
-              </option>
-            ))}
-          </select>
-        </label>
       </BriefFields>
-      <p>
-        {allLocked
-          ? 'Unlock a section in My look to get a suggestion.'
-          : 'Locked sections and pieces stay in place. Prep time covers hair and makeup.'}
-      </p>
       <div className="lookActions">
-        <button className="generateLook" disabled={allLocked} onClick={generate}>
-          Preview suggestion
-        </button>
-        <button
-          onClick={() => {
-            change(initialBrief)
-            choose('all')
-          }}
-        >
-          Reset brief
-        </button>
+        <button onClick={() => change(initialBrief)}>Reset brief</button>
       </div>
     </div>
   )

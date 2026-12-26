@@ -9,25 +9,37 @@ import { availableFragrance } from '../../engines/fragrance'
 import { draftSchema, type Draft } from './outfit'
 
 const makeup: z.ZodType<LookPick[]> = makeupDraftSchema
-const schema = z.object({
+export const canvasSchema = z.object({
   makeup,
   outfit: draftSchema,
   hair: z.number().int().nullable(),
   fragrance: z.string(),
   locks: z.array(z.enum(atelierSections)),
 })
-export type Canvas = z.infer<typeof schema>
+export type Canvas = z.infer<typeof canvasSchema>
 export const blank: Canvas = { makeup: [], outfit: [], hair: null, fragrance: '', locks: [] }
-const session = sessionDraft('aurea-atelier', schema, blank)
+const session = sessionDraft('aurea-atelier', canvasSchema, blank)
 interface State {
   look: Canvas
-  previous: Canvas | null
-  compact: boolean
+  past: Canvas[]
+  future: Canvas[]
 }
-export const useAtelier = create<State>(() => ({ look: session.read(), previous: null, compact: false }))
+export const useAtelier = create<State>(() => ({ look: session.read(), past: [], future: [] }))
 useAtelier.subscribe((next, prev) => session.save(next.look, prev.look))
 export function updateCanvas(change: Partial<Canvas>) {
-  useAtelier.setState(({ look }) => ({ previous: look, look: { ...look, ...change } }))
+  useAtelier.setState(({ look, past }) => ({
+    past: [...past.slice(-29), look],
+    future: [],
+    look: { ...look, ...change },
+  }))
+}
+export function travel(direction: 'past' | 'future') {
+  const state = useAtelier.getState()
+  const list = state[direction]
+  const look = list.at(-1)
+  if (!look) return
+  const other = direction === 'past' ? 'future' : 'past'
+  useAtelier.setState({ look, [direction]: list.slice(0, -1), [other]: [...state[other], state.look] })
 }
 export function mergeOutfit(current: Draft, incoming: Draft) {
   const fixed = current.filter((d) => d.locked)
@@ -38,7 +50,19 @@ export function refreshAtelier(
   available: Set<string>,
   resolvePicks: (picks: LookPick[]) => LookPick[],
 ) {
-  function valid(look: Canvas): Canvas {
+  const valid = validateLook(items, available, resolvePicks)
+  useAtelier.setState(({ look, past, future }) => ({
+    look: valid(look),
+    past: past.map(valid),
+    future: future.map(valid),
+  }))
+}
+export function validateLook(
+  items: Item[],
+  available: Set<string>,
+  resolvePicks: (picks: LookPick[]) => LookPick[],
+) {
+  return (look: Canvas): Canvas => {
     const makeup = resolvePicks(look.makeup)
     const outfit = look.outfit.filter((d) => available.has(d.uid))
     const hair = hairCatalogue.some((h) => h.id === look.hair) ? look.hair : null
@@ -50,16 +74,16 @@ export function refreshAtelier(
     )
     return { makeup, outfit, hair, fragrance, locks }
   }
-  useAtelier.setState(({ look, previous }) => ({
-    look: valid(look),
-    previous: previous ? valid(previous) : null,
-  }))
 }
 
-export function clearUnlocked({ outfit, makeup, hair, fragrance, locks }: Canvas) {
+export function clearUnlocked({ outfit, makeup, hair, fragrance, locks }: Canvas, items: Item[]) {
+  const keep = outfit.filter(
+    (d) =>
+      d.locked ||
+      (locks.includes('hair') && items.some((p) => p.uid === d.uid && p.kind === 'Hair accessories')),
+  )
   const change: Partial<Canvas> = {}
-  if (!locks.includes('outfit') && outfit.some((d) => !d.locked))
-    change.outfit = outfit.filter((d) => d.locked)
+  if (!locks.includes('outfit') && keep.length !== outfit.length) change.outfit = keep
   if (!locks.includes('makeup') && makeup.length) change.makeup = []
   if (!locks.includes('hair') && hair !== null) change.hair = null
   if (!locks.includes('fragrance') && fragrance) change.fragrance = ''

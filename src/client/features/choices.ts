@@ -23,7 +23,7 @@ export function refreshSources(items: Product[], revision: number) {
   }
   return resolvePicks
 }
-function pickResolver(playRows: MakeupSource[]) {
+export function pickResolver(playRows: MakeupSource[]) {
   // Refresh picks by stable IDs after edits or a reload.
   const currentShades = new Map<string, LookPick>()
   for (const p of playRows) {

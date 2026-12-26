@@ -80,32 +80,9 @@
     color: var(--wine);
   }
 }
-.atelierPreview {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  min-height: clamp(225px, 40vh, 410px);
-  border: 2px solid transparent;
-  border-radius: 18px;
-  background:
-    var(--silk) padding-box,
-    var(--porcelain) padding-box,
-    var(--metal) border-box;
-  box-shadow: var(--tray);
-  color: var(--wine);
-}
-.atelierPreview svg {
-  width: 68px;
-  filter: drop-shadow(0 3px 3px #a5614533);
-}
-.atelierPreview h2 {
-  font: 26px Georgia;
-  margin: 14px 0 0;
-}
-.atelierPreview p {
-  margin: 7px 0;
-  font-size: 13px;
-  letter-spacing: 0.05em;
+.hero .destinations:has(#atelierStudio) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 370px;
 }
 @media (max-width: 650px) {
   header .worlds button {

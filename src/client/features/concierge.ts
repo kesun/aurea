@@ -1,11 +1,18 @@
 import { beautyAffinity, themeFor } from '../../engines/beauty'
 import { hairCatalogue } from '../../domain/hairstyles'
 import { aestheticMatch, aestheticWeight, suitableOccasions } from '../../domain/style'
-import { assessPair, colourTraits, hairAffinity, itemTraits, pieceName } from '../../engines/styling'
+import {
+  assessPair,
+  palettePair,
+  colourTraits,
+  hairAffinity,
+  itemTraits,
+  pieceName,
+} from '../../engines/styling'
 import { accessoryType, matchKit } from '../../engines/hair'
-import { aesthetics, createCombo, type MakeupSource } from '../../engines/makeup'
+import { aesthetics, createCombo, selectMakeupShades, type MakeupSource } from '../../engines/makeup'
 import { pairScent, availableFragrance, scentScore, scentStyles } from '../../engines/fragrance'
-import { defaultBrief, suggestOutfit, type Brief } from '../../engines/outfit'
+import { defaultBrief, suggestOutfit, slot, conflicts, preference, type Brief } from '../../engines/outfit'
 import type { Inventory } from '../../shared/inventory'
 import type { Canvas } from '../stores/atelier'
 import type { AtelierEditor } from '../stores/navigation'
@@ -37,8 +44,8 @@ export function suggestCanvas(
   base: Canvas,
   brief: StylingBrief,
   scope: Scope,
-  prior = base,
   random = Math.random,
+  target?: string,
 ) {
   const { items, hairPrefs } = inventory
   const look = { ...base }
@@ -53,7 +60,7 @@ export function suggestCanvas(
       : [itemTraits(piece)]
   const existing = resolveOutfit(stock, base.outfit)
   const keepHair = hairCatalogue.find((h) => h.id === base.hair && !can('hair'))
-  const keepMakeup = !can('makeup') ? base.makeup : []
+  const keepMakeup = !can('makeup') ? base.makeup : target ? base.makeup.filter((x) => x.key !== target) : []
   const fixedScent = items
     .filter(availableFragrance)
     .find((p) => !can('fragrance') && p.uid === base.fragrance)
@@ -62,7 +69,50 @@ export function suggestCanvas(
     keepMakeup.map((x) => colourTraits(x.c ?? undefined).Temperature).find((t) => t && t !== 'Neutral') ||
     ''
   const weatherSensitive = ['Rainy', 'Snowy', 'Hot'].includes(brief.weather)
-  if (can('outfit')) {
+  const keptColours = keepMakeup.flatMap((x) => (x.c ? [x.c] : []))
+  const outfitFit = (p: (typeof stock)[number]) => {
+    let score = direction && wardrobePalette(p).some((t) => matches(direction, t)) ? 6 : 0
+    score += palettePair(p.colours ?? [], keptColours, brief.adventure).score
+    if (keepHair) score += hairAffinity(p, keepHair)
+    if (keepMakeup[0]?.style) score += 4 * aestheticMatch(p, (t) => themeFor(t) === keepMakeup[0].style)
+    return score
+  }
+  if (can('outfit') && target) {
+    const piece = existing.find((d) => d.uid === target && !d.locked)?.p
+    if (piece) {
+      const rest = existing.filter((d) => d.uid !== target).map((d) => d.p)
+      const score = (p: typeof piece) =>
+        outfitFit(p) +
+        preference(p, brief) +
+        rest.reduce(
+          (n, q) =>
+            n +
+            assessPair(p, q, brief.adventure).score +
+            (brief.preferSets && p.setId && p.setId === q.setId ? 8 : 0),
+          0,
+        )
+      const pool = stock.filter(
+        (p) =>
+          p.uid !== target &&
+          slot(p) === slot(piece) &&
+          !rest.some((q) => q.uid === p.uid || (piece.kind !== 'Hair accessories' && conflicts(p, q))),
+      )
+      let replacement
+      if (piece.kind === 'Hair accessories' && keepHair) {
+        if (base.locks.includes('hair')) return { look, reasons, notes, changed: false }
+        const essential = matchKit(keepHair, [piece]).matched.some((m) => !m.optional)
+        const kit = matchKit(keepHair, pool, brief.aesthetics, (p) =>
+          p.collection === 'fashion' ? score(p) : 0,
+        )
+        replacement = kit.matched.find((m) => m.optional !== essential)?.p
+      } else
+        replacement = pool
+          .map((p) => ({ p, score: score(p) + random() * 2 }))
+          .sort((a, b) => b.score - a.score)[0]?.p
+      if (replacement)
+        look.outfit = base.outfit.map((d) => (d.uid === target ? { ...d, uid: replacement.uid } : d))
+    }
+  } else if (can('outfit')) {
     const fixed = existing
       .filter((d) => d.locked || (!can('hair') && d.p.kind === 'Hair accessories'))
       .map((d) => d.p)
@@ -70,14 +120,9 @@ export function suggestCanvas(
       stock.filter((p) => p.kind !== 'Hair accessories'),
       fixed,
       brief,
-      prior.outfit.map((x) => x.uid),
+      base.outfit.map((x) => x.uid),
       random,
-      (p) => {
-        let score = direction && wardrobePalette(p).some((t) => matches(direction, t)) ? 6 : 0
-        if (keepHair) score += hairAffinity(p, keepHair)
-        if (keepMakeup[0]?.style) score += 4 * aestheticMatch(p, (t) => themeFor(t) === keepMakeup[0].style)
-        return score
-      },
+      outfitFit,
     )
     if (result.pieces) {
       look.outfit = result.pieces.map((p) => ({
@@ -87,24 +132,24 @@ export function suggestCanvas(
       if (result.message) reasons.push(...result.message.split('\n'))
     } else if (scope === 'outfit') notes.push(result.message)
   }
-  if (can('hair') && can('outfit')) {
+  const restyleHair = can('hair') && !base.locks.includes('outfit')
+  if (restyleHair) {
     const previousAccessories = new Set(
       existing.filter(({ p }) => p.kind === 'Hair accessories').map((d) => d.uid),
     )
     look.outfit = look.outfit.filter((d) => d.locked || !previousAccessories.has(d.uid))
   }
-  const pieces = resolveOutfit(stock, look.outfit)
-    .map((d) => d.p)
-    .filter((p) => p.kind !== 'Hair accessories')
+  const retained = resolveOutfit(stock, look.outfit).map((d) => d.p)
+  const pieces = retained.filter((p) => p.kind !== 'Hair accessories')
   const tagWeights = new Map<string, number>()
   for (const tag of [...brief.aesthetics, ...(keepHair?.tags ?? [])]) tagWeights.set(tag, 1)
-  for (const piece of pieces) {
+  for (const piece of retained) {
     for (const tag of piece.aesthetics ?? []) {
       tagWeights.set(tag, Math.max(tagWeights.get(tag) ?? 0, aestheticWeight(piece, tag)))
     }
   }
   const tags = [...tagWeights.keys()].sort((a, b) => tagWeights.get(b)! - tagWeights.get(a)!)
-  const palette = pieces.flatMap(wardrobePalette)
+  const palette = retained.flatMap(wardrobePalette)
   const tone =
     direction || palette.find((t) => t.Temperature && t.Temperature !== 'Neutral')?.Temperature || ''
   if (palette.some((t) => matches(direction, t)))
@@ -136,7 +181,7 @@ export function suggestCanvas(
       })
       .sort((a, b) => b.score - a.score)[0]
   }
-  if (can('makeup') && rows.length) {
+  if (can('makeup') && rows.length && (!target || base.makeup.some((x) => x.key === target))) {
     const reserve = keepHair?.time ?? (can('hair') ? 1 : 0)
     const budget = brief.minutes ? Math.max(1, brief.minutes - reserve) : Infinity
     const wear = new Set(
@@ -148,35 +193,62 @@ export function suggestCanvas(
         )
         .map((row) => row.key),
     )
-    const picks = createCombo(
-      rows,
-      mood.index,
-      prior.makeup,
+    const colours = [...keptColours, ...retained.flatMap((p) => p.colours ?? [])]
+    const step = target ? base.makeup.find((x) => x.key === target) : undefined
+    const sources = step
+      ? rows.flatMap((row) => {
+          if (row.kind !== step.kind) return [row]
+          const shades = row.shades.filter((x) => x.key !== step.key)
+          return shades.length ? [{ ...row, shades }] : []
+        })
+      : rows
+    const picks = (step ? selectMakeupShades : createCombo)(
+      sources,
+      step?.style
+        ? Math.max(
+            0,
+            aesthetics.findIndex((a) => a.name === step.style),
+          )
+        : mood.index,
+      base.makeup,
       random,
       short,
       (x) => {
         const traits = colourTraits(x.c ?? undefined)
         let bonus = matches(tone, traits) ? 1.8 : 0
+        if (x.c) bonus += palettePair([x.c], colours, brief.adventure).score * 0.4
         if (traits.Intensity && palette.some((t) => t.Intensity === traits.Intensity)) bonus += 0.5
         if (weatherSensitive && wear.has(x.productKey ?? x.key)) bonus += 2
         return bonus
       },
       brief.occasion,
     )
-    const limited = picks.slice(0, budget)
-    // A lash base has no purpose without the mascara or lashes that follow it.
-    if (limited.at(-1)?.role === 'lashBase') limited.pop()
-    const next = pairedLashes(limited)
-    if (next.length) {
-      look.makeup = next
-      const coordinated = next.some((x) => matches(tone, colourTraits(x.c ?? undefined)))
-      reasons.push(
-        mood.a.name +
-          ' · ' +
-          mood.a.mood +
-          (coordinated ? ' with ' + tone.toLowerCase() + ' tones' : '') +
-          '.',
-      )
+    if (step) {
+      const alternative =
+        picks.find(
+          (x) => x.kind === step.kind && x.role === step.role && !base.makeup.some((y) => y.key === x.key),
+        ) ??
+        picks.find((x) => x.kind === step.kind && !step.role && !base.makeup.some((y) => y.key === x.key))
+      if (alternative)
+        look.makeup = base.makeup.map((x) =>
+          x === step ? { ...alternative, clearBrow: x.clearBrow, clearFinish: x.clearFinish } : x,
+        )
+    } else {
+      const limited = picks.slice(0, budget)
+      // A lash base has no purpose without the mascara or lashes that follow it.
+      if (limited.at(-1)?.role === 'lashBase') limited.pop()
+      const next = pairedLashes(limited)
+      if (next.length) {
+        look.makeup = next
+        const coordinated = next.some((x) => matches(tone, colourTraits(x.c ?? undefined)))
+        reasons.push(
+          mood.a.name +
+            ' · ' +
+            mood.a.mood +
+            (coordinated ? ' with ' + tone.toLowerCase() + ' tones' : '') +
+            '.',
+        )
+      }
     }
   }
   const makeupTime = makeupMinutes(look.makeup)
@@ -203,7 +275,7 @@ export function suggestCanvas(
 
     // Check the fastening only after ranking the hairstyle. Accents never gate a style.
     const kitStock = stock.filter(
-      (p) => accessoryType(p) && (can('outfit') || look.outfit.some((d) => d.uid === p.uid)),
+      (p) => accessoryType(p) && (restyleHair || look.outfit.some((d) => d.uid === p.uid)),
     )
     const pairing = (accessory: (typeof items)[number]) => {
       if (look.outfit.some((d) => d.uid === accessory.uid)) return 20
@@ -212,10 +284,14 @@ export function suggestCanvas(
     }
     let repeat
     for (const { h, over } of choices) {
-      if (repeat && over > repeat.over) break
+      if (scope !== 'hair' && repeat && over > repeat.over) break
       const kit = matchKit(h, kitStock, brief.aesthetics, pairing)
-      if (kit.missing.length) continue
-      if (h.id !== prior.hair && h.id !== base.hair) return { h, kit }
+      if (
+        kit.missing.length ||
+        retained.some((p) => p.kind === 'Hair accessories' && !kit.matched.some((m) => m.p.uid === p.uid))
+      )
+        continue
+      if (h.id !== base.hair) return { h, kit }
       repeat ??= { h, kit, over }
     }
     return repeat
@@ -226,7 +302,7 @@ export function suggestCanvas(
     if (best) {
       const { h, kit } = best
       look.hair = h.id
-      if (can('outfit')) {
+      if (restyleHair) {
         for (const { p } of kit.matched)
           if (!look.outfit.some((d) => d.uid === p.uid))
             look.outfit = [...look.outfit, { uid: p.uid, locked: false }]
@@ -246,15 +322,19 @@ export function suggestCanvas(
             kit.matched.map(({ p, count }) => (count > 1 ? count + ' × ' : '') + pieceName(p)).join(', '),
         )
     } else {
+      if (restyleHair)
+        look.outfit = [
+          ...look.outfit,
+          ...existing
+            .filter((d) => d.p.kind === 'Hair accessories' && !d.locked)
+            .map(({ uid, locked }) => ({ uid, locked })),
+        ]
       notes.push('No available hairstyle fits your preferences and tools.')
     }
   }
   if (can('fragrance')) {
-    const pool =
-      scope === 'fragrance'
-        ? items.filter((p) => p.uid !== prior.fragrance && p.uid !== base.fragrance)
-        : items
-    const scent = pairScent(pool, style, prior.fragrance, random, brief.occasion)
+    const pool = scope === 'fragrance' ? items.filter((p) => p.uid !== base.fragrance) : items
+    const scent = pairScent(pool, style, base.fragrance, random, brief.occasion)
     if (scent) {
       look.fragrance = scent.key
       reasons.push(
@@ -274,6 +354,6 @@ export function suggestCanvas(
         '.',
     )
   const key = signature(look)
-  const changed = key !== signature(base) && key !== signature(prior)
+  const changed = key !== signature(base)
   return { look, reasons, notes, changed }
 }

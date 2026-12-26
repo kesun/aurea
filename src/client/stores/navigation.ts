@@ -2,7 +2,7 @@ import { create } from 'zustand'
 export const destinations = {
   beauty: ['collection', 'library', 'playground'],
   fashion: ['wardrobe', 'hair', 'outfit'],
-  atelier: ['concierge', 'atelierPlayground', 'lookbook'],
+  atelier: ['atelierStudio', 'lookbook'],
 } as const
 export type World = keyof typeof destinations
 export type View = (typeof destinations)[World][number]
@@ -38,6 +38,6 @@ export const atelierSections = ['makeup', 'outfit', 'hair', 'fragrance'] as cons
 export type AtelierEditor = (typeof atelierSections)[number]
 export const useEditing = create<{ section: AtelierEditor | null }>(() => ({ section: null }))
 useNavigation.subscribe((state) => {
-  if (currentView(state) !== 'atelierPlayground' && useEditing.getState().section)
+  if (currentView(state) !== 'atelierStudio' && useEditing.getState().section)
     useEditing.setState({ section: null })
 })

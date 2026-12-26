@@ -3,7 +3,7 @@ import type { Item } from '../../shared/inventory'
 import { pieceName } from '../../engines/styling'
 import { productCard } from '../features/collection'
 import type { Draft, resolveOutfit } from '../stores/outfit'
-import { ProductCardContent, ProductSwatches } from './ProductCards'
+import { ProductCardContent } from './ProductCards'
 
 export function PlaygroundCardContent({ p, index }: { p: Item; index: number }) {
   return <ProductCardContent card={productCard({ p, i: index, j: -1, d: 0, matches: [] })} compact={false} />
@@ -12,24 +12,16 @@ export function PlaygroundCardContent({ p, index }: { p: Item; index: number }) 
 interface SelectedPieceProps {
   piece: ReturnType<typeof resolveOutfit>[number]
   draft: Draft
-  compact?: boolean
   replacing?: boolean
   change?: (draft: Draft) => void
   swap?: () => void
 }
-export function SelectedPiece({ piece, draft, compact, replacing, change, swap }: SelectedPieceProps) {
+export function SelectedPiece({ piece, draft, replacing, change, swap }: SelectedPieceProps) {
   const { uid, p, index, locked } = piece
   const name = pieceName(p)
   return (
     <article className={replacing ? 'card replacing' : 'card'}>
-      {compact ? (
-        <div className="compactPiece">
-          <ProductSwatches p={p} />
-          {name}
-        </div>
-      ) : (
-        <PlaygroundCardContent p={p} index={index} />
-      )}
+      <PlaygroundCardContent p={p} index={index} />
       {change && (
         <div className="lookActions pieceTools">
           <LockButton

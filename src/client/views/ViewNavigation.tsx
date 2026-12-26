@@ -12,8 +12,7 @@ const tabs: Record<View, { label: string; title?: string; id?: string }> = {
   wardrobe: { label: 'Wardrobe', title: 'My wardrobe', id: 'wardrobeHome' },
   hair: { label: 'Hairstyles', id: 'hairHome' },
   outfit: { label: 'Playground', title: 'Outfit playground', id: 'outfitHome' },
-  concierge: { label: 'Concierge', title: 'Style concierge' },
-  atelierPlayground: { label: 'Playground', title: 'Atelier playground' },
+  atelierStudio: { label: 'Studio', title: 'Atelier studio' },
   lookbook: { label: 'Lookbook' },
 }
 const illustrations = {
@@ -68,15 +67,7 @@ const illustrations = {
       <path d="M15 18h10M12 10l8 5 8-5M15 26l2-5m8 5-2-5" />
     </>
   ),
-  concierge: (
-    <g transform="rotate(24 20 20)">
-      <rect x="18" y="22" width="4" height="16" rx="2" fill="#efb7bf" />
-      <ellipse cx="20" cy="14" rx="12" ry="13" fill="#ffe3bc" />
-      <ellipse cx="20" cy="14" rx="9" ry="10" fill="#fff4e8" />
-      <path d="M15 13l5-5m-3 10 8-8M16 27h8" />
-    </g>
-  ),
-  atelierPlayground: (
+  atelierStudio: (
     <>
       <ellipse cx="20" cy="13" rx="9" ry="11" fill="#fff4e8" />
       <path d="M17 14l5-6m-2 9 4-5M7 29v7m26-7v7" />
@@ -283,13 +274,6 @@ export function ViewNavigation() {
           )}
         </div>
       </section>
-      {view === 'lookbook' && (
-        <section className="atelierPreview" aria-label={title + ' preview'}>
-          <Icon view={view} />
-          <h2>{title}</h2>
-          <p>Atelier preview</p>
-        </section>
-      )}
     </>
   )
 }

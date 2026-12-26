@@ -41,12 +41,12 @@ export function pieceName(p: Item) {
   return p.name || [p.brand, p.format || p.kind].filter(Boolean).join(' ')
 }
 const formality = Object.keys(attributes.Formality.options)
-function colourLink(a: Item, b: Item) {
+export function palettePair(a: string[], b: string[], adventure: Adventure) {
   let best = Infinity
   let text = ''
-  for (const first of a.colours ?? []) {
+  for (const first of a) {
     const x = oklch(first)
-    for (const second of b.colours ?? []) {
+    for (const second of b) {
       const y = oklch(second)
       const gap = shadeGap(x, y)
       if (gap >= best) continue
@@ -63,7 +63,19 @@ function colourLink(a: Item, b: Item) {
       else text = ''
     }
   }
-  return text
+  const contrast = text === 'Complementary colours' || text === 'Light and dark contrast'
+  const score = !text
+    ? 0
+    : contrast
+      ? adventure === 'Experimental'
+        ? 5
+        : adventure === 'Safe'
+          ? 1
+          : 3
+      : adventure === 'Safe'
+        ? 4
+        : 2
+  return { text, score }
 }
 
 // The generator and the wardrobe badges use the same evidence. Unknown fields are neutral.
@@ -128,11 +140,8 @@ export function assessPair(a: Item, b: Item, adventure: Adventure = 'Balanced') 
     }
     if (a.seasons.length && b.seasons.length && !a.seasons.some((s) => b.seasons.includes(s))) score -= 3
   }
-  const colour = colourLink(a, b)
-  if (colour) {
-    const contrast = colour === 'Complementary colours' || colour === 'Light and dark contrast'
-    reward(colour, contrast ? (bold ? 5 : safe ? 1 : 3) : safe ? 4 : 2)
-  }
+  const colour = palettePair(a.colours ?? [], b.colours ?? [], adventure)
+  if (colour.text) reward(colour.text, colour.score)
   const ta = itemTraits(a),
     tb = itemTraits(b)
   if (ta.Temperature && ta.Temperature === tb.Temperature) reward('Matching colour temperature', 1)

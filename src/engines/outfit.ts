@@ -21,12 +21,12 @@ export const defaultBrief: Brief = {
 type Piece = Extract<Item, { collection: 'fashion' }>
 const dress = 'Dresses & one-pieces'
 const basics = ['Tops', 'Bottoms', dress]
-function slot(p: Piece) {
+export function slot(p: Piece) {
   if (p.kind === 'Clothing' && p.format === 'Suit') return dress
   if (p.kind === 'Jewellery') return p.format === 'Pendant' ? 'Necklace' : p.format || p.kind
   return p.kind
 }
-function conflicts(a: Piece, b: Piece) {
+export function conflicts(a: Piece, b: Piece) {
   const first = slot(a),
     second = slot(b)
   if (first === second) return true
@@ -51,7 +51,7 @@ export function pairingHints(p: Piece, others: Piece[], adventure: Adventure) {
   return [...hints].map(([reason, name]) => reason + ' · ' + name)
 }
 const warmth = Object.keys(attributes.Warmth.options)
-function preference(p: Piece, brief: Brief) {
+export function preference(p: Piece, brief: Brief) {
   let score = 0
   const a = p.attributes ?? {}
   const occasions = occasionsFor(p)

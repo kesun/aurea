@@ -31,7 +31,7 @@ test('a palette can guide the outfit without replacing fixed pieces or changing 
   const warm = { ...initialBrief, colour: 'Warm' }
   const cool = { ...initialBrief, colour: 'Cool' }
   const ids = (base: Canvas, brief: typeof warm) =>
-    suggestCanvas(available, [], base, brief, 'outfit', base, random).look.outfit
+    suggestCanvas(available, [], base, brief, 'outfit', random).look.outfit
   expect(ids(blank, warm)).toEqual([{ uid: coral.uid, locked: false }])
   expect(ids(blank, cool)).toEqual([{ uid: blue.uid, locked: false }])
   const fixed = { ...blank, outfit: [{ uid: blue.uid, locked: true }] }
@@ -40,14 +40,13 @@ test('a palette can guide the outfit without replacing fixed pieces or changing 
 })
 test('whole-look suggestions match the kit and retain every section lock', () => {
   const base: Canvas = { ...blank, outfit: [{ uid: blue.uid, locked: true }] }
-  const next = suggestCanvas(available, [], base, initialBrief, 'all', base, random).look
+  const next = suggestCanvas(available, [], base, initialBrief, 'all', random).look
   const withoutClip = suggestCanvas(
     { items: [blue, coral], hairPrefs: {} },
     [],
     base,
     initialBrief,
     'all',
-    base,
     random,
   ).look
   expect(next.hair).toBe(withoutClip.hair)
@@ -66,7 +65,6 @@ test('empty inventory still supports quick hair ideas, honours exclusions and as
     base,
     { ...initialBrief, minutes: 5 },
     'hair',
-    base,
     random,
   )
   expect(result.changed).toBe(true)
@@ -77,7 +75,7 @@ test('empty inventory still supports quick hair ideas, honours exclusions and as
 })
 test('a hair-only preview respects outfit locks and never inserts accessories', () => {
   const base: Canvas = { ...blank, locks: ['outfit'], outfit: [{ uid: blue.uid, locked: false }] }
-  const result = suggestCanvas(available, [], base, initialBrief, 'hair', base, random)
+  const result = suggestCanvas(available, [], base, initialBrief, 'hair', random)
   expect(result.look.outfit).toEqual(base.outfit)
   expect(result.look.hair).not.toBeNull()
   expect(result.reasons.join()).not.toContain('Barrette')
@@ -106,7 +104,6 @@ test('an evening outfit guides the fragrance without any makeup inventory', () =
     base,
     initialBrief,
     'fragrance',
-    base,
     random,
   )
   expect(result.look.fragrance).toBe(amber.uid)
@@ -121,7 +118,7 @@ test('twin tails stay available with basic elastics and only use complete matchi
   const scrunchie = piece(10, 'Hair accessories', 'Scrunchie', '#2168da', { size: 'Small' })
   const other = piece(11, 'Hair accessories', 'Scrunchie', '#cc7722')
   const suggest = (...items: typeof available.items) =>
-    suggestCanvas({ items, hairPrefs }, [], blank, initialBrief, 'all', blank, random)
+    suggestCanvas({ items, hairPrefs }, [], blank, initialBrief, 'all', random)
   for (const result of [suggest(), suggest(scrunchie, other)]) {
     expect(result.look.hair).toBe(23)
     expect(result.look.outfit).toEqual([])
@@ -131,4 +128,59 @@ test('twin tails stay available with basic elastics and only use complete matchi
   const paired = suggest({ ...scrunchie, quantity: 2 })
   expect(paired.look.outfit).toEqual([{ uid: scrunchie.uid, locked: false }])
   expect(paired.reasons.join()).toContain('2 × Scrunchie')
+})
+
+test('a piece reroll changes only that slot and respects locks', () => {
+  const base: Canvas = {
+    ...blank,
+    outfit: [
+      { uid: blue.uid, locked: false },
+      { uid: clip.uid, locked: true },
+    ],
+    hair: 12,
+    fragrance: 'saved',
+  }
+  const swap = (uid: string) => suggestCanvas(available, [], base, initialBrief, 'outfit', random, uid)
+  expect(swap(blue.uid).look).toEqual({
+    ...base,
+    outfit: [{ uid: coral.uid, locked: false }, base.outfit[1]],
+  })
+  expect(swap(clip.uid).changed).toBe(false)
+})
+test('a lip reroll changes only the lip and leaves the outfit, hair and other shades in place', () => {
+  const row = {
+    key: 'lip',
+    name: 'Tint',
+    kind: 'Lip',
+    format: 'Lipstick',
+    finish: '',
+    surface: '',
+    place: 'Case',
+  }
+  const shades = ['#a35052', '#c87972', '#92274a'].map((c, i) => ({
+    ...row,
+    productKey: row.key,
+    key: 'lip' + i,
+    c,
+    finish: 'Matte',
+  }))
+  const base: Canvas = {
+    ...blank,
+    outfit: [{ uid: blue.uid, locked: false }],
+    hair: 12,
+    fragrance: 'saved',
+    makeup: [{ ...shades[1], kind: 'Blush', key: 'blush' }, shades[0]],
+  }
+  const reroll = suggestCanvas(
+    available,
+    [{ ...row, shades }],
+    base,
+    initialBrief,
+    'makeup',
+    random,
+    shades[0].key,
+  )
+  expect(reroll.changed).toBe(true)
+  expect(reroll.look.makeup[1].key).not.toBe(shades[0].key)
+  expect(reroll.look).toEqual({ ...base, makeup: [base.makeup[0], reroll.look.makeup[1]] })
 })

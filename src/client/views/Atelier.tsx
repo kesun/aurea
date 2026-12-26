@@ -1,98 +1,130 @@
 import { LockButton } from '../components/LockButton'
-import { PlaygroundCardContent, SelectedPiece } from '../components/PlaygroundCard'
+import { PlaygroundCardContent } from '../components/PlaygroundCard'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { matchKit } from '../../engines/hair'
 import { hairCatalogue } from '../../domain/hairstyles'
 import { productTitle, scentFamilies } from '../../domain/products'
 import { colourFamily } from '../../engines/colour'
 import { availableFragrance } from '../../engines/fragrance'
-import { pieceName } from '../../engines/styling'
+import { colourTraits, pieceName } from '../../engines/styling'
 import { coverOf } from '../../shared/inventory'
 import { useInventory } from '../api/library'
 import { gridPhoto } from '../features/catalog'
 import { edit, closeEditor, applyEditor, applyBeauty } from '../features/atelier'
 import { pairedLashes } from '../features/look'
-import { blank, clearUnlocked, mergeOutfit, updateCanvas, useAtelier, type Canvas } from '../stores/atelier'
+import {
+  blank,
+  clearUnlocked,
+  mergeOutfit,
+  travel,
+  updateCanvas,
+  useAtelier,
+  type Canvas,
+} from '../stores/atelier'
 import { useLook } from '../stores/look'
 import { useOutfit, resolveOutfit, wardrobeChoices } from '../stores/outfit'
-import { currentView, useNavigation, useEditing, type AtelierEditor } from '../stores/navigation'
+import {
+  atelierSections,
+  currentView,
+  useNavigation,
+  useEditing,
+  type AtelierEditor,
+} from '../stores/navigation'
 import { Portrait } from './HairstyleDialog'
-import { AtelierGuide } from './LookGuide'
+import { Chip, AtelierGuide } from './LookGuide'
 import { names, StylingOptions } from './StylingBrief'
 import { initialBrief, suggestCanvas, type Scope } from '../features/concierge'
-import { SurpriseButton } from '../components/SurpriseButton'
-import { switchView } from '../features/navigation'
+import { Lookbook, saveLook } from './Lookbook'
+import { wardrobeShape } from '../features/wardrobe'
+import { slot } from '../../engines/outfit'
 import './atelier.css'
 
-function StoryRow({ label, values, empty }: { label: string; values: string[]; empty: string }) {
+function StoryRow({ label, values }: { label: string; values: string[] }) {
   const colours = [...new Set(values.map((c) => c.toUpperCase()))]
+  if (!colours.length) return null
   return (
-    <div className="storyRow">
-      <small>{label}</small>
-      {colours.length ? (
-        <div className="storyPans" role="group" aria-label={label + ' colours'}>
-          {colours.map((c) => (
-            <i
-              key={c}
-              role="img"
-              aria-label={colourFamily(c) + ' ' + c}
-              title={colourFamily(c) + ' · ' + c}
-              style={{ background: c }}
-            />
-          ))}
-        </div>
-      ) : (
-        <small>{empty}</small>
-      )}
+    <div className="storyPans" role="group" aria-label={label + ' colours'}>
+      {colours.map((c) => (
+        <i
+          key={c}
+          role="img"
+          aria-label={colourFamily(c) + ' ' + c}
+          title={colourFamily(c) + ' · ' + c}
+          style={{ background: c }}
+        />
+      ))}
     </div>
   )
 }
 function Section({
-  preview,
   id,
   filled,
   children,
+  reroll,
   actions,
 }: {
-  preview: boolean
   id: AtelierEditor
   filled: boolean
   children: ReactNode
+  reroll: () => void
   actions?: ReactNode
 }) {
   const { locks } = useAtelier((s) => s.look)
   const locked = locks.includes(id)
   const name = names[id]
   return (
-    <section className="lookBar" aria-label={name}>
-      <div className="lookActions atelierActions">
-        <b>{name}</b>
-        {!preview && filled && (
+    <section className={'studioSection ' + (id === 'outfit' ? 'studioOutfit' : id)} aria-label={name}>
+      <div className="sectionTitle">
+        <h2>{name}</h2>
+        {!locked && (
+          <button className="spin" title={'Reroll ' + name} aria-label={'Reroll ' + name} onClick={reroll}>
+            ↻
+          </button>
+        )}
+        {filled && (
           <LockButton
             name={name}
-            locked={!!locked}
+            locked={locked}
             onClick={() => updateCanvas({ locks: locked ? locks.filter((k) => k !== id) : [...locks, id] })}
           />
         )}
-        {!preview && !locked && (
-          <>
-            {actions}
-            <button onClick={() => edit(id)} aria-label={(filled ? 'Edit ' : 'Choose ') + name}>
-              {filled ? 'Edit' : 'Choose'}
-            </button>
-            {filled && (id === 'hair' || id === 'fragrance') && (
-              <button aria-label={'Remove ' + name} onClick={() => updateCanvas({ [id]: blank[id] })}>
-                Remove
-              </button>
-            )}
-          </>
-        )}
       </div>
       {children}
+      {!locked && (
+        <div className="sectionEdit">
+          <button onClick={() => edit(id)} aria-label={(filled ? 'Edit ' : 'Choose ') + name}>
+            {filled ? 'Edit' : 'Choose'}
+          </button>
+          {actions}
+          {filled && (id === 'hair' || id === 'fragrance') && (
+            <button aria-label={'Remove ' + name} onClick={() => updateCanvas({ [id]: blank[id] })}>
+              Remove
+            </button>
+          )}
+        </div>
+      )}
     </section>
   )
 }
-
+function Gap({ kind, idea }: { kind: string; idea: string }) {
+  return (
+    <div className="studioGap" data-kind={kind}>
+      <svg viewBox="0 0 90 90" aria-hidden="true">
+        <path
+          d={
+            kind === 'Bottoms'
+              ? 'M27 15H63L79 73Q45 83 11 73ZM27 23H63M35 23L27 74M55 23L63 74'
+              : wardrobeShape(kind)
+          }
+          fill="#ead5ca"
+          stroke="currentColor"
+          strokeWidth="1.4"
+        />
+      </svg>
+      <span>Idea · {idea}</span>
+    </div>
+  )
+}
 function Fragrances() {
   const inventory = useInventory()
   const [query, setQuery] = useState('')
@@ -140,18 +172,20 @@ function Fragrances() {
 
 export function Atelier() {
   const view = useNavigation(currentView)
-  const concierge = view === 'concierge'
-  const active = concierge || view === 'atelierPlayground'
+  const active = view === 'atelierStudio'
   const editing = useEditing((s) => s.section)
-  const { look: base, previous, compact } = useAtelier()
+  const { look, past, future } = useAtelier()
   const [brief, setBrief] = useState(initialBrief)
-  const [target, setTarget] = useState<Scope>('all')
   const [open, setOpen] = useState(false)
-  const [message, setMessage] = useState('')
-  const [proposal, setProposal] = useState<(ReturnType<typeof suggestCanvas> & { base: Canvas }) | null>(null)
-  const preview = proposal?.base === base ? proposal : null
-  const look = preview?.look ?? base
-  const scope = target !== 'all' && base.locks.includes(target) ? 'all' : target
+  const [overview, setOverview] = useState(true)
+  const [ideas, setIdeas] = useState(true)
+  const [notice, setNotice] = useState<{ look: Canvas; text: string }>()
+  function setMessage(text: string) {
+    setNotice({ text, look: useAtelier.getState().look })
+  }
+  const message = notice?.look === look ? notice.text : ''
+  const [reasons, setReasons] = useState<{ look: Canvas; lines: string[] }>()
+
   const beauty = useLook((s) => s.look)
   const fashion = useOutfit((s) => s.draft)
   const inventory = useInventory()
@@ -164,12 +198,7 @@ export function Atelier() {
     }
     last.current = editing
   }, [editing, active])
-  useLayoutEffect(() => {
-    if (proposal && proposal.base !== base) {
-      setProposal(null)
-      setMessage('Your look or inventory changed. Generate a fresh suggestion.')
-    }
-  }, [base, proposal])
+  if (view === 'lookbook' && inventory) return <Lookbook items={inventory.items} />
   if (!active || !inventory) return null
   const { items } = inventory
   const { outfit, makeup, hair, fragrance, locks } = look
@@ -187,7 +216,7 @@ export function Atelier() {
           </div>
           <p>
             {editing === 'hair'
-              ? 'Choose a hairstyle to add it to My look.'
+              ? 'Choose a hairstyle for this look.'
               : editing === 'fragrance'
                 ? 'Choose a fragrance to wear with this look.'
                 : 'You’re editing a copy. Your playground draft stays unchanged.'}
@@ -196,90 +225,103 @@ export function Atelier() {
         {editing === 'fragrance' && <Fragrances />}
       </div>
     )
-  const resetPreview = () => {
-    setProposal(null)
-    setMessage('')
-  }
-  function generate() {
+  function generate(scope: Scope, target?: string) {
     if (!inventory) return
-    const next = suggestCanvas(inventory, useLook.getState().playRows, base, brief, scope, look)
-    if (!next.changed) {
-      setMessage(next.notes[0] || 'No different suggestion found. Try another brief or unlock a piece.')
+    let next
+    for (let attempt = 0; attempt < 5; attempt++) {
+      next = suggestCanvas(inventory, useLook.getState().playRows, look, brief, scope, Math.random, target)
+      if (next.changed) break
+    }
+    if (!next?.changed) {
+      setMessage(next?.notes[0] || 'No other match available. Try changing the brief or unlocking a piece.')
       return
     }
-    setMessage('')
-    setProposal({ ...next, base })
-    root.current?.focus({ preventScroll: true })
-    root.current?.scrollIntoView({ block: 'start' })
+    updateCanvas(next.look)
+    setMessage(next.notes.join(' '))
+    setReasons({ look: useAtelier.getState().look, lines: next.reasons })
+    if (scope === 'all') {
+      setOpen(false)
+      root.current?.scrollIntoView({ block: 'start' })
+    }
   }
+  const clearChange = clearUnlocked(look, items)
+  const filled = !!(makeup.length || outfit.length || hair || fragrance)
   const controls = (
-    <section className="lookBar stylingPanel" aria-label="Styling brief">
+    <section className="studioControls lookBar" aria-label="Styling brief">
       <div className="lookActions">
-        <b>{preview ? 'Suggested look' : 'Styling brief'}</b>
-        {preview ? (
-          <>
-            <button
-              className="generateLook"
-              onClick={() => {
-                updateCanvas(preview.look)
-                resetPreview()
-                setOpen(false)
-                if (concierge) switchView('atelierPlayground')
-              }}
-            >
-              Use this look
-            </button>
-            <button onClick={generate}>Try another</button>
-            <button onClick={resetPreview}>Discard</button>
-          </>
-        ) : concierge ? (
-          <button onClick={() => switchView('atelierPlayground')}>Open My look</button>
-        ) : (
-          <SurpriseButton
-            id="atelierSurprise"
-            controls="atelierOptions"
-            open={open}
-            disabled={false}
-            toggle={() => {
-              setOpen(!open)
+        <button
+          className="generateLook"
+          disabled={locks.length === atelierSections.length}
+          onClick={() => generate('all')}
+        >
+          <span aria-hidden="true">✧ </span>Generate a look
+        </button>
+        <button aria-expanded={open} aria-controls="atelierOptions" onClick={() => setOpen(!open)}>
+          Styling brief {open ? '−' : '+'}
+        </button>
+        <button
+          disabled={!past.length}
+          onClick={() => {
+            travel('past')
+            setMessage('')
+          }}
+        >
+          Undo
+        </button>
+        <button
+          disabled={!future.length}
+          onClick={() => {
+            travel('future')
+            setMessage('')
+          }}
+        >
+          Redo
+        </button>
+        {filled && (
+          <button aria-pressed={!overview} onClick={() => setOverview(!overview)}>
+            {overview ? 'Show details' : 'Overview'}
+          </button>
+        )}
+        <button disabled={!filled} onClick={() => setMessage(saveLook(look))}>
+          Save look
+        </button>
+        {filled && (
+          <button
+            disabled={!clearChange}
+            onClick={() => {
+              if (clearChange) updateCanvas(clearChange)
               setMessage('')
             }}
-          />
+          >
+            {locks.length || outfit.some((d) => d.locked) ? 'Clear unlocked' : 'Clear look'}
+          </button>
         )}
       </div>
-      {preview ? (
-        <ul className="stylingReasons" aria-live="polite">
-          {[...preview.reasons, ...preview.notes].map((r) => (
-            <li key={r}>{r}</li>
-          ))}
-        </ul>
+      {open ? (
+        <>
+          <StylingOptions brief={brief} change={setBrief} />
+          <label>
+            <input type="checkbox" checked={ideas} onChange={(e) => setIdeas(e.target.checked)} /> Show ideas
+            for missing clothes
+          </label>
+        </>
       ) : (
-        (concierge || open) && (
-          <StylingOptions
-            brief={brief}
-            change={(b) => {
-              setBrief(b)
-              setMessage('')
-            }}
-            scope={scope}
-            choose={(s) => {
-              setTarget(s)
-              setMessage('')
-            }}
-            locks={base.locks}
-            generate={generate}
-          />
-        )
+        <small>
+          {[
+            brief.occasion,
+            brief.weather,
+            ...brief.aesthetics,
+            brief.colour,
+            brief.adventure,
+            brief.minutes ? brief.minutes + ' min' : '',
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </small>
       )}
       {message && <p role="status">{message}</p>}
     </section>
   )
-  if (concierge && !preview)
-    return (
-      <div id="atelier" ref={root} tabIndex={-1}>
-        {controls}
-      </div>
-    )
   const stock = wardrobeChoices(items)
   const chosen = resolveOutfit(stock, outfit)
   const selectedProducts = new Set(makeup.map((x) => x.productKey))
@@ -302,64 +344,86 @@ export function Atelier() {
   const otherChoices = hairChoices.filter((p) => !finishes.some((m) => m.p.uid === p.uid))
   const scent = items.filter(availableFragrance).find((p) => p.uid === fragrance)
   const photo = scent && coverOf(scent)
-  const clearChange = clearUnlocked(look)
   const accessories = chosen.filter(({ p }) => p.kind === 'Hair accessories')
+  const clothing = chosen.filter((d) => !accessories.includes(d))
+  const has = (kind: string) => clothing.some((d) => slot(d.p) === kind)
+  const separates = !has('Dresses & one-pieces')
+  const warm =
+    brief.colour === 'Warm' ||
+    (brief.colour !== 'Cool' &&
+      clothing.some((d) => d.p.colours?.some((c) => colourTraits(c).Temperature === 'Warm')))
+  const cold = ['Snowy', 'Cold'].includes(brief.weather)
+  const formal = ['Dinner', 'Gala', 'Wedding'].includes(brief.occasion)
   function cards(rows: typeof chosen) {
-    return (
-      <div className="outfitGrid">
-        {rows.map((piece) => (
-          <SelectedPiece
-            key={piece.uid}
-            piece={piece}
-            draft={outfit}
-            compact={compact}
-            change={preview || fixed('outfit') ? undefined : (next) => updateCanvas({ outfit: next })}
-          />
-        ))}
-      </div>
-    )
+    return rows.map(({ uid, p, locked }) => {
+      const name = pieceName(p)
+      const editable = !fixed('outfit') && !(p.kind === 'Hair accessories' && fixed('hair'))
+      return (
+        <article key={uid} className="studioPiece card" data-kind={slot(p)}>
+          <details>
+            <summary aria-label={'Details for ' + name}>
+              <div className="art">
+                {coverOf(p) ? (
+                  <img alt="" src={gridPhoto(coverOf(p))} />
+                ) : (
+                  <svg viewBox="0 0 90 90" aria-hidden="true">
+                    <path
+                      d={wardrobeShape(p.kind)}
+                      fill={p.colours?.[0] ?? '#edc7c2'}
+                      stroke="#825849"
+                      strokeWidth="1.5"
+                    />
+                  </svg>
+                )}
+              </div>
+              <span>{name}</span>
+            </summary>
+            <small>{[p.brand, p.format, p.place, p.size, p.material].filter(Boolean).join(' · ')}</small>
+          </details>
+          {editable && (
+            <div className="pieceTools">
+              <LockButton
+                name={name}
+                locked={locked}
+                onClick={() =>
+                  updateCanvas({ outfit: outfit.map((d) => (d.uid === uid ? { uid, locked: !locked } : d)) })
+                }
+              />
+              {!locked && (
+                <>
+                  <button onClick={() => generate('outfit', uid)} aria-label={'Reroll ' + name}>
+                    ↻
+                  </button>
+                  <button
+                    aria-label={'Remove ' + name}
+                    onClick={() => updateCanvas({ outfit: outfit.filter((d) => d.uid !== uid) })}
+                  >
+                    ×
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+        </article>
+      )
+    })
   }
+  const showIdeas = ideas
   return (
-    <div
-      id="atelier"
-      ref={root}
-      tabIndex={-1}
-      className={preview ? 'previewLook' : compact ? 'compactLook' : ''}
-    >
+    <div id="atelier" ref={root} tabIndex={-1}>
       {controls}
-      <section className="lookBar" aria-label="My look">
-        {!preview && (
-          <div className="lookActions atelierActions">
-            <b>My look</b>
-            <button aria-pressed={compact} onClick={() => useAtelier.setState({ compact: !compact })}>
-              {compact ? 'Expand' : 'Compact'}
-            </button>
-            <button
-              disabled={!previous}
-              onClick={() => previous && useAtelier.setState({ look: previous, previous: null })}
-            >
-              Undo
-            </button>
-            <button disabled={!clearChange} onClick={() => clearChange && updateCanvas(clearChange)}>
-              {locks.length || outfit.some((d) => d.locked) ? 'Clear unlocked' : 'Clear look'}
-            </button>
+      <div className={filled && overview ? 'studioBoard lookBar overview' : 'studioBoard lookBar'}>
+        {filled && (
+          <div className="colourStory">
+            <StoryRow label="Makeup" values={makeup.flatMap((x) => (x.c ? [x.c] : []))} />
+            <StoryRow label="Fashion" values={chosen.flatMap(({ p }) => p.colours ?? [])} />
           </div>
         )}
-        <div className="colourStory">
-          <StoryRow label="Makeup" values={makeup.flatMap((x) => (x.c ? [x.c] : []))} empty="Add a shade" />
-          <StoryRow
-            label="Fashion"
-            values={chosen.flatMap(({ p }) => p.colours ?? [])}
-            empty="Add a piece with colours"
-          />
-        </div>
-      </section>
-      <div className="canvasGrid">
-        <div className="canvasColumn">
+        <div className="studioGrid">
           <Section
-            preview={!!preview}
             id="outfit"
             filled={!!chosen.length}
+            reroll={() => generate('outfit')}
             actions={
               !!fashion.length && (
                 <button onClick={() => updateCanvas({ outfit: mergeOutfit(outfit, fashion) })}>
@@ -368,123 +432,186 @@ export function Atelier() {
               )
             }
           >
-            {chosen.length ? (
-              cards(chosen.filter((d) => !accessories.includes(d)))
-            ) : (
-              <p>
-                {stock.length
-                  ? 'Start with a favourite piece or suggest an outfit.'
-                  : 'Add pieces in Wardrobe when you’re ready.'}
-              </p>
-            )}
-            {accessories.length === chosen.length && !!accessories.length && (
-              <p>Hair accessories appear with your hairstyle.</p>
-            )}
+            <div className="studioPieces">
+              {showIdeas && separates && !has('Tops') && (
+                <Gap kind="Tops" idea={cold ? 'Soft knit' : warm ? 'Ivory blouse' : 'Pale blue blouse'} />
+              )}
+              {cards(clothing)}
+              {showIdeas && separates && !has('Bottoms') && (
+                <Gap
+                  kind="Bottoms"
+                  idea={
+                    cold ? 'Wool skirt' : formal ? 'Satin midi skirt' : warm ? 'Camel skirt' : 'Navy skirt'
+                  }
+                />
+              )}
+              {showIdeas && !has('Shoes') && (
+                <Gap kind="Shoes" idea={cold ? 'Ankle boots' : formal ? 'Slingback heels' : 'Ballet flats'} />
+              )}
+            </div>
           </Section>
-          <Section preview={!!preview} id="hair" filled={!!style}>
-            {style ? (
-              <div className="canvasDetail">
-                <Portrait h={style} />
-                <div>
-                  {kit?.name}
-                  {kit?.tip && <small>{kit.tip}</small>}
-                  <small>
-                    {style.level} · {style.time} min
-                    {kit?.matched
-                      .filter((m) => m.count > 1)
-                      .map(({ p, count }) => (
-                        <span key={p.uid}>
-                          {' '}
-                          · {count} × {pieceName(p)}
-                        </span>
-                      ))}
-                  </small>
-                </div>
-              </div>
-            ) : (
-              <p>Browse hairstyles by time, difficulty or accessories.</p>
-            )}
-            {cards(accessories)}
-            {!!hairChoices.length && !preview && !fixed('outfit') && (
-              <div className="lookSearch">
-                <select
-                  aria-label="Add hair accessory"
-                  value=""
-                  onChange={(e) => {
-                    if (e.target.value)
-                      updateCanvas({ outfit: [...outfit, { uid: e.target.value, locked: false }] })
-                  }}
-                >
-                  <option value="">Add hair accessory…</option>
-                  {!!finishes.length && (
-                    <optgroup label={'Optional finishes for ' + style?.name}>
-                      {finishes.map(({ p, count }) => (
-                        <option key={p.uid} value={p.uid}>
-                          {count > 1 ? count + ' × ' : ''}
-                          {pieceName(p)}
-                        </option>
-                      ))}
-                    </optgroup>
-                  )}
-                  {otherChoices.map((p) => (
-                    <option key={p.uid} value={p.uid}>
-                      {pieceName(p)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-          </Section>
-        </div>
-        <div className="canvasColumn">
           <Section
-            preview={!!preview}
             id="makeup"
             filled={!!makeup.length}
+            reroll={() => generate('makeup')}
             actions={
               !!beauty.length && <button onClick={() => applyBeauty(beauty, items)}>Use Beauty look</button>
             }
           >
-            {!makeup.length ? (
-              <p>Choose shades or try Surprise me in the makeup playground.</p>
+            {makeup.length ? (
+              <>
+                <div className="studioPans">
+                  {makeup.map((x) => {
+                    const item = items.find((p) => p.uid === x.productKey)
+                    const src = item && coverOf(item)
+                    return (
+                      <div
+                        key={x.key}
+                        title={[x.name, shadeNames.get(x.key), x.finish].filter(Boolean).join(' · ')}
+                      >
+                        {src && <img alt="" src={gridPhoto(src)} />}
+                        <Chip x={x} />
+                        <span>{x.label || x.kind}</span>
+                        {!fixed('makeup') && (
+                          <button
+                            aria-label={['Reroll', x.label || x.kind, shadeNames.get(x.key)]
+                              .filter(Boolean)
+                              .join(' ')}
+                            onClick={() => generate('makeup', x.key)}
+                          >
+                            ↻
+                          </button>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+                <details className="studioGuide">
+                  <summary>Products &amp; application</summary>
+                  <AtelierGuide
+                    makeup={makeup}
+                    shadeNames={shadeNames}
+                    remove={
+                      fixed('makeup')
+                        ? undefined
+                        : (index, extra) => {
+                            const next = extra
+                              ? makeup.map((x, i) => (i === index ? { ...x, [extra]: undefined } : x))
+                              : makeup.filter((_, i) => i !== index)
+                            updateCanvas({ makeup: pairedLashes(next) })
+                          }
+                    }
+                  />
+                </details>
+              </>
             ) : (
-              <AtelierGuide
-                makeup={makeup}
-                shadeNames={shadeNames}
-                remove={
-                  preview || fixed('makeup')
-                    ? undefined
-                    : (index, extra) => {
-                        const next = extra
-                          ? makeup.map((x, i) => (i === index ? { ...x, [extra]: undefined } : x))
-                          : makeup.filter((_, i) => i !== index)
-                        updateCanvas({ makeup: pairedLashes(next) })
-                      }
-                }
-              />
+              <div className="emptyPans" aria-hidden="true">
+                {['#eac9aa', '#c28776', '#b36b7d', '#803f50', '#523238'].map((c) => (
+                  <i key={c} style={{ background: c }} />
+                ))}
+              </div>
             )}
           </Section>
-          <Section preview={!!preview} id="fragrance" filled={!!scent}>
-            {scent ? (
+          <Section id="hair" filled={!!style} reroll={() => generate('hair')}>
+            {style ? (
               <div className="canvasDetail">
-                {photo && <img src={gridPhoto(photo)} alt="" />}
-                <div>
-                  {[scent.brand, scent.series, productTitle(scent)].filter(Boolean).join(' · ')}
-                  <div className="scentFamilies">
-                    {scentFamilies(scent).map((f) => (
-                      <span key={f}>{f}</span>
-                    ))}
-                  </div>
+                <Portrait h={style} />
+                <details>
+                  <summary>{style.name}</summary>
                   <small>
-                    {[scent.topNotes, scent.heartNotes, scent.baseNotes].filter(Boolean).join(' · ')}
+                    {style.level} · {style.time} min
                   </small>
-                </div>
+                  <p>{style.how}</p>
+                </details>
+                {kit?.tip && <small>{kit.tip}</small>}
+                {kit?.matched
+                  .filter((m) => m.count > 1)
+                  .map(({ p, count }) => (
+                    <small key={p.uid}>
+                      {count} × {pieceName(p)}
+                    </small>
+                  ))}
+                {!!kit?.missing.length && <small>Needed · {kit.missing.join(', ')}</small>}
               </div>
             ) : (
-              <p>Choose a bottle or import a paired fragrance with a Beauty look.</p>
+              <svg viewBox="0 0 90 90" className="studioBottle" aria-hidden="true">
+                <path
+                  d={wardrobeShape('Hair accessories')}
+                  fill="#ecc6c0"
+                  stroke="#97566b"
+                  strokeWidth="1.5"
+                />
+              </svg>
+            )}
+            {!!accessories.length && <div className="studioPieces">{cards(accessories)}</div>}
+            {!!hairChoices.length && !fixed('outfit') && !fixed('hair') && (
+              <select
+                aria-label="Add hair accessory"
+                value=""
+                onChange={(e) => {
+                  if (e.target.value)
+                    updateCanvas({ outfit: [...outfit, { uid: e.target.value, locked: false }] })
+                }}
+              >
+                <option value="">Add hair accessory…</option>
+                {!!finishes.length && (
+                  <optgroup label={'Optional finishes for ' + style?.name}>
+                    {finishes.map(({ p, count }) => (
+                      <option key={p.uid} value={p.uid}>
+                        {count > 1 ? count + ' × ' : ''}
+                        {pieceName(p)}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {otherChoices.map((p) => (
+                  <option key={p.uid} value={p.uid}>
+                    {pieceName(p)}
+                  </option>
+                ))}
+              </select>
             )}
           </Section>
+          <Section id="fragrance" filled={!!scent} reroll={() => generate('fragrance')}>
+            <div className="canvasDetail">
+              {photo ? (
+                <img src={gridPhoto(photo)} alt="" />
+              ) : (
+                <svg viewBox="0 0 90 100" className="studioBottle" aria-hidden="true">
+                  <path fill="#dbb377" d="M32 5H58V21H32ZM36 22H54V31H36Z" />
+                  <rect x="15" y="31" width="60" height="62" rx="14" fill="#f4d7c6" stroke="#b07d59" />
+                  <path fill="#dfa5a1" d="M20 50H70V79Q70 88 61 88H29Q20 88 20 79Z" />
+                  <rect x="28" y="46" width="34" height="28" fill="ivory" stroke="#b07d59" />
+                  <text x="45" y="66" textAnchor="middle" fontFamily="Georgia" fill="#78344b">
+                    A
+                  </text>
+                </svg>
+              )}
+              {scent && (
+                <details>
+                  <summary>
+                    {[scent.brand, scent.series, productTitle(scent)].filter(Boolean).join(' · ')}
+                  </summary>
+                  <small>
+                    {[scent.place, ...scentFamilies(scent), scent.topNotes, scent.heartNotes, scent.baseNotes]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </small>
+                </details>
+              )}
+            </div>
+          </Section>
         </div>
+        {reasons?.look === look && !!reasons.lines.length && (
+          <details className="studioWhy">
+            <summary>Why these choices?</summary>
+            <ul>
+              {reasons.lines.map((line, i) => (
+                <li key={i}>{line}</li>
+              ))}
+            </ul>
+          </details>
+        )}
       </div>
     </div>
   )

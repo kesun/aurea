@@ -1552,7 +1552,9 @@ test('fashion playground keeps a private outfit draft', async ({ page, request }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
 })
 
-test('Atelier preview and independent destinations', { tag: '@visual' }, async ({ page }) => {
+test('Atelier studio and independent destinations', { tag: '@visual' }, async ({ page, request }) => {
+  const { rev } = await (await request.get('/library')).json()
+  expect((await put(request, '/library', { data: { rev, items: [], hairPrefs: {} } })).ok()).toBeTruthy()
   await page.goto('/')
   const ui = (id: string) => page.locator('#' + id)
   await ui('library').click()
@@ -1564,10 +1566,10 @@ test('Atelier preview and independent destinations', { tag: '@visual' }, async (
   await ui('atelierTab').click()
   await expect(ui('add')).toBeHidden()
   for (const id of ['browse', 'hairRoom', 'studio', 'outfitStudio']) await expect(ui(id)).toBeHidden()
-  await expect(ui('title')).toHaveText('Style concierge')
+  await expect(ui('title')).toHaveText('Atelier studio')
   await expect(page).toHaveScreenshot('atelier.png')
-  await ui('concierge').press('ArrowRight')
-  await expect(ui('atelierPlayground')).toBeFocused()
+  await ui('atelierStudio').press('ArrowRight')
+  await expect(ui('lookbook')).toBeFocused()
   await ui('lookbook').click()
   await ui('beautyTab').click()
   await expect(ui('library')).toHaveAttribute('aria-current', 'page')
@@ -1583,7 +1585,7 @@ test('Atelier preview and independent destinations', { tag: '@visual' }, async (
   await page
     .locator('.destinations')
     .dispatchEvent('touchend', { changedTouches: [{ identifier: 1, clientX: 90, clientY: 125 }] })
-  await expect(ui('title')).toHaveText('Style concierge')
+  await expect(ui('title')).toHaveText('Atelier studio')
   for (const width of [320, 375, 768, 960, 1280]) {
     await page.setViewportSize({ width, height: 850 })
     for (const tab of ['beautyTab', 'fashionTab', 'atelierTab']) {
@@ -1601,7 +1603,7 @@ test('navigation ornament slides between tabs and respects reduced motion', asyn
       const tab = page.locator(id)
       await tab.tap()
     }
-    await expect(page.locator('#concierge')).toHaveAttribute('aria-current', 'page')
+    await expect(page.locator('#atelierStudio')).toHaveAttribute('aria-current', 'page')
   }
   const ornament = page.locator('.tabOrnament')
   await expect(ornament).toHaveCSS('transition-duration', '0s')
@@ -1670,30 +1672,38 @@ function atelierItems() {
     },
     { ...piece, kind: 'Tops', format: 'Blouse', name: 'Rose', colours: ['#cc8983'] },
     { ...piece, kind: 'Bags', format: 'Tote', name: 'Ivory', colours: ['#ebdbc8'] },
-    { ...piece, kind: 'Hair accessories', format: 'Barrette', attributes: { Decoration: 'Bow' }, name: 'Velvet', colours: ['#813246'] },
+    {
+      ...piece,
+      kind: 'Hair accessories',
+      format: 'Barrette',
+      attributes: { Decoration: 'Bow' },
+      name: 'Velvet',
+      colours: ['#813246'],
+    },
   ]
 }
 
-test('Concierge previews alternatives, applies, respects locks and undoes a single section', async ({
-  page,
-  request,
-}) => {
+test('Studio rerolls in place, respects locks and saves a look', async ({ page, request }) => {
   const { rev } = await (await request.get('/library')).json()
-  expect((await put(request, '/library', { data: { rev, items: atelierItems() } })).ok()).toBeTruthy()
+  expect(
+    (await put(request, '/library', { data: { rev, items: atelierItems(), hairPrefs: {} } })).ok(),
+  ).toBeTruthy()
   await page.goto('/')
   await page.locator('#atelierTab').click()
   const board = page.locator('#atelier')
   const click = (name: string) => board.getByRole('button', { name, exact: true }).click({ timeout: 5000 })
+  await click('Styling brief +')
   await board.getByText('Aesthetics · Any').click()
   await board.getByLabel('Romantic', { exact: true }).check()
-  await board.locator('summary').click()
+  await board.locator('.outfitBrief summary').click()
   await board.getByLabel('Weather').selectOption('Snowy')
   await board.getByLabel('Occasion').selectOption('Dinner')
   await board.getByLabel('Colour direction').selectOption('Warm')
   await board.getByLabel('Prep time').selectOption('10')
-  await click('Preview suggestion')
+  await click('Generate a look')
   await expect(board).toContainText('Night')
   await expect(board).toContainText('Rose')
+  await board.locator('.studioGuide>summary').click()
   const guide = board.locator('#lookGuide')
   await expect(guide).toHaveCSS('box-shadow', 'none')
   await expect(guide).toHaveCSS('border-top-width', '0px')
@@ -1706,32 +1716,33 @@ test('Concierge previews alternatives, applies, respects locks and undoes a sing
   await step.locator('summary').click()
   const portrait = board.locator('.hairPortrait')
   const first = await portrait.getAttribute('style')
-  await click('Try another')
+  await board.locator('.studioGuide>summary').click()
+  await click('Reroll Hairstyle')
   await expect(portrait).not.toHaveAttribute('style', first!)
-  await board.screenshot({ path: test.info().outputPath('proposal.png') })
-  await click('Discard')
-  await click('Open My look')
-  await expect(portrait).toHaveCount(0)
-  await click('Surprise me')
-  await expect(board.getByLabel('Weather')).toHaveValue('Snowy')
-  await click('Preview suggestion')
-  await click('Use this look')
+  await board.screenshot({ path: test.info().outputPath('studio.png') })
+  await click('Show details')
   await click('Lock Rose')
   await click('Lock Makeup')
   const saved = await portrait.getAttribute('style')
   const picks = await board.locator('.lookPick').allTextContents()
-  await click('Surprise me')
-  await board.getByRole('combobox', { name: 'Suggest' }).selectOption('hair', { timeout: 5000 })
-  await click('Preview suggestion')
+  await click('Reroll Hairstyle')
   await expect(portrait).not.toHaveAttribute('style', saved!)
-  await click('Use this look')
   await expect(board.getByRole('button', { name: 'Unlock Rose' })).toBeVisible()
   expect(await board.locator('.lookPick').allTextContents()).toEqual(picks)
   await click('Undo')
   await expect(portrait).toHaveAttribute('style', saved!)
+  await click('Redo')
+  await expect(portrait).not.toHaveAttribute('style', saved!)
+  await click('Undo')
+  await click('Save look')
+  await page.locator('#lookbook').click()
+  await expect(page.locator('#savedLooks article')).toHaveCount(1)
   await page.reload()
   await page.locator('#atelierTab').click()
-  await page.locator('#atelierPlayground').click()
+  await page.locator('#lookbook').click()
+  await page.getByRole('button', { name: 'Open in Studio' }).click()
+  await page.reload()
+  await page.locator('#atelierTab').click()
   await expect(portrait).toHaveAttribute('style', saved!)
   await expect(board.getByRole('button', { name: 'Unlock Makeup' })).toBeVisible()
 })
@@ -1750,7 +1761,6 @@ test('Atelier canvas isolates drafts and restores a complete look', async ({ pag
   await ui('outfitHome').click()
   await click('Add Rose')
   await ui('atelierTab').click()
-  await ui('atelierPlayground').click()
   await board.screenshot({ path: test.info().outputPath('empty.png') })
   const makeupColours = board.getByRole('group', { name: 'Makeup colours' }).getByRole('img')
   const fashionColours = board.getByRole('group', { name: 'Fashion colours' }).getByRole('img')
@@ -1781,17 +1791,7 @@ test('Atelier canvas isolates drafts and restores a complete look', async ({ pag
   await expect(board).not.toContainText('Incense')
   await click('Undo')
   await board.screenshot({ path: test.info().outputPath('complete.png') })
-  await click('Compact')
-  if (test.info().project.name === 'desktop') {
-    await page.emulateMedia({ reducedMotion: 'no-preference' })
-    const piece = board.locator('article.card').first()
-    await piece.locator('.compactPiece').hover()
-    await expect(piece).toHaveClass(/lit/)
-    await expect(piece).toHaveCSS('isolation', 'isolate')
-    expect(await piece.evaluate((el) => getComputedStyle(el, '::before').zIndex)).toBe('-1')
-  }
-  await board.screenshot({ path: test.info().outputPath('compact.png'), animations: 'disabled' })
-  await click('Expand')
+  await expect(board.locator('.studioPans .lookChip')).toHaveCount(2)
   await click('Edit Makeup')
   await ui('clearLook').click()
   await click('Cancel')
@@ -1803,7 +1803,6 @@ test('Atelier canvas isolates drafts and restores a complete look', async ({ pag
   await ui('atelierTab').click()
   await page.reload()
   await ui('atelierTab').click()
-  await ui('atelierPlayground').click()
   await expect(board).toContainText('Night')
   await expect(board).toContainText('Velvet')
   await expect(board.locator('.hairPortrait')).toHaveCount(1)
@@ -1817,6 +1816,7 @@ test('Atelier canvas isolates drafts and restores a complete look', async ({ pag
   await ui('outfitHome').click()
   await expect(ui('outfitStudio').locator('article')).toHaveCount(1)
   await ui('atelierTab').click()
+  await click('Show details')
   await click('Remove Ivory')
   await expect(board).not.toContainText('Ivory')
   await click('Undo')
@@ -1835,7 +1835,6 @@ test('Atelier starts with a hairstyle alone and keeps unavailable sections optio
   expect((await put(request, '/library', { data: { rev, items: [] } })).ok()).toBeTruthy()
   await page.goto('/')
   await page.locator('#atelierTab').click()
-  await page.locator('#atelierPlayground').click()
   const board = page.locator('#atelier')
   const click = (name: string) => board.getByRole('button', { name, exact: true }).click({ timeout: 5000 })
   await click('Choose Fragrance')
@@ -1856,13 +1855,11 @@ test('Atelier starts with a hairstyle alone and keeps unavailable sections optio
   await expect(board.locator('.hairPortrait')).toHaveCount(1)
 })
 
-test('Concierge can suggest offline and discards stale previews after sync', async ({
-  page,
-  context,
-  request,
-}) => {
+test('Studio suggests offline and drops unavailable pieces on sync', async ({ page, context, request }) => {
   const { rev } = await (await request.get('/library')).json()
-  expect((await put(request, '/library', { data: { rev, items: atelierItems() } })).ok()).toBeTruthy()
+  expect(
+    (await put(request, '/library', { data: { rev, items: atelierItems(), hairPrefs: {} } })).ok(),
+  ).toBeTruthy()
   await page.goto('/')
   await page.locator('#data').click()
   await page.locator('#enableOffline').click()
@@ -1875,39 +1872,78 @@ test('Concierge can suggest offline and discards stale previews after sync', asy
   await expect(page.locator('#grid')).toContainText('Garden')
   await page.locator('#atelierTab').click()
   const board = page.locator('#atelier')
-  await board.getByRole('button', { name: 'Preview suggestion' }).click()
+  await board.getByRole('button', { name: 'Generate a look' }).click()
   await expect(board).toContainText('Night')
   const current = await (await request.get('/library')).json()
   expect((await put(request, '/library', { data: { rev: current.rev, items: [] } })).ok()).toBeTruthy()
   await context.setOffline(false)
-  await expect(board).toContainText('inventory changed', { timeout: 15000 })
-  await expect(board.getByRole('button', { name: 'Use this look' })).toHaveCount(0)
-  await board.getByRole('button', { name: 'Preview suggestion' }).click()
+  await expect(board).not.toContainText('Night', { timeout: 15000 })
+  await board.getByRole('button', { name: 'Generate a look' }).click()
   await expect(board.locator('.hairPortrait')).toHaveCount(1)
   await expect(board).not.toContainText('Night')
 })
 
-test('Concierge substitutes paired crystal pins for butterfly clips', async ({ page, request }) => {
+test('Studio changes makeup in a full look without touching outfit, hairstyle or fragrance', async ({
+  page,
+  request,
+}) => {
+  const { rev } = await (await request.get('/library')).json()
+  const items = atelierItems()
+  const makeup = ['Lip', 'Blush', 'Eyeliner', 'Highlighter/Illuminator'].flatMap((kind, i) =>
+    ['#d48880', '#963e60', '#c19689'].map((c, j) => ({
+      kind,
+      brand: 'House',
+      place: 'Drawer',
+      name: kind + i + j,
+      photos: [],
+      shades: [{ n: 'Tone ' + j, c, f: 'Matte' }],
+    })),
+  )
+  expect(
+    (await put(request, '/library', { data: { rev, items: [...items, ...makeup], hairPrefs: {} } })).ok(),
+  ).toBeTruthy()
+  await page.goto('/')
+  await page.locator('#atelierTab').click()
+  const board = page.locator('#atelier')
+  await board.getByRole('button', { name: 'Generate a look' }).click()
+  const rest = () =>
+    board.locator('.studioOutfit,.hair,.fragrance').evaluateAll((nodes) => nodes.map((n) => n.innerHTML))
+  const retained = await rest()
+  const makeupTiles = board.locator('.studioPans')
+  const first = await makeupTiles.innerHTML()
+  await board.getByRole('button', { name: 'Reroll Makeup', exact: true }).click()
+  await expect.poll(() => makeupTiles.innerHTML()).not.toEqual(first)
+  expect(await rest()).toEqual(retained)
+  await board.screenshot({ path: test.info().outputPath('full-look.png') })
+  await board.getByRole('button', { name: 'Undo' }).click()
+  expect(await makeupTiles.innerHTML()).toEqual(first)
+})
+
+test('Studio substitutes paired crystal pins for butterfly clips', async ({ page, request }) => {
   const hairPrefs = Object.fromEntries(
     hairCatalogue.filter((h) => h.id !== 25).map((h) => [h.id, ['Unsuitable']]),
   )
   const { rev } = await (await request.get('/library')).json()
-  const items = [{
-    ...atelierItems().at(-1)!, format: 'Bobby pin', name: 'Starlight',
-    attributes: { Decoration: 'Crystal' }, quantity: 2,
-  }]
+  const items = [
+    {
+      ...atelierItems().at(-1)!,
+      format: 'Bobby pin',
+      name: 'Starlight',
+      attributes: { Decoration: 'Crystal' },
+      quantity: 2,
+    },
+  ]
   expect((await put(request, '/library', { data: { rev, items, hairPrefs } })).ok()).toBeTruthy()
   await page.goto('/')
   await page.locator('#atelierTab').click()
   const board = page.locator('#atelier')
-  await board.getByRole('button', { name: 'Preview suggestion' }).click()
-  await expect(board.locator('.canvasDetail')).toContainText('Paired side twists')
-  await expect(board.locator('.canvasDetail')).toContainText('2 × Starlight')
-  await board.getByRole('button', { name: 'Use this look' }).click()
-  await expect(board.locator('.canvasDetail')).toContainText('2 × Starlight')
+  await board.getByRole('button', { name: 'Generate a look' }).click()
+  await expect(board.locator('.hair .canvasDetail')).toContainText('Paired side twists')
+  await expect(board.locator('.hair .canvasDetail')).toContainText('2 × Starlight')
+  await expect(board.getByRole('button', { name: 'Undo' })).toBeEnabled()
 })
 
-test('Concierge keeps twin tails with plain ties or a matching pair of small scrunchies', async ({
+test('Studio keeps twin tails with plain ties or a matching pair of small scrunchies', async ({
   page,
   request,
 }) => {
@@ -1925,21 +1961,28 @@ test('Concierge keeps twin tails with plain ties or a matching pair of small scr
     await page.goto('/')
     await page.locator('#atelierTab').click()
     const board = page.locator('#atelier')
-    await board.getByRole('button', { name: 'Preview suggestion' }).click()
-    await expect(board.locator('.canvasDetail')).toContainText('Twin tails')
+    await board.getByRole('button', { name: 'Generate a look' }).click()
+    await expect(board.locator('.hair .canvasDetail')).toContainText('Twin tails')
     await expect(board.locator('article.card')).toHaveCount(quantity === 2 ? 1 : 0)
-    await expect(board.locator('.canvasDetail')).toContainText(
+    await expect(board.locator('.hair .canvasDetail')).toContainText(
       quantity === 2 ? '2 × Silk pair' : 'Use a plain elastic on each side.',
     )
     await board.screenshot({ path: test.info().outputPath('twins-' + quantity + '.png') })
     if (quantity === 2) {
-      await board.getByRole('button', { name: 'Use this look' }).click()
-      await expect(board.locator('.canvasDetail')).toContainText('2 × Silk pair')
+      await expect(board.getByRole('button', { name: 'Undo' })).toBeEnabled()
+      await board.getByRole('button', { name: 'Undo' }).click()
+      await expect(board.locator('.hair .canvasDetail')).toContainText('Use a plain elastic on each side.')
+      await expect(board.locator('.hair article.card')).toHaveCount(0)
+      await board.getByRole('button', { name: 'Redo' }).click()
+      await expect(board.locator('.hair .canvasDetail')).toContainText('2 × Silk pair')
     }
   }
 })
 
-test('set priority keeps a matching pair on reroll and lets it mix when cleared', async ({ page, request }) => {
+test('set priority keeps a matching pair on reroll and lets it mix when cleared', async ({
+  page,
+  request,
+}) => {
   const { rev } = await (await request.get('/library')).json()
   const base = atelierItems()[2]
   const set = { setId: 'a'.repeat(32), setName: 'Rose set' }
