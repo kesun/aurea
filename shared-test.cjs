@@ -122,7 +122,7 @@ async function test(){
  assert.equal((await (await again()).json()).items[6].heartNotes,'Jasmine')
  assert.equal((await (await again()).json()).items[0].name,'Changed')
  const current=await (await again()).json()
- const accessory={...dress,kind:'Hair accessories',format:'Butterfly clip',uid:'c'.repeat(32),quantity:2,aesthetics:['Y2K'],colours:['#c09084'],attributes:{Hold:'Small section'},wearState:'Available'}
+ const accessory={...dress,kind:'Hair accessories',format:'Alligator clip',uid:'c'.repeat(32),quantity:2,aesthetics:['Y2K'],colours:['#c09084'],attributes:{Hold:'Small section',Decoration:'Butterfly'},wearState:'Available'}
  const data={rev:current.rev,items:[...current.items,accessory],hairPrefs:{25:['Favourite']}}
  const archivedAt=Date.now()
  data.items[0].archivedAt=archivedAt

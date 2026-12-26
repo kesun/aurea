@@ -4,7 +4,7 @@ import { isDeepStrictEqual } from 'node:util'
 import type { DatabaseSync } from 'node:sqlite'
 import type { Item } from '../shared/inventory.ts'
 
-export const schemaVersion = 1
+export const schemaVersion = 2
 export function initialize(db: DatabaseSync) {
   db.exec(`BEGIN IMMEDIATE;
  CREATE TABLE photos(id TEXT PRIMARY KEY, jpeg BLOB NOT NULL);

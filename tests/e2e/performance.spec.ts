@@ -16,7 +16,7 @@ function fixture(i: number) {
       ...common,
       collection: 'fashion',
       kind: i % 4 === 1 ? 'Tops' : 'Hair accessories',
-      format: i % 4 === 1 ? 'Blouse' : 'Bow',
+      format: i % 4 === 1 ? 'Blouse' : 'Barrette',
       seasons: ['Spring'],
       size: '',
       material: '',

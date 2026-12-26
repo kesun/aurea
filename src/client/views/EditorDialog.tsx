@@ -3,7 +3,7 @@ import { PhotoEditor } from './PhotoEditor'
 import { StyleFields } from './StyleFields'
 import { changeKind, changeFormat, propertyFor } from '../features/editorOptions'
 import { browDefinition, browStyling, clearFormat, falseLashes, settingKind } from '../../domain/products'
-import { accessoryGroups, previousAccessories } from '../../domain/hairAccessories'
+import { accessoryGroups } from '../../domain/hairAccessories'
 import { fashionTypes } from '../../domain/style'
 import { alphabetical } from '../features/controls'
 import { useEditorDraft } from '../stores/editor'
@@ -151,7 +151,6 @@ function EditorForm() {
                 <option value="">Not specified</option>
                 {kind === 'Hair accessories' ? (
                   <>
-                    {Object.hasOwn(previousAccessories, format) && <option>{format}</option>}
                     {Object.entries(accessoryGroups).map(([group, types]) => (
                       <optgroup key={group} label={group}>
                         {options(types)}

@@ -62,7 +62,7 @@ const stock = [
   earrings,
   away,
   piece('Scarves', 'Winter scarf'),
-  piece('Hair accessories', 'Bow'),
+  piece('Hair accessories', 'Barrette', { Decoration: 'Bow' }),
   piece('Headwear', 'Hat'),
 ]
 test('multi-reason hints and structural exclusions', () => {

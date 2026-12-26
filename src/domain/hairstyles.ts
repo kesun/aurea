@@ -7,9 +7,6 @@ export const regular = 'Scrunchie'
 export const oversized = 'Oversized scrunchie'
 export const jumbo = 'Jumbo scrunchie'
 
-// Retain saved flags for these portraits until the Windows inventory review.
-export const retiredHairIds = [3, 10, 19, 20, 21, 22, 27, 30, 32, 36, 37, 38, 40, 42, 46, 60, 69, 72]
-
 export const hairCatalogue = [
   {
     id: 1,

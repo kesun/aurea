@@ -65,7 +65,7 @@ it('preserves mixed inventory, stock, set links and shade coordinates across reo
 it('refuses unknown schemas without creating or changing tables', () => {
   const db = new DatabaseSync(':memory:')
   try {
-    for (const version of [0, 999]) {
+    for (const version of [0, 1, 999]) {
       db.exec('PRAGMA user_version = ' + version)
       expect(() => records(db)).toThrow('Unsupported inventory schema')
       expect(db.prepare('SELECT name FROM sqlite_schema').all()).toEqual([])

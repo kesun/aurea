@@ -1,4 +1,3 @@
-import { previousAccessories } from '../domain/hairAccessories.ts'
 import { z } from 'zod'
 import { clearFormat, falseLashes } from '../domain/products.ts'
 import { occasions, fashionTypes, validHairPrefs, validStyleData } from '../domain/style.ts'
@@ -160,9 +159,7 @@ export const itemSchema = z.union([makeup, fragrance, wardrobe]).refine((p) => {
       !p.colourless &&
       !!p.setId === !!p.setName &&
       p.detail === undefined &&
-      (!p.format ||
-        fashionTypes[p.kind].includes(p.format) ||
-        (p.kind === 'Hair accessories' && Object.hasOwn(previousAccessories, p.format)))
+      (!p.format || fashionTypes[p.kind].includes(p.format))
     )
   if (p.kind === 'Fragrances') return !p.shades.length && !p.colourless
   if (p.kind === falseLashes) return !p.colourless

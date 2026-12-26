@@ -11,6 +11,7 @@ const p = {
 it('round trips only current versioned inventory backups', () => {
   const snapshot = { aurea: 2, items: [p], hairPrefs: { 25: ['Favourite'] } }
   expect(readBackup(snapshot)).toEqual({ items: [p], hairPrefs: snapshot.hairPrefs })
+  expect(() => readBackup({ ...snapshot, hairPrefs: { 38: ['Learned'] } })).toThrow()
   for (const version of [{ earlier: 1 }, { aurea: 1 }, { petal: 1 }])
     expect(() => readBackup({ ...version, items: [p], hairPrefs: {} })).toThrow()
   for (const invalid of [
@@ -43,4 +44,26 @@ it('requires ordered interiors and preserves manual swatches without a raw sampl
     { shades: [{ ...shade, manual: false }] },
   ])
     expect(() => readBackup({ ...backup, items: [{ ...item, ...patch }] })).toThrow()
+})
+
+it('preserves materials, scrunchie details and mixed aesthetic strengths through JSON', () => {
+  const item = {
+    uid: p.uid,
+    kind: 'Hair accessories',
+    collection: 'fashion',
+    format: 'Scrunchie',
+    brand: '',
+    place: '',
+    size: 'Jumbo',
+    material: 'Merino wool, Faux fur',
+    seasons: [],
+    photos: [],
+    shades: [],
+    quantity: 2,
+    attributes: { Attachment: 'Elastic', Decoration: 'Lace' },
+    aesthetics: ['Edgy', 'Coquette'],
+    aestheticWeights: { Edgy: 0.35 },
+  }
+  const data = { items: [item], hairPrefs: { 73: ['Favourite'] } }
+  expect(readBackup(JSON.parse(JSON.stringify({ aurea: 2, ...data })))).toEqual(data)
 })

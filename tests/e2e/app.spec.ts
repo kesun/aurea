@@ -295,7 +295,6 @@ test('an installed copy opens offline, blocks edits and reconnects', async ({ pa
   )
   await page.goto('/old-install')
   await page.evaluate(async (src) => {
-    await caches.open('aurea-shell-1')
     const cache = await caches.open('aurea-photos-1')
     await cache.put('/offline-library', Response.json({ rev: 999999, items: [] }))
     await cache.put(src, await fetch(src))
@@ -312,7 +311,6 @@ test('an installed copy opens offline, blocks edits and reconnects', async ({ pa
     await navigator.serviceWorker.ready
   })
   expect(downloaded).toBe(false)
-  await expect.poll(() => page.evaluate(() => caches.has('aurea-shell-1'))).toBe(false)
   await context.setOffline(true)
   await page.reload()
   await expect(page.locator('#grid')).toContainText('Offline Rose')
@@ -1658,7 +1656,7 @@ function atelierItems() {
     },
     { ...piece, kind: 'Tops', format: 'Blouse', name: 'Rose', colours: ['#cc8983'] },
     { ...piece, kind: 'Bags', format: 'Tote', name: 'Ivory', colours: ['#ebdbc8'] },
-    { ...piece, kind: 'Hair accessories', format: 'Bow', name: 'Velvet', colours: ['#813246'] },
+    { ...piece, kind: 'Hair accessories', format: 'Barrette', attributes: { Decoration: 'Bow' }, name: 'Velvet', colours: ['#813246'] },
   ]
 }
 

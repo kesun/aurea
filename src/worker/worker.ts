@@ -5,9 +5,7 @@ declare const PRECACHE: { url: string; revision: string | null }[]
 const shellPaths = new Set(PRECACHE.map((entry) => entry.url))
 precache(PRECACHE)
 self.addEventListener('install', (event) => event.waitUntil(self.skipWaiting()))
-self.addEventListener('activate', (event) =>
-  event.waitUntil(Promise.all([self.clients.claim(), caches.delete('aurea-shell-1')])),
-)
+self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()))
 
 // Request the current build online. Only fall back to a fully installed shell.
 registerRoute(

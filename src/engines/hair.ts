@@ -1,9 +1,8 @@
 import { aestheticMatch } from '../domain/style.ts'
-import { previousAccessories } from '../domain/hairAccessories.ts'
 import { availableForStyling, hairAffinity } from './styling.ts'
 import { hairCatalogue, regular, oversized, jumbo } from '../domain/hairstyles.ts'
 import type { Item } from '../shared/inventory.ts'
-const clips = ['Barrette', 'Snap clip', 'Alligator clip', 'Duckbill clip', 'Clip']
+const clips = ['Barrette', 'Snap clip', 'Alligator clip', 'Duckbill clip']
 // Flat accents can sit against loose hair. A bun or braided base also
 // gives forked pins and combs enough hair to grip.
 const flat = [...clips, 'Pin', 'Bobby pin', 'Claw clip']
@@ -23,20 +22,15 @@ const kitTypes: Record<string, string[]> = {
   jumbo: [jumbo, oversized, regular],
   claw: ['Claw clip'],
   cuff: ['Hair cuff'],
-  smallClaw: ['Claw clip', 'Clip'],
+  smallClaw: ['Claw clip'],
   banana: ['Banana clip'],
   stick: ['Hair stick', 'Hair fork'],
 }
-function previous(p: Item) {
-  if (p.kind === 'Hair accessories' && p.format && Object.hasOwn(previousAccessories, p.format))
-    return previousAccessories[p.format]
-}
 export function accessoryType(p: Item) {
   if (p.kind !== 'Hair accessories') return
-  const old = previous(p)
-  const type = old?.type ?? p.format
+  const type = p.format
   if (type === regular) {
-    const size = old?.size ?? p.size
+    const size = p.size
     if (/\bjumbo\b/i.test(size)) return jumbo
     if (/\boversized\b/i.test(size)) return oversized
   }
@@ -56,9 +50,8 @@ export function matchKit(
   const stock = inventory.flatMap((p) => {
     const type = accessoryType(p)
     if (!type || !availableForStyling(p)) return []
-    const old = previous(p)
-    const decoration = p.attributes?.Decoration ?? old?.decoration
-    const size = old?.size ?? (p.collection === 'fashion' ? p.size : '')
+    const decoration = p.attributes?.Decoration
+    const size = p.collection === 'fashion' ? p.size : ''
     const mini = /\b(mini|small|tiny)\b/i.test(size)
     const longRibbon = type === 'Ribbon' && /\b(long|trailing|extra long)\b/i.test(size + ' ' + p.name)
     if (longRibbon) return []
