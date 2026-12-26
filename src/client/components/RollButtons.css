@@ -38,9 +38,9 @@
   color: #fff8df;
   text-shadow: 0 1px 3px #340c51;
   background:
-    radial-gradient(ellipse 38% 95% at 2% -8%, #ffcd75, #ff677e 38%, transparent 92%) padding-box,
-    radial-gradient(ellipse 35% 110% at 102% 90%, #64f4db, #287cd4 38%, transparent 90%) padding-box,
-    radial-gradient(ellipse 52% 90% at 84% -20%, #ff80df, transparent 90%) padding-box,
+    radial-gradient(ellipse 38% 95% at 2% -8%, light-dark(#ffcd75, var(--night-accent)), #ff677e 38%, transparent 92%) padding-box,
+    radial-gradient(ellipse 35% 110% at 102% 90%, light-dark(#64f4db, var(--night-raised)), #287cd4 38%, transparent 90%) padding-box,
+    radial-gradient(ellipse 52% 90% at 84% -20%, light-dark(#ff80df, var(--night-accent)), transparent 90%) padding-box,
     radial-gradient(ellipse 46% 75% at 8% 115%, #e439a3, transparent 90%) padding-box,
     linear-gradient(125deg, #ba206f, #701b83 43%, #412390 69%, #663ad9) padding-box,
     var(--metal) border-box;
@@ -52,7 +52,7 @@
   top: 22%;
   left: 12%;
   font-size: 16px;
-  text-shadow: 0 0 7px #fff3b2;
+  text-shadow: 0 0 7px light-dark(#fff3b2, var(--night-shadow));
 }
 .wildCard::after {
   top: 40%;

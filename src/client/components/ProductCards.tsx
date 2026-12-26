@@ -242,7 +242,12 @@ export function ProductCardContent({ card, compact }: { card: CardData; compact:
           style={
             {
               '--c': s?.c || 'transparent',
-              '--bg': ['#f6dee6', '#fae7dc', '#ece1ef', '#f4e8de'][i % 4],
+              '--bg': [
+                'light-dark(#f6dee6,#462837)',
+                'light-dark(#fae7dc,#402b2d)',
+                'light-dark(#ece1ef,#31283e)',
+                'light-dark(#f4e8de,#382c29)',
+              ][i % 4],
             } as CSSProperties
           }
         >

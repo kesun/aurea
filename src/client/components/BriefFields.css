@@ -72,7 +72,7 @@
     var(--metal) border-box;
   border: 1px solid transparent;
   border-radius: 14px;
-  box-shadow: 0 2px 2px #803c3426;
+  box-shadow: 0 2px 2px light-dark(#803c3426,#05030726);
   color: var(--wine);
   font: 13px system-ui;
   padding: 8px 3px;

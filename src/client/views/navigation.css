@@ -26,14 +26,14 @@
   border: 0;
   background: transparent;
   font: 18px Georgia;
-  color: #79504a;
+  color: light-dark(#79504a, var(--night-ink));
   box-shadow: none;
-  text-shadow: 0 1px white;
+  text-shadow: 0 1px light-dark(white, var(--night-shadow));
 }
 .destinations svg {
   width: 30px;
   flex: none;
-  filter: drop-shadow(0 1px white);
+  filter: drop-shadow(0 1px light-dark(white, var(--night-shadow)));
 }
 .hero .destinations button.active {
   color: var(--wine);
@@ -59,7 +59,7 @@
   height: 2px;
   width: 94%;
   background: var(--metal);
-  box-shadow: 0 1px white;
+  box-shadow: 0 1px light-dark(white, var(--night-bronze));
 }
 .tabOrnament::after {
   width: 8px;
@@ -68,7 +68,7 @@
   transform: rotate(45deg);
   border: 1px solid #b37640;
   background: var(--nacre);
-  box-shadow: 0 0 0 2px #ffebc0;
+  box-shadow: 0 0 0 2px light-dark(#ffebc0, var(--night-bronze));
 }
 .destinations button:focus-visible {
   outline: 2px solid var(--wine);
@@ -76,7 +76,7 @@
 }
 @media (hover: hover) {
   .hero .destinations button:hover {
-    background: radial-gradient(ellipse, #fff7daaa, transparent 72%);
+    background: radial-gradient(ellipse, light-dark(#fff7daaa,#2c202daa), transparent 72%);
     color: var(--wine);
   }
 }

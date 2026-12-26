@@ -78,7 +78,7 @@
   max-height: 180px;
   overflow: auto;
   padding: 6px 8px;
-  background: #fffbf6;
+  background: light-dark(#fffbf6, var(--night-base));
   color: var(--wine);
   font: 13px/1.3 system-ui;
   white-space: normal;

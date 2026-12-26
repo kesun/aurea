@@ -1,26 +1,34 @@
 :root {
+  --night-ink: #f6e6d8;
+  --night-muted: #d6bbae;
+  --night-blush: #ffaaba;
+  --night-base: #211a23;
+  --night-panel: #2c202d;
+  --night-plum: #372634;
+  --night-raised: #452c3c;
+  --night-accent: #543346;
+  --night-bronze: #916947;
+  --night-shadow: #09060b;
   --script: 'Imperial Script', Georgia, serif;
 }
 :root {
-  --wine: #62233f;
-  --copper: #ae7734;
-  --line: #dcc19f;
-  --cream: #fffaf6;
-  --rose: #994b69;
+  --wine: light-dark(#62233f, #f3cda4);
+  --copper: light-dark(#ae7734, #e0af77);
+  --line: light-dark(#dcc19f, #856450);
+  --cream: light-dark(#fffaf6, var(--night-base));
+  --rose: light-dark(#994b69, var(--night-blush));
 }
 :root {
-  --nacre: linear-gradient(115deg, #fff3f6, #fffdf9 41%, #faf4ff 78%, #fff1e3);
   --gilt: linear-gradient(125deg, #c48a47, #ffdfa4 23%, #b97a36 49%, #f5ce8d 77%, #bd864c);
   --rose-gold: linear-gradient(
     175deg,
-    #642039 12%,
-    #9b4149 35%,
-    #cd8166 46%,
-    #842e40 54%,
-    #692138 66%,
-    #af5751 85%
+    light-dark(#642039, #f8d4aa) 12%,
+    light-dark(#9b4149, #e6ae86) 35%,
+    light-dark(#cd8166, #fff0cb) 46%,
+    light-dark(#842e40, #f8d4aa) 54%,
+    light-dark(#692138, #f8d4aa) 66%,
+    light-dark(#af5751, #e6ae86) 85%
   );
-  --enamel: linear-gradient(135deg, #a35674, #752843 65%, #59203c);
 }
 :root {
   --metal: linear-gradient(
@@ -37,19 +45,42 @@
     #86472e 94%,
     #ffda99
   );
-  --silk: repeating-linear-gradient(110deg, #ffffff1a 0 1px, #94432305 1px 2px);
-  --porcelain: linear-gradient(148deg, #fffaf4, #fae8e3 23%, #fff9f0 52%, #f6e0d9 88%, #efd0c4);
-  --nacre: linear-gradient(165deg, #fffefa 0%, #fff3ea 26%, #f7dbd5 56%, #f9e8da 84%, #fff8e8);
+  --silk: repeating-linear-gradient(
+    110deg,
+    light-dark(#ffffff1a, #ffd5ad08) 0 1px,
+    light-dark(#94432305, #0000000a) 1px 2px
+  );
+  --porcelain: linear-gradient(
+    148deg,
+    light-dark(#fffaf4, var(--night-base)),
+    light-dark(#fae8e3, var(--night-plum)) 23%,
+    light-dark(#fff9f0, var(--night-base)) 52%,
+    light-dark(#f6e0d9, var(--night-plum)) 88%,
+    light-dark(#efd0c4, var(--night-raised))
+  );
+  --nacre: linear-gradient(
+    165deg,
+    light-dark(#fffefa, var(--night-base)) 0%,
+    light-dark(#fff3ea, var(--night-panel)) 26%,
+    light-dark(#f7dbd5, var(--night-plum)) 56%,
+    light-dark(#f9e8da, var(--night-plum)) 84%,
+    light-dark(#fff8e8, var(--night-panel))
+  );
   --enamel:
     radial-gradient(ellipse at 50% 120%, #c268748c, transparent 60%),
     linear-gradient(#b35c73, #902b4d 47%, #681933 52%, #832945);
   --rim:
-    inset 0 1px 1px #fff, inset 0 -2px 3px #74271438, 0 1px #864e35, 0 2px #efba88, 0 3px #834a36,
-    0 5px 6px #5a262c40;
+    inset 0 1px 1px light-dark(#fff, var(--night-bronze)), inset 0 -2px 3px light-dark(#74271438, #05030738),
+    0 1px #864e35, 0 2px light-dark(#efba88, var(--night-bronze)), 0 3px #834a36,
+    0 5px 6px light-dark(#5a262c40, #05030740);
   --tray:
-    inset 0 0 0 1px #fffae6, inset 0 0 0 3px #b16b4445, inset 0 0 0 4px #fffcf3, inset 0 0 13px #a96f5940,
-    0 1px #8c4a31, 0 3px #e5ae88, 0 4px #944d3d, 0 8px 10px #5f272b38, 0 14px 25px #69203613;
-  --well: inset 0 2px 4px #51212b59, inset 1px 1px 1px #52212e55, 0 1px 1px #fff9ea;
+    inset 0 0 0 1px light-dark(#fffae6, var(--night-bronze)), inset 0 0 0 3px light-dark(#b16b4445, #05030745),
+    inset 0 0 0 4px light-dark(#fffcf3, var(--night-bronze)), inset 0 0 13px light-dark(#a96f5940, #05030740),
+    0 1px #8c4a31, 0 3px light-dark(#e5ae88, var(--night-bronze)), 0 4px #944d3d,
+    0 8px 10px light-dark(#5f272b38, #05030738), 0 14px 25px light-dark(#69203613, #05030713);
+  --well:
+    inset 0 2px 4px light-dark(#51212b59, #05030759), inset 1px 1px 1px light-dark(#52212e55, #05030755),
+    0 1px 1px light-dark(#fff9ea, var(--night-bronze));
   --pan:
     inset 0 2px 4px #40102361, inset 0 0 0 1px #46231266, 0 0 0 1px #fff0c9, 0 0 0 2px #bb815e,
     0 2px 2px 2px #fff9ed;
