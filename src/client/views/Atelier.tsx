@@ -170,11 +170,6 @@ function Section({
         <h2>{name}</h2>
         <div className="sectionTools roundTools">
           {!locked && actions}
-          {!locked && removable && (
-            <button aria-label={'Remove ' + name} onClick={() => updateCanvas({ [id]: blank[id] })}>
-              Remove
-            </button>
-          )}
           {!locked && (
             <button title={editLabel} aria-label={editLabel} onClick={() => edit(id)}>
               <svg
@@ -201,6 +196,15 @@ function Section({
               locked={locked}
               onClick={() => updateCanvas({ locks: locked ? locks.filter((k) => k !== id) : [...locks, id] })}
             />
+          )}
+          {!locked && removable && (
+            <button
+              title={'Remove ' + name}
+              aria-label={'Remove ' + name}
+              onClick={() => updateCanvas({ [id]: blank[id] })}
+            >
+              <RemoveIcon />
+            </button>
           )}
         </div>
       </div>
