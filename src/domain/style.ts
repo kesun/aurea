@@ -190,3 +190,30 @@ export function specificKeys(kind: string, type: string): AttributeName[] {
   }
   return fields[kind] ?? []
 }
+
+export function lengthOptions(kind: string, type: string): string[] {
+  const tops = ['Cropped', 'Waist', 'Hip', 'Longline']
+  const short = ['Mini', 'Above knee', 'Knee']
+  const skirts = [...short, 'Midi', 'Ankle', 'Maxi', 'Full']
+  const trousers = ['Cropped', 'Ankle', 'Full']
+  switch (kind) {
+    case 'Tops':
+      return tops
+    case 'Outerwear':
+      return ['Blazer', 'Cardigan', 'Jacket', 'Track jacket'].includes(type)
+        ? tops
+        : [...tops, 'Above knee', 'Knee', 'Midi', 'Ankle', 'Full']
+    case 'Bottoms':
+      if (type === 'Skirt') return skirts
+      if (type === 'Shorts' || type === 'Skort') return short
+      if (type === 'Culottes') return ['Knee', 'Midi', 'Ankle', 'Full']
+      if (type === 'Other' || !type) return ['Cropped', ...skirts]
+      return trousers
+    case 'Dresses & one-pieces':
+      if (type === 'Romper' || type === 'Playsuit') return short
+      if (type === 'Jumpsuit') return trousers
+      return type === 'Dress' ? skirts : ['Cropped', ...skirts]
+    default:
+      return Object.keys(styleGuide.Length.options)
+  }
+}

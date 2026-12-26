@@ -158,17 +158,17 @@ export const attributes = {
   Length: {
     description: 'Where the hem falls when worn. Use the landmarks that suit the garment.',
     options: {
-      Cropped: 'Above the waist on a top, or deliberately shortened legs on trousers.',
+      Cropped: 'Deliberately cut shorter than the usual length for this garment.',
       Waist: 'At the natural waist.',
       Hip: 'At the hips.',
-      Longline: 'Below the hips on a top or jacket.',
+      Longline: 'Below the hips.',
       Mini: 'High to mid-thigh.',
       'Above knee': 'Lower thigh, clear of the knee.',
       Knee: 'At the knee.',
       Midi: 'Below the knee to mid-calf.',
       Ankle: 'At the ankle.',
       Maxi: 'A skirt or dress that skims the feet.',
-      Full: 'Full-length trousers or a floor-length hem.',
+      Full: 'Reaches the foot or floor.',
     },
   },
   Silhouette: {

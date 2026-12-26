@@ -10,6 +10,7 @@ import {
   wearKeys,
   hasQuantity,
   specificKeys,
+  lengthOptions,
 } from '../../domain/style'
 import { useEditorDraft } from '../stores/editor'
 import { Dialog } from '../components/Dialog'
@@ -35,8 +36,15 @@ const guides = {
 type Field = keyof typeof guides
 type Help = (name: Field) => React.ReactNode
 
+function useLengths() {
+  const kind = useEditorDraft((s) => s.kind)
+  const format = useEditorDraft((s) => s.format)
+  return lengthOptions(kind, format)
+}
+
 function Guide({ name, close }: { name: Field; close: () => void }) {
   const guide = guides[name]
+  const lengths = useLengths()
   return (
     <Dialog
       className="styleGuide"
@@ -57,12 +65,14 @@ function Guide({ name, close }: { name: Field; close: () => void }) {
         </div>
         <p>{guide.description}</p>
         <dl>
-          {Object.entries(guide.options).map(([option, meaning]) => (
-            <div key={option}>
-              <dt>{option}</dt>
-              <dd>{meaning}</dd>
-            </div>
-          ))}
+          {Object.entries(guide.options)
+            .filter(([key]) => name !== 'Length' || lengths.includes(key))
+            .map(([option, meaning]) => (
+              <div key={option}>
+                <dt>{option}</dt>
+                <dd>{meaning}</dd>
+              </div>
+            ))}
         </dl>
       </div>
     </Dialog>
@@ -71,12 +81,15 @@ function Guide({ name, close }: { name: Field; close: () => void }) {
 
 function Attributes({ names, help }: { names: AttributeName[]; help: Help }) {
   const readOnly = useConnection((s) => s.offline || s.preferredMode)
+  const lengths = useLengths()
   const attributes = useEditorDraft((s) => s.attributes)
   const hex = useShades((s) => (s.rows.length === 1 ? s.rows[0].c : undefined))
   const estimates: Record<string, string | undefined> = colourTraits(hex)
   return names.map((k) => {
     const id = 'attr-' + k.replaceAll(' ', '-')
-    const options = Object.keys(styleGuide[k].options).map((v) => <option key={v}>{v}</option>)
+    const options = (k === 'Length' ? lengths : Object.keys(styleGuide[k].options)).map((v) => (
+      <option key={v}>{v}</option>
+    ))
     return (
       <div className="styleControl" key={k}>
         <div>
@@ -87,7 +100,7 @@ function Attributes({ names, help }: { names: AttributeName[]; help: Help }) {
           disabled={readOnly}
           id={id}
           data-attribute={k}
-          value={attributes[k] ?? ''}
+          value={k === 'Length' && !lengths.includes(attributes[k]) ? '' : (attributes[k] ?? '')}
           onChange={(e) => useEditorDraft.setState({ attributes: { ...attributes, [k]: e.target.value } })}
         >
           <option value="">{estimates[k] ? 'Auto · ' + estimates[k] : 'Not specified'}</option>
