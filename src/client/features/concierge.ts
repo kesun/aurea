@@ -19,7 +19,6 @@ import type { AtelierEditor } from '../stores/navigation'
 import { wardrobeChoices, resolveOutfit } from '../stores/outfit'
 import { pairedLashes } from './look'
 
-export const directions = ['Warm', 'Cool', 'Neutral', 'Muted', 'Vibrant']
 export type StylingBrief = Brief & { colour: string; minutes: number }
 export const initialBrief: StylingBrief = { ...defaultBrief, colour: '', minutes: 0 }
 export type Scope = AtelierEditor | 'all'

@@ -5,7 +5,7 @@ import { workingOutfit, changeOutfit, undoOutfit, wardrobeChoices, resolveOutfit
 import { SurpriseButton } from '../components/SurpriseButton'
 import { PlaygroundCardContent, SelectedPiece } from '../components/PlaygroundCard'
 import { type Item } from '../../shared/inventory'
-import { FashionChoices } from '../components/FashionChoices'
+import { BriefFields } from '../components/BriefFields'
 import { suggestOutfit, defaultBrief, pairingHints, type Brief } from '../../engines/outfit'
 import { pieceName as title, occasionsFor } from '../../engines/styling'
 import { useInventory } from '../api/library'
@@ -197,7 +197,7 @@ export function OutfitPlayground() {
         </div>
         {showBrief && pieces.length > 0 && (
           <div id="outfitOptions">
-            <FashionChoices
+            <BriefFields
               pieces={pieces}
               brief={brief}
               change={(b) => {

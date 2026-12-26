@@ -1,0 +1,121 @@
+.outfitBrief {
+  container-type: inline-size;
+  margin: 0 0 12px;
+  color: var(--wine);
+  font: 14px system-ui;
+}
+.setPreference {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 36px;
+  cursor: pointer;
+}
+.setPreference input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--wine);
+}
+.outfitBrief summary {
+  cursor: pointer;
+  list-style: none;
+}
+.fashionOptions b {
+  font: 18px Georgia;
+}
+
+.fashionStyles button[aria-pressed='true'] {
+  --lit: 1;
+}
+.fashionStyles button[aria-pressed='true']::after {
+  content: '✓' / '';
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 16px;
+  text-align: center;
+  font: 12px/16px system-ui;
+  border-radius: 50%;
+  background: var(--enamel);
+  color: white;
+}
+.fashionStyles button {
+  container-type: inline-size;
+}
+@container (max-width: 148px) {
+  .fashionStyles button b {
+    font-size: 15px;
+    gap: 4px;
+    padding-inline: 5px;
+  }
+  .fashionStyles button b svg {
+    width: 23px;
+    height: 23px;
+  }
+}
+.fashionOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 5px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.fashionOptions b {
+  width: 100%;
+}
+.outfitBrief .fashionOptions button {
+  flex: 1 0 auto;
+  background:
+    var(--nacre) padding-box,
+    var(--metal) border-box;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  box-shadow: 0 2px 2px #803c3426;
+  color: var(--wine);
+  font: 13px system-ui;
+  padding: 8px 3px;
+}
+.outfitBrief .fashionOptions button[aria-pressed='true'] {
+  background:
+    var(--enamel) padding-box,
+    var(--metal) border-box;
+  color: #fff9ed;
+}
+:is(#outfitOptions, #atelierOptions) button:focus-visible {
+  outline: 3px solid var(--wine);
+  outline-offset: 3px;
+}
+@container (max-width: 550px) {
+  .outfitBrief .fashionOptions button {
+    flex-basis: 30%;
+  }
+  .outfitBrief .fashionOptions[data-field='occasion'] button {
+    flex-basis: 22%;
+  }
+  .fashionOptions[data-field='occasion'] span {
+    display: block;
+  }
+}
+@container (max-width: 440px) {
+  .outfitBrief .fashionOptions button {
+    font-size: 12px;
+  }
+}
+@container (max-width: 300px) {
+  .outfitBrief .fashionOptions button {
+    flex-basis: auto;
+  }
+}
+.briefPreferences {
+  display: flex;
+  gap: 0 24px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+.briefPreferences label {
+  flex: none;
+  max-width: 100%;
+}

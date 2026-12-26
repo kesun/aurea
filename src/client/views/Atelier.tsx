@@ -335,6 +335,7 @@ export function Atelier() {
   }
   const clearChange = clearUnlocked(look, items)
   const filled = !!(makeup.length || outfit.length || hair || fragrance)
+  const stock = wardrobeChoices(items)
   const controls = (
     <section className="studioControls lookBar" aria-label="Styling brief">
       <div className="lookActions">
@@ -383,13 +384,16 @@ export function Atelier() {
         )}
       </div>
       {open ? (
-        <>
-          <StylingOptions brief={brief} change={setBrief} />
-          <label>
-            <input type="checkbox" checked={ideas} onChange={(e) => setIdeas(e.target.checked)} /> Show ideas
-            for missing clothes
-          </label>
-        </>
+        <StylingOptions
+          brief={brief}
+          pieces={stock}
+          ideas={ideas}
+          setIdeas={setIdeas}
+          change={(next) => {
+            setBrief(next)
+            setMessage('')
+          }}
+        />
       ) : (
         <small>
           {[
@@ -398,6 +402,7 @@ export function Atelier() {
             ...brief.aesthetics,
             brief.colour,
             brief.adventure,
+            brief.preferSets ? 'Matching sets' : '',
             brief.minutes ? brief.minutes + ' min' : '',
           ]
             .filter(Boolean)
@@ -413,7 +418,6 @@ export function Atelier() {
       {message && <p role="status">{message}</p>}
     </section>
   )
-  const stock = wardrobeChoices(items)
   const chosen = resolveOutfit(stock, outfit)
   const routine = applicationCards(makeup)
   const selectedProducts = new Set(makeup.map((x) => x.productKey))

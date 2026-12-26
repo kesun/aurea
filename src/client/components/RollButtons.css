@@ -14,6 +14,9 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.outfitRolls button:hover {
+  border-color: transparent;
+}
 .outfitRolls button {
   display: flex;
   flex-direction: column;
