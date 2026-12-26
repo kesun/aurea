@@ -595,10 +595,22 @@
   text-transform: uppercase;
   color: #8b5263;
 }
-.paletteRow > div {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(52px, 100%), 1fr));
-  gap: 5px;
+.paletteRow .lookColours {
+  min-height: 0;
+  overflow: hidden;
+}
+.paletteLabels {
+  display: flex;
+}
+.paletteRow .lookColours > div,
+.paletteTone {
+  flex: 1;
+  min-width: 0;
+}
+.paletteTone span,
+.paletteTone small {
+  padding-inline: 2px;
+  overflow-wrap: anywhere;
 }
 .paletteTone {
   display: flex;
@@ -607,34 +619,27 @@
   text-align: center;
   font-size: 12px;
   line-height: 1.2;
-  min-width: 0;
 }
 .paletteTone small {
   color: #765954;
   font-size: 11px;
 }
-#atelier .paletteTone .lookChip {
+#atelier .paletteRow .lookChip {
   display: grid;
   position: relative;
   place-items: center;
   width: 100%;
   height: 34px;
-  border-radius: 8px;
-  box-shadow: var(--pan);
   overflow: hidden;
 }
-.paletteTone .lookChip svg {
+.paletteRow .lookChip svg {
   max-height: 100%;
   max-width: 100%;
-}
-.overview .paletteRow > div {
-  grid-template-columns: repeat(auto-fit, minmax(min(38px, 100%), 1fr));
-  gap: 3px;
 }
 .overview .paletteTone small {
   display: none;
 }
-#atelier .overview .paletteTone .lookChip {
+#atelier .overview .paletteRow .lookChip {
   height: 28px;
 }
 @media (max-width: 900px) {
@@ -644,14 +649,8 @@
   .overview .paletteRow {
     gap: 3px;
   }
-  .overview .paletteRow > div {
-    gap: 2px;
-  }
   .overview .paletteTone span {
     font-size: 10px;
-  }
-  .overview .paletteRow > div {
-    grid-template-columns: repeat(auto-fit, minmax(min(43px, 100%), 1fr));
   }
   .overview .paletteRow > b {
     font-size: 10px;
@@ -659,8 +658,7 @@
   .overview .studioPans strong {
     font-size: 16px;
   }
-  #atelier .overview .paletteTone .lookChip {
+  #atelier .overview .paletteRow .lookChip {
     height: 22px;
-    border-radius: 5px;
   }
 }
