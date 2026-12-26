@@ -279,7 +279,6 @@ export function Atelier() {
   const { look, past, future } = useAtelier()
   const [brief, setBrief] = useState(initialBrief)
   const [open, setOpen] = useState(false)
-  const [overview, setOverview] = useState(true)
   const [ideas, setIdeas] = useState(true)
   const [notice, setNotice] = useState<{ look: Canvas; text: string }>()
   function setMessage(text: string) {
@@ -379,10 +378,6 @@ export function Atelier() {
           }}
         >
           {locks.length || outfit.some((d) => d.locked) ? 'Clear unlocked' : 'Clear look'}
-        </button>
-
-        <button disabled={!filled} aria-pressed={!overview} onClick={() => setOverview(!overview)}>
-          {overview ? 'Show details' : 'Overview'}
         </button>
         <button
           disabled={!filled || saveDisabled}
@@ -522,7 +517,7 @@ export function Atelier() {
   return (
     <div id="atelier" ref={root} tabIndex={-1}>
       {controls}
-      <div className={filled && overview ? 'studioBoard lookBar overview' : 'studioBoard lookBar'}>
+      <div className={filled ? 'studioBoard lookBar overview' : 'studioBoard lookBar'}>
         {filled && (
           <div className="colourStory">
             <StoryRow label="Makeup" values={makeup.flatMap((x) => (x.c ? [x.c] : []))} />

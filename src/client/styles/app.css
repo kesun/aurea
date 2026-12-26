@@ -650,7 +650,7 @@ header{display:grid;grid-template-columns:1fr auto 1fr;padding-bottom:26px}
 
 .lookActions.draftActions{
  display:grid;align-items:stretch;gap:8px;margin:0;
- grid-template-columns:1fr 1fr 1.6fr 1.6fr 1.4fr 2.6fr
+ grid-template-columns:1fr 1fr 1.6fr 1.6fr 2fr
 }
 .outfit .draftActions{grid-template-columns:1fr 76px 144px}
 .draftActions b{align-self:center}
@@ -658,7 +658,6 @@ header{display:grid;grid-template-columns:1fr auto 1fr;padding-bottom:26px}
 @media(max-width:850px){
  .studioControls .draftActions{grid-template-columns:repeat(4,minmax(0,1fr))}
  .studioControls .draftActions button:nth-child(n+3){grid-column:span 2}
- .studioControls .draftActions button.stylePreferences{grid-column:1/-1}
 }
 @media(max-width:480px){
  .outfit .draftActions{grid-template-columns:1fr 19% max(39%,108px)}
