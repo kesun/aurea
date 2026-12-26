@@ -1,4 +1,4 @@
-import { portraitSheet, portraitsPerSheet } from '../../domain/hairstyles.ts'
+import { portraitSheet, portraitsPerSheet } from '../../shared/portraits.ts'
 import { coverOf } from '../../shared/inventory.ts'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Dialog } from '../components/Dialog'

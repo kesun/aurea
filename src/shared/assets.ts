@@ -1,4 +1,5 @@
-import { hairCatalogue, portraitSheet } from '../domain/hairstyles.ts'
+import { portraitSheet } from './portraits.ts'
+import { hairCatalogue } from '../domain/hairstyles.ts'
 
 // Source paths are relative to assets/. The app serves each file by its basename.
 export const staticAssets: Record<string, string> = {

@@ -10,7 +10,9 @@ import {
   pieceName,
 } from '../../engines/styling'
 import { accessoryType, matchKit } from '../../engines/hair'
-import { aesthetics, createCombo, type MakeupSource } from '../../engines/makeup'
+import { aesthetics } from '../../domain/makeupGuide'
+import { createCombo } from '../../engines/routine'
+import type { MakeupSource } from '../../engines/makeup'
 import { pairScent, availableFragrance, scentScore, scentStyles } from '../../engines/fragrance'
 import { defaultBrief, suggestOutfit, slot, conflicts, preference, type Brief } from '../../engines/outfit'
 import type { Inventory } from '../../shared/inventory'

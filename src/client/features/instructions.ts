@@ -1,6 +1,6 @@
 import type { LookPick } from './types.ts'
 import type { MakeupSource } from '../../engines/makeup.ts'
-import { aesthetics, steps, reflectiveFinishes } from '../../engines/makeup.ts'
+import { aesthetics, steps, reflectiveFinishes } from '../../domain/makeupGuide.ts'
 import { browPans, falseLashes, lashCurl, settingKind, stylingBrow } from '../../domain/products.ts'
 
 const order = Object.keys(steps)

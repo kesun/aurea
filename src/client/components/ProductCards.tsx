@@ -4,7 +4,7 @@ import { selectionId } from '../stores/selection.ts'
 import { useState, type CSSProperties } from 'react'
 import { type CardData } from '../stores/results.ts'
 import { productDetail, isClear, surfaceFinish, usesPans, settingKind } from '../../domain/products.ts'
-import { reflectiveFinishes } from '../../engines/makeup.ts'
+import { reflectiveFinishes } from '../../domain/makeupGuide.ts'
 import { colourFamily } from '../../engines/colour.ts'
 import { seasonLabel } from '../features/collectionSelectors.ts'
 

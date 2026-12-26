@@ -1,4 +1,4 @@
-import { createCombo } from '../../engines/makeup.ts'
+import { createCombo } from '../../engines/routine.ts'
 import { pairScent } from '../../engines/fragrance.ts'
 import type { LookPick, Product } from './types.ts'
 import { workingLook } from '../stores/look.ts'

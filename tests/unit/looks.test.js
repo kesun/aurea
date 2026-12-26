@@ -1,6 +1,8 @@
 import { test } from 'vitest'
 import assert from 'node:assert/strict'
-import { selectMakeupShades, createCombo, aesthetics } from '../../src/engines/makeup'
+import { aesthetics } from '../../src/domain/makeupGuide'
+import { createCombo } from '../../src/engines/routine'
+import { selectMakeupShades } from '../../src/engines/makeup'
 import { scentScore, scentStyles, pairScent as pair } from '../../src/engines/fragrance'
 import {
   falseLashes,

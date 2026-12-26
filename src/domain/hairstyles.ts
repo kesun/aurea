@@ -1,8 +1,3 @@
-export const portraitsPerSheet = 9
-export function portraitSheet(id: number) {
-  return 'hair-' + Math.ceil(id / portraitsPerSheet) + '.webp'
-}
-
 export const regular = 'Scrunchie'
 export const oversized = 'Oversized scrunchie'
 export const jumbo = 'Jumbo scrunchie'
