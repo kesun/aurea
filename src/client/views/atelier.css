@@ -475,10 +475,31 @@
   width: 55px;
 }
 @media (max-width: 900px) {
-  .overview .studioGrid {
-    grid-template-areas: 'outfit makeup' 'outfit hair' 'scent hair';
-    grid-template-columns: 1fr 1fr;
-    gap: 5px;
+  @media (width > 650px) {
+    .overview .studioGrid {
+      grid-template-areas: 'outfit makeup' 'outfit hair' 'scent hair';
+      gap: 5px;
+    }
+    .overview .studioPieces:has(.studioPiece) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+    .overview .studioPiece .art,
+    .overview .hair .studioPiece .art {
+      height: 68px;
+    }
+    .overview .canvasDetail .hairPortrait {
+      width: 88px;
+    }
+  }
+  @media (max-width: 650px) {
+    .studioGrid {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'outfit' 'makeup' 'hair' 'scent';
+    }
+    .studioSection.hair .studioPieces {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
   .overview .studioSection {
     padding: 6px;
@@ -496,14 +517,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 4px;
   }
-  .overview .studioPiece .art,
-  .overview .hair .studioPiece .art {
-    height: 68px;
-  }
-  .overview .studioPieces:has(.studioPiece) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
   .overview .studioGap {
     padding: 3px;
     min-height: 64px;
@@ -516,9 +529,6 @@
     font-size: 14px;
     gap: 5px;
     margin-bottom: 6px;
-  }
-  .overview .canvasDetail .hairPortrait {
-    width: 88px;
   }
   .overview .studioSection.fragrance img {
     max-height: 65px;
