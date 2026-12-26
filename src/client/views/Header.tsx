@@ -30,7 +30,6 @@ export function Header() {
           ))}
         </div>
         <div className={'right actions'}>
-          <ThemeButton />
           <button
             id={'hubbyMode'}
             type={'button'}
@@ -45,6 +44,7 @@ export function Header() {
             <span aria-hidden={'true'} />
             {'Hubby mode'}
           </button>
+          <ThemeButton />
           <button id={'data'} disabled={!!busy || !library} onClick={() => back.current?.showModal()}>
             {'Backups'}
           </button>
