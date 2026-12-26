@@ -43,6 +43,7 @@ export function Collection() {
       ),
     [active, inventory, filters, availability, fashion, shades, sort, readOnly],
   )
+  const loading = active && !inventory && !offline
   const canSelect =
     !offline &&
     !preferredMode &&
@@ -52,14 +53,14 @@ export function Collection() {
   return (
     <div id={'browse'} hidden={!active}>
       <span id={'count'} role={'status'}>
-        {count}
+        {loading ? 'Loading collection…' : count}
       </span>
       <SearchPanel
         activeLabel={activeLabel}
         reset={reset}
         tools={
           <>
-            <CollectionStats />
+            <CollectionStats loading={loading} />
             <div id={'viewTools'}>
               <button
                 id={'selectItems'}
@@ -124,9 +125,36 @@ export function Collection() {
         <CollectionFilters totals={totals} />
       </SearchPanel>
       <BatchDialog grid={grid} />
-      <section className={gridClass(shades, compact)} id="grid">
-        <Grid model={grid} activate={activateRow} compact={compact} selected={selecting ? ids : undefined} />
+      <section className={gridClass(shades, compact)} id="grid" aria-busy={loading}>
+        {loading ? (
+          <CollectionPreview shades={shades} compact={compact} />
+        ) : (
+          <Grid
+            model={grid}
+            activate={activateRow}
+            compact={compact}
+            selected={selecting ? ids : undefined}
+          />
+        )}
       </section>
     </div>
+  )
+}
+
+function CollectionPreview({ shades, compact }: { shades: boolean; compact: boolean }) {
+  const cards = Array.from({ length: compact ? 28 : 8 }, (_, i) => (
+    <div className="collectionPreview" key={i} aria-hidden="true">
+      <div className="art">
+        <span className="photoSheen" />
+      </div>
+      {!compact && <div className="info" />}
+    </div>
+  ))
+  return shades ? (
+    <section className="shadeGroup">
+      <div className="shadeTiles">{cards}</div>
+    </section>
+  ) : (
+    cards
   )
 }

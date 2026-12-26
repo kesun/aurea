@@ -445,7 +445,7 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px);touch-action:non
 }
 #grid.gallery .card:empty{aspect-ratio:1;width:100%}
 #grid.gallery .card:focus-visible{outline:3px solid var(--wine);outline-offset:-3px;z-index:1}
-#grid.gallery .card .art{height:auto;aspect-ratio:1;border-radius:0;container-type:size;grid-template:100% / 100%}
+#grid.gallery :is(.card,.collectionPreview) .art{height:auto;aspect-ratio:1;border-radius:0;container-type:size;grid-template:100% / 100%}
 #grid.gallery .art img.portrait{inset:0;width:100%;height:100%;transform:none}
 #grid.gallery .card::before,#grid.gallery .art::before{display:none}
 /* Keep product details accessible to screen readers. */
@@ -613,12 +613,25 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px);touch-action:non
 #lookList .lookPick>span{min-width:0}
 @media(max-width:760px){.lookGrip:last-child{left:3px}}
 @media(max-width:390px){.lookActions{gap:4px}.lookActions button{padding:7px 5px}}
+.collectionPreview{overflow:hidden;border-radius:18px;background:light-dark(#fffbf6aa,#452e3944)}
+.collectionPreview .art{overflow:hidden;background:linear-gradient(125deg,light-dark(#f5e7df,#392933),light-dark(#f1dadd,#513442),light-dark(#faeddc,#493431))}
+.collectionPreview:nth-child(even) .art{background-position:100%;background-size:160%}
+.collectionPreview .info::before,.collectionPreview .info::after{
+ content:"";display:block;height:9px;width:34%;border-radius:9px;background:light-dark(#ae695722,#ffdaba22)
+}
+.collectionPreview .info::after{width:72%;height:15px;margin:12px 0 18px}
+#grid:is(.compact,.gallery) .collectionPreview{border-radius:0}
+#grid.shades .collectionPreview .art{height:auto;aspect-ratio:1}
+@media (prefers-reduced-motion:no-preference){
+ .collectionPreview{animation:previewArrival .32s ease-out .12s backwards}
+ @keyframes previewArrival{from{opacity:0}}
+}
 /* Let quick loads paint immediately and keep delayed photos softly lit. */
 .art > .photoPending{opacity:0}
 .art > .photoMissing{font-size:13px;color:var(--wine)}
 @media (prefers-reduced-motion:no-preference){
  .art > img{transition:opacity .28s ease-out}
- .art > .photoPending + .photoSheen{
+ .art > .photoSheen{
   position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(110deg,transparent 18%,light-dark(#fff4ee44,#89536a44) 36%,light-dark(#fffefa98,#89536a98) 50%,light-dark(#fff7fc44,#89536a44) 64%,transparent 82%);
   transform:translateX(-100%);animation:photoSheen 2.3s ease-in-out .15s infinite

@@ -42,31 +42,34 @@ function useCollection() {
 function plural(n: number, label: string) {
   return n === 1 ? label : label === 'category' ? 'categories' : label + 's'
 }
-export const CollectionStats = memo(function CollectionStats() {
+export const CollectionStats = memo(function CollectionStats({ loading }: { loading: boolean }) {
   const { fashion, list, brands, categories } = useCollection()
   const third = fashion ? categories.length : list.reduce((n, p) => n + p.shades.length, 0)
   return (
     <button
       type="button"
       id="collectionStats"
+      disabled={loading}
       aria-haspopup="dialog"
       aria-controls="overview"
       title="Collection summary"
       aria-label={
-        'Open collection summary, ' + list.length + (fashion ? ' fashion items' : ' beauty products')
+        loading
+          ? 'Loading collection summary'
+          : 'Open collection summary, ' + list.length + (fashion ? ' fashion items' : ' beauty products')
       }
       onClick={openOverview}
     >
       <span>
-        <b>{brands.length}</b>
+        <b>{loading ? '–' : brands.length}</b>
         {plural(brands.length, 'brand')}
       </span>
       <span>
-        <b>{list.length}</b>
+        <b>{loading ? '–' : list.length}</b>
         {plural(list.length, fashion ? 'item' : 'product')}
       </span>
       <span>
-        <b>{third}</b>
+        <b>{loading ? '–' : third}</b>
         {plural(third, fashion ? 'category' : 'shade')}
       </span>
     </button>
