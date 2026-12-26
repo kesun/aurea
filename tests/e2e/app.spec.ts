@@ -1450,6 +1450,25 @@ function draftLayout(page: Page) {
     }),
   )
 }
+
+test('Style preferences sits below the editing actions in each studio', async ({ page }) => {
+  await page.goto('/')
+  for (const [tab, view] of [
+    ['beautyTab', 'playground'],
+    ['fashionTab', 'outfitHome'],
+    ['atelierTab', 'atelierStudio'],
+  ]) {
+    await page.locator('#' + tab).click()
+    await page.locator('#' + view).click()
+    const actions = page.locator('.draftActions:visible')
+    await expect(actions.locator('.stylePreferences')).toBeVisible()
+    await actions.screenshot({ path: test.info().outputPath(view + '.png') })
+    const layout = await draftLayout(page)
+    const toggle = layout.pop()!
+    expect(toggle[1]).toBeGreaterThanOrEqual(Math.max(...layout.map(([, top, , height]) => top + height)))
+  }
+})
+
 test('fashion playground keeps a private outfit draft', async ({ page, request }) => {
   const { rev } = await (await request.get('/library')).json()
   const jpeg = await sharp({ create: { width: 80, height: 80, channels: 3, background: '#c88589' } })
