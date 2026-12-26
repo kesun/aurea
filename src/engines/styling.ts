@@ -116,8 +116,8 @@ export function assessPair(a: Item, b: Item, adventure: Adventure = 'Balanced') 
   }
   if (a.collection === 'fashion' && b.collection === 'fashion') {
     if (a.setId && a.setId === b.setId) reasons.push('Matching set · ' + a.setName)
-    const materials = materialNames(b.material.toLowerCase())
-    const common = materialNames(a.material).find((m) => materials.includes(m.toLowerCase()))
+    const materials = materialNames(b.material)
+    const common = materialNames(a.material).find((m) => materials.includes(m))
     if (common) reward('Matching material · ' + common)
     if (x.Decoration && x.Decoration === y.Decoration && !['Plain', 'Other'].includes(x.Decoration))
       reward('Repeated detail · ' + x.Decoration, 1)

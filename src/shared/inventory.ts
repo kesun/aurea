@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { formatMaterials } from '../domain/materials.ts'
 import { clearFormat, falseLashes } from '../domain/products.ts'
 import { occasions, fashionTypes, validHairPrefs, validStyleData } from '../domain/style.ts'
 
@@ -124,7 +125,7 @@ const wardrobe = base.extend({
     .optional(),
   kind: z.string().refine((k) => Object.hasOwn(fashionTypes, k)),
   size: z.string(),
-  material: z.string(),
+  material: z.string().transform(formatMaterials),
   setId: uid.optional(),
   setName: z
     .string()

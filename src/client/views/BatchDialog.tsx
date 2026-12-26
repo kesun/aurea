@@ -1,3 +1,4 @@
+import { formatMaterials } from '../../domain/materials'
 import { useRef, useState, useLayoutEffect } from 'react'
 import { Dialog } from '../components/Dialog'
 import { endSelection, useSelection, selectionId } from '../stores/selection'
@@ -32,7 +33,8 @@ export function BatchDialog({ grid }: { grid: GridData }) {
   if (values.setAside !== undefined) patch.setAside = values.setAside
   for (const key of ['place', 'size', 'material'] as const) {
     if (clear[key]) patch[key] = ''
-    else if (values[key]?.trim()) patch[key] = values[key].trim()
+    else if (values[key]?.trim())
+      patch[key] = key === 'material' ? formatMaterials(values[key]) : values[key].trim()
   }
   const changed = [...selected].filter((p) =>
     Object.entries(patch).some(
