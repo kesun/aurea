@@ -69,7 +69,7 @@ h1,h2,h3{color:light-dark(#573236, var(--night-ink))}
 #tones .customPicker::before{
  content:"";box-sizing:border-box;width:32px;height:32px;border-radius:50%;border:1px solid #b88463;
  background:radial-gradient(circle closest-side,var(--picked) 65%,light-dark(#fff7e9, var(--night-panel)) 69% 76%,transparent 80%),
- conic-gradient(light-dark(#ea7295, var(--night-accent)),light-dark(#dc89ea, var(--night-accent)),light-dark(#8591ed, var(--night-accent)),light-dark(#6ad2ee, var(--night-accent)),light-dark(#77d29b, var(--night-accent)),light-dark(#f6de79, var(--night-raised)),light-dark(#f99a60, var(--night-accent)),light-dark(#ea7295, var(--night-accent)));
+ conic-gradient(light-dark(#ea7295, #c27c99),light-dark(#dc89ea, #ae81bf),light-dark(#8591ed, #838ace),light-dark(#6ad2ee, #6ea9c3),light-dark(#77d29b, #70ab9a),light-dark(#f6de79, #d2b676),light-dark(#f99a60, #cf876d),light-dark(#ea7295, #c27c99));
  box-shadow:0 1px 3px light-dark(#78432b55,#05030755)
 }
 #tones #custom{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
@@ -688,11 +688,11 @@ header{display:grid;grid-template-columns:1fr auto 1fr;padding-bottom:26px}
  background-size:145% 145%,145% 145%,100% 100%;background-position:90% 25%,20% 90%,center
 }
 .styleChoices [data-style="Goth"]{--accent:#922452;--start:#271e36;--end:#643249;--gleam:#80506d;--bloom:#472241;--inkTone:#fff2f7}
-.styleChoices :is([data-style="Y2K"],[data-style="Streetwear"]){--accent:#8bcfff;--start:light-dark(#c2deff, var(--night-plum));--end:light-dark(#e6c7ff, var(--night-raised));--gleam:light-dark(#fdf7ff, var(--night-base));--bloom:light-dark(#bbbaff, var(--night-raised));--inkTone:light-dark(#39335f, var(--night-ink))}
-.styleChoices :is([data-style="Bold"],[data-style="Romantic"]){--accent:#ff638a;--start:light-dark(#ffc594, var(--night-raised));--end:light-dark(#f289bc, var(--night-accent));--gleam:light-dark(#ffdda6, var(--night-raised));--bloom:light-dark(#ff99a5, var(--night-accent));--inkTone:light-dark(#531636, var(--night-ink))}
-.styleChoices [data-style="Natural"]{--accent:#9ace97;--start:light-dark(#ecdfc4, var(--night-raised));--end:light-dark(#c7d6bc, var(--night-raised));--gleam:light-dark(#fff8dc, var(--night-panel));--bloom:light-dark(#ebc6a9, var(--night-raised));--inkTone:light-dark(#47382b, var(--night-ink))}
-.styleChoices :is([data-style="Soft glam"],[data-style="Elegant"]){--accent:#c88296;--start:light-dark(#e6bda6, var(--night-accent));--end:light-dark(#d4a5aa, var(--night-accent));--gleam:light-dark(#fff0ce, var(--night-plum));--bloom:light-dark(#dfad95, var(--night-accent));--inkTone:light-dark(#512e2b, var(--night-ink))}
-.styleChoices [data-style="Coquette"]{--accent:#ff83b3;--start:light-dark(#ffc9dc, var(--night-raised));--end:light-dark(#f5bed9, var(--night-raised));--gleam:light-dark(#fff6ee, var(--night-panel));--bloom:light-dark(#f4a8c1, var(--night-accent))}
+.styleChoices :is([data-style="Y2K"],[data-style="Streetwear"]){--accent:#8bcfff;--start:light-dark(#c2deff, #29445e);--end:light-dark(#e6c7ff, #493562);--gleam:light-dark(#fdf7ff, #736795);--bloom:light-dark(#bbbaff, #3d627c);--inkTone:light-dark(#39335f, var(--night-ink))}
+.styleChoices :is([data-style="Bold"],[data-style="Romantic"]){--accent:#ff638a;--start:light-dark(#ffc594, #623844);--end:light-dark(#f289bc, #512841);--gleam:light-dark(#ffdda6, #89515b);--bloom:light-dark(#ff99a5, #743759);--inkTone:light-dark(#531636, var(--night-ink))}
+.styleChoices [data-style="Natural"]{--accent:#9ace97;--start:light-dark(#ecdfc4, #554136);--end:light-dark(#c7d6bc, #283f40);--gleam:light-dark(#fff8dc, #63644d);--bloom:light-dark(#ebc6a9, #395654);--inkTone:light-dark(#47382b, var(--night-ink))}
+.styleChoices :is([data-style="Soft glam"],[data-style="Elegant"]){--accent:#c88296;--start:light-dark(#e6bda6, #56393d);--end:light-dark(#d4a5aa, #422f47);--gleam:light-dark(#fff0ce, #806055);--bloom:light-dark(#dfad95, #69485b);--inkTone:light-dark(#512e2b, var(--night-ink))}
+.styleChoices [data-style="Coquette"]{--accent:#ff83b3;--start:light-dark(#ffc9dc, #562e4c);--end:light-dark(#f5bed9, #47304e);--gleam:light-dark(#fff6ee, #875a75);--bloom:light-dark(#f4a8c1, #704264)}
 .styleChoices button :is(b,small){color:inherit}
 .styleChoices button::before{
  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1
@@ -1226,11 +1226,11 @@ button[aria-busy="true"], .file[aria-busy="true"] { cursor: progress; opacity: .
  content:"";position:absolute;inset:2px;border-radius:8px;pointer-events:none;
  background:
   var(--pan-sheen,none),
-  radial-gradient(ellipse 52% 9% at 34% 96%,light-dark(#fff, var(--night-base)) 8%,transparent 97%),
-  linear-gradient(119deg,transparent 20%,light-dark(#ffffff96,#89536a96) 29%,transparent 33%),
-  radial-gradient(ellipse 55% 38% at 82% 84%,light-dark(#ffdfe8, var(--night-plum)),transparent 92%),
-  radial-gradient(ellipse 55% 43% at 10% 91%,light-dark(#d3eafa, var(--night-plum)),transparent 98%),
-  linear-gradient(145deg,light-dark(#edfaff, var(--night-panel)),light-dark(#fffef5, var(--night-base)) 34%,light-dark(#d9ebfa, var(--night-plum)) 68%,light-dark(#fff1ed, var(--night-panel)));
+  radial-gradient(ellipse 52% 9% at 34% 96%,light-dark(#fff, #dad7ff52) 8%,transparent 97%),
+  linear-gradient(119deg,transparent 20%,light-dark(#ffffff96, #c7e8ff33) 29%,transparent 33%),
+  radial-gradient(ellipse 55% 38% at 82% 84%,light-dark(#ffdfe8, #884c6d),transparent 92%),
+  radial-gradient(ellipse 55% 43% at 10% 91%,light-dark(#d3eafa, #396980),transparent 98%),
+  linear-gradient(145deg,light-dark(#edfaff, #456477),light-dark(#fffef5, #32263f) 34%,light-dark(#d9ebfa, #45456b) 68%,light-dark(#fff1ed, #653b56));
  box-shadow:inset 0 0 0 1px light-dark(#fffcf3, var(--night-bronze)),inset 0 0 0 2px light-dark(#b16b4438,#05030738),inset 0 0 6px light-dark(#ad74562b,#0503072b)
 }
 :is(#entries,#colourPicks) input[type=color]::-webkit-color-swatch-wrapper{padding:0}
@@ -1254,7 +1254,7 @@ button[aria-busy="true"], .file[aria-busy="true"] { cursor: progress; opacity: .
  /* Let the opal light catch the rim without tinting the sampled colour. */
  .fabricSwatch:after{
   content:"";position:absolute;pointer-events:none;top:-9px;right:-8px;width:18px;height:18px;
-  background:light-dark(#fffce6, var(--night-panel));clip-path:polygon(50% 0,59% 39%,100% 50%,59% 61%,50% 100%,41% 61%,0 50%,41% 39%);
+  background:light-dark(#fffce6, #ffe4bc);clip-path:polygon(50% 0,59% 39%,100% 50%,59% 61%,50% 100%,41% 61%,0 50%,41% 39%);
   opacity:0;scale:.35
  }
  .fabricSwatch:hover:not(:has(.panColour:disabled)){
