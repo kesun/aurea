@@ -215,7 +215,7 @@ export function OutfitPlayground() {
                 Suggest outfit
                 <small>Follow my preferences</small>
               </button>
-              <button onClick={() => generate(defaultBrief)}>
+              <button className="wildCard" onClick={() => generate(defaultBrief)}>
                 <svg viewBox="0 0 32 32" aria-hidden="true">
                   <rect
                     x="3"

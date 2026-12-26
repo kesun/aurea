@@ -1505,10 +1505,14 @@ test('fashion playground keeps a private outfit draft', async ({ page, request }
   const [suggest, wild] = await rolls.evaluateAll((buttons) =>
     buttons.map((button) => {
       const { top, width, height } = button.getBoundingClientRect()
-      return { top, width, height, background: getComputedStyle(button).backgroundImage }
+      return { top, width, height, border: getComputedStyle(button).border }
     }),
   )
   expect(wild).toEqual(suggest)
+  await expect(rolls.last()).not.toHaveCSS(
+    'background-image',
+    await rolls.first().evaluate((el) => getComputedStyle(el).backgroundImage),
+  )
   await expect(lock).toHaveCSS('background-image', /gradient/)
   await expect(lock).toHaveCSS('color', 'rgb(255, 249, 237)')
   await expect(lock).toBeVisible()

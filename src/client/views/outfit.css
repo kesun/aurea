@@ -283,6 +283,33 @@
   border-radius: 14px;
   box-shadow: var(--rim);
 }
+#outfitOptions .outfitRolls .wildCard {
+  position: relative;
+  color: #fff8df;
+  text-shadow: 0 1px 3px #340c51;
+  background:
+    radial-gradient(ellipse 38% 95% at 2% -8%, #ffcd75, #ff677e 38%, transparent 92%) padding-box,
+    radial-gradient(ellipse 35% 110% at 102% 90%, #64f4db, #287cd4 38%, transparent 90%) padding-box,
+    radial-gradient(ellipse 52% 90% at 84% -20%, #ff80df, transparent 90%) padding-box,
+    radial-gradient(ellipse 46% 75% at 8% 115%, #e439a3, transparent 90%) padding-box,
+    linear-gradient(125deg, #ba206f, #701b83 43%, #412390 69%, #663ad9) padding-box,
+    var(--metal) border-box;
+}
+.wildCard::before,
+.wildCard::after {
+  content: '✦';
+  position: absolute;
+  top: 22%;
+  left: 12%;
+  font-size: 16px;
+  text-shadow: 0 0 7px #fff3b2;
+}
+.wildCard::after {
+  top: 40%;
+  left: auto;
+  right: 10%;
+  font-size: 12px;
+}
 .outfitRolls small {
   font: 12px/1.35 system-ui;
   text-wrap: balance;
