@@ -6,7 +6,7 @@ import { SetPreference, toggleStyle } from './BriefFields'
 const styles = [
   {
     name: 'Romantic',
-    mood: 'Petals & soft drapes',
+    mood: 'Delicate florals and soft draping',
     art: (
       <>
         <path fill="#648050" d="M21 27Q30 16 39 17Q37 31 21 27M20 26Q9 19 3 23Q8 34 20 26" />
@@ -21,7 +21,7 @@ const styles = [
   },
   {
     name: 'Goth',
-    mood: 'Velvet & dark lace',
+    mood: 'Dark velvet and intricate lace',
     art: (
       <>
         <path fill="#39223e" d="M7 6Q15 3 21 11Q27 3 35 6L30 22L34 33L21 38L8 33L12 22Z" />
@@ -36,7 +36,7 @@ const styles = [
   },
   {
     name: 'Elegant',
-    mood: 'Pearls & tailoring',
+    mood: 'Polished tailoring and pearl accents',
     art: (
       <>
         <path fill="#563b53" d="M5 17L36 13L39 34L4 34Z" />
@@ -49,7 +49,7 @@ const styles = [
   },
   {
     name: 'Natural',
-    mood: 'Linen & earthy hues',
+    mood: 'Airy linen and earthy tones',
     art: (
       <>
         <path fill="#698b60" d="M20 34Q3 32 4 13Q21 16 20 34M21 25Q18 5 36 3Q38 20 21 25" />
@@ -61,7 +61,7 @@ const styles = [
   },
   {
     name: 'Coquette',
-    mood: 'Bows & tiny trims',
+    mood: 'Satin bows and delicate trims',
     art: (
       <>
         <path fill="#d87596" d="M19 17L8 35L15 33L18 39L22 20L26 38L30 32L37 34L24 16Z" />
@@ -73,7 +73,7 @@ const styles = [
   },
   {
     name: 'Streetwear',
-    mood: 'Sport & loose layers',
+    mood: 'Sporty shapes and relaxed layers',
     art: (
       <>
         <path fill="#fcf3e0" d="M4 14L12 17L19 11Q29 24 38 24L40 30Q32 36 4 32Z" />
@@ -116,10 +116,7 @@ export function FashionChoices({
   const extra = brief.aesthetics.filter((t) => more.includes(t))
   return (
     <div className="outfitBrief fashionChoices">
-      <div className="styleHeading">
-        Pick a style <small>Mix as many as you like</small>
-      </div>
-      <div className="fashionStyles">
+      <div className="styleChoices fashionStyles" role="group" aria-label="Mix and match aesthetics">
         {styles.map(({ name, mood, art }) => {
           const count = pieces.filter((p) => p.aesthetics?.includes(name)).length
           return (
@@ -127,25 +124,26 @@ export function FashionChoices({
               key={name}
               data-style={name}
               aria-label={name}
-              aria-describedby={'style-' + name}
+              title={count ? count + ' tagged ' + (count === 1 ? 'piece' : 'pieces') : 'No tagged pieces'}
               aria-pressed={brief.aesthetics.includes(name)}
               onClick={() => change(toggleStyle(brief, name))}
             >
-              <svg
-                viewBox="0 0 42 42"
-                aria-hidden="true"
-                stroke="#623a46"
-                strokeWidth="1.2"
-                strokeLinejoin="round"
-                strokeLinecap="round"
-              >
-                {art}
-              </svg>
-              <b>{name}</b>
-              <span>{mood}</span>
-              <small id={'style-' + name}>
-                {count ? count + ' tagged ' + (count === 1 ? 'piece' : 'pieces') : 'No tagged pieces'}
-              </small>
+              <b>
+                <svg
+                  width="32"
+                  height="32"
+                  viewBox="0 0 42 42"
+                  aria-hidden="true"
+                  stroke="#623a46"
+                  strokeWidth="1.2"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                >
+                  {art}
+                </svg>
+                {name}
+              </b>
+              <small>{mood}</small>
             </button>
           )
         })}

@@ -643,12 +643,12 @@ header{display:grid;grid-template-columns:1fr auto 1fr;padding-bottom:26px}
 @media(prefers-reduced-motion:no-preference){
  :is(#surprise,#outfitSurprise) span{transition:transform .55s cubic-bezier(.22,.7,.24,1)}
 }
-#styleChoices:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:10px 0}
-#styleChoices[hidden]~#paletteRule{display:none}
+.styleChoices:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:10px 0}
+.styleChoices[hidden]~#paletteRule{display:none}
 #paletteRule{display:flex;align-items:center;gap:10px;margin:12px auto 16px;width:fit-content;cursor:pointer;color:var(--wine)}
 #paletteRule input{width:18px;height:18px;flex:none;margin:0;accent-color:var(--wine)}
 #paletteRule small{display:block;margin-top:3px;font-size:12px;line-height:1.4}
-#styleChoices button{
+:is(#studio,#outfitStudio) .styleChoices button{
  padding:14px 2px;display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;border-radius:13px;
  position:relative;isolation:isolate;overflow:hidden;color:var(--inkTone,#54263b);
  background:radial-gradient(ellipse at 72% 18%,var(--gleam),transparent 53%),
@@ -656,42 +656,42 @@ header{display:grid;grid-template-columns:1fr auto 1fr;padding-bottom:26px}
  linear-gradient(125deg,var(--start),var(--end));
  background-size:145% 145%,145% 145%,100% 100%;background-position:90% 25%,20% 90%,center
 }
-#styleChoices [data-style="0"]{--accent:#922452;--start:#271e36;--end:#643249;--gleam:#80506d;--bloom:#472241;--inkTone:#fff2f7}
-#styleChoices [data-style="1"]{--accent:#8bcfff;--start:#c2deff;--end:#e6c7ff;--gleam:#fdf7ff;--bloom:#bbbaff;--inkTone:#39335f}
-#styleChoices [data-style="2"]{--accent:#ff638a;--start:#ffc594;--end:#f289bc;--gleam:#ffdda6;--bloom:#ff99a5;--inkTone:#531636}
-#styleChoices [data-style="3"]{--accent:#9ace97;--start:#ecdfc4;--end:#c7d6bc;--gleam:#fff8dc;--bloom:#ebc6a9;--inkTone:#47382b}
-#styleChoices [data-style="4"]{--accent:#c88296;--start:#e6bda6;--end:#d4a5aa;--gleam:#fff0ce;--bloom:#dfad95;--inkTone:#512e2b}
-#styleChoices [data-style="5"]{--accent:#ff83b3;--start:#ffc9dc;--end:#f5bed9;--gleam:#fff6ee;--bloom:#f4a8c1}
-#styleChoices button :is(b,small){color:inherit}
-#styleChoices button::before{
+.styleChoices [data-style="Goth"]{--accent:#922452;--start:#271e36;--end:#643249;--gleam:#80506d;--bloom:#472241;--inkTone:#fff2f7}
+.styleChoices :is([data-style="Y2K"],[data-style="Streetwear"]){--accent:#8bcfff;--start:#c2deff;--end:#e6c7ff;--gleam:#fdf7ff;--bloom:#bbbaff;--inkTone:#39335f}
+.styleChoices :is([data-style="Bold"],[data-style="Romantic"]){--accent:#ff638a;--start:#ffc594;--end:#f289bc;--gleam:#ffdda6;--bloom:#ff99a5;--inkTone:#531636}
+.styleChoices [data-style="Natural"]{--accent:#9ace97;--start:#ecdfc4;--end:#c7d6bc;--gleam:#fff8dc;--bloom:#ebc6a9;--inkTone:#47382b}
+.styleChoices :is([data-style="Soft glam"],[data-style="Elegant"]){--accent:#c88296;--start:#e6bda6;--end:#d4a5aa;--gleam:#fff0ce;--bloom:#dfad95;--inkTone:#512e2b}
+.styleChoices [data-style="Coquette"]{--accent:#ff83b3;--start:#ffc9dc;--end:#f5bed9;--gleam:#fff6ee;--bloom:#f4a8c1}
+.styleChoices button :is(b,small){color:inherit}
+.styleChoices button::before{
  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1
 }
-#styleChoices button::before{
+.styleChoices button::before{
  opacity:var(--lit,0);
  background:radial-gradient(ellipse at 20% 15%,var(--gleam),transparent 57%),
  radial-gradient(ellipse at 90% 75%,var(--accent),transparent 68%),
  linear-gradient(115deg,var(--end),var(--bloom) 48%,var(--start))
 }
 @media(hover:hover) and (pointer:fine){
- #styleChoices button:hover{--lit:1}
+ .styleChoices button:hover{--lit:1}
 }
-#styleChoices button:is(:focus-visible,:active){--lit:1}
-#styleChoices button:is(:hover,:focus-visible,:active){border-color:var(--copper);box-shadow:0 4px 14px #7332453d}
+.styleChoices button:is(:focus-visible,:active){--lit:1}
+.styleChoices button:is(:hover,:focus-visible,:active){border-color:var(--copper);box-shadow:0 4px 14px #7332453d}
 @media(prefers-reduced-motion:no-preference){
- #styleChoices button{transition:background-position .65s,box-shadow .25s,border-color .25s}
- #styleChoices button::before{transition:opacity .35s ease-out}
- #styleChoices button:active::before{transition-duration:0s}
+ .styleChoices button{transition:background-position .65s,box-shadow .25s,border-color .25s}
+ .styleChoices button::before{transition:opacity .35s ease-out}
+ .styleChoices button:active::before{transition-duration:0s}
  @media(hover:hover) and (pointer:fine){
-  #styleChoices button:hover{background-position:0 100%,100% 0,center}
+  :is(#studio,#outfitStudio) .styleChoices button:hover{background-position:0 100%,100% 0,center}
  }
 }
-#styleChoices :is(b,small){padding-inline:10px}
-@media(min-width:601px) and (max-width:989px){#styleChoices:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}}
-#styleChoices b,#lookGuide summary{font:19px Georgia}
-#styleChoices small{line-height:1.35}
-#styleChoices b{display:flex;align-items:center;gap:7px}
-#styleChoices b svg{flex:none;filter:drop-shadow(0 1px 1px #fff3)}
-@media(max-width:380px){#styleChoices b{font-size:17px;gap:5px}#styleChoices b svg{width:26px;height:26px}}
+.styleChoices :is(b,small){padding-inline:10px}
+@media(min-width:601px) and (max-width:989px){.styleChoices:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}}
+.styleChoices b,#lookGuide summary{font:19px Georgia}
+.styleChoices small{line-height:1.35}
+.styleChoices b{display:flex;align-items:center;gap:7px}
+.styleChoices b svg{flex:none;filter:drop-shadow(0 1px 1px #fff3)}
+@media(max-width:380px){.styleChoices b{font-size:17px;gap:5px}.styleChoices b svg{width:26px;height:26px}}
 #scentPair:not([hidden]){display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px 4px 0;border-top:1px solid var(--line);overflow-wrap:anywhere;line-height:1.55}
 #scentPair img{width:56px;height:62px;object-fit:cover}
 #scentPair img,.canvasDetail :is(img,.hairPortrait){border-radius:10px;box-shadow:var(--rim)}
@@ -736,8 +736,8 @@ header{display:grid;grid-template-columns:1fr auto 1fr;padding-bottom:26px}
  .lookActions{flex-wrap:wrap;gap:5px}
  .lookActions b{font-size:16px}
  .lookActions button{font-size:12px;padding:8px 6px}
- #styleChoices:not([hidden]){grid-template-columns:1fr 1fr}
- #styleChoices small{font-size:12px}
+ .styleChoices:not([hidden]){grid-template-columns:1fr 1fr}
+ .styleChoices small{font-size:12px}
 }
 /* Keep the page locked until the last modal (including pan review) closes. */
 html{scrollbar-gutter:stable}
@@ -897,8 +897,8 @@ dialog button.primary,:is(.worlds,.makeupViews) button{
 .lookPick i,#lookGuide i.lookChip{box-shadow:var(--pan)}
 .lookColours{box-shadow:var(--pan);border-radius:9px}
 #lookStrip button,.paletteRow .lookChip{box-shadow:inset 0 3px 3px #42102a38,inset 0 -1px 1px #ffffff40}
-#studio #styleChoices button{box-shadow:var(--rim);border-color:#c9977b}
-#studio #styleChoices button:is(:hover,:focus-visible){box-shadow:var(--rim),0 0 12px #cf658399}
+:is(#studio,#outfitStudio) .styleChoices button{box-shadow:var(--rim);border-color:#c9977b}
+:is(#studio,#outfitStudio) .styleChoices button:is(:hover,:focus-visible){box-shadow:var(--rim),0 0 12px #cf658399}
 dialog{box-shadow:var(--tray),0 20px 60px #22082077}
 #hairDialog .editorHeader,#product :is(.editorHeader,footer){background:var(--nacre);border-color:#c78c65;box-shadow:0 1px #fff7e9,0 2px 4px #8e4a3626}
 :is(#add,#toTop){
@@ -916,7 +916,7 @@ dialog{box-shadow:var(--tray),0 20px 60px #22082077}
  background:var(--nacre);box-shadow:0 1px 2px #73412b66,inset 0 1px #fff,inset 0 -1px #c59675
 }
 :is(#studio,#outfitStudio,#atelier) :is(.lookActions,#lookKinds) button:disabled{background:#ecdbd3;color:#77534a;opacity:.8;border-color:#cda993;box-shadow:inset 0 1px 3px #5c342d42,0 1px #fff9e9}
-#studio #styleChoices{row-gap:12px}
+:is(#studio,#outfitStudio) .styleChoices{row-gap:12px}
 #studio #lookKinds{row-gap:11px}
 :is(#grid,#hairGrid,.outfitGrid):not(.gallery) .card .info:before{
  content:"";position:absolute;top:0;left:50%;transform:translate(-50%,-50%);

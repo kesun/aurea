@@ -323,11 +323,11 @@ export function Playground() {
                     Clear look
                   </button>
                 </div>
-                <div id="styleChoices" hidden={!styles || !canGenerate}>
+                <div id="styleChoices" className="styleChoices" hidden={!styles || !canGenerate}>
                   {aesthetics.map((a, i) => (
                     <button
                       key={a.name}
-                      data-style={i}
+                      data-style={a.name}
                       onClick={() => setFailedStyle(surprise(i, items, one) ? '' : a.name)}
                     >
                       <b>

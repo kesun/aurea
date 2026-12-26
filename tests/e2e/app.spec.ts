@@ -1483,8 +1483,18 @@ test('fashion playground keeps a private outfit draft', async ({ page, request }
   await expect(outfit.getByRole('button', { name: 'Snowy' })).toHaveAttribute('aria-pressed', 'false')
   await choose('Safe')
   const viewport = page.viewportSize()!
-  for (const width of [320, 375, 851, 1280]) {
+  for (const width of [320, 375, 390, 601, 851, 990, 1280]) {
     await page.setViewportSize({ width, height: 850 })
+    const cards = outfit.locator('.fashionStyles button')
+    expect(
+      await cards.evaluateAll((nodes) =>
+        nodes.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent),
+      ),
+      String(width),
+    ).toEqual([])
+    expect(
+      await cards.evaluateAll((nodes) => new Set(nodes.map((el) => el.getBoundingClientRect().left)).size),
+    ).toBe(width <= 600 ? 2 : width < 990 ? 3 : 6)
     expect(await outfit.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
   }
   await page.setViewportSize(viewport)
