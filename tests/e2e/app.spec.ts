@@ -2076,6 +2076,7 @@ test('Studio fits wardrobe photos and keeps the complete hairstyle portrait', as
   }
   const items = [
     { ...atelierItems()[2], photos: await fixture(120, 300) },
+    { ...atelierItems()[1], photos: await fixture(160, 180) },
     { ...atelierItems().at(-1)!, photos: await fixture(300, 120) },
   ]
   const hairPrefs = Object.fromEntries(
@@ -2086,7 +2087,11 @@ test('Studio fits wardrobe photos and keeps the complete hairstyle portrait', as
   await page.locator('#atelierTab').click()
   const board = page.locator('#atelier')
   await board.getByRole('button', { name: 'Generate a look' }).click()
-  await expect(board.locator('.hairPortrait')).toHaveCSS('border-top-left-radius', '0px')
+  for (const photo of [board.locator('.hairPortrait'), board.locator('.fragrance img')]) {
+    await expect(photo).toHaveCSS('border-radius', '10px')
+    await expect(photo).not.toHaveCSS('box-shadow', 'none')
+  }
+  await board.screenshot({ path: test.info().outputPath('frames.png') })
   for (const section of ['.studioOutfit', '.hair']) {
     const img = board.locator(section + ' .art img')
     await expect(img).toHaveCSS('object-fit', 'cover')

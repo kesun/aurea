@@ -692,7 +692,8 @@ header{display:grid;grid-template-columns:1fr auto 1fr;padding-bottom:26px}
 #styleChoices b svg{flex:none;filter:drop-shadow(0 1px 1px #fff3)}
 @media(max-width:380px){#styleChoices b{font-size:17px;gap:5px}#styleChoices b svg{width:26px;height:26px}}
 #scentPair:not([hidden]){display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px 4px 0;border-top:1px solid var(--line);overflow-wrap:anywhere;line-height:1.55}
-#scentPair img{width:56px;height:62px;object-fit:cover;border-radius:10px;box-shadow:var(--rim)}
+#scentPair img{width:56px;height:62px;object-fit:cover}
+#scentPair img,.canvasDetail :is(img,.hairPortrait){border-radius:10px;box-shadow:var(--rim)}
 #scentPair .scentName{margin:4px 0;font:600 15px/1.65 system-ui;color:#513036}
 .scentFamilies{margin-inline-start:3px}
 .scentFamilies span{display:inline-block;vertical-align:middle;margin:2px 0 2px 4px;padding:1px 8px;border:1px solid #dabca9;border-radius:14px;background:#fff9f2b3;color:#704944;font:12px/1.35 system-ui}

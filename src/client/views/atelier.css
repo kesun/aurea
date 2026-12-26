@@ -253,14 +253,11 @@
 }
 .canvasDetail .hairPortrait {
   width: min(74%, 185px);
-  border-radius: 0;
-  box-shadow: var(--rim);
 }
 .canvasDetail img {
   width: min(80%, 132px);
   height: 110px;
   object-fit: contain;
-  border-radius: 14px;
 }
 .studioBottle {
   width: 84px;

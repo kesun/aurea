@@ -443,7 +443,6 @@ export function Atelier() {
                 )}
               </div>
               <span className="shadeText">
-                {p.brand && <b>{p.brand}</b>}
                 <span>{name}</span>
               </span>
             </summary>
