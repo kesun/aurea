@@ -31,28 +31,44 @@ export function slot(p: Piece) {
   if (p.kind === 'Jewellery') return p.format === 'Pendant' ? 'Necklace' : p.format || p.kind
   return p.kind
 }
+// Wearing a sweatshirt on its own does not make it a thin base for another pullover.
+function substantial(p: Piece) {
+  const weight = p.attributes?.['Fabric weight']
+  if (weight === 'Heavy') return true
+  if (p.kind !== 'Tops' || !flexibleTops.includes(p.format ?? '')) return false
+  if (p.format === 'Hoodie' || p.format === 'Sweatshirt') return true
+  return weight !== 'Light' && !(p.format === 'Zip-up top' && !weight && p.attributes?.Fit === 'Fitted')
+}
+function fitsOver(over: Piece, under: Piece) {
+  if (role(over) === 'Base layer' || role(under) === 'Mid layer') return false
+  if (over.format === under.format || substantial(under)) return false
+  const fit = under.attributes?.Fit
+  const room = over.attributes?.Fit
+  if (fit === 'Oversized' || (fit === 'Relaxed' && room !== 'Relaxed' && room !== 'Oversized')) return false
+  if (room === 'Fitted' && fit === 'Regular') return false
+  return !(over.attributes?.['Fabric weight'] === 'Light' && under.attributes?.['Fabric weight'] === 'Medium')
+}
+function fitsInsideCoat(inner: Piece, coat: Piece) {
+  if (inner.kind !== 'Tops' && slot(inner) !== dress) return true
+  if (coat.format === 'Cardigan' && inner.format === 'Cardigan') return false
+  const lightByDefault = coat.format === 'Blazer' || coat.format === 'Cardigan'
+  if (lightByDefault && inner.format === 'Suit') return false
+  const room = coat.attributes?.Layering || (lightByDefault ? 'Room for a light top' : undefined)
+  if (room !== 'Close fit' && room !== 'Room for a light top') return true
+  if (inner.format === 'Suit' || substantial(inner) || inner.attributes?.Fit === 'Oversized') return false
+  return room !== 'Close fit' || inner.attributes?.Fit !== 'Relaxed'
+}
 export function conflicts(a: Piece, b: Piece) {
   const first = slot(a),
     second = slot(b)
   if (a.kind === 'Tops' && b.kind === 'Tops') {
-    const fitsOver = (over: Piece, under: Piece) =>
-      role(over) !== 'Base layer' &&
-      role(under) !== 'Mid layer' &&
-      under.attributes?.Fit !== 'Oversized' &&
-      under.attributes?.['Fabric weight'] !== 'Heavy' &&
-      !(over.attributes?.Fit === 'Fitted' && under.attributes?.Fit === 'Relaxed')
     return a.uid === b.uid || !(fitsOver(a, b) || fitsOver(b, a))
   }
   if (first === second) return true
   if ([first, second].includes(dress) && basics.includes(first) && basics.includes(second)) return true
-  const inner = first === 'Outerwear' ? b : second === 'Outerwear' ? a : null
-  const coat = inner === a ? b : a
-  return (
-    !!inner &&
-    (inner.kind === 'Tops' || slot(inner) === dress) &&
-    coat.attributes?.Layering === 'Close fit' &&
-    (inner.attributes?.Fit === 'Oversized' || inner.attributes?.['Fabric weight'] === 'Heavy')
-  )
+  if (first === 'Outerwear') return !fitsInsideCoat(b, a)
+  if (second === 'Outerwear') return !fitsInsideCoat(a, b)
+  return false
 }
 export function pairingHints(p: Piece, others: Piece[], adventure: Adventure) {
   if (

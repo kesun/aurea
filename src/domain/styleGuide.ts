@@ -1,4 +1,4 @@
-export const flexibleTops = ['Zip-up top', 'Hoodie', 'Sweatshirt', 'Cardigan']
+export const flexibleTops = ['Zip-up top', 'Hoodie', 'Sweatshirt', 'Cardigan', 'Sweater', 'Knitwear']
 // Option order is shared by the editor, field guides and styling scores.
 export const attributes = {
   'Weather protection': {
@@ -22,7 +22,7 @@ export const attributes = {
     options: {
       'Base layer': 'Wear directly against the body, under an optional mid layer.',
       'Mid layer': 'Wear over another top, such as a camisole, with room for a coat on top.',
-      Either: 'Wear alone as a top or over a lighter top.',
+      Either: 'Wear alone or over a lighter top. Fit and fabric weight still limit what can go underneath.',
     },
   },
   'Intended use': {

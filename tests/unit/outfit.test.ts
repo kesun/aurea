@@ -1,7 +1,13 @@
 import { changeOutfit, refreshOutfit, useOutfit, undoOutfit } from '../../src/client/stores/outfit'
 import { expect, test } from 'vitest'
 import { itemSchema } from '../../src/shared/inventory'
-import { defaultBrief, suggestOutfit, weatherOptions, pairingHints } from '../../src/engines/outfit'
+import {
+  defaultBrief,
+  suggestOutfit,
+  weatherOptions,
+  conflicts,
+  pairingHints,
+} from '../../src/engines/outfit'
 import { adventures, assessPair } from '../../src/engines/styling'
 import { occasions } from '../../src/domain/style'
 let id = 0
@@ -298,4 +304,50 @@ test('mid layers never stand in for a base or allow a third top', () => {
     track,
     joggers,
   ])
+})
+
+test('cold rolls never stack sweatshirts, even with locks and set priority', () => {
+  const set = { setId: 'a'.repeat(32), setName: 'Campus' }
+  const a = piece('Tops', 'Sweatshirt', {}, set)
+  const b = piece('Tops', 'Sweatshirt', {}, set)
+  const tee = piece('Tops', 'T-shirt')
+  const brief = { ...defaultBrief, weather: 'Cold' as const, preferSets: true }
+  for (const locked of [[], [a], [b]]) {
+    const roll = suggestOutfit([a, b, pants], locked, brief, [], () => 0)
+    expect(roll.pieces?.filter((p) => p.kind === 'Tops')).toHaveLength(1)
+  }
+  expect(suggestOutfit([a, b, tee, pants], [a], brief, [], () => 0).pieces).toEqual([a, pants, tee])
+  expect(suggestOutfit([a, b], [a, b], brief, []).message).toContain('Unlock')
+})
+test('layering uses garment bulk in either order and respects explicit roles', () => {
+  const shirt = piece('Tops', 'Shirt')
+  const hoodie = piece('Tops', 'Hoodie')
+  const sweater = piece('Tops', 'Sweater')
+  const lightCoat = piece('Outerwear', 'Blazer', { Layering: 'Room for a light top' })
+  const cardigan = piece('Outerwear', 'Cardigan')
+  for (const [a, b] of [
+    [hoodie, sweater],
+    [hoodie, piece('Outerwear', 'Blazer')],
+    [piece('Clothing', 'Suit'), piece('Outerwear', 'Blazer', { Layering: 'Room for knitwear' })],
+    [hoodie, lightCoat],
+    [sweater, coat],
+    [cardigan, piece('Tops', 'Cardigan', { 'Fabric weight': 'Light' })],
+    [shirt, piece('Tops', 'Sweater', { 'Layer role': 'Base layer' })],
+    [sweater, piece('Tops', 'Blouse', { Fit: 'Relaxed' })],
+    [hoodie, piece('Tops', 'T-shirt', { 'Fabric weight': 'Heavy' })],
+  ]) {
+    expect(conflicts(a, b)).toBe(true)
+    expect(conflicts(b, a)).toBe(true)
+  }
+  for (const [a, b] of [
+    [shirt, sweater],
+    [shirt, lightCoat],
+    [hoodie, jacket],
+    [sweater, piece('Outerwear', 'Blazer', { Layering: 'Room for knitwear' })],
+    [cardigan, shirt],
+    [piece('Tops', 'Knitwear', { 'Fabric weight': 'Light' }), sweater],
+  ]) {
+    expect(conflicts(a, b)).toBe(false)
+    expect(conflicts(b, a)).toBe(false)
+  }
 })
