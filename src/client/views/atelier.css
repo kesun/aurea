@@ -302,18 +302,16 @@
   text-align: left;
   line-height: 1.6;
 }
-.colourStory,
+.colourStory {
+  display: grid;
+  margin: 0 0 14px;
+  gap: 6px;
+}
 .storyPans {
   display: flex;
   align-items: center;
   min-width: 0;
   flex: 1;
-}
-.colourStory {
-  margin: 0 0 14px;
-  gap: 4px;
-}
-.storyPans {
   border-radius: 8px;
   overflow: hidden;
   box-shadow: var(--pan);
