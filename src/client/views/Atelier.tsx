@@ -1,3 +1,4 @@
+import { DraftIcon } from '../components/DraftIcon'
 import { MakeupViews, StoryRow, RerollIcon, Section, Gap, Fragrances } from './AtelierSections'
 import { RemoveIcon } from '../components/RemoveIcon'
 import { StylePreferencesButton } from '../components/StylePreferencesButton'
@@ -122,6 +123,7 @@ export function Atelier() {
             setMessage('')
           }}
         >
+          <DraftIcon action="undo" />
           Undo
         </button>
         <button
@@ -131,6 +133,7 @@ export function Atelier() {
             setMessage('')
           }}
         >
+          <DraftIcon action="redo" />
           Redo
         </button>
         <button
@@ -140,12 +143,14 @@ export function Atelier() {
             setMessage('')
           }}
         >
+          <DraftIcon action="clear" />
           {locks.length || outfit.some((d) => d.locked) ? 'Clear unlocked' : 'Clear look'}
         </button>
         <button
           disabled={!filled || saveDisabled}
           onClick={async () => setMessage(await saveLook(look, inventory))}
         >
+          <DraftIcon action="save" />
           Save look
         </button>
         <StylePreferencesButton controls="atelierOptions" open={open} toggle={() => setOpen(!open)} />

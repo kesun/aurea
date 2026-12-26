@@ -1,3 +1,4 @@
+import { DraftIcon } from '../components/DraftIcon'
 import { RollButtons } from '../components/RollButtons'
 import { useCardVisibility } from '../components/useCardVisibility'
 import { useState, useRef } from 'react'
@@ -175,6 +176,7 @@ export function OutfitPlayground() {
               setSwap('')
             }}
           >
+            <DraftIcon action="undo" />
             Undo
           </button>
 
@@ -185,6 +187,7 @@ export function OutfitPlayground() {
               setSwap('')
             }}
           >
+            <DraftIcon action="clear" />
             {chosen.some((d) => d.locked) ? 'Clear unlocked' : 'Clear outfit'}
           </button>
           <StylePreferencesButton

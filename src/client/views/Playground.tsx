@@ -1,3 +1,4 @@
+import { DraftIcon } from '../components/DraftIcon'
 import { Sources } from './ShadeSources'
 import { RollButtons } from '../components/RollButtons'
 import { StylePreferencesButton } from '../components/StylePreferencesButton'
@@ -180,6 +181,7 @@ export function Playground() {
                     aria-label="Give shades equal widths"
                     onClick={() => changeLook(look.map((x) => ({ ...x, weight: 30 })))}
                   >
+                    <DraftIcon action="even" />
                     Even
                   </button>
                   <button
@@ -187,9 +189,11 @@ export function Playground() {
                     disabled={!previousLook}
                     onClick={() => previousLook && changeLook(previousLook, true)}
                   >
+                    <DraftIcon action="undo" />
                     Undo
                   </button>
                   <button id="clearLook" disabled={!look.length} onClick={() => changeLook([])}>
+                    <DraftIcon action="clear" />
                     Clear look
                   </button>
                   <StylePreferencesButton
