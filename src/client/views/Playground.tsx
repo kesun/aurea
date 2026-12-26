@@ -1,3 +1,5 @@
+import { RollButtons } from '../components/RollButtons'
+import { StylePreferencesButton } from '../components/StylePreferencesButton'
 import { isLashProduct } from '../../domain/products'
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useInventory } from '../api/library'
@@ -170,6 +172,13 @@ export function Playground() {
     if (!active || !today) setReading(false)
   }, [active, today])
   const [failedStyle, setFailedStyle] = useState('')
+  const [style, setStyle] = useState(() => aesthetics.findIndex((a) => a.name === 'Natural'))
+  function generate(index: number, onePalette: boolean) {
+    if (surprise(index, items, onePalette)) {
+      setStyles(false)
+      setFailedStyle('')
+    } else setFailedStyle(aesthetics[index].name)
+  }
   const [styles, setStyles] = useState(false)
   const [one, setOne] = useState(() => {
     try {
@@ -284,29 +293,13 @@ export function Playground() {
               </div>
             ) : (
               <>
-                <div className="lookActions">
+                <div className="lookActions draftActions">
                   <b id="lookCount" aria-live="polite">
                     My look{look.length ? ' · ' + look.length : ''}
                   </b>
                   <button
-                    id="surprise"
-                    aria-expanded={styles && canGenerate}
-                    aria-controls="styleChoices"
-                    disabled={!canGenerate}
-                    onClick={() => setStyles(!styles)}
-                  >
-                    <span aria-hidden="true">✦</span> Surprise me
-                  </button>
-                  {snapshot && !editing && (
-                    <button disabled={locked || saved} onClick={() => void saveToday(snapshot)}>
-                      <span aria-hidden="true">{saved ? '✓' : '♥'}</span>{' '}
-                      {busy === 'today' ? 'Saving…' : saved ? 'Saved' : 'Save as today’s look'}
-                    </button>
-                  )}
-                  <button
                     id="evenLook"
-                    hidden={!adjustable.size}
-                    disabled={!look.some((x) => amount(x) !== 30)}
+                    disabled={!adjustable.size || !look.some((x) => amount(x) !== 30)}
                     title="Give shades equal widths"
                     aria-label="Give shades equal widths"
                     onClick={() => changeLook(look.map((x) => ({ ...x, weight: 30 })))}
@@ -323,54 +316,86 @@ export function Playground() {
                   <button id="clearLook" disabled={!look.length} onClick={() => changeLook([])}>
                     Clear look
                   </button>
+                  <StylePreferencesButton
+                    controls="beautyOptions"
+                    open={styles && canGenerate}
+                    disabled={!canGenerate}
+                    toggle={() => setStyles(!styles)}
+                  />
                 </div>
-                <div id="styleChoices" className="styleChoices" hidden={!styles || !canGenerate}>
-                  {aesthetics.map((a, i) => (
-                    <button
-                      key={a.name}
-                      data-style={a.name}
-                      onClick={() => setFailedStyle(surprise(i, items, one) ? '' : a.name)}
-                    >
-                      <b>
-                        <StyleSymbol name={a.name} />
-                        {a.name}
-                      </b>
-                      <small>{a.mood}</small>
-                    </button>
-                  ))}
+                <div id="beautyOptions" hidden={!styles || !canGenerate}>
+                  <div id="styleChoices" className="styleChoices">
+                    {aesthetics.map((a, i) => (
+                      <button
+                        key={a.name}
+                        data-style={a.name}
+                        aria-pressed={style === i}
+                        onClick={() => {
+                          setStyle(i)
+                          setFailedStyle('')
+                        }}
+                      >
+                        <b>
+                          <StyleSymbol name={a.name} />
+                          {a.name}
+                        </b>
+                        <small>{a.mood}</small>
+                      </button>
+                    ))}
+                  </div>
+                  <label id="paletteRule">
+                    <input
+                      type="checkbox"
+                      id="onePalette"
+                      checked={one}
+                      onChange={(e) => {
+                        setOne(e.target.checked)
+                        try {
+                          localStorage.setItem(paletteKey, String(e.target.checked))
+                        } catch {}
+                      }}
+                    />
+                    <span>
+                      One palette per category
+                      <small>Mix singles only with other singles. Clear layers are still allowed.</small>
+                    </span>
+                  </label>
                 </div>
-                {styles && canGenerate && failedStyle && (
+                {!styles && canGenerate && (
+                  <small className="beautyBrief">
+                    {aesthetics[style].name}
+                    {one && ' · One palette per category'}
+                  </small>
+                )}
+                <RollButtons
+                  label="Suggest look"
+                  disabled={!canGenerate}
+                  suggest={() => generate(style, one)}
+                  wild={() => generate(Math.floor(Math.random() * aesthetics.length), false)}
+                />
+                {failedStyle && (
                   <p role="status">
                     No available shades fit {failedStyle}. Try another style or choose shades below.
                   </p>
                 )}
                 {!canGenerate && playRows.length > 0 && (
                   <p role="status">
-                    Choose products manually below. Surprise me needs a colour shade or upper lashes.
+                    Choose products manually below. Suggestions need a colour shade or upper lashes.
                   </p>
                 )}
-                <label id="paletteRule">
-                  <input
-                    type="checkbox"
-                    id="onePalette"
-                    checked={one}
-                    onChange={(e) => {
-                      setOne(e.target.checked)
-                      try {
-                        localStorage.setItem(paletteKey, String(e.target.checked))
-                      } catch {}
-                    }}
-                  />
-                  <span>
-                    One palette per category
-                    <small>Mix singles only with other singles. Clear layers are still allowed.</small>
-                  </span>
-                </label>
               </>
             )}
             <div inert={viewing}>
               <LookStrip look={visible} preview={setPreview} />
             </div>
+            {snapshot && !editing && !viewing && (
+              <div className="lookActions saveToday">
+                <button disabled={locked || saved} onClick={() => void saveToday(snapshot)}>
+                  <span aria-hidden="true">{saved ? '✓' : '♥'}</span>{' '}
+                  {busy === 'today' ? 'Saving…' : saved ? 'Saved' : 'Save as today’s look'}
+                </button>
+              </div>
+            )}
             <aside id="scentPair" hidden={!scent}>
               <ScentPair match={scentInfo(scent, look)} />
             </aside>

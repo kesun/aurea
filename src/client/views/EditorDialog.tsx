@@ -358,7 +358,7 @@ function EditorForm() {
                 )
               }
             />
-            <span>{fashion ? 'Set aside' : 'Set aside · Exclude from Playground and Surprise me'}</span>
+            <span>{fashion ? 'Set aside' : 'Set aside · Exclude from Playground and look suggestions'}</span>
           </label>
           <details id={'stock'} hidden={fashion}>
             <summary>
