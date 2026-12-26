@@ -8,7 +8,9 @@ import { useEffect, useState } from 'react'
 import { useNavigation, worlds } from '../stores/navigation'
 import { switchView } from '../features/navigation'
 export function Header() {
-  const { offline, preferredMode, busy } = useConnection()
+  const offline = useConnection((s) => s.offline)
+  const preferredMode = useConnection((s) => s.preferredMode)
+  const busy = useConnection((s) => s.busy)
   const library = useInventory()
   const back = useRef<HTMLDialogElement>(null)
   const { world, last } = useNavigation()

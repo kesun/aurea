@@ -16,7 +16,8 @@ export function ConnectionStatus() {
   )
 }
 export function CopyStatus() {
-  const { progress, hideProgress } = useConnection()
+  const progress = useConnection((s) => s.progress)
+  const hideProgress = useConnection((s) => s.hideProgress)
   return (
     <p id="copyStatus" role="status" className={styles.progress} hidden={hideProgress}>
       {progress}
@@ -25,7 +26,8 @@ export function CopyStatus() {
 }
 
 export function OfflineNotice() {
-  const { offline, connecting } = useConnection()
+  const offline = useConnection((s) => s.offline)
+  const connecting = useConnection((s) => s.connecting)
   return (
     <p id="offlineNotice" hidden={!offline} style={{ textAlign: 'center', margin: '12px auto 0' }}>
       Offline · View only. Reconnect to your computer to edit.{' '}

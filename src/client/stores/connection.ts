@@ -26,8 +26,10 @@ export function isReadOnly({ offline, preferredMode } = useConnection.getState()
   return offline || preferredMode
 }
 export function statusText(message: string) {
-  useConnection.setState({ message })
+  if (useConnection.getState().message !== message) useConnection.setState({ message })
 }
 export function syncProgress(progress: string, hideProgress: boolean) {
+  const state = useConnection.getState()
+  if (state.progress === progress && state.hideProgress === hideProgress) return
   useConnection.setState({ progress, hideProgress })
 }

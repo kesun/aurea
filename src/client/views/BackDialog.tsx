@@ -6,7 +6,11 @@ import { Dialog } from '../components/Dialog'
 import { CloseButton } from '../components/CloseButton'
 type Transfer = 'import' | 'export' | 'offline'
 export function BackDialog({ ref }: { ref: Ref<HTMLDialogElement> }) {
-  const { busy, offline, preferredMode, canEnableOffline, progress } = useConnection()
+  const busy = useConnection((s) => s.busy)
+  const offline = useConnection((s) => s.offline)
+  const preferredMode = useConnection((s) => s.preferredMode)
+  const canEnableOffline = useConnection((s) => s.canEnableOffline)
+  const progress = useConnection((s) => s.progress)
   const locked = offline || preferredMode
   const [transfer, setTransfer] = useState<Transfer | null>(null)
   const pending = !!busy || !!transfer

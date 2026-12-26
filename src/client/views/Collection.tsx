@@ -19,7 +19,9 @@ export function Collection() {
   const fashion = navigation.world === 'fashion'
   const inventory = useInventory()
   const items = inventory?.items
-  const { offline, preferredMode, busy } = useConnection()
+  const offline = useConnection((s) => s.offline)
+  const preferredMode = useConnection((s) => s.preferredMode)
+  const busy = useConnection((s) => s.busy)
   const { library, ids } = useSelection()
   const selecting = !!library
   const shades = view === 'library'

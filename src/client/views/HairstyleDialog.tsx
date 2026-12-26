@@ -93,7 +93,9 @@ function AccessoryGrid({ matches }: { matches: ReturnType<typeof matchKit>['matc
 }
 function Details({ h, focus, close }: { h: Hair; focus: string; close: () => void }) {
   const inventory = useInventory()
-  const { offline, preferredMode, busy } = useConnection()
+  const offline = useConnection((s) => s.offline)
+  const preferredMode = useConnection((s) => s.preferredMode)
+  const busy = useConnection((s) => s.busy)
   const readOnly = offline || preferredMode
   const [flags, setFlags] = useState<string[]>(() => inventory?.hairPrefs?.[h.id] ?? [])
   const { matched, missing, alternatives } = matchKit(h, inventory?.items ?? [], [focus])

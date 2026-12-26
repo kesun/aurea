@@ -227,7 +227,7 @@ async function refresh() {
     clearTimeout(timeout)
     if (reading === request) {
       reading = null
-      useConnection.setState({ connecting: false })
+      if (useConnection.getState().connecting) useConnection.setState({ connecting: false })
     }
   }
 }
