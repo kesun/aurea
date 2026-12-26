@@ -94,18 +94,31 @@
 }
 #atelier .studioSection .lockButton {
   font-size: 0;
-  display: inline-grid;
-  place-items: center;
-  gap: 0;
-  width: 34px;
 }
-.studioSection .lockButton[aria-pressed='true'] {
-  background: var(--wine);
-  color: white;
+#atelier .sectionTitle button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background:
+    var(--nacre) padding-box,
+    var(--metal) border-box;
+  box-shadow: var(--rim);
 }
-.studioSection .spin {
-  font: 20px/1 Georgia;
-  min-width: 34px;
+#atelier .sectionTitle button[aria-pressed='true'] {
+  background:
+    var(--enamel) padding-box,
+    var(--metal) border-box;
+  color: #fff9ed;
+}
+.sectionTitle button svg {
+  width: 18px;
+  height: 18px;
 }
 .sectionEdit {
   margin-top: 10px;
@@ -449,11 +462,6 @@
   }
   .sectionTitle {
     gap: 3px;
-  }
-  .studioSection .sectionTitle button {
-    min-width: 28px;
-    width: 28px;
-    padding: 2px;
   }
 }
 

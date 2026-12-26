@@ -128,6 +128,21 @@ function StoryRow({ label, values }: { label: string; values: string[] }) {
     </div>
   )
 }
+function RerollIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M16 8a6.5 6.5 0 1 0 .2 4M16 3v5h-5" />
+    </svg>
+  )
+}
 function Section({
   id,
   filled,
@@ -149,8 +164,8 @@ function Section({
       <div className="sectionTitle">
         <h2>{name}</h2>
         {!locked && (
-          <button className="spin" title={'Reroll ' + name} aria-label={'Reroll ' + name} onClick={reroll}>
-            ↻
+          <button title={'Reroll ' + name} aria-label={'Reroll ' + name} onClick={reroll}>
+            <RerollIcon />
           </button>
         )}
         {filled && (
@@ -474,18 +489,7 @@ export function Atelier() {
                 onClick={() => generate('outfit', uid)}
                 aria-label={'Reroll ' + name}
               >
-                <span aria-hidden="true">
-                  <svg
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M16 8a6.5 6.5 0 1 0 .2 4M16 3v5h-5" />
-                  </svg>
-                </span>
+                <RerollIcon />
               </button>
               <button
                 disabled={locked}
