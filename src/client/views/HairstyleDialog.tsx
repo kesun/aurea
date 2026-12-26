@@ -26,18 +26,69 @@ export function Portrait({ h }: { h: Pick<Hair, 'id'> }) {
   )
 }
 
-function HairMatch({ p, count, optional }: ReturnType<typeof matchKit>['matched'][number]) {
+function AccessoryGrid({ matches }: { matches: ReturnType<typeof matchKit>['matched'] }) {
+  const [selected, setSelected] = useState<string>()
+  const active = matches.find((m) => m.p.uid === selected)
+  const panel = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (selected) panel.current?.scrollIntoView({ block: 'nearest' })
+  }, [selected])
+  if (!matches.length) return null
+  const p = active?.p
   return (
-    <div className="hairMatch">
-      {coverOf(p) && <img alt="" src={gridPhoto(coverOf(p))} />}
-      <div>
-        <Location place={p.place || 'No location'} />{' '}
-        {[p.brand, p.name, p.format, p.attributes?.Decoration, p.colourLabel].filter(Boolean).join(' · ')}
-        <small>
-          {count} × {optional ? 'Optional accent' : 'Essential'}
-        </small>
+    <>
+      <div className="hairMatches">
+        {matches.map(({ p }) => {
+          const photo = coverOf(p)
+          const title = [p.brand, p.name, p.format, p.attributes?.Decoration, p.colourLabel]
+            .filter(Boolean)
+            .join(' · ')
+          return (
+            <button
+              key={p.uid}
+              type="button"
+              aria-label={title}
+              title={title}
+              aria-expanded={selected === p.uid}
+              onClick={() => setSelected(selected === p.uid ? undefined : p.uid)}
+            >
+              {photo ? (
+                <img alt="" loading="lazy" src={gridPhoto(photo)} />
+              ) : (
+                <span>{p.name || p.format}</span>
+              )}
+            </button>
+          )
+        })}
       </div>
-    </div>
+      {active && p && (
+        <div className="hairMatchDetails" ref={panel} aria-live="polite">
+          {coverOf(p) && <img alt="" src={gridPhoto(coverOf(p))} />}
+          <div>
+            <b>{[p.brand, p.name || p.format].filter(Boolean).join(' · ')}</b>
+            <Location place={p.place?.trim() || 'No location'} />
+            <span>
+              {[
+                p.name && p.format,
+                p.attributes?.Decoration,
+                p.colourLabel,
+                p.collection === 'fashion' && p.size,
+                p.collection === 'fashion' && p.material,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
+            <small>
+              {active.optional ? 'Optional accent' : 'Essential'} · {active.count} needed · {p.quantity ?? 1}{' '}
+              owned
+            </small>
+            <button type="button" onClick={() => setSelected(undefined)}>
+              Hide details
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   )
 }
 function Details({ h, focus, close }: { h: Hair; focus: string; close: () => void }) {
@@ -89,11 +140,7 @@ function Details({ h, focus, close }: { h: Hair; focus: string; close: () => voi
         <h3>Tools</h3>
         <p>{toolLabels(h).join(' · ')}</p>
         <p>{missing.length ? 'Still needed · ' + missing.join(', ') : 'You have the essentials.'}</p>
-        {matched
-          .filter((m) => !m.optional)
-          .map((m) => (
-            <HairMatch key={m.p.uid} {...m} />
-          ))}
+        <AccessoryGrid matches={matched.filter((m) => !m.optional)} />
         {h.finish && (
           <>
             <h3>Optional finishes</h3>
@@ -110,9 +157,7 @@ function Details({ h, focus, close }: { h: Hair; focus: string; close: () => voi
             {!!alternatives.length && (
               <>
                 <b>From your wardrobe</b>
-                {alternatives.map((m) => (
-                  <HairMatch key={m.p.uid} {...m} />
-                ))}
+                <AccessoryGrid matches={alternatives} />
               </>
             )}
           </>

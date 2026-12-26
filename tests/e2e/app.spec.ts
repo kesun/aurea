@@ -1968,3 +1968,46 @@ test('set priority keeps a matching pair on reroll and lets it mix when cleared'
   await suggest.click()
   await expect(outfit.getByRole('button', { name: 'Lock Petal', exact: true })).toBeVisible()
 })
+
+test('hairstyle accessory grid reveals the selected photo and location', async ({ page, request }) => {
+  const { rev } = await (await request.get('/library')).json()
+  const items = await Promise.all(
+    ['#c39099', '#9ab2c2', '#66304b', '#c6c094', '#bda381', ''].map(async (background, i) => {
+      const jpeg =
+        background &&
+        (await sharp({ create: { width: 160, height: 120, channels: 3, background } })
+          .jpeg()
+          .toBuffer())
+      return {
+        ...atelierItems().at(-1)!,
+        name: 'Bow ' + i,
+        place: 'Drawer ' + i,
+        quantity: 2,
+        photos: jpeg ? [{ position: -1, src: 'data:image/jpeg;base64,' + jpeg.toString('base64') }] : [],
+      }
+    }),
+  )
+  expect((await put(request, '/library', { data: { rev, items, hairPrefs: {} } })).ok()).toBeTruthy()
+  await page.goto('/')
+  await page.locator('#fashionTab').click()
+  await page.locator('#hairHome').click()
+  await page.locator('[data-hair="23"]').click()
+  const grid = page.locator('.hairMatches')
+  await expect(grid).toHaveCSS('display', 'grid')
+  await expect(grid.locator('img')).toHaveCount(5)
+  const panel = page.locator('.hairMatchDetails')
+  await expect(panel).toHaveCount(0)
+  await grid.getByRole('button', { name: /Bow 1/ }).click()
+  await expect(panel.locator('.placeTag')).toHaveText('Drawer 1')
+  await expect(panel).toContainText('2 needed')
+  await expect
+    .poll(() => panel.locator('img').evaluate((img) => (img as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0)
+  await page.locator('#hairDialog').screenshot({ path: test.info().outputPath('accessories.png') })
+  await grid.getByRole('button', { name: /Bow 5/ }).click()
+  await expect(panel.locator('.placeTag')).toHaveText('Drawer 5')
+  await expect(panel.locator('img')).toHaveCount(0)
+  await panel.getByRole('button', { name: 'Hide details' }).click()
+  await expect(panel).toHaveCount(0)
+  await expect(page.locator('#hairDialog')).toBeVisible()
+})
