@@ -32,7 +32,7 @@ For a fresh installation use PowerShell 7 with `.\Install-Aurea.ps1 -Address YOU
 
 ## Updating an existing installation
 
-This release requires a matching schema 1 database. Follow the [Windows transfer and phone refresh procedure](MIGRATION.md) before starting an upgraded server. A new installation with no database starts empty.
+This release requires a matching schema 2 database. See [recovery and phone refresh instructions](MIGRATION.md) for existing installations. A new installation with no database starts empty.
 
 ## Collection thumbnails
 
@@ -42,7 +42,7 @@ On a fresh installation, run `npm ci` in this folder before starting the app to 
 
 Auréa stores products, shades, wardrobe sets, stock, photo links, original JPEGs and hairstyle preferences in `Data/inventory.sqlite`. Run `npm run verify:inventory` to check the database and original photo hashes without making changes.
 
-The server creates a daily `Backups/YYYY-MM-DD-v1.sqlite` snapshot on startup, hourly or before a save, at most once per UTC date when saved data exists. Copy backups to a separate drive. The Backups menu also exports a portable version 2 JSON file with embedded JPEGs. Import replaces both collections and hairstyle preferences. Historical JSON and unversioned SQLite files are unsupported.
+The server creates a daily `Backups/YYYY-MM-DD-v2.sqlite` snapshot on startup, hourly or before a save, at most once per UTC date when saved data exists. Copy backups to a separate drive. The Backups menu also exports a portable version 2 JSON file with embedded JPEGs. Import replaces both collections and hairstyle preferences. Historical JSON and unversioned SQLite files are unsupported.
 
 Single-product edits check the product revision. Bulk changes, imports, preference changes, additions and deletions check the collection revision. If another device changed the same data or the server restarted, note any unsaved edits, close the editor and reopen the refreshed product. Offline copies are read-only.
 
