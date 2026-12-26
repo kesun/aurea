@@ -22,7 +22,7 @@ it('uses an item stamp only for a single in-place edit', () => {
   const edited = { ...item, place: 'Case' }
   expect(writeRequest(previous, { ...previous, items: [edited, other] })).toEqual({
     url: '/library/' + item.uid,
-    payload: { item: edited, revision: 7 },
+    payload: { item: edited, revision: 7, baseRev: 10 },
   })
   for (const patch of [
     { items: [edited] },

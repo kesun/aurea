@@ -242,7 +242,9 @@ test(
     await cards.first().click()
     await expect(cards.first()).toHaveAttribute('aria-pressed', 'true')
     await expect(ui('lookCount')).toHaveText('My look')
-    await ui('studio').locator('.lookBar').screenshot({ path: test.info().outputPath('beauty-options.png') })
+    await ui('studio')
+      .locator('.lookBar')
+      .screenshot({ path: test.info().outputPath('beauty-options.png') })
     await page.getByRole('button', { name: 'Wild card', exact: true }).click()
     await expect(ui('lookCount')).toContainText('·')
     await expect(ui('studio').locator('.beautyBrief')).toHaveText('Goth')
@@ -471,6 +473,16 @@ test('autocomplete and concurrent edits keep independent product changes', async
   const data = await library()
   expect(data.items[0].brand).toBe('Rose')
   expect(data.items[1].place).toBe('Travel')
+  expect((await result.json()).items).toEqual(data.items)
+  await page.locator('#grid .card').first().click()
+  await brand.fill('Jasmine')
+  const single = page.waitForResponse((r) => r.request().method() === 'PUT')
+  await page.locator('#save').click()
+  expect(await (await single).json()).toEqual({
+    item: { ...data.items[0], brand: 'Jasmine' },
+    rev: data.rev + 1,
+  })
+  await expect(page.locator('#grid .card').filter({ hasText: 'Jasmine' })).toHaveCount(1)
 })
 
 test('summary groups brands, excludes archived items and ignores active filters', async ({
@@ -859,7 +871,10 @@ test('wardrobe set members, seasons and standalone edits', async ({ request, pag
   expect(saved[1].setName).toBe('Meadow')
 })
 
-test('false eyelashes save without a swatch and follow primer in suggested looks', async ({ page, request }) => {
+test('false eyelashes save without a swatch and follow primer in suggested looks', async ({
+  page,
+  request,
+}) => {
   const { rev } = await (await request.get('/library')).json()
   const items = [
     {

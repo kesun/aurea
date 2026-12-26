@@ -16,9 +16,17 @@ import {
   saveToday,
   exportLibrary,
   save,
+  saveItem,
+  itemState,
 } from './repository.ts'
 import { thumbnail, warmPreviews } from './thumbnails.ts'
-import { collectionSchema, lookbookWriteSchema, protocol, todayWriteSchema } from '../shared/inventory.ts'
+import {
+  itemSchema,
+  collectionSchema,
+  lookbookWriteSchema,
+  protocol,
+  todayWriteSchema,
+} from '../shared/inventory.ts'
 
 export const app = Fastify({ bodyLimit: 512 * 1024 * 1024, exposeHeadRoutes: false })
 const dist = join(project, 'dist')
@@ -140,7 +148,7 @@ app.put('/library', (req, reply) => {
   const { items, hairPrefs, rev } = payload.data
   if (rev !== revision()) return reply.code(409).send()
   try {
-    save(items, hairPrefs, undefined, payload.data.lookbook)
+    save(items, hairPrefs, payload.data.lookbook)
   } catch {
     return reply.code(400).send()
   }
@@ -154,20 +162,17 @@ app.put<{ Params: { id: string } }>('/library/:id', (req, reply) => {
     return reply.code(400).send()
   const id = req.params.id
   if (!/^[a-f0-9]{32}$/.test(id)) return reply.code(400).send()
-  const rev = revision()
-  const items = readItems()
-  const index = items.findIndex((p) => p.uid === id)
-  if (index < 0 || revisions()[id] !== body.revision) return reply.code(409).send()
-  const result = collectionSchema.safeParse({
-    rev,
-    items: items.map((item, i) => (i === index ? body.item : item)),
-  })
-  if (!result.success || result.data.items[index].uid !== id) return reply.code(400).send()
+  const state = itemState(id)
+  if (!state || state.revision !== body.revision) return reply.code(409).send()
+  const parsed = itemSchema.safeParse(body.item)
+  if (!parsed.success || parsed.data.uid !== id) return reply.code(400).send()
+  const item = parsed.data
+  const current = 'baseRev' in body && body.baseRev === revision()
   try {
-    save(result.data.items, undefined, items)
+    saveItem(item, Number(state.position))
   } catch {
     return reply.code(400).send()
   }
-  warmPreviews([result.data.items[index]]).catch(console.error)
-  return reply.send(library(result.data.items))
+  warmPreviews([item]).catch(console.error)
+  return reply.send(current ? { item, rev: revision() } : library())
 })

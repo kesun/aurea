@@ -74,8 +74,47 @@ export function records(db: DatabaseSync) {
   const shade = db.prepare('INSERT INTO shades VALUES(?,?,?,?,?)')
   const stock = db.prepare('INSERT INTO stock VALUES(?,?,?)')
   const image = db.prepare('INSERT INTO product_photos VALUES(?,?,?,?)')
-  function replace(items: Item[], rev: number, original?: Item[]) {
-    const previous = original ? new Map(original.map((p) => [p.uid, p])) : read()
+
+  function insertItem(item: Item, index: number, rev: number) {
+    const { uid: id, kind, brand, place, shades, backupCount, refillCount, photos, ...attributes } = item
+    const setID = item.collection === 'fashion' ? item.setId : undefined
+    if (setID && item.collection === 'fashion') {
+      set.run(setID, item.setName!)
+      Reflect.deleteProperty(attributes, 'setId')
+      Reflect.deleteProperty(attributes, 'setName')
+    }
+    insert.run(id, index, rev, kind, brand, place, setID ?? null, JSON.stringify(attributes))
+    if (backupCount !== undefined || refillCount !== undefined)
+      stock.run(id, backupCount ?? null, refillCount ?? null)
+    shades.forEach(({ c, f, ...rest }, i) => shade.run(id, i, c, f, JSON.stringify(rest)))
+    for (const { position, src, ...meta } of photos)
+      image.run(id, position, src.slice(7), JSON.stringify(meta))
+  }
+  const position = db.prepare('SELECT position,revision FROM products WHERE id=?')
+  const otherSet = db.prepare(
+    'SELECT name FROM item_sets WHERE id=? AND EXISTS(SELECT 1 FROM products WHERE set_id=item_sets.id AND id<>?)',
+  )
+  const oldPhotos = db.prepare('SELECT photo FROM product_photos WHERE product=?')
+  const dropPhoto = db.prepare(
+    'DELETE FROM photos WHERE id=? AND NOT EXISTS(SELECT 1 FROM product_photos WHERE photo=photos.id)',
+  )
+  const cleanSets = db.prepare(
+    'DELETE FROM item_sets WHERE NOT EXISTS(SELECT 1 FROM products WHERE set_id=item_sets.id)',
+  )
+  function replaceItem(item: Item, index: number, rev: number) {
+    if (item.collection === 'fashion' && item.setId) {
+      const shared = otherSet.get(item.setId, item.uid)
+      if (shared && shared.name !== item.setName) throw Error('Inconsistent set name')
+    }
+    const old = oldPhotos.all(item.uid)
+    remove.run(item.uid)
+    insertItem(item, index, rev)
+    cleanSets.run()
+    const kept = new Set(item.photos.map((p) => p.src.slice(7)))
+    for (const { photo } of old) if (!kept.has(String(photo))) dropPhoto.run(photo)
+  }
+  function replace(items: Item[], rev: number) {
+    const previous = read()
     const positions = new Map([...previous.keys()].map((id, i) => [id, i]))
     items.forEach((item, index) => {
       const id = item.uid
@@ -86,22 +125,10 @@ export function records(db: DatabaseSync) {
         return
       }
       if (old) remove.run(id)
-      const { uid, kind, brand, place, shades, backupCount, refillCount, photos, ...attributes } = item
-      const setID = item.collection === 'fashion' ? item.setId : undefined
-      if (setID && item.collection === 'fashion') {
-        set.run(setID, item.setName!)
-        Reflect.deleteProperty(attributes, 'setId')
-        Reflect.deleteProperty(attributes, 'setName')
-      }
-      insert.run(uid, index, rev, kind, brand, place, setID ?? null, JSON.stringify(attributes))
-      if (backupCount !== undefined || refillCount !== undefined)
-        stock.run(id, backupCount ?? null, refillCount ?? null)
-      shades.forEach(({ c, f, ...rest }, i) => shade.run(id, i, c, f, JSON.stringify(rest)))
-      for (const { position, src, ...meta } of photos)
-        image.run(id, position, src.slice(7), JSON.stringify(meta))
+      insertItem(item, index, rev)
     })
     for (const id of previous.keys()) remove.run(id)
-    db.exec('DELETE FROM item_sets WHERE NOT EXISTS(SELECT 1 FROM products WHERE set_id=item_sets.id)')
+    cleanSets.run()
     db.prepare('INSERT OR REPLACE INTO record_state VALUES(1,?)').run(rev)
   }
   const stamps = db.prepare(
@@ -115,6 +142,8 @@ export function records(db: DatabaseSync) {
       return rev
     },
     replace,
+    replaceItem,
+    itemState: (id: string) => position.get(id),
     revisions: () => Object.fromEntries(stamps.all().map((r) => [String(r.id), Number(r.revision)])),
   }
 }

@@ -92,30 +92,44 @@ export function snapshot() {
   db.prepare('VACUUM INTO ?').run(tmp)
   fs.renameSync(tmp, dest)
 }
-export function save(items: Item[], hairPrefs?: HairPrefs, original?: Item[], lookbook?: LookbookEntries) {
+
+const addPhoto = db.prepare('INSERT OR IGNORE INTO photos VALUES(?,?)')
+const hasPhoto = db.prepare('SELECT 1 FROM photos WHERE id=?')
+function resolvePhotos(items: Item[]) {
+  const used = new Set<string>()
+  for (const p of items) {
+    for (const photoRef of p.photos) {
+      const v = photoRef.src
+      let id
+      if (jpeg.test(v)) {
+        const bytes = Buffer.from(v.slice(23), 'base64')
+        if (bytes[0] !== 255 || bytes[1] !== 216) throw Error()
+        id = createHash('sha256').update(bytes).digest('hex')
+        addPhoto.run(id, bytes)
+      } else {
+        id = v.slice(7)
+        if (!/^\/photo\/[a-f0-9]{64}$/.test(v) || !hasPhoto.get(id)) throw Error()
+      }
+      photoRef.src = '/photo/' + id
+      used.add(id)
+    }
+  }
+
+  return used
+}
+export const itemState = store.itemState
+export function saveItem(item: Item, index: number) {
+  saveShared(() => {
+    resolvePhotos([item])
+    store.replaceItem(item, index, revision() + 1)
+  })
+}
+export function save(items: Item[], hairPrefs?: HairPrefs, lookbook?: LookbookEntries) {
   snapshot()
   db.exec('BEGIN IMMEDIATE')
   try {
-    const used = new Set<string>()
-    for (const p of items) {
-      for (const photoRef of p.photos) {
-        const v = photoRef.src
-        let id
-        if (jpeg.test(v)) {
-          const bytes = Buffer.from(v.slice(23), 'base64')
-          if (bytes[0] !== 255 || bytes[1] !== 216) throw Error()
-          id = createHash('sha256').update(bytes).digest('hex')
-          db.prepare('INSERT OR IGNORE INTO photos VALUES(?,?)').run(id, bytes)
-        } else {
-          id = v.slice(7)
-          if (!/^\/photo\/[a-f0-9]{64}$/.test(v) || !db.prepare('SELECT 1 FROM photos WHERE id=?').get(id))
-            throw Error()
-        }
-        photoRef.src = '/photo/' + id
-        used.add(id)
-      }
-    }
-    store.replace(items, revision() + 1, original)
+    const used = resolvePhotos(items)
+    store.replace(items, revision() + 1)
     for (const { id } of db.prepare('SELECT id FROM photos').all())
       if (!used.has(String(id))) db.prepare('DELETE FROM photos WHERE id=?').run(id)
     if (lookbook) replaceLookbook(lookbook)

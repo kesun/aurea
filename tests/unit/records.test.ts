@@ -56,6 +56,17 @@ it('preserves mixed inventory, stock, set links and shade coordinates across reo
     expect(store.revision()).toBe(2)
     store.replace([{ ...product, refillCount: 2 }, fashion], 3)
     expect(store.revisions()).toEqual({ [product.uid!]: 3, [fashion.uid!]: 1 })
+    const linked = { ...fashion, uid: product.uid, photos: product.photos }
+    store.replace([linked, { ...fashion, photos: product.photos }], 4)
+    expect(() => store.replaceItem({ ...linked, setName: 'Different' }, 0, 5)).toThrow(
+      'Inconsistent set name',
+    )
+    store.replaceItem({ ...linked, photos: [] }, 0, 5)
+    expect(store.itemState(product.uid)).toMatchObject({ position: 0, revision: 5 })
+    expect(db.prepare('SELECT id FROM photos').all()).toHaveLength(1)
+    store.replaceItem(fashion, 1, 6)
+    expect(db.prepare('SELECT id FROM photos').all()).toHaveLength(0)
+    expect(store.items().map((p) => p.uid)).toEqual([product.uid, fashion.uid])
     expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([])
   } finally {
     db.close()
