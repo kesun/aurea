@@ -22,6 +22,9 @@ export function offlineFiles(list: Item[]) {
   return files
 }
 
+// Only reuse a completed scan while the shared cache still holds our snapshot.
+let verified: { generation: string; rev: number; files: Set<string> } | undefined
+
 export async function publishSnapshot(
   data: Inventory,
   isCurrent: () => boolean,
@@ -31,7 +34,17 @@ export async function publishSnapshot(
   const store = async () => {
     const cache = await caches.open('aurea-photos-1')
     const files = offlineFiles(data.items)
-    const existing = new Set((await cache.keys()).map((r) => new URL(r.url).pathname))
+    const previous = (await readSnapshot(cache))?.inventory
+    if (!isCurrent() || (previous?.generation === data.generation && previous.rev > data.rev)) return
+    const existing =
+      navigator.locks &&
+      verified &&
+      previous?.generation === verified.generation &&
+      previous.rev === verified.rev &&
+      data.generation === verified.generation
+        ? verified.files
+        : new Set((await cache.keys()).map((r) => new URL(r.url).pathname))
+    verified = undefined
     const todo = [...files].filter((url) => !existing.has(url))
     let done = files.size - todo.length
     const showProgress = () =>
@@ -50,12 +63,13 @@ export async function publishSnapshot(
     const results = await Promise.allSettled(workers)
     if (results.some((r) => r.status === 'rejected')) throw Error()
     if (!isCurrent()) return
-    const previous = (await readSnapshot(cache))?.inventory
-    if (!isCurrent() || (previous?.generation === data.generation && previous.rev > data.rev)) return
+    const latest = navigator.locks ? previous : (await readSnapshot(cache))?.inventory
+    if (!isCurrent() || (latest?.generation === data.generation && latest.rev > data.rev)) return
     await cache.put('/offline-library', Response.json({ version: 2, inventory: data, saved: Date.now() }))
     onPublished()
     progress('Connected · Synced', true)
     for (const path of existing) if (path !== '/offline-library' && !files.has(path)) await cache.delete(path)
+    if (navigator.locks) verified = { generation: data.generation, rev: data.rev, files }
   }
   if (navigator.locks) await navigator.locks.request('aurea-sync', store)
   else await store()

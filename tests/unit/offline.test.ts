@@ -33,7 +33,8 @@ it('never replaces a usable offline snapshot after interruption or a stale downl
     delete: async (p: string) => files.delete(p),
   }
   vi.stubGlobal('caches', { open: async () => cache })
-  vi.stubGlobal('navigator', {})
+  vi.stubGlobal('navigator', { locks: { request: (_name: string, run: () => Promise<void>) => run() } })
+  const scans = vi.spyOn(cache, 'keys')
   const image = () => new Response('photo', { headers: { 'Content-Type': 'image/jpeg' } })
   vi.stubGlobal('fetch', async (p: string) => (p === url ? Response.error() : image()))
   const published = vi.fn()
@@ -51,9 +52,19 @@ it('never replaces a usable offline snapshot after interruption or a stale downl
   expect(files.has(url)).toBe(true)
   expect(files.has('/photo/previous')).toBe(false)
   expect(published).toHaveBeenCalledOnce()
+  scans.mockClear()
+  data.rev = 3
+  await sync(true)
+  expect(scans).not.toHaveBeenCalled()
+  expect(await revision()).toBe(3)
+  files.delete('/offline-library')
+  files.delete(url)
+  await sync(true)
+  expect(scans).toHaveBeenCalledOnce()
+  expect(files.has(url)).toBe(true)
   data.rev = 1
   await sync(true)
-  expect(await revision()).toBe(2)
+  expect(await revision()).toBe(3)
   data.generation = crypto.randomUUID()
   await sync(true)
   expect(await revision()).toBe(1)
