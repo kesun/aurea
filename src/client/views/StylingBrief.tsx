@@ -97,7 +97,7 @@ export function StylingOptions({
             setIdeas(true)
           }}
         >
-          Reset brief
+          Reset preferences
         </button>
       </div>
     </div>

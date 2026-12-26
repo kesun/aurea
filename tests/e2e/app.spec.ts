@@ -1943,7 +1943,7 @@ test('Studio rerolls in place, respects locks and saves a look', async ({ page, 
   await options.getByLabel('Show ideas for missing clothes').uncheck()
   await click('Muted')
   await click('15 min')
-  await click('Reset brief')
+  await click('Reset preferences')
   await expect(options.getByLabel('Academia')).not.toBeChecked()
   await expect(options.getByLabel('Prioritize matching sets')).not.toBeChecked()
   await expect(options.getByLabel('Show ideas for missing clothes')).toBeChecked()
