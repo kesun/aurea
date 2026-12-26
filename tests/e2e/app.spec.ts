@@ -1910,6 +1910,8 @@ test('Studio changes makeup in a full look without touching outfit, hairstyle or
     board.locator('.studioOutfit,.hair,.fragrance').evaluateAll((nodes) => nodes.map((n) => n.innerHTML))
   const retained = await rest()
   const makeupTiles = board.locator('.studioPans')
+  await expect(makeupTiles.locator('button,img')).toHaveCount(0)
+  await expect(makeupTiles.locator('.paletteRow').first()).toBeVisible()
   const first = await makeupTiles.innerHTML()
   await board.getByRole('button', { name: 'Reroll Makeup', exact: true }).click()
   await expect.poll(() => makeupTiles.innerHTML()).not.toEqual(first)
@@ -2053,4 +2055,43 @@ test('hairstyle accessory grid reveals the selected photo and location', async (
   await panel.getByRole('button', { name: 'Hide details' }).click()
   await expect(panel).toHaveCount(0)
   await expect(page.locator('#hairDialog')).toBeVisible()
+})
+
+test('Studio fits wardrobe photos and keeps the complete hairstyle portrait', async ({ page, request }) => {
+  const { rev } = await (await request.get('/library')).json()
+  const fixture = async (width: number, height: number) => {
+    const jpeg = await sharp({ create: { width, height, channels: 3, background: '#844259' } })
+      .jpeg()
+      .toBuffer()
+    return [{ position: -1, src: 'data:image/jpeg;base64,' + jpeg.toString('base64') }]
+  }
+  const items = [
+    { ...atelierItems()[2], photos: await fixture(120, 300) },
+    { ...atelierItems().at(-1)!, photos: await fixture(300, 120) },
+  ]
+  const hairPrefs = Object.fromEntries(
+    hairCatalogue.filter((h) => h.id !== 12).map((h) => [h.id, ['Unsuitable']]),
+  )
+  expect((await put(request, '/library', { data: { rev, items, hairPrefs } })).ok()).toBeTruthy()
+  await page.goto('/')
+  await page.locator('#atelierTab').click()
+  const board = page.locator('#atelier')
+  await board.getByRole('button', { name: 'Generate a look' }).click()
+  await expect(board.locator('.hairPortrait')).toHaveCSS('border-top-left-radius', '0px')
+  for (const section of ['.studioOutfit', '.hair']) {
+    const img = board.locator(section + ' .art img')
+    await expect(img).toHaveCSS('object-fit', 'fill')
+    await expect
+      .poll(() =>
+        img.evaluate((el) => {
+          const box = el.parentElement!.getBoundingClientRect()
+          const photo = el.getBoundingClientRect()
+          return Math.abs(photo.width - box.width) < 1 && Math.abs(photo.height - box.height) < 1
+        }),
+      )
+      .toBeTruthy()
+  }
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await expect(board.locator('.studioOutfit .art img')).not.toHaveCSS('transform', 'none')
+  await expect(board.locator('.hair .art img')).toHaveCSS('transform', 'none')
 })

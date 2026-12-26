@@ -179,18 +179,17 @@ function GuideSteps({
 }
 
 export function AtelierGuide({
-  makeup,
+  cards,
   shadeNames,
   remove,
 }: {
-  makeup: LookPick[]
+  cards: ReturnType<typeof applicationCards>
   shadeNames: Map<string, string>
   remove?: RemoveStep
 }) {
   const [expanded, setExpanded] = useState<string[]>([])
   const [photo, setPhoto] = useState<Photo>()
   const close = useCallback(() => setPhoto(undefined), [])
-  const cards = applicationCards(makeup)
   const all = cards.every(({ x }) => expanded.includes(x.key))
   return (
     <div id="lookGuide">

@@ -10,7 +10,7 @@ import {
   pieceName,
 } from '../../engines/styling'
 import { accessoryType, matchKit } from '../../engines/hair'
-import { aesthetics, createCombo, selectMakeupShades, type MakeupSource } from '../../engines/makeup'
+import { aesthetics, createCombo, type MakeupSource } from '../../engines/makeup'
 import { pairScent, availableFragrance, scentScore, scentStyles } from '../../engines/fragrance'
 import { defaultBrief, suggestOutfit, slot, conflicts, preference, type Brief } from '../../engines/outfit'
 import type { Inventory } from '../../shared/inventory'
@@ -45,7 +45,7 @@ export function suggestCanvas(
   brief: StylingBrief,
   scope: Scope,
   random = Math.random,
-  target?: string,
+  pieceId?: string,
 ) {
   const { items, hairPrefs } = inventory
   const look = { ...base }
@@ -60,7 +60,7 @@ export function suggestCanvas(
       : [itemTraits(piece)]
   const existing = resolveOutfit(stock, base.outfit)
   const keepHair = hairCatalogue.find((h) => h.id === base.hair && !can('hair'))
-  const keepMakeup = !can('makeup') ? base.makeup : target ? base.makeup.filter((x) => x.key !== target) : []
+  const keepMakeup = can('makeup') ? [] : base.makeup
   const fixedScent = items
     .filter(availableFragrance)
     .find((p) => !can('fragrance') && p.uid === base.fragrance)
@@ -77,10 +77,10 @@ export function suggestCanvas(
     if (keepMakeup[0]?.style) score += 4 * aestheticMatch(p, (t) => themeFor(t) === keepMakeup[0].style)
     return score
   }
-  if (can('outfit') && target) {
-    const piece = existing.find((d) => d.uid === target && !d.locked)?.p
+  if (can('outfit') && pieceId) {
+    const piece = existing.find((d) => d.uid === pieceId && !d.locked)?.p
     if (piece) {
-      const rest = existing.filter((d) => d.uid !== target).map((d) => d.p)
+      const rest = existing.filter((d) => d.uid !== pieceId).map((d) => d.p)
       const score = (p: typeof piece) =>
         outfitFit(p) +
         preference(p, brief) +
@@ -93,7 +93,7 @@ export function suggestCanvas(
         )
       const pool = stock.filter(
         (p) =>
-          p.uid !== target &&
+          p.uid !== pieceId &&
           slot(p) === slot(piece) &&
           !rest.some((q) => q.uid === p.uid || (piece.kind !== 'Hair accessories' && conflicts(p, q))),
       )
@@ -110,7 +110,7 @@ export function suggestCanvas(
           .map((p) => ({ p, score: score(p) + random() * 2 }))
           .sort((a, b) => b.score - a.score)[0]?.p
       if (replacement)
-        look.outfit = base.outfit.map((d) => (d.uid === target ? { ...d, uid: replacement.uid } : d))
+        look.outfit = base.outfit.map((d) => (d.uid === pieceId ? { ...d, uid: replacement.uid } : d))
     }
   } else if (can('outfit')) {
     const fixed = existing
@@ -181,7 +181,7 @@ export function suggestCanvas(
       })
       .sort((a, b) => b.score - a.score)[0]
   }
-  if (can('makeup') && rows.length && (!target || base.makeup.some((x) => x.key === target))) {
+  if (can('makeup') && rows.length) {
     const reserve = keepHair?.time ?? (can('hair') ? 1 : 0)
     const budget = brief.minutes ? Math.max(1, brief.minutes - reserve) : Infinity
     const wear = new Set(
@@ -193,23 +193,10 @@ export function suggestCanvas(
         )
         .map((row) => row.key),
     )
-    const colours = [...keptColours, ...retained.flatMap((p) => p.colours ?? [])]
-    const step = target ? base.makeup.find((x) => x.key === target) : undefined
-    const sources = step
-      ? rows.flatMap((row) => {
-          if (row.kind !== step.kind) return [row]
-          const shades = row.shades.filter((x) => x.key !== step.key)
-          return shades.length ? [{ ...row, shades }] : []
-        })
-      : rows
-    const picks = (step ? selectMakeupShades : createCombo)(
-      sources,
-      step?.style
-        ? Math.max(
-            0,
-            aesthetics.findIndex((a) => a.name === step.style),
-          )
-        : mood.index,
+    const colours = retained.flatMap((p) => p.colours ?? [])
+    const picks = createCombo(
+      rows,
+      mood.index,
       base.makeup,
       random,
       short,
@@ -223,32 +210,20 @@ export function suggestCanvas(
       },
       brief.occasion,
     )
-    if (step) {
-      const alternative =
-        picks.find(
-          (x) => x.kind === step.kind && x.role === step.role && !base.makeup.some((y) => y.key === x.key),
-        ) ??
-        picks.find((x) => x.kind === step.kind && !step.role && !base.makeup.some((y) => y.key === x.key))
-      if (alternative)
-        look.makeup = base.makeup.map((x) =>
-          x === step ? { ...alternative, clearBrow: x.clearBrow, clearFinish: x.clearFinish } : x,
-        )
-    } else {
-      const limited = picks.slice(0, budget)
-      // A lash base has no purpose without the mascara or lashes that follow it.
-      if (limited.at(-1)?.role === 'lashBase') limited.pop()
-      const next = pairedLashes(limited)
-      if (next.length) {
-        look.makeup = next
-        const coordinated = next.some((x) => matches(tone, colourTraits(x.c ?? undefined)))
-        reasons.push(
-          mood.a.name +
-            ' · ' +
-            mood.a.mood +
-            (coordinated ? ' with ' + tone.toLowerCase() + ' tones' : '') +
-            '.',
-        )
-      }
+    const limited = picks.slice(0, budget)
+    // A lash base has no purpose without the mascara or lashes that follow it.
+    if (limited.at(-1)?.role === 'lashBase') limited.pop()
+    const next = pairedLashes(limited)
+    if (next.length) {
+      look.makeup = next
+      const coordinated = next.some((x) => matches(tone, colourTraits(x.c ?? undefined)))
+      reasons.push(
+        mood.a.name +
+          ' · ' +
+          mood.a.mood +
+          (coordinated ? ' with ' + tone.toLowerCase() + ' tones' : '') +
+          '.',
+      )
     }
   }
   const makeupTime = makeupMinutes(look.makeup)

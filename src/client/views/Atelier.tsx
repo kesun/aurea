@@ -3,7 +3,9 @@ import { PlaygroundCardContent } from '../components/PlaygroundCard'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { matchKit } from '../../engines/hair'
 import { hairCatalogue } from '../../domain/hairstyles'
-import { productTitle, scentFamilies } from '../../domain/products'
+import { Photo } from '../components/ProductCards'
+import { applicationCards } from '../features/instructions'
+import { isLashProduct, productTitle, scentFamilies } from '../../domain/products'
 import { colourFamily } from '../../engines/colour'
 import { availableFragrance } from '../../engines/fragrance'
 import { colourTraits, pieceName } from '../../engines/styling'
@@ -39,6 +41,45 @@ import { wardrobeShape } from '../features/wardrobe'
 import { slot } from '../../engines/outfit'
 import './atelier.css'
 
+function MakeupPalette({ cards }: { cards: ReturnType<typeof applicationCards> }) {
+  const groups = new Map<string, typeof cards>()
+  for (const card of cards) {
+    const kind = card.x.kind
+    const group =
+      kind === 'Lip'
+        ? 'Lips'
+        : kind === 'Eyebrow'
+          ? 'Brows'
+          : isLashProduct(kind) || ['Eyeliner', 'Eyeshadow', 'Aegyo sal'].includes(kind)
+            ? 'Eyes'
+            : ['Contour', 'Blush', 'Highlighter/Illuminator'].includes(kind)
+              ? 'Cheeks'
+              : 'Base'
+    const entries = groups.get(group) ?? []
+    entries.push(card)
+    groups.set(group, entries)
+  }
+  const theme = cards.find((c) => c.x.style)?.x.style
+  return (
+    <div className="studioPans">
+      {theme && <strong>{theme}</strong>}
+      {[...groups].map(([name, entries]) => (
+        <div className="paletteRow" key={name}>
+          <b>{name}</b>
+          <div>
+            {entries.map(({ x, title }) => (
+              <div key={x.key} className="paletteTone" title={[title, x.finish].filter(Boolean).join(' · ')}>
+                <Chip x={x} />
+                {title !== name && <span>{title}</span>}
+                {x.finish && x.finish !== 'Unknown' && <small>{x.finish}</small>}
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
 function StoryRow({ label, values }: { label: string; values: string[] }) {
   const colours = [...new Set(values.map((c) => c.toUpperCase()))]
   if (!colours.length) return null
@@ -324,6 +365,7 @@ export function Atelier() {
   )
   const stock = wardrobeChoices(items)
   const chosen = resolveOutfit(stock, outfit)
+  const routine = applicationCards(makeup)
   const selectedProducts = new Set(makeup.map((x) => x.productKey))
   const shadeNames = new Map(
     items
@@ -364,7 +406,7 @@ export function Atelier() {
             <summary aria-label={'Details for ' + name}>
               <div className="art">
                 {coverOf(p) ? (
-                  <img alt="" src={gridPhoto(coverOf(p))} />
+                  <Photo key={coverOf(p)} original={coverOf(p)} src={gridPhoto(coverOf(p))} />
                 ) : (
                   <svg viewBox="0 0 90 90" aria-hidden="true">
                     <path
@@ -460,36 +502,11 @@ export function Atelier() {
           >
             {makeup.length ? (
               <>
-                <div className="studioPans">
-                  {makeup.map((x) => {
-                    const item = items.find((p) => p.uid === x.productKey)
-                    const src = item && coverOf(item)
-                    return (
-                      <div
-                        key={x.key}
-                        title={[x.name, shadeNames.get(x.key), x.finish].filter(Boolean).join(' · ')}
-                      >
-                        {src && <img alt="" src={gridPhoto(src)} />}
-                        <Chip x={x} />
-                        <span>{x.label || x.kind}</span>
-                        {!fixed('makeup') && (
-                          <button
-                            aria-label={['Reroll', x.label || x.kind, shadeNames.get(x.key)]
-                              .filter(Boolean)
-                              .join(' ')}
-                            onClick={() => generate('makeup', x.key)}
-                          >
-                            ↻
-                          </button>
-                        )}
-                      </div>
-                    )
-                  })}
-                </div>
+                <MakeupPalette cards={routine} />
                 <details className="studioGuide">
                   <summary>Products &amp; application</summary>
                   <AtelierGuide
-                    makeup={makeup}
+                    cards={routine}
                     shadeNames={shadeNames}
                     remove={
                       fixed('makeup')

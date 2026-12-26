@@ -49,7 +49,7 @@ export function Crystal({ finish }: { finish: string }) {
     </>
   )
 }
-function Photo({ src, original }: { src: string; original: string }) {
+export function Photo({ src, original }: { src: string; original: string }) {
   const [url, setUrl] = useState(src)
   const [state, setState] = useState('photoPending')
   if (!url) return <span className="photoMissing">Photo unavailable</span>

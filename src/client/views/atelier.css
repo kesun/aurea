@@ -104,8 +104,7 @@
   color: white;
 }
 .studioSection .spin,
-.studioPiece button:not(.lockButton),
-.studioPans button {
+.studioPiece button:not(.lockButton) {
   font: 20px/1 Georgia;
   min-width: 34px;
 }
@@ -169,10 +168,11 @@
   padding: 6px;
 }
 .studioPiece .art {
-  height: clamp(94px, 12vw, 148px);
+  height: 125px;
+  overflow: hidden;
 }
 .studioPiece .art img {
-  object-fit: contain;
+  object-fit: fill;
 }
 .studioPiece .art svg {
   max-height: 90%;
@@ -222,7 +222,7 @@
 }
 .canvasDetail .hairPortrait {
   width: min(74%, 185px);
-  border-radius: 100px 100px 16px 16px;
+  border-radius: 0;
   box-shadow: var(--rim);
 }
 .canvasDetail img {
@@ -236,30 +236,12 @@
   max-width: 80%;
   margin: auto;
 }
-.studioPans,
 .emptyPans {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
 }
-.studioPans > div {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: relative;
-  width: 78px;
-  font-size: 12px;
-  line-height: 1.2;
-}
-.studioPans img {
-  width: 60px;
-  height: 48px;
-  object-fit: contain;
-  border-radius: 8px;
-  margin-bottom: -10px;
-}
-.studioPans .lookChip,
 .emptyPans i {
   position: relative;
   display: grid;
@@ -270,17 +252,6 @@
   height: 53px;
   border: 3px solid #f3dfc4;
   margin-bottom: 5px;
-}
-.studioPans button {
-  position: absolute;
-  right: 0;
-  top: 24px;
-  padding: 0;
-  border-radius: 50%;
-  z-index: 1;
-}
-.studioPans img ~ button {
-  top: 60px;
 }
 .emptyPans {
   padding: 22px 0;
@@ -372,22 +343,6 @@
   }
   .studioSection.hair .studioPieces {
     grid-template-columns: 1fr;
-  }
-  .studioPans > div {
-    width: 60px;
-  }
-  .studioPans .lookChip {
-    width: 42px;
-    height: 42px;
-  }
-  .studioPans button {
-    min-height: 28px;
-    min-width: 28px;
-    top: 17px;
-    right: -3px;
-  }
-  .studioPans img ~ button {
-    top: 56px;
   }
   .studioSection.fragrance .canvasDetail {
     display: flex;
@@ -500,44 +455,10 @@
   .studioPiece .pieceTools button {
     min-width: 30px;
   }
-  .studioPans > div {
-    font-size: 11px;
-  }
 }
 
-.studioPiece .art {
-  height: 125px;
-}
-.studioPiece .art img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
 .studioPiece summary {
   text-align: center;
-}
-.overview .studioPans {
-  gap: 6px;
-}
-.overview .studioPans > div {
-  width: 61px;
-}
-.overview .studioPans .lookChip {
-  width: 42px;
-  height: 42px;
-}
-.overview .studioPans img {
-  height: 32px;
-  width: 40px;
-}
-.overview .studioPans button {
-  top: 18px;
-  min-height: 26px;
-  min-width: 26px;
-  font-size: 17px;
-}
-.overview .studioPans img ~ button {
-  top: 40px;
 }
 .overview .studioPiece .art {
   height: 105px;
@@ -596,38 +517,6 @@
   .overview .studioGap svg {
     width: 38px;
   }
-  .overview .studioPans {
-    gap: 4px;
-  }
-  .overview .studioPans > div {
-    width: 33px;
-  }
-  .overview .studioPans img,
-  .overview .studioPans span {
-    display: none;
-  }
-  .overview .studioPans .lookChip {
-    width: 32px;
-    height: 32px;
-    margin: 0;
-  }
-  .overview .studioPans button {
-    inset: 0;
-    opacity: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .overview .studioPans > div:focus-within {
-    outline: 2px solid var(--wine);
-  }
-  .overview .studioPans:after {
-    content: 'Tap a shade to reroll';
-    font-size: 11px;
-    width: 100%;
-  }
-  .overview .makeup:has(.lockButton[aria-pressed='true']) .studioPans:after {
-    display: none;
-  }
   .overview .canvasDetail {
     font-size: 14px;
     gap: 5px;
@@ -662,5 +551,94 @@
   }
   .overview .colourStory {
     margin-bottom: 6px;
+  }
+}
+
+.studioPans {
+  text-align: left;
+  display: grid;
+  gap: 10px;
+}
+.studioPans strong {
+  font: italic 19px Georgia;
+  text-align: center;
+}
+.paletteRow {
+  display: grid;
+  gap: 5px;
+}
+.paletteRow > b {
+  font: 600 11px system-ui;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8b5263;
+}
+.paletteRow > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(52px, 100%), 1fr));
+  gap: 5px;
+}
+.paletteTone {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.2;
+  min-width: 0;
+}
+.paletteTone small {
+  color: #765954;
+  font-size: 11px;
+}
+#atelier .paletteTone .lookChip {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: 100%;
+  height: 34px;
+  border-radius: 8px;
+  box-shadow: var(--pan);
+  overflow: hidden;
+}
+.paletteTone .lookChip svg {
+  max-height: 100%;
+  max-width: 100%;
+}
+.overview .paletteRow > div {
+  grid-template-columns: repeat(auto-fit, minmax(min(38px, 100%), 1fr));
+  gap: 3px;
+}
+.overview .paletteTone small {
+  display: none;
+}
+#atelier .overview .paletteTone .lookChip {
+  height: 28px;
+}
+@media (max-width: 900px) {
+  .overview .studioPans {
+    gap: 6px;
+  }
+  .overview .paletteRow {
+    gap: 3px;
+  }
+  .overview .paletteRow > div {
+    gap: 2px;
+  }
+  .overview .paletteTone span {
+    font-size: 10px;
+  }
+  .overview .paletteRow > div {
+    grid-template-columns: repeat(auto-fit, minmax(min(43px, 100%), 1fr));
+  }
+  .overview .paletteRow > b {
+    font-size: 10px;
+  }
+  .overview .studioPans strong {
+    font-size: 16px;
+  }
+  #atelier .overview .paletteTone .lookChip {
+    height: 22px;
+    border-radius: 5px;
   }
 }
