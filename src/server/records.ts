@@ -1,5 +1,3 @@
-import { QueryBuilder } from 'drizzle-orm/sqlite-core'
-import { products } from './schema.ts'
 import { isDeepStrictEqual } from 'node:util'
 import type { DatabaseSync } from 'node:sqlite'
 import type { Item } from '../shared/inventory.ts'
@@ -131,9 +129,7 @@ export function records(db: DatabaseSync) {
     cleanSets.run()
     db.prepare('INSERT OR REPLACE INTO record_state VALUES(1,?)').run(rev)
   }
-  const stamps = db.prepare(
-    new QueryBuilder().select({ id: products.id, revision: products.revision }).from(products).toSQL().sql,
-  )
+  const stamps = db.prepare('SELECT id,revision FROM products')
   return {
     items: () => [...read().values()],
     revision: () => {

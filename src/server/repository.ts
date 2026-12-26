@@ -4,9 +4,6 @@ import path from 'node:path'
 
 import { DatabaseSync } from 'node:sqlite'
 import { randomBytes, createHash, randomUUID } from 'node:crypto'
-import { QueryBuilder } from 'drizzle-orm/sqlite-core'
-import { eq, sql } from 'drizzle-orm'
-import { preferences, photos } from './schema.ts'
 import {
   type LookbookEntries,
   lookbookSchema,
@@ -27,22 +24,8 @@ revision()
 // then starts a new history for connected clients and offline snapshots.
 export const generation = randomUUID()
 
-// Prepare Drizzle projections once. Node SQLite runs them synchronously inside the save transaction.
-const qb = new QueryBuilder()
-const prefs = db.prepare(
-  qb
-    .select({ body: preferences.body })
-    .from(preferences)
-    .where(eq(preferences.id, sql.raw('1')))
-    .toSQL().sql,
-)
-const bytes = db.prepare(
-  qb
-    .select({ jpeg: photos.jpeg })
-    .from(photos)
-    .where(eq(photos.id, sql.placeholder('id')))
-    .toSQL().sql,
-)
+const prefs = db.prepare('SELECT body FROM hair_preferences WHERE id=1')
+const bytes = db.prepare('SELECT jpeg FROM photos WHERE id=?')
 export const readHair = (): HairPrefs => JSON.parse(String(prefs.get()?.body ?? '{}'))
 export const photo = (id: string) => bytes.get(id)?.jpeg as Uint8Array | undefined
 export const readItems = store.items

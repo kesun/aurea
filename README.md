@@ -64,7 +64,7 @@ Use Node.js 24 or newer and run `npm ci` from the repository root. Windows launc
 
 - `src/client` contains React views, shared controls, design tokens, Zustand stores and typed feature modules. React owns the collection, product editor, photo review, wardrobe and Playground. Components use refs for canvas drawing, native dialogs and grid measurements.
 - `src/domain` and `src/engines` hold the styling, colour and photography rules. The browser and server share Zod validation in `src/shared`.
-- `src/server` contains Fastify routes, SQLite storage, Drizzle table definitions and thumbnail generation. Keep private inventory files outside the build.
+- `src/server` contains Fastify routes, SQLite storage and thumbnail generation. Keep private inventory files outside the build.
 - Vite builds the client, artwork from `assets/` and the Workbox worker from `src/worker` into `dist/`.
 
 Run `npm run typecheck`, `npm run lint`, `npm run build`, `npm test` and `npm run test:e2e` before release. Playwright uses Chrome with synthetic data and a separate test server. Its phone viewport checks layout and does not replace testing on iOS.

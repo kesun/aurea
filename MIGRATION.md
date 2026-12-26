@@ -42,13 +42,13 @@ Stop the server with `npm stop`. Preserve the current database separately and re
 - `src/client/views` and `src/client/components` render the interface and handle interactions. Shared state lives in typed Zustand stores under `src/client/stores`. Local state and refs manage transient interactions such as sampling a photo.
 - `src/client/features` contains feature logic, including filters, photo detection, Playground choices and synchronization. Test these modules directly with Vitest and exercise the rendered views through Playwright.
 - `src/shared` defines the Zod inventory and import contracts. `src/domain` and `src/engines` hold category rules, colour science, photography, styling, fragrance and hairstyle matching.
-- `src/server` holds Fastify routes, Drizzle schema and queries, SQLite transactions, thumbnails and local networking. Vite builds the shell and Workbox worker from local sources and `assets/`.
+- `src/server` holds Fastify routes, SQLite schema, queries and transactions, thumbnails and local networking. Vite builds the shell and Workbox worker from local sources and `assets/`.
 - Personal illustrated hairstyle guides live outside the bundle in ignored `references/hair/`. Back up those documents separately. The in-app catalogue uses the packaged illustrations.
 
 ## Storage and concurrency
 
 The server initializes schema 2 only on a new file. Existing files must match SQLite `user_version`. Increment this number for future incompatible changes and provide an explicit upgrade plan. `record_state` holds the collection revision. Products and shades have permanent IDs. Photos use ordered positions, with −1 for the exterior and 0 onward for interior photos. White balance belongs to each interior photo.
 
-A new server generation on every start invalidates stale writers and forces a full refresh even when a restored revision is lower. Protocol 4 writes require the current generation. A single in-place edit uses `PUT /library/:id` with the item revision. Other operations use `PUT /library` with the collection revision. A stale write returns HTTP 409. Never retry it automatically.
+A new server generation on every start invalidates stale writers and forces a full refresh even when a restored revision is lower. Protocol 4 writes require the current generation. A single in-place edit uses `PUT /library/:id` with the item revision and base collection revision. A matching base receives just the edited product and new revision. A client behind other edits receives the full library. Other operations use `PUT /library` with the collection revision. A stale write returns HTTP 409. Never retry it automatically.
 
 Run `npm run typecheck`, `npm run lint`, `npm run build`, `npm test` and `npm run test:e2e` for local verification. The isolated browser tests rehearse a cache upgrade and offline reconnect. Check an actual installed phone separately during deployment.
