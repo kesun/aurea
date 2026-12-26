@@ -1813,7 +1813,11 @@ function atelierItems() {
   ]
 }
 
-test('Lookbook merges device saves, syncs edits and opens offline', async ({ page, browser, request }) => {
+test('Lookbook ignores retired browser lists, syncs edits and opens offline', async ({
+  page,
+  browser,
+  request,
+}) => {
   test.setTimeout(60000)
   const initial = await (await request.get('/library')).json()
   const reset = async (lookbook: unknown[]) => {
@@ -1829,10 +1833,7 @@ test('Lookbook merges device saves, syncs edits and opens offline', async ({ pag
   const look = { hair: 12, makeup: [], outfit: [], locks: [], fragrance: '' }
   const entry = { id: 'desktop', name: 'Morning', look }
   try {
-    await page.addInitScript(
-      (entry) => localStorage.setItem('aurea-lookbook', JSON.stringify([entry])),
-      entry,
-    )
+    await reset([entry])
     await page.goto('/')
     await page.locator('#atelierTab').click()
     await page.locator('#lookbook').click()
@@ -1840,25 +1841,15 @@ test('Lookbook merges device saves, syncs edits and opens offline', async ({ pag
     const before = await (await request.get('/library')).json()
     await phone.addInitScript((entry) => {
       localStorage.setItem('aurea-cache', 'yes')
-      if (!localStorage.getItem('seeded')) {
-        localStorage.setItem('seeded', 'yes')
-        localStorage.setItem(
-          'aurea-lookbook',
-          JSON.stringify([
-            { ...entry, id: 'copy' },
-            { ...entry, id: 'phone', name: 'Evening', look: { ...entry.look, hair: 13 } },
-          ]),
-        )
-      }
+      localStorage.setItem('aurea-lookbook', JSON.stringify([{ ...entry, id: 'old', name: 'Retired' }]))
     }, entry)
+    await reset([{ ...entry, id: 'phone', name: 'Evening', look: { ...look, hair: 13 } }, entry])
     await phone.goto('/')
     await phone.locator('#atelierTab').click()
     await phone.locator('#lookbook').click()
     await expect(phone.locator('#savedLooks h3')).toHaveText(['Evening', 'Morning'])
     await expect(page.locator('#savedLooks h3')).toHaveCount(2, { timeout: 12000 })
-    await expect
-      .poll(() => phone.evaluate(() => localStorage.getItem('aurea-lookbook')), { timeout: 10000 })
-      .toBeNull()
+    expect((await (await request.get('/library')).json()).lookbook).toHaveLength(2)
     const stale = await request.put('/lookbook', {
       headers: { 'X-Aurea-Protocol': protocol, 'X-Aurea-Generation': before.generation },
       data: { rev: before.rev, lookbook: [] },

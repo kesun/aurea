@@ -240,7 +240,7 @@ export const collectionSchema = z
 export const todaySchema = makeupDraftSchema.min(1).nullable()
 export type Today = z.infer<typeof todaySchema>
 export const todayWriteSchema = z.strictObject({ rev: collectionSchema.shape.rev, today: todaySchema })
-export const protocol = '4'
+export const protocol = '5'
 export const inventorySchema = collectionSchema
   .safeExtend({
     generation: z.uuid(),

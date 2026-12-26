@@ -7,7 +7,7 @@ import {
   syncProgress,
   statusText,
 } from '../stores/connection.ts'
-import { lookbookSchema, type LookbookEntries, type Inventory, type Today } from '../../shared/inventory.ts'
+import { type LookbookEntries, type Inventory, type Today } from '../../shared/inventory.ts'
 import { publishSnapshot, readSnapshot } from '../offline/snapshot.ts'
 import {
   currentInventory,
@@ -144,14 +144,12 @@ async function refresh() {
         return statusText('Inventory not loaded')
       }
       browsingOnly(false)
-      migrateLookbook()
       cacheLibrary(currentInventory())
       return statusText('Connected · Stored on computer')
     }
     if (!r.ok) throw Error()
     if (reading === request && !useConnection.getState().busy && currentInventory() === old && !editing()) {
       applyLibrary(data!)
-      migrateLookbook()
     }
   } catch {
     if (reading === request && !useConnection.getState().busy && currentInventory() === old && !editing()) {
@@ -175,36 +173,6 @@ export function writeLookbook(inventory: Inventory, entries: LookbookEntries) {
     return
   }
   return commit('lookbook', () => saveLookbook(entries, inventory.rev))
-}
-
-// Every browser profile owns its old list. Only retire it after confirming the shared copy.
-let importAttempt = ''
-function migrateLookbook() {
-  const key = 'aurea-lookbook'
-  const inventory = currentInventory()
-  if (!inventory.lookbook || isReadOnly() || useConnection.getState().busy) return
-  try {
-    const raw = localStorage.getItem(key)
-    if (!raw || importAttempt === inventory.generation + ':' + inventory.rev) return
-    const local = lookbookSchema.parse(JSON.parse(raw))
-    const shared = inventory.lookbook
-    const ids = new Set(shared.map((entry) => entry.id))
-    const seen = new Set(shared.map(({ name, look }) => JSON.stringify([name, look])))
-    const additions = local.filter(({ id, name, look }) => {
-      const content = JSON.stringify([name, look])
-      if (ids.has(id) || seen.has(content)) return false
-      seen.add(content)
-      return true
-    })
-    if (!additions.length) {
-      if (localStorage.getItem(key) === raw) localStorage.removeItem(key)
-      return
-    }
-    importAttempt = inventory.generation + ':' + inventory.rev
-    void writeLookbook(inventory, [...additions, ...shared])
-  } catch {
-    statusText('Could not import local Lookbook · Original saved on this device')
-  }
 }
 
 export function saveToday(today: Today) {

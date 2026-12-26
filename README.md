@@ -76,6 +76,6 @@ Normal runs compare against local baselines and fail on missing or changed scree
 
 Save a look in Atelier while connected to the computer. Saved looks, names and deletions sync with the library. Studio drafts stay on the device. Offline copies allow browsing and opening saved looks in Studio. Reconnect to save, rename or delete.
 
-To bring over existing looks, open each browser or installed app used to save them on home Wi-Fi with editing enabled. Leave it open through sync. Check Lookbook before clearing any browser data. Looks use the current inventory photos. Deleted or unavailable pieces may be missing when a look opens.
+Old browser lists are no longer imported. Looks use the current inventory photos. Deleted or unavailable pieces may be missing when a look opens.
 
 Lookbook is included in SQLite backups and JSON exports. Restoring a JSON export with Lookbook replaces the saved list. An older export without that field leaves saved looks in place.

@@ -4,11 +4,13 @@
 
 Track all deferred cleanup here, including work that needs no database change. For each entry, record what remains, why it still exists, and how to verify that it can be removed. Close the entry when the cleanup and verification are complete.
 
-### Browser Lookbooks
+### Older JSON backups
 
-Each browser profile and installed app can have its own `aurea-lookbook` list. Open each one while connected with editing enabled. The importer merges saved entries by ID and skips exact name-and-look duplicates. It keeps the original key until a shared library response confirms the entries. Do not clear browser data before verification.
+Version 2 backups that predate Lookbook omit that field. Keep omission support while those backups are needed, then require the field on backup import.
 
-Remove the importer in `src/client/features/sync.ts` after every device and browser used to save looks has connected, the local keys are gone, and a fresh export contains the expected looks. Version 2 backups that predate Lookbook omit that field. Keep omission support while those backups are needed, then require the field on backup import.
+## Retired browser Lookbooks
+
+The shared list starts empty by request. Browser-local lists are ignored. Protocol 5 prevents outdated clients from importing them again.
 
 ## Completed Windows migration
 
@@ -49,6 +51,6 @@ Stop the server with `npm stop`. Preserve the current database separately and re
 
 The server initializes schema 2 only on a new file. Existing files must match SQLite `user_version`. Increment this number for future incompatible changes and provide an explicit upgrade plan. `record_state` holds the collection revision. Products and shades have permanent IDs. Photos use ordered positions, with −1 for the exterior and 0 onward for interior photos. White balance belongs to each interior photo.
 
-A new server generation on every start invalidates stale writers and forces a full refresh even when a restored revision is lower. Protocol 4 writes require the current generation. A single in-place edit uses `PUT /library/:id` with the item revision and base collection revision. A matching base receives just the edited product and new revision. A client behind other edits receives the full library. Other operations use `PUT /library` with the collection revision. A stale write returns HTTP 409. Never retry it automatically.
+A new server generation on every start invalidates stale writers and forces a full refresh even when a restored revision is lower. Protocol 5 writes require the current generation. A single in-place edit uses `PUT /library/:id` with the item revision and base collection revision. A matching base receives just the edited product and new revision. A client behind other edits receives the full library. Other operations use `PUT /library` with the collection revision. A stale write returns HTTP 409. Never retry it automatically.
 
 Run `npm run typecheck`, `npm run lint`, `npm run build`, `npm test` and `npm run test:e2e` for local verification. The isolated browser tests rehearse a cache upgrade and offline reconnect. Check an actual installed phone separately during deployment.
