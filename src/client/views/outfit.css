@@ -185,6 +185,7 @@
   container-type: inline-size;
 }
 #outfitOptions > .lookActions {
+  margin-top: 14px;
   justify-content: center;
 }
 .outfit:has(#outfitOptions) {
@@ -250,70 +251,6 @@
     var(--enamel) padding-box,
     var(--metal) border-box;
   color: #fff9ed;
-}
-.outfitRolls {
-  scroll-margin-top: 14px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 14px;
-}
-.outfitRolls svg {
-  width: 28px;
-  height: 28px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-#outfitOptions .outfitRolls button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 10px 5px;
-  font: 17px Georgia;
-  color: #ffedca;
-  background:
-    radial-gradient(ellipse at top left, #945877, transparent 70%) padding-box,
-    linear-gradient(135deg, #532139, #392240) padding-box,
-    var(--metal) border-box;
-  border: 2px solid transparent;
-  border-radius: 14px;
-  box-shadow: var(--rim);
-}
-#outfitOptions .outfitRolls .wildCard {
-  position: relative;
-  color: #fff8df;
-  text-shadow: 0 1px 3px #340c51;
-  background:
-    radial-gradient(ellipse 38% 95% at 2% -8%, #ffcd75, #ff677e 38%, transparent 92%) padding-box,
-    radial-gradient(ellipse 35% 110% at 102% 90%, #64f4db, #287cd4 38%, transparent 90%) padding-box,
-    radial-gradient(ellipse 52% 90% at 84% -20%, #ff80df, transparent 90%) padding-box,
-    radial-gradient(ellipse 46% 75% at 8% 115%, #e439a3, transparent 90%) padding-box,
-    linear-gradient(125deg, #ba206f, #701b83 43%, #412390 69%, #663ad9) padding-box,
-    var(--metal) border-box;
-}
-.wildCard::before,
-.wildCard::after {
-  content: '✦';
-  position: absolute;
-  top: 22%;
-  left: 12%;
-  font-size: 16px;
-  text-shadow: 0 0 7px #fff3b2;
-}
-.wildCard::after {
-  top: 40%;
-  left: auto;
-  right: 10%;
-  font-size: 12px;
-}
-.outfitRolls small {
-  font: 12px/1.35 system-ui;
-  text-wrap: balance;
-  color: inherit;
 }
 #outfitOptions button:focus-visible {
   outline: 3px solid var(--wine);

@@ -1,3 +1,4 @@
+import { RollButtons } from '../components/RollButtons'
 import { LockButton } from '../components/LockButton'
 import { PlaygroundCardContent } from '../components/PlaygroundCard'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
@@ -313,11 +314,11 @@ export function Atelier() {
         {editing === 'fragrance' && <Fragrances />}
       </div>
     )
-  function generate(scope: Scope, target?: string) {
+  function generate(scope: Scope, target?: string, options = brief) {
     if (!inventory) return
     let next
     for (let attempt = 0; attempt < 5; attempt++) {
-      next = suggestCanvas(inventory, useLook.getState().playRows, look, brief, scope, Math.random, target)
+      next = suggestCanvas(inventory, useLook.getState().playRows, look, options, scope, Math.random, target)
       if (next.changed) break
     }
     if (!next?.changed) {
@@ -337,13 +338,6 @@ export function Atelier() {
   const controls = (
     <section className="studioControls lookBar" aria-label="Styling brief">
       <div className="lookActions">
-        <button
-          className="generateLook"
-          disabled={locks.length === atelierSections.length}
-          onClick={() => generate('all')}
-        >
-          <span aria-hidden="true">✧ </span>Generate a look
-        </button>
         <button aria-expanded={open} aria-controls="atelierOptions" onClick={() => setOpen(!open)}>
           Styling brief {open ? '−' : '+'}
         </button>
@@ -410,6 +404,12 @@ export function Atelier() {
             .join(' · ')}
         </small>
       )}
+      <RollButtons
+        label="Suggest look"
+        disabled={locks.length === atelierSections.length}
+        suggest={() => generate('all')}
+        wild={() => generate('all', undefined, initialBrief)}
+      />
       {message && <p role="status">{message}</p>}
     </section>
   )
