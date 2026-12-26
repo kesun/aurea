@@ -2,7 +2,7 @@ import { hairCatalogue } from '../../src/domain/hairstyles'
 import { protocol } from '../../src/shared/inventory'
 import sharp from 'sharp'
 import { shortCommit } from '../../scripts/commit'
-import { test, expect, type APIRequestContext } from '@playwright/test'
+import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
 
 test('an empty initial sync response never reports a connected inventory', async ({ page }) => {
   await page.route('**/library', (route) => route.fulfill({ status: 204 }))
@@ -1400,6 +1400,14 @@ test('backup action stays disabled through the download and recovers on failure'
   expect((await download).suggestedFilename()).toMatch(/^Aurea-.*\.json$/)
 })
 
+function draftLayout(page: Page) {
+  return page.locator('.draftActions button').evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = button as HTMLElement
+      return [offsetLeft, offsetTop, offsetWidth, offsetHeight]
+    }),
+  )
+}
 test('fashion playground keeps a private outfit draft', async ({ page, request }) => {
   const { rev } = await (await request.get('/library')).json()
   const jpeg = await sharp({ create: { width: 80, height: 80, channels: 3, background: '#c88589' } })
@@ -1464,7 +1472,9 @@ test('fashion playground keeps a private outfit draft', async ({ page, request }
   await expect(ivory).toBeVisible()
   expect(await ivory.evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(initialHeight, 2)
   await hint.press('Escape')
+  const beforeLock = await draftLayout(page)
   await click('Lock Rose')
+  expect(await draftLayout(page)).toEqual(beforeLock)
   await page.context().setOffline(true)
   const outfit = page.locator('#outfitStudio')
   const preferences = outfit.getByRole('button', { name: 'Style preferences' })
@@ -2033,9 +2043,11 @@ test('Atelier starts with a hairstyle alone and keeps unavailable sections optio
   await click('Choose Fragrance')
   await expect(board).toContainText('No fragrances available')
   await click('Cancel')
+  const emptyLayout = await draftLayout(page)
   await click('Choose Hairstyle')
   await page.locator('#hairGrid button').first().click()
   await expect(board.locator('.hairPortrait')).toHaveCount(1)
+  expect(await draftLayout(page)).toEqual(emptyLayout)
   await click('Choose Makeup')
   await expect(page.locator('#surprise')).toBeDisabled()
   await click('Cancel')

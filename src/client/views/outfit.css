@@ -15,9 +15,6 @@
 .outfit .lookBar:focus {
   outline: none;
 }
-.outfit .lookBar > .lookActions:first-child {
-  min-height: 36px;
-}
 .outfit .lookActions b {
   overflow-wrap: anywhere;
 }

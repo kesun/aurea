@@ -17,12 +17,6 @@
   margin: 0 0 12px;
   text-align: center;
 }
-#atelier .studioControls .lookActions {
-  justify-content: center;
-  flex-wrap: wrap;
-  margin: 0;
-  gap: 8px;
-}
 .studioControls > small {
   display: block;
   margin-top: 8px;

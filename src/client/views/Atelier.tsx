@@ -339,8 +339,7 @@ export function Atelier() {
   const stock = wardrobeChoices(items)
   const controls = (
     <section className="studioControls lookBar" aria-label="Styling brief">
-      <div className="lookActions">
-        <StylePreferencesButton controls="atelierOptions" open={open} toggle={() => setOpen(!open)} />
+      <div className="lookActions draftActions">
         <button
           disabled={!past.length}
           onClick={() => {
@@ -359,28 +358,26 @@ export function Atelier() {
         >
           Redo
         </button>
-        {filled && (
-          <button aria-pressed={!overview} onClick={() => setOverview(!overview)}>
-            {overview ? 'Show details' : 'Overview'}
-          </button>
-        )}
+        <button
+          disabled={!filled || !clearChange}
+          onClick={() => {
+            if (clearChange) updateCanvas(clearChange)
+            setMessage('')
+          }}
+        >
+          {locks.length || outfit.some((d) => d.locked) ? 'Clear unlocked' : 'Clear look'}
+        </button>
+
+        <button disabled={!filled} aria-pressed={!overview} onClick={() => setOverview(!overview)}>
+          {overview ? 'Show details' : 'Overview'}
+        </button>
         <button
           disabled={!filled || saveDisabled}
           onClick={async () => setMessage(await saveLook(look, inventory))}
         >
           Save look
         </button>
-        {filled && (
-          <button
-            disabled={!clearChange}
-            onClick={() => {
-              if (clearChange) updateCanvas(clearChange)
-              setMessage('')
-            }}
-          >
-            {locks.length || outfit.some((d) => d.locked) ? 'Clear unlocked' : 'Clear look'}
-          </button>
-        )}
+        <StylePreferencesButton controls="atelierOptions" open={open} toggle={() => setOpen(!open)} />
       </div>
       {open ? (
         <StylingOptions

@@ -166,14 +166,8 @@ export function OutfitPlayground() {
   return (
     <div id="outfitStudio" className="outfit">
       <section className="lookBar" ref={board} tabIndex={-1} aria-label="Outfit board">
-        <div className="lookActions">
+        <div className="lookActions draftActions">
           <b aria-live="polite">My outfit{chosen.length ? ' · ' + chosen.length : ''}</b>
-          <StylePreferencesButton
-            controls="outfitOptions"
-            open={showBrief && !!pieces.length}
-            disabled={!pieces.length}
-            toggle={() => setShowBrief(!showBrief)}
-          />
           <button
             disabled={!previous}
             onClick={() => {
@@ -193,6 +187,12 @@ export function OutfitPlayground() {
           >
             {chosen.some((d) => d.locked) ? 'Clear unlocked' : 'Clear outfit'}
           </button>
+          <StylePreferencesButton
+            controls="outfitOptions"
+            open={showBrief && !!pieces.length}
+            disabled={!pieces.length}
+            toggle={() => setShowBrief(!showBrief)}
+          />
         </div>
         {showBrief && pieces.length > 0 && (
           <div id="outfitOptions">
