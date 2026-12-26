@@ -202,7 +202,9 @@ export function suggestCanvas(
       .sort((a, b) => a.over - b.over || b.score - a.score)
 
     // Check the fastening only after ranking the hairstyle. Accents never gate a style.
-    const kitStock = stock.filter(accessoryType)
+    const kitStock = stock.filter(
+      (p) => accessoryType(p) && (can('outfit') || look.outfit.some((d) => d.uid === p.uid)),
+    )
     const pairing = (accessory: (typeof items)[number]) => {
       if (look.outfit.some((d) => d.uid === accessory.uid)) return 20
       const fit = pieces.reduce((sum, p) => sum + assessPair(p, accessory, brief.adventure).score, 0)

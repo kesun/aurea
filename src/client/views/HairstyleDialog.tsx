@@ -6,13 +6,13 @@ import { DialogHeader } from '../components/DialogHeader'
 import { Location } from '../components/Results'
 import { useInventory } from '../api/library'
 import { hairFlags } from '../../domain/style'
-import { matchKit } from '../../engines/hair'
+import { matchKit, finishOptions, toolLabels } from '../../engines/hair'
 import { gridPhoto } from '../features/catalog'
 import { useConnection } from '../stores/connection'
 import { writeShared } from '../features/sync'
 import type { Hair } from '../features/types'
 
-export function Portrait({ h }: { h: Hair }) {
+export function Portrait({ h }: { h: Pick<Hair, 'id'> }) {
   const i = h.id - 1
   return (
     <span
@@ -26,12 +26,26 @@ export function Portrait({ h }: { h: Hair }) {
   )
 }
 
+function HairMatch({ p, count, optional }: ReturnType<typeof matchKit>['matched'][number]) {
+  return (
+    <div className="hairMatch">
+      {coverOf(p) && <img alt="" src={gridPhoto(coverOf(p))} />}
+      <div>
+        <Location place={p.place || 'No location'} />{' '}
+        {[p.brand, p.name, p.format, p.attributes?.Decoration, p.colourLabel].filter(Boolean).join(' · ')}
+        <small>
+          {count} × {optional ? 'Optional accent' : 'Essential'}
+        </small>
+      </div>
+    </div>
+  )
+}
 function Details({ h, focus, close }: { h: Hair; focus: string; close: () => void }) {
   const inventory = useInventory()
   const { offline, preferredMode, busy } = useConnection()
   const readOnly = offline || preferredMode
   const [flags, setFlags] = useState<string[]>(() => inventory?.hairPrefs?.[h.id] ?? [])
-  const { matched, missing } = matchKit(h, inventory?.items ?? [], [focus])
+  const { matched, missing, alternatives } = matchKit(h, inventory?.items ?? [], [focus])
   function save() {
     if (!inventory || busy || readOnly) return
     void writeShared('saveHair', inventory.items, close, true, {
@@ -59,27 +73,50 @@ function Details({ h, focus, close }: { h: Hair; focus: string; close: () => voi
           Neck · {h.neck}
         </p>
         <p>{h.how}</p>
+        {h.variation && (
+          <details>
+            <summary>{h.variation.name}</summary>
+            <Portrait h={{ id: h.variation.portrait }} />
+            <p>{h.variation.how}</p>
+          </details>
+        )}
         <p>
           <b>With glasses</b>{' '}
-          {h.kit.toLowerCase().includes('headband')
+          {h.needs.includes('band')
             ? 'Set the band behind the arms of your glasses to avoid pressure above your ears.'
             : 'Put your glasses on first. Leave a little slack at the temples so you can slide the frames off freely.'}
         </p>
-        <h3>Accessories</h3>
-        <p>As illustrated · {h.kit}</p>
-        {matched.map(({ p, count, optional }, i) => (
-          <div className="hairMatch" key={i}>
-            {coverOf(p) && <img alt="" src={gridPhoto(coverOf(p))} />}
-            <div>
-              <Location place={p.place || 'No location'} />{' '}
-              {[p.brand, p.name, p.format, p.colourLabel].filter(Boolean).join(' · ')}
-              <small>
-                {count} × {optional ? 'Optional accent' : 'Essential'}
-              </small>
-            </div>
-          </div>
-        ))}
+        <h3>Tools</h3>
+        <p>{toolLabels(h).join(' · ')}</p>
         <p>{missing.length ? 'Still needed · ' + missing.join(', ') : 'You have the essentials.'}</p>
+        {matched
+          .filter((m) => !m.optional)
+          .map((m) => (
+            <HairMatch key={m.p.uid} {...m} />
+          ))}
+        {h.finish && (
+          <>
+            <h3>Optional finishes</h3>
+            <p>
+              {h.finish.placement}
+              {h.finish.count > 1 ? ' · ' + h.finish.count + ' matching pieces' : ''}. Choose one option or
+              leave it plain.
+            </p>
+            <ul>
+              {finishOptions(h.finish).map(({ label }) => (
+                <li key={label}>{label}</li>
+              ))}
+            </ul>
+            {!!alternatives.length && (
+              <>
+                <b>From your wardrobe</b>
+                {alternatives.map((m) => (
+                  <HairMatch key={m.p.uid} {...m} />
+                ))}
+              </>
+            )}
+          </>
+        )}
         <h3>My preferences</h3>
       </div>
       <div className="styleTags" id="hairFlags">

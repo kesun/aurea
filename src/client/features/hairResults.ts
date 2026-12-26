@@ -1,6 +1,6 @@
 import { suitableOccasions } from '../../domain/style.ts'
 import { hairCatalogue } from '../../domain/hairstyles.ts'
-import { kitOptions, accessoryType, matchKit } from '../../engines/hair.ts'
+import { finishOptions, toolLabels, accessoryType, matchKit } from '../../engines/hair.ts'
 import type { Item, HairPrefs } from '../../shared/inventory.ts'
 
 type Filters = {
@@ -31,14 +31,13 @@ export function hairResults(
           [
             h.name,
             h.shape,
-            h.kit,
+            h.illustratedName,
+            h.variation?.name,
+            ...toolLabels(h),
             ...h.tags,
             h.formality,
             ...suitableOccasions(h.formality),
-            ...[...h.needs, h.extra].filter(Boolean).flatMap((code) => {
-              const options = kitOptions(code)
-              return options.includes('Scrunchie') ? options.slice(0, 1) : options
-            }),
+            ...(h.finish ? finishOptions(h.finish).flatMap(({ label, types }) => [label, ...types]) : []),
           ]
             .join(' ')
             .toLowerCase()

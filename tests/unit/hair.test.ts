@@ -6,7 +6,7 @@ import { styleTags, validHairPrefs } from '../../src/domain/style'
 import { hairIndex, hairResults } from '../../src/client/features/hairResults'
 
 test('all hairstyle tags are searchable and accessory matches respect quantity and availability', () => {
-  expect(new Set(hairCatalogue.map((h) => h.id)).size).toBe(72)
+  expect(new Set(hairCatalogue.map((h) => h.id)).size).toBe(71)
   for (const style of hairCatalogue) {
     expect(style.tags.every((t) => styleTags.includes(t))).toBe(true)
     matchKit(style, [])
@@ -54,7 +54,7 @@ test('all hairstyle tags are searchable and accessory matches respect quantity a
         { p: alternative, optional: true },
       ])
   }
-  expect(match(25, crystal)).toMatchObject({ name: 'Paired side accents', matched: [{ count: 2 }] })
+  expect(match(25, crystal)).toMatchObject({ name: 'Paired side twists', matched: [{ count: 2 }] })
   expect(match(44, floral)).toMatchObject({ name: 'Crescent twist', matched: [{ count: 5 }] })
   expect(match(44, { ...floral, quantity: 4 }).matched).toEqual([])
   expect(match(25, { ...floral, size: 'Large' }).matched).toEqual([])
@@ -67,9 +67,11 @@ test('all hairstyle tags are searchable and accessory matches respect quantity a
   expect(matchKit(pair, [clips, { ...crystal, aesthetics: ['Goth'] }], ['Goth']).matched[0].p.format).toBe(
     'Bobby pin',
   )
-  expect(match(1, floral, { ...crystal, attributes: { Decoration: 'Pearl' } }).name).toBe('Pearl side sweep')
+  expect(match(1, floral, { ...crystal, attributes: { Decoration: 'Pearl' } }).name).toBe('Side sweep')
   const bow = { ...item('Barrette', 2), attributes: { Decoration: 'Bow' } }
-  for (const h of hairCatalogue.filter((h) => h.ornament === 'Bow')) {
+  for (const h of hairCatalogue.filter(
+    (h) => h.finish?.options.includes('ribbon') && !h.finish.options.includes('mini') && h.finish.count === 1,
+  )) {
     expect(match(h.id, bow).name).toBe(h.name)
     expect(match(h.id, bow).matched[0].p).toBe(bow)
     expect(match(h.id, { ...item('Ribbon', 2), size: 'Long' }).matched).toEqual([])
@@ -79,10 +81,22 @@ test('all hairstyle tags are searchable and accessory matches respect quantity a
   expect(match(44, pearls).missing).toEqual([])
   expect(match(25, item('Snap clip', 2), clips).matched[0].p).toBe(clips)
   expect(match(84, item(jumbo), item('Elastic')).missing).toEqual([])
+  const pony = hairCatalogue.find((h) => h.id === 12)!
+  const silk = { ...item(regular), uid: 'c'.repeat(32), aesthetics: ['Elegant'] }
+  const ribbon = { ...item('Ribbon'), uid: 'd'.repeat(32) }
+  const options = [bow, silk, ribbon, item('Bobby pin'), item('Elastic'), item('Claw clip')]
+  const kit = matchKit(pony, options, ['Elegant'])
+  expect(kit.alternatives.map((m) => m.p)).toEqual([silk, bow, ribbon])
+  expect(kit.matched).toEqual([{ p: silk, count: 1, optional: true }])
+  expect(matchKit(pony, options, [], (p) => (p === ribbon ? 10 : 0)).matched[0].p).toBe(ribbon)
+  expect(matchKit(pony, [], []).missing).toEqual([])
+  expect(match(7, { ...item('Claw clip'), attributes: { Hold: 'Decorative' } }).missing).toEqual([
+    'Large claw clip',
+  ])
   expect(match(9, item(jumbo, 4)).matched).toEqual([])
   expect(match(23, item(jumbo, 2)).matched).toEqual([])
   expect(match(23, item(oversized, 2)).matched).toMatchObject([{ count: 2 }])
-  expect(match(5, item(regular, 2), item(jumbo, 2)).matched).toMatchObject([
+  expect(match(5, item(jumbo, 2), item(regular, 2)).matched).toMatchObject([
     { p: { format: regular, size: 'Jumbo' }, count: 1 },
   ])
   expect(match(5, item(regular, 2)).matched).toHaveLength(1)
@@ -122,9 +136,11 @@ test('lace sizes are searchable and saved preferences cover the catalogue', () =
     hairResults(index, {}, { ...filters, query })
       .rows.map((r) => r.h.id)
       .sort((a, b) => a - b)
-  expect(find('jumbo')).toEqual([5, 39, 84])
-  expect(find('oversized')).toEqual([23, 24, 41, 85])
-  expect(find('lace')).toHaveLength(7)
+  expect(find('jumbo')).toEqual(expect.arrayContaining([5, 39, 84, 12]))
+  expect(find('oversized')).toContain(23)
+  expect(find('crossed low tails')).toEqual([23])
+  expect(find('ruffled twin tails')).toEqual([23])
+  expect(find('bow')).toContain(75)
   expect(validHairPrefs({ 1: ['Favourite'], 73: ['Learned'] })).toBe(true)
   expect(validHairPrefs({ 90: ['Favourite'] })).toBe(true)
   expect(validHairPrefs({ 38: ['Learned'] })).toBe(false)

@@ -282,9 +282,6 @@ export function Atelier() {
     )
   const stock = wardrobeChoices(items)
   const chosen = resolveOutfit(stock, outfit)
-  const hairChoices = stock.filter(
-    (p) => p.kind === 'Hair accessories' && !chosen.some((d) => d.uid === p.uid),
-  )
   const selectedProducts = new Set(makeup.map((x) => x.productKey))
   const shadeNames = new Map(
     items
@@ -298,6 +295,11 @@ export function Atelier() {
       style,
       chosen.map(({ p }) => p),
     )
+  const hairChoices = stock.filter(
+    (p) => p.kind === 'Hair accessories' && !chosen.some((d) => d.uid === p.uid),
+  )
+  const finishes = style ? matchKit(style, hairChoices).alternatives : []
+  const otherChoices = hairChoices.filter((p) => !finishes.some((m) => m.p.uid === p.uid))
   const scent = items.filter(availableFragrance).find((p) => p.uid === fragrance)
   const photo = scent && coverOf(scent)
   const clearChange = clearUnlocked(look)
@@ -414,7 +416,17 @@ export function Atelier() {
                   }}
                 >
                   <option value="">Add hair accessory…</option>
-                  {hairChoices.map((p) => (
+                  {!!finishes.length && (
+                    <optgroup label={'Optional finishes for ' + style?.name}>
+                      {finishes.map(({ p, count }) => (
+                        <option key={p.uid} value={p.uid}>
+                          {count > 1 ? count + ' × ' : ''}
+                          {pieceName(p)}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {otherChoices.map((p) => (
                     <option key={p.uid} value={p.uid}>
                       {pieceName(p)}
                     </option>

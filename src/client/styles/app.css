@@ -1153,6 +1153,9 @@ body:has(#batchBar:not([hidden])) #add{display:none}
 #hairDialog{max-width:610px;padding:0;--inset:26px}
 #hairBody{padding:var(--inset)}
 #hairContents .hairPortrait{width:40%;float:left;margin:0 16px 15px 0}
+#hairContents details{clear:both;display:flow-root}
+#hairContents summary{cursor:pointer;color:var(--wine);padding:8px 0}
+#hairContents ul{padding-left:20px;line-height:1.6}
 #hairContents h3{clear:both;font:20px Georgia;margin-top:14px;color:var(--wine)}
 #hairContents p{font-size:14px;line-height:1.5}
 .hairMatch{display:flex;gap:10px;align-items:center;margin:8px 0;overflow-wrap:anywhere}
