@@ -46,7 +46,7 @@ header:before,header:after{filter:drop-shadow(0 1px 0 light-dark(#fff, var(--nig
 }
 
 #summary{margin-top:6px}
-:is(#filterPanel,#hairPanel),:is(#studio,#outfitStudio,#atelier) :is(.lookBar,details#lookGuide,#lookDetails,.shadeSource),dialog{
+:is(#filterPanel,#hairPanel),:is(#studio,#outfitStudio,#atelier,#savedLooks) :is(.lookBar,details#lookGuide,#lookDetails,.shadeSource),dialog{
  border:2px solid transparent;background:var(--silk) padding-box,var(--porcelain) padding-box,var(--metal) border-box;box-shadow:var(--tray)
 }
 :is(#filterPanel,#hairPanel){margin-bottom:23px}
