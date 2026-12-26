@@ -44,8 +44,6 @@ header:before,header:after{filter:drop-shadow(0 1px 0 light-dark(#fff, var(--nig
  background:var(--enamel) padding-box,var(--metal) border-box;color:#fff9ed;text-shadow:0 1px 2px #470f24;
  box-shadow:inset 0 2px 4px light-dark(#3608219c,#0503079c),inset 0 -1px 1px light-dark(#ecac97, var(--night-bronze)),0 1px light-dark(#fff2da, var(--night-bronze))
 }
-#hubbyMode span{box-shadow:var(--well),0 0 0 1px #bc7650;background-color:light-dark(#bf9688, var(--night-accent))}
-#hubbyMode span:after{box-shadow:0 1px 2px 1px light-dark(#47151c88,#05030788),inset 0 -1px 1px #97574c,0 0 0 1px light-dark(#ffe4a7, var(--night-bronze))}
 
 #summary{margin-top:6px}
 :is(#filterPanel,#hairPanel),:is(#studio,#outfitStudio,#atelier) :is(.lookBar,details#lookGuide,#lookDetails,.shadeSource),dialog{

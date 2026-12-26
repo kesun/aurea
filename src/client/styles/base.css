@@ -364,11 +364,6 @@ h1{font-size:clamp(34px,9.6vw,44px);white-space:nowrap}
 }
 
 .actions{display:flex;gap:12px;align-items:center}
-#hubbyMode{display:inline-flex;align-items:center;gap:7px;background:transparent;border:0;padding:10px 0;font-size:14px;color:var(--wine)}
-#hubbyMode span{display:block;width:35px;height:21px;border-radius:14px;background:light-dark(#baa59a, var(--night-accent));box-shadow:inset 0 1px 3px light-dark(#58372836,#05030736);padding:3px}
-#hubbyMode span:after{content:"";display:block;width:15px;height:15px;border-radius:50%;background:light-dark(#fffaf3, var(--night-base));box-shadow:0 1px 3px light-dark(#43232850,#05030750);transition:transform .16s}
-#hubbyMode[aria-checked=true] span{background:#803b46}
-#hubbyMode[aria-checked=true] span:after{transform:translateX(14px)}
 :is(#add,#toTop)[hidden],#importBackup[hidden],
 #editor.locked :is(footer,.photoX,.historyBox button,#caseAdd,#insideAdd,#categoryHelp,#wb,#photoTools,#picker){display:none!important}
 #editor.locked :is(input,select):disabled{opacity:1;color:var(--wine);-webkit-text-fill-color:var(--wine);background-color:light-dark(#fffaf3, var(--night-base));border-color:#eadacf}
@@ -382,14 +377,14 @@ h1{font-size:clamp(34px,9.6vw,44px);white-space:nowrap}
 #editor.locked #panMatches small{font-size:12px;line-height:1.35}
 #editor.locked input[type=color]{cursor:default}
 #editor.locked #photo{cursor:pointer}
-@media(max-width:480px){.actions{gap:9px}#hubbyMode{font-size:12px;gap:5px}#data{padding:8px 10px;font-size:13px}#data:before{display:none}}
+@media(max-width:480px){.actions{gap:9px}#data{padding:8px 10px;font-size:13px}#data:before{display:none}}
 @media(max-width:365px){header strong{font-size:30px;gap:3px}header .emblem{width:27px}.actions{gap:6px}#data{padding:8px 6px}}
 
 header strong{gap:8px;font-size:54px}
 header img.emblem{object-fit:contain;flex-shrink:0}header .emblem{width:54px;height:54px}
 @media(max-width:850px){header strong{font-size:46px}header .emblem{width:42px;height:43px}}
 @media(max-width:430px){header strong{font-size:40px;gap:6px}header .emblem{width:36px;height:39px}}
-@media(max-width:365px){header strong{font-size:34px}header .emblem{width:29px}.actions{gap:5px}#hubbyMode span{width:32px}#hubbyMode[aria-checked=true] span:after{transform:translateX(11px)}}
+@media(max-width:365px){header strong{font-size:34px}header .emblem{width:29px}.actions{gap:5px}}
 @media(max-width:850px){#wordmark.playful{font-size:clamp(18px,calc(14vw - 30px),46px)}}
 @media(min-width:481px) and (max-width:850px){#wordmark.playful{font-size:min(calc(14vw - 37px),46px)}}
 
@@ -407,7 +402,6 @@ header:before,header:after{border:0;background:var(--gilt) top/100% 1px no-repea
 .primary,:is(#add,#toTop){background:var(--enamel) padding-box,var(--gilt) border-box;border:1px solid transparent;color:#fff9ed}
 :is(#add,#toTop){background:linear-gradient(165deg,#84394a,#ab605c 42%,#904250 73%,#9e5353) padding-box,var(--gilt) border-box;box-shadow:inset 0 0 0 3px light-dark(#73213e44,#05030744),inset 0 0 0 4px light-dark(#ffdbbf, var(--night-bronze)),0 6px 17px light-dark(#67234247,#05030747)}
 :is(#add,#toTop) svg{filter:drop-shadow(0 1px 2px #50122a)}
-#hubbyMode span:after{background:radial-gradient(circle at 35% 28%,light-dark(white, var(--night-base)),light-dark(#ffeced, var(--night-panel)) 42%,light-dark(#e5bedc, var(--night-raised)) 72%,light-dark(#bf899f, var(--night-accent)))}
 dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px);touch-action:none}
 .art .case{
  background:linear-gradient(145deg,#86465d,#421b35 65%,#71344e);

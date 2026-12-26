@@ -29,13 +29,11 @@
  :root:not([data-theme=light]){color-scheme:dark;--emblem-opacity:.48}
 }
 :root[data-theme=dark]{color-scheme:dark;--emblem-opacity:.48}
-.themeButton{display:grid;place-items:center;padding:0;width:36px;height:36px;border-radius:50%;color:var(--wine);background:var(--nacre) padding-box,var(--metal) border-box;border:1px solid transparent;box-shadow:var(--rim)}
+.modeButton{display:grid;place-items:center;padding:0;width:36px;height:36px;border-radius:50%;color:var(--wine);background:var(--nacre) padding-box,var(--metal) border-box;border:1px solid transparent;box-shadow:var(--rim)}
 @media(max-width:480px){
  .actions{gap:6px}
- .themeButton{width:32px;height:32px}
+ .modeButton{width:32px;height:32px}
 }
-@media(max-width:420px){
- #hubbyMode{flex-direction:column;gap:2px;font-size:11px;padding:0}
-}
+
 #wordmark:not(.playful) .wordmarkArt{opacity:var(--emblem-opacity)}
 ::placeholder{color:light-dark(#757575,#bda8b4);opacity:1}

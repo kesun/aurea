@@ -33,18 +33,39 @@ export function Header() {
         </div>
         <div className={'right actions'}>
           <button
-            id={'hubbyMode'}
-            type={'button'}
-            role={'switch'}
+            id="hubbyMode"
+            className="modeButton"
+            type="button"
+            role="switch"
+            aria-label="Hubby mode"
             aria-checked={preferredMode}
             disabled={offline}
-            onClick={() => {
-              setHubbyMode(!preferredMode)
-            }}
-            title={'View only on this device'}
+            onClick={() => setHubbyMode(!preferredMode)}
+            title={preferredMode ? 'Turn off Hubby mode' : 'Turn on Hubby mode (view only on this device)'}
           >
-            <span aria-hidden={'true'} />
-            {'Hubby mode'}
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              {preferredMode ? (
+                <>
+                  <path d="M14 5c-3 1-3.5 4.5-8.5 6.5C-1 14 2 23 9 21c6-1.7 10-8 10-11" />
+                  <path d="M19 5q.5-2 3-3M12 5q7-3 8 2l1 4-4-2-1 3-1.5-4L11 8Z" />
+                </>
+              ) : (
+                <>
+                  <path d="M12 8C4 4 0 12 5 18q3 3 7 4 4-1 7-4c5-6 1-14-7-10Z" />
+                  <path d="M12 8q4 4 1 10M12 8Q11 2 5 2q1 5 7 6 1-5 7-5-2 4-7 5" />
+                </>
+              )}
+            </svg>
           </button>
           <ThemeButton />
           <button id={'data'} disabled={!!busy || !library} onClick={() => back.current?.showModal()}>
@@ -328,7 +349,7 @@ function ThemeButton() {
   }, [root])
   return (
     <button
-      className="themeButton"
+      className="modeButton"
       aria-label="Dark mode"
       aria-pressed={dark}
       title={dark ? 'Use light mode' : 'Use dark mode'}
