@@ -8,7 +8,7 @@ test('fashion size and individual material tags round-trip through history', asy
   await page.locator('#name').fill(name)
   const size = page.locator('#itemSize')
   const material = page.locator('#material')
-  const tags = page.locator('.materialTags span')
+  const tags = page.locator('.materialField .materialTags span')
   await size.fill('EU 38')
   await material.fill('merino WOOL')
   await material.press('Enter')
@@ -37,4 +37,14 @@ test('fashion size and individual material tags round-trip through history', asy
   await material.press('Enter')
   await expect(tags).toHaveText(['Merino wool', 'Faux fur'])
   await page.locator('#fashionFields').screenshot({ path: test.info().outputPath('materials.png') })
+  await material.fill('Cotton, Linen, Cashmere,')
+  const field = page.locator('.materialField')
+  await expect(tags).toHaveCount(5)
+  await expect(field.getByRole('combobox')).toBeVisible()
+  await field.getByRole('button', { name: 'Show saved Material' }).click()
+  const menu = field.getByRole('listbox')
+  await expect(menu).toBeVisible()
+  const box = (await field.boundingBox())!
+  const dropdown = (await menu.boundingBox())!
+  expect(dropdown.y >= box.y + box.height || dropdown.y + dropdown.height <= box.y).toBeTruthy()
 })

@@ -38,7 +38,7 @@ export function HistoryField({ id, label, placeholder, wrapperId, labelId, hidde
     const field = input.current!,
       menu = list.current!,
       modal = field.closest('#editorBody')!.getBoundingClientRect()
-    const box = field.getBoundingClientRect()
+    const box = field.closest('.historyBox')!.getBoundingClientRect()
     const below = Math.min(modal.bottom, window.visualViewport?.height || innerHeight) - box.bottom
     const above = box.top - Math.max(0, modal.top)
     const up = below < 165 && above > below
@@ -100,7 +100,13 @@ export function HistoryField({ id, label, placeholder, wrapperId, labelId, hidde
       <label id={labelId} htmlFor={id}>
         {label}
       </label>
-      <div className="historyBox">
+      <div
+        className={id === 'material' ? 'historyBox materialField' : 'historyBox'}
+        onClick={(event) => {
+          if (id === 'material' && event.target === event.currentTarget) input.current?.focus()
+        }}
+      >
+        {id === 'material' && <MaterialTags readOnly={readOnly} />}
         <input
           disabled={readOnly}
           id={id}
@@ -172,7 +178,6 @@ export function HistoryField({ id, label, placeholder, wrapperId, labelId, hidde
             ))}
         </div>
       </div>
-      {id === 'material' && <MaterialTags readOnly={readOnly} />}
     </div>
   )
 }
@@ -189,7 +194,9 @@ function MaterialTags({ readOnly }: { readOnly: boolean }) {
             <button
               type="button"
               aria-label={'Remove ' + name}
-              onClick={() => useEditorDraft.setState({ materials: materials.filter((v) => v !== name) })}
+              onClick={() =>
+                useEditorDraft.setState((draft) => ({ materials: draft.materials.filter((v) => v !== name) }))
+              }
             >
               ×
             </button>

@@ -628,8 +628,15 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px);touch-action:non
 #fashionFields[hidden],#seasonFilter[hidden],#availabilityFilter[hidden],#makeupTools[hidden]{display:none}
 #fashionFields{align-items:flex-start}
 #fashionFields .historyField{flex-basis:235px}
-.materialTags{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 0;padding:0;list-style:none}
-.materialTags li{display:flex;align-items:center;max-width:100%;padding-left:11px;border:1px solid #d79d80;border-radius:18px;background:var(--nacre);color:var(--wine);box-shadow:inset 0 1px light-dark(#fff, var(--night-bronze)),0 1px 2px light-dark(#73412b33,#05030733)}
+.materialField{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:4px 39px 4px 6px;border-radius:9px;cursor:text}
+.materialField:has(input:focus){outline:2px solid var(--wine);outline-offset:1px}
+#fashionFields #material{flex:1 1 10ch;width:auto;min-height:34px;padding:0 6px;border:0;background:transparent;box-shadow:none;outline:none}
+.materialTags{display:contents;list-style:none}
+#fashionFields .materialTags + #material:placeholder-shown{flex-basis:1ch;padding:0}
+.materialTags + input::placeholder{opacity:0}
+#editor.locked .materialField{padding-right:6px;cursor:default}
+#editor.locked .materialTags + input{display:none}
+.materialTags li{display:flex;align-items:center;max-width:100%;font-size:13px;padding-left:8px;border:1px solid #d79d80;border-radius:18px;background:var(--nacre);color:var(--wine);box-shadow:inset 0 1px light-dark(#fff, var(--night-bronze)),0 1px 2px light-dark(#73412b33,#05030733)}
 .materialTags span{overflow-wrap:anywhere;padding:5px 0}
 .materialTags span:last-child{padding-right:11px}
 #fashionFields .materialTags button{flex:none;width:32px;height:32px;border:0;border-radius:50%;padding:0;background:transparent;box-shadow:none;color:inherit;font-size:19px}
@@ -891,7 +898,7 @@ dialog button.primary,:is(.worlds,.makeupViews) button{
  }
 }
 #galleryToggle[aria-pressed=true]{box-shadow:var(--well),0 0 0 1px #c18355;background:linear-gradient(light-dark(#ecc29e, var(--night-accent)),light-dark(#fff2cc, var(--night-plum)));color:light-dark(#70203e, var(--night-blush))}
-:is(.panel,dialog,#studio,#outfitStudio,#atelier) :is(input:not([type=color],[type=checkbox],[type=file],[type=range]),select:not(:where(.finishChip select)),textarea){
+:is(.panel,dialog,#studio,#outfitStudio,#atelier) :is(input:not([type=color],[type=checkbox],[type=file],[type=range]),select:not(:where(.finishChip select)),textarea,.materialField){
  border:1px solid #bd8f79;background-color:light-dark(#fff9ef, var(--night-panel));box-shadow:inset 0 2px 4px light-dark(#74362930,#05030730),0 1px light-dark(#fff, var(--night-bronze));color:light-dark(#552c33, var(--night-ink))
 }
 #tones{border-top:1px solid #c69473;box-shadow:inset 0 1px light-dark(#fffdf1, var(--night-bronze))}
