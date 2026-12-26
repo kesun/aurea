@@ -41,6 +41,31 @@ import { wardrobeShape } from '../features/wardrobe'
 import { slot } from '../../engines/outfit'
 import './atelier.css'
 
+function MakeupViews({
+  cards,
+  children,
+}: {
+  cards: ReturnType<typeof applicationCards>
+  children: ReactNode
+}) {
+  const [applying, setApplying] = useState(false)
+  return (
+    <>
+      <div className="makeupViews" role="group" aria-label="Makeup view">
+        <button type="button" aria-pressed={!applying} onClick={() => setApplying(false)}>
+          Colour overview
+        </button>
+        <button type="button" aria-pressed={applying} onClick={() => setApplying(true)}>
+          Products &amp; application
+        </button>
+      </div>
+      {!applying && <MakeupPalette cards={cards} />}
+      <div className="studioGuide" hidden={!applying}>
+        {children}
+      </div>
+    </>
+  )
+}
 function MakeupPalette({ cards }: { cards: ReturnType<typeof applicationCards> }) {
   const groups = new Map<string, typeof cards>()
   for (const card of cards) {
@@ -501,26 +526,22 @@ export function Atelier() {
             }
           >
             {makeup.length ? (
-              <>
-                <MakeupPalette cards={routine} />
-                <details className="studioGuide">
-                  <summary>Products &amp; application</summary>
-                  <AtelierGuide
-                    cards={routine}
-                    shadeNames={shadeNames}
-                    remove={
-                      fixed('makeup')
-                        ? undefined
-                        : (index, extra) => {
-                            const next = extra
-                              ? makeup.map((x, i) => (i === index ? { ...x, [extra]: undefined } : x))
-                              : makeup.filter((_, i) => i !== index)
-                            updateCanvas({ makeup: pairedLashes(next) })
-                          }
-                    }
-                  />
-                </details>
-              </>
+              <MakeupViews cards={routine}>
+                <AtelierGuide
+                  cards={routine}
+                  shadeNames={shadeNames}
+                  remove={
+                    fixed('makeup')
+                      ? undefined
+                      : (index, extra) => {
+                          const next = extra
+                            ? makeup.map((x, i) => (i === index ? { ...x, [extra]: undefined } : x))
+                            : makeup.filter((_, i) => i !== index)
+                          updateCanvas({ makeup: pairedLashes(next) })
+                        }
+                  }
+                />
+              </MakeupViews>
             ) : (
               <div className="emptyPans" aria-hidden="true">
                 {['#eac9aa', '#c28776', '#b36b7d', '#803f50', '#523238'].map((c) => (
