@@ -515,7 +515,17 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px);touch-action:non
 .lookActions b{margin-right:auto}
 #studio .lookBar>.lookActions{justify-content:flex-end;row-gap:9px}
 #studio button:not(:where(.outfitRolls button)){color:var(--wine)}
-.lookActions .lockButton{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+:is(#atelier, #outfitStudio) .roundTools button:has(svg) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+}
+:is(#atelier, #outfitStudio) .roundTools button svg { width: 18px; height: 18px; }
 .lookActions button,#lookKinds button{font-size:14px;border-radius:30px;padding:8px 13px}
 :is(#studio,#outfitStudio,#atelier) button:disabled{opacity:.5;cursor:default}
 #lookStrip{display:grid;gap:8px}

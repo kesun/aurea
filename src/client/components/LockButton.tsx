@@ -31,7 +31,6 @@ export function LockButton({
         <path d={locked ? 'M6 8.5V6a4 4 0 0 1 8 0v2.5' : 'M6 8.5V5a4 4 0 0 1 8 0'} />
         <path d="M10 12.5v2" />
       </svg>
-      {action}
     </button>
   )
 }

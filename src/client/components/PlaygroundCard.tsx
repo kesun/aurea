@@ -1,3 +1,4 @@
+import { RemoveIcon } from './RemoveIcon'
 import { LockButton } from './LockButton'
 import type { Item } from '../../shared/inventory'
 import { pieceName } from '../../engines/styling'
@@ -23,7 +24,7 @@ export function SelectedPiece({ piece, draft, replacing, change, swap }: Selecte
     <article className={replacing ? 'card replacing' : 'card'}>
       <PlaygroundCardContent p={p} index={index} />
       {change && (
-        <div className="lookActions pieceTools">
+        <div className="lookActions pieceTools roundTools">
           <LockButton
             name={name}
             locked={!!locked}
@@ -32,15 +33,26 @@ export function SelectedPiece({ piece, draft, replacing, change, swap }: Selecte
           {!locked && (
             <>
               {swap && (
-                <button aria-label={'Swap ' + name} onClick={swap}>
-                  Swap
+                <button title={'Swap ' + name} aria-label={'Swap ' + name} onClick={swap}>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M3 6h14l-4-4M17 14H3l4 4" />
+                  </svg>
                 </button>
               )}
               <button
+                title={'Remove ' + name}
                 aria-label={'Remove ' + name}
                 onClick={() => change(draft.filter((d) => d.uid !== uid))}
               >
-                ×
+                <RemoveIcon />
               </button>
             </>
           )}

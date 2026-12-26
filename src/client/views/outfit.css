@@ -110,16 +110,10 @@
   }
 }
 .outfit .pieceTools {
-  margin: auto 0 3px;
+  margin: auto 0 8px;
   width: 100%;
   justify-content: center;
   gap: 4px;
-}
-.outfit .pieceTools button {
-  font-size: 13px;
-  min-width: 32px;
-  min-height: 34px;
-  padding: 6px 8px;
 }
 .outfitFooter {
   margin: 12px 0 0;
