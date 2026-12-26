@@ -154,134 +154,138 @@ async function put(
     headers: { 'X-Aurea-Protocol': protocol, 'X-Aurea-Generation': generation },
   })
 }
-test('collection, archive, library, playground and hairstyles', { tag: '@visual' }, async ({ page, request }) => {
-  const errors: string[] = []
-  page.on('pageerror', (e) => errors.push(e.message))
-  const { rev } = await (await request.get('/library')).json()
-  const items = Array.from({ length: 30 }, (_, i) => ({
-    kind: 'Eyeshadow',
-    format: 'Palette',
-    brand: 'Studio',
-    name: 'Palette ' + i,
-    place: 'Drawer ' + ((i % 3) + 1),
-    photos: [],
-    shades: ['#d3a487', '#784f5b', '#e8a698', '#9c78b3'].map((c, j) => ({
-      c,
-      n: 'Shade ' + j,
-      f: j ? 'Matte' : 'Shimmer',
-    })),
-  }))
-  expect((await put(request, '/library', { data: { rev, items, hairPrefs: {} } })).ok()).toBeTruthy()
-  await page.goto('/')
-  const ui = (id: string) => page.locator('#' + id)
-  await expect(ui('collectionStats')).toContainText('30')
-  const commit = shortCommit()
-  if (commit) await expect(page.locator('#state code')).toHaveText(commit)
-  await expect(ui('summary').locator('#count')).toHaveCount(0)
-  await page.evaluate(() => document.fonts.ready)
-  await page.mouse.move(0, 0)
-  const beautyDots = ui('grid').locator('.card').first().locator('.info > .productSwatches:last-child i')
-  await expect(beautyDots).toHaveCount(4)
-  await expect(beautyDots.first()).toHaveCSS('width', '15px')
-  await expect(page).toHaveScreenshot('collection.png')
-  await ui('grid')
-    .locator('.card')
-    .first()
-    .screenshot({ path: test.info().outputPath('beauty.png') })
-  await ui('grid').locator('.card').first().click()
-  await expect(ui('editor')).toBeVisible()
-  await expect(page).toHaveScreenshot('editor.png')
-  await ui('usedUp').check()
-  await ui('save').click()
-  await expect(ui('archiveOpen')).toContainText('archive (1)')
-  await ui('archiveOpen').click()
-  await ui('archiveQuery').fill('unknown product')
-  await expect(ui('archiveList')).toHaveText('No matching archived products.')
-  await ui('archiveQuery').fill('STUDIO')
-  await expect(ui('archiveList').locator('button')).toHaveCount(1)
-  await expect(ui('archiveList').locator('.archiveInfo > .productSwatches:last-child i')).toHaveCount(4)
-  await ui('archiveList').locator('button').first().click()
-  await ui('usedUp').uncheck()
-  await ui('save').click()
-  await expect(ui('editor')).not.toBeVisible()
-  await page.keyboard.press('Escape')
-  await ui('galleryToggle').click()
-  await expect(ui('grid')).toHaveClass(/gallery/)
-  await ui('galleryToggle').click()
-  await ui('library').click()
-  await expect(ui('grid').locator('.shadeTile')).toHaveCount(120)
-  await expect(page).toHaveScreenshot('library.png')
-  const shimmer = ui('grid').locator('.shadePaint .finishIcon').first()
-  await expect(shimmer).toHaveCSS('right', '5px')
-  await expect(shimmer).toHaveCSS('bottom', '5px')
-  await expect(ui('grid').locator('.shadeTile.fabricSwatch')).toHaveCount(120)
-  await ui('galleryToggle').click()
-  await expect(ui('grid').locator('.shadeTile.fabricSwatch')).toHaveCount(0)
-  await expect(shimmer).toHaveCSS('right', '3px')
-  await expect(shimmer).toHaveCSS('bottom', '3px')
-  await ui('galleryToggle').click()
-  await ui('playground').click()
-  await expect(ui('studio')).toBeVisible()
-  await expect(page).toHaveScreenshot('playground.png')
-  const pan = page
-    .locator('.lookPans .fabricSwatch')
-    .filter({ has: page.locator('.finishIcon') })
-    .first()
-  await pan.click()
-  await expect(pan).toHaveAttribute('aria-pressed', 'true')
-  await expect(pan.locator('.finishIcon')).toBeVisible()
-  await pan.screenshot({ path: test.info().outputPath('selected-pan.png') })
-  await pan.click()
-  await expect(pan).toHaveAttribute('aria-pressed', 'false')
-  await ui('studio').locator('.stylePreferences').click()
-  const cards = ui('styleChoices').locator('button')
-  await expect(cards).toHaveCount(6)
-  await cards.first().click()
-  await expect(cards.first()).toHaveAttribute('aria-pressed', 'true')
-  await expect(ui('lookCount')).toHaveText('My look')
-  await ui('studio').locator('.lookBar').screenshot({ path: test.info().outputPath('beauty-options.png') })
-  await page.getByRole('button', { name: 'Wild card', exact: true }).click()
-  await expect(ui('lookCount')).toContainText('·')
-  await expect(ui('studio').locator('.beautyBrief')).toHaveText('Goth')
-  await page.getByRole('button', { name: 'Suggest look', exact: true }).click()
-  if (!(await ui('lookDetails').evaluate((el) => el.hasAttribute('open'))))
-    await ui('lookDetails').locator(':scope > summary').click()
-  await expect(ui('prepList')).toBeVisible()
-  await ui('fashionTab').click()
-  for (const id of ['tones', 'seriesFilter', 'availabilityFilter']) await expect(ui(id)).toBeHidden()
-  for (const id of ['seasonFilter', 'setFilter', 'wearFilter']) await expect(ui(id)).toBeVisible()
-  await expect(ui('sortOrder')).not.toContainText('Most shades')
-  await expect(ui('sortOrder')).not.toContainText('Series')
-  await expect(page).toHaveScreenshot('wardrobe.png')
-  await ui('collectionStats').click()
-  await expect(ui('overviewBody')).toContainText('No items')
-  await page.keyboard.press('Escape')
-  await ui('hairHome').click()
-  await expect(ui('hairGrid').locator('button')).toHaveCount(hairCatalogue.length)
-  await expect(page).toHaveScreenshot('hair.png')
-  await ui('hairGrid').locator('button').first().click()
-  await expect(ui('hairDialog')).toBeVisible()
-  await page.keyboard.press('Escape')
-  await ui('beautyTab').click()
-  await expect(ui('playground')).toHaveAttribute('aria-current', 'page')
-  await expect(ui('studio')).toBeVisible()
-  await expect(ui('browse')).toBeHidden()
-  await ui('playground').press('ArrowRight')
-  await expect(ui('collection')).toBeFocused()
-  await expect(ui('studio')).toBeHidden()
-  await expect(ui('browse')).toBeVisible()
-  for (const view of ['collection', 'library', 'playground']) {
-    await ui(view).click()
+test(
+  'collection, archive, library, playground and hairstyles',
+  { tag: '@visual' },
+  async ({ page, request }) => {
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    const { rev } = await (await request.get('/library')).json()
+    const items = Array.from({ length: 30 }, (_, i) => ({
+      kind: 'Eyeshadow',
+      format: 'Palette',
+      brand: 'Studio',
+      name: 'Palette ' + i,
+      place: 'Drawer ' + ((i % 3) + 1),
+      photos: [],
+      shades: ['#d3a487', '#784f5b', '#e8a698', '#9c78b3'].map((c, j) => ({
+        c,
+        n: 'Shade ' + j,
+        f: j ? 'Matte' : 'Shimmer',
+      })),
+    }))
+    expect((await put(request, '/library', { data: { rev, items, hairPrefs: {} } })).ok()).toBeTruthy()
+    await page.goto('/')
+    const ui = (id: string) => page.locator('#' + id)
+    await expect(ui('collectionStats')).toContainText('30')
+    const commit = shortCommit()
+    if (commit) await expect(page.locator('#state code')).toHaveText(commit)
+    await expect(ui('summary').locator('#count')).toHaveCount(0)
+    await page.evaluate(() => document.fonts.ready)
+    await page.mouse.move(0, 0)
+    const beautyDots = ui('grid').locator('.card').first().locator('.info > .productSwatches:last-child i')
+    await expect(beautyDots).toHaveCount(4)
+    await expect(beautyDots.first()).toHaveCSS('width', '15px')
+    await expect(page).toHaveScreenshot('collection.png')
+    await ui('grid')
+      .locator('.card')
+      .first()
+      .screenshot({ path: test.info().outputPath('beauty.png') })
+    await ui('grid').locator('.card').first().click()
+    await expect(ui('editor')).toBeVisible()
+    await expect(page).toHaveScreenshot('editor.png')
+    await ui('usedUp').check()
+    await ui('save').click()
+    await expect(ui('archiveOpen')).toContainText('archive (1)')
+    await ui('archiveOpen').click()
+    await ui('archiveQuery').fill('unknown product')
+    await expect(ui('archiveList')).toHaveText('No matching archived products.')
+    await ui('archiveQuery').fill('STUDIO')
+    await expect(ui('archiveList').locator('button')).toHaveCount(1)
+    await expect(ui('archiveList').locator('.archiveInfo > .productSwatches:last-child i')).toHaveCount(4)
+    await ui('archiveList').locator('button').first().click()
+    await ui('usedUp').uncheck()
+    await ui('save').click()
+    await expect(ui('editor')).not.toBeVisible()
+    await page.keyboard.press('Escape')
+    await ui('galleryToggle').click()
+    await expect(ui('grid')).toHaveClass(/gallery/)
+    await ui('galleryToggle').click()
+    await ui('library').click()
+    await expect(ui('grid').locator('.shadeTile')).toHaveCount(120)
+    await expect(page).toHaveScreenshot('library.png')
+    const shimmer = ui('grid').locator('.shadePaint .finishIcon').first()
+    await expect(shimmer).toHaveCSS('right', '5px')
+    await expect(shimmer).toHaveCSS('bottom', '5px')
+    await expect(ui('grid').locator('.shadeTile.fabricSwatch')).toHaveCount(120)
+    await ui('galleryToggle').click()
+    await expect(ui('grid').locator('.shadeTile.fabricSwatch')).toHaveCount(0)
+    await expect(shimmer).toHaveCSS('right', '3px')
+    await expect(shimmer).toHaveCSS('bottom', '3px')
+    await ui('galleryToggle').click()
+    await ui('playground').click()
+    await expect(ui('studio')).toBeVisible()
+    await expect(page).toHaveScreenshot('playground.png')
+    const pan = page
+      .locator('.lookPans .fabricSwatch')
+      .filter({ has: page.locator('.finishIcon') })
+      .first()
+    await pan.click()
+    await expect(pan).toHaveAttribute('aria-pressed', 'true')
+    await expect(pan.locator('.finishIcon')).toBeVisible()
+    await pan.screenshot({ path: test.info().outputPath('selected-pan.png') })
+    await pan.click()
+    await expect(pan).toHaveAttribute('aria-pressed', 'false')
+    await ui('studio').locator('.stylePreferences').click()
+    const cards = ui('styleChoices').locator('button')
+    await expect(cards).toHaveCount(6)
+    await cards.first().click()
+    await expect(cards.first()).toHaveAttribute('aria-pressed', 'true')
+    await expect(ui('lookCount')).toHaveText('My look')
+    await ui('studio').locator('.lookBar').screenshot({ path: test.info().outputPath('beauty-options.png') })
+    await page.getByRole('button', { name: 'Wild card', exact: true }).click()
+    await expect(ui('lookCount')).toContainText('·')
+    await expect(ui('studio').locator('.beautyBrief')).toHaveText('Goth')
+    await page.getByRole('button', { name: 'Suggest look', exact: true }).click()
+    if (!(await ui('lookDetails').evaluate((el) => el.hasAttribute('open'))))
+      await ui('lookDetails').locator(':scope > summary').click()
+    await expect(ui('prepList')).toBeVisible()
     await ui('fashionTab').click()
-    await expect(ui('hairHome')).toHaveAttribute('aria-current', 'page')
-    await expect(ui('title')).toHaveText('Hairstyles')
-    await expect(ui('studio')).toBeHidden()
+    for (const id of ['tones', 'seriesFilter', 'availabilityFilter']) await expect(ui(id)).toBeHidden()
+    for (const id of ['seasonFilter', 'setFilter', 'wearFilter']) await expect(ui(id)).toBeVisible()
+    await expect(ui('sortOrder')).not.toContainText('Most shades')
+    await expect(ui('sortOrder')).not.toContainText('Series')
+    await expect(page).toHaveScreenshot('wardrobe.png')
+    await ui('collectionStats').click()
+    await expect(ui('overviewBody')).toContainText('No items')
+    await page.keyboard.press('Escape')
+    await ui('hairHome').click()
+    await expect(ui('hairGrid').locator('button')).toHaveCount(hairCatalogue.length)
+    await expect(page).toHaveScreenshot('hair.png')
+    await ui('hairGrid').locator('button').first().click()
+    await expect(ui('hairDialog')).toBeVisible()
+    await page.keyboard.press('Escape')
     await ui('beautyTab').click()
-    await expect(ui('collection')).toBeVisible()
-    await expect(ui(view)).toHaveClass('active')
-  }
-  expect(errors).toEqual([])
-})
+    await expect(ui('playground')).toHaveAttribute('aria-current', 'page')
+    await expect(ui('studio')).toBeVisible()
+    await expect(ui('browse')).toBeHidden()
+    await ui('playground').press('ArrowRight')
+    await expect(ui('collection')).toBeFocused()
+    await expect(ui('studio')).toBeHidden()
+    await expect(ui('browse')).toBeVisible()
+    for (const view of ['collection', 'library', 'playground']) {
+      await ui(view).click()
+      await ui('fashionTab').click()
+      await expect(ui('hairHome')).toHaveAttribute('aria-current', 'page')
+      await expect(ui('title')).toHaveText('Hairstyles')
+      await expect(ui('studio')).toBeHidden()
+      await ui('beautyTab').click()
+      await expect(ui('collection')).toBeVisible()
+      await expect(ui(view)).toHaveClass('active')
+    }
+    expect(errors).toEqual([])
+  },
+)
 test('an installed copy opens offline, blocks edits and reconnects', async ({ page, context, request }) => {
   const { rev } = await (await request.get('/library')).json()
   const jpeg = await sharp({ create: { width: 160, height: 120, channels: 3, background: '#ad5577' } })
@@ -1494,7 +1498,10 @@ test('fashion playground keeps a private outfit draft', async ({ page, request }
   await preferences.click()
   await expect(preferences).toHaveAttribute('aria-expanded', 'true')
   await expect(preferences).toHaveCSS('color', 'rgb(255, 249, 237)')
-  await outfit.locator('.lookActions').first().screenshot({ path: test.info().outputPath('toggle.png') })
+  await outfit
+    .locator('.lookActions')
+    .first()
+    .screenshot({ path: test.info().outputPath('toggle.png') })
   const sets = outfit.getByLabel('Prioritize matching sets')
   await expect(sets).not.toBeChecked()
   await sets.check()
@@ -1797,7 +1804,8 @@ test('Lookbook merges device saves, syncs edits and opens offline', async ({ pag
   const reset = async (lookbook: unknown[]) => {
     const { generation, rev } = await (await request.get('/library')).json()
     const r = await request.put('/lookbook', {
-      headers: { 'X-Aurea-Protocol': protocol, 'X-Aurea-Generation': generation }, data: { rev, lookbook },
+      headers: { 'X-Aurea-Protocol': protocol, 'X-Aurea-Generation': generation },
+      data: { rev, lookbook },
     })
     expect(r.ok()).toBeTruthy()
   }
@@ -1806,7 +1814,10 @@ test('Lookbook merges device saves, syncs edits and opens offline', async ({ pag
   const look = { hair: 12, makeup: [], outfit: [], locks: [], fragrance: '' }
   const entry = { id: 'desktop', name: 'Morning', look }
   try {
-    await page.addInitScript((entry) => localStorage.setItem('aurea-lookbook', JSON.stringify([entry])), entry)
+    await page.addInitScript(
+      (entry) => localStorage.setItem('aurea-lookbook', JSON.stringify([entry])),
+      entry,
+    )
     await page.goto('/')
     await page.locator('#atelierTab').click()
     await page.locator('#lookbook').click()
@@ -1816,9 +1827,13 @@ test('Lookbook merges device saves, syncs edits and opens offline', async ({ pag
       localStorage.setItem('aurea-cache', 'yes')
       if (!localStorage.getItem('seeded')) {
         localStorage.setItem('seeded', 'yes')
-        localStorage.setItem('aurea-lookbook', JSON.stringify([
-          { ...entry, id: 'copy' }, { ...entry, id: 'phone', name: 'Evening', look: { ...entry.look, hair: 13 } },
-        ]))
+        localStorage.setItem(
+          'aurea-lookbook',
+          JSON.stringify([
+            { ...entry, id: 'copy' },
+            { ...entry, id: 'phone', name: 'Evening', look: { ...entry.look, hair: 13 } },
+          ]),
+        )
       }
     }, entry)
     await phone.goto('/')
@@ -1826,15 +1841,17 @@ test('Lookbook merges device saves, syncs edits and opens offline', async ({ pag
     await phone.locator('#lookbook').click()
     await expect(phone.locator('#savedLooks h3')).toHaveText(['Evening', 'Morning'])
     await expect(page.locator('#savedLooks h3')).toHaveCount(2, { timeout: 12000 })
-    await expect.poll(() => phone.evaluate(() => localStorage.getItem('aurea-lookbook')), {timeout:10000}).toBeNull()
+    await expect
+      .poll(() => phone.evaluate(() => localStorage.getItem('aurea-lookbook')), { timeout: 10000 })
+      .toBeNull()
     const stale = await request.put('/lookbook', {
       headers: { 'X-Aurea-Protocol': protocol, 'X-Aurea-Generation': before.generation },
       data: { rev: before.rev, lookbook: [] },
     })
     expect(stale.status()).toBe(409)
-    page.once('dialog', d => d.accept('Dinner'))
+    page.once('dialog', (d) => d.accept('Dinner'))
     await page.getByRole('button', { name: 'Rename', exact: true }).first().click()
-    await expect(phone.locator('#savedLooks h3')).toHaveText(['Dinner', 'Morning'], {timeout:12000})
+    await expect(phone.locator('#savedLooks h3')).toHaveText(['Dinner', 'Morning'], { timeout: 12000 })
     const backup = await (await request.get('/export')).json()
     expect(backup.lookbook[0].name).toBe('Dinner')
     await expect(phone.locator('#copyStatus')).toContainText('Synced', { timeout: 15000 })
@@ -1845,7 +1862,7 @@ test('Lookbook merges device saves, syncs edits and opens offline', async ({ pag
     await expect(phone.locator('#savedLooks h3')).toHaveText(['Dinner', 'Morning'])
     await expect(phone.locator('#savedLooks button').filter({ hasText: 'Delete' }).first()).toBeDisabled()
     await phone.context().setOffline(false)
-    phone.once('dialog', d => d.accept())
+    phone.once('dialog', (d) => d.accept())
     await phone.locator('#savedLooks button').filter({ hasText: 'Delete' }).first().click()
     await expect(page.locator('#savedLooks h3')).toHaveText(['Morning'], { timeout: 12000 })
   } finally {
@@ -1857,7 +1874,9 @@ test('Lookbook merges device saves, syncs edits and opens offline', async ({ pag
 test('Studio rerolls in place, respects locks and saves a look', async ({ page, request }) => {
   const { rev } = await (await request.get('/library')).json()
   expect(
-    (await put(request, '/library', { data: { rev, lookbook: [], items: atelierItems(), hairPrefs: {} } })).ok(),
+    (
+      await put(request, '/library', { data: { rev, lookbook: [], items: atelierItems(), hairPrefs: {} } })
+    ).ok(),
   ).toBeTruthy()
   await page.goto('/')
   await page.locator('#atelierTab').click()
@@ -1867,7 +1886,10 @@ test('Studio rerolls in place, respects locks and saves a look', async ({ page, 
   await preferences.click()
   await expect(preferences).toHaveAttribute('aria-expanded', 'true')
   await expect(preferences).toHaveCSS('color', 'rgb(255, 249, 237)')
-  await board.locator('.lookActions').first().screenshot({ path: test.info().outputPath('toggle.png') })
+  await board
+    .locator('.lookActions')
+    .first()
+    .screenshot({ path: test.info().outputPath('toggle.png') })
   await preferences.click()
   await expect(preferences).toHaveAttribute('aria-expanded', 'false')
   await expect(board.locator('#atelierOptions')).toBeHidden()
@@ -1916,7 +1938,7 @@ test('Studio rerolls in place, respects locks and saves a look', async ({ page, 
   await expect(step.locator('summary small')).toHaveCount(0)
   await step.locator('summary').click()
   await expect(step.locator('p')).toBeVisible()
-  await board.screenshot({path:test.info().outputPath('applying.png')})
+  await board.screenshot({ path: test.info().outputPath('applying.png') })
   await expect(step.locator('.placeTag')).toHaveCount(1)
   await step.locator('summary').click()
   const portrait = board.locator('.hairPortrait')
@@ -2288,7 +2310,9 @@ test('Studio fits wardrobe photos and keeps the complete hairstyle portrait', as
   const hairPrefs = Object.fromEntries(
     hairCatalogue.filter((h) => h.id !== 12).map((h) => [h.id, ['Unsuitable']]),
   )
-  expect((await put(request, '/library', { data: { rev, lookbook: [], items, hairPrefs } })).ok()).toBeTruthy()
+  expect(
+    (await put(request, '/library', { data: { rev, lookbook: [], items, hairPrefs } })).ok(),
+  ).toBeTruthy()
   await page.goto('/')
   await page.locator('#atelierTab').click()
   const board = page.locator('#atelier')
@@ -2298,10 +2322,14 @@ test('Studio fits wardrobe photos and keeps the complete hairstyle portrait', as
     await expect(photo).not.toHaveCSS('box-shadow', 'none')
   }
   const bottle = board.locator('.fragrance img')
-  await expect.poll(() => bottle.evaluate((img: HTMLImageElement) => {
-    const { width, height } = img.getBoundingClientRect()
-    return Math.abs(width - height * img.naturalWidth / img.naturalHeight)
-  })).toBeLessThan(1)
+  await expect
+    .poll(() =>
+      bottle.evaluate((img: HTMLImageElement) => {
+        const { width, height } = img.getBoundingClientRect()
+        return Math.abs(width - (height * img.naturalWidth) / img.naturalHeight)
+      }),
+    )
+    .toBeLessThan(1)
   await expect(board.locator('.hairPortrait')).toHaveCSS('aspect-ratio', '4 / 5')
   await board.screenshot({ path: test.info().outputPath('frames.png') })
   for (const section of ['.studioOutfit', '.hair']) {
