@@ -9,6 +9,9 @@
   min-width: 0;
   padding: 16px;
 }
+#atelier > .lookBar {
+  margin-bottom: 16px;
+}
 #atelier .studioControls {
   padding: 12px 16px;
   margin: 0 0 12px;
