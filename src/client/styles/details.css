@@ -35,5 +35,5 @@
  .modeButton{width:32px;height:32px}
 }
 
-#wordmark:not(.playful) .wordmarkArt{opacity:var(--emblem-opacity)}
+#wordmark .wordmarkArt{opacity:var(--emblem-opacity)}
 ::placeholder{color:light-dark(#757575,#bda8b4);opacity:1}
