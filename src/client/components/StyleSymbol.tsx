@@ -1,4 +1,7 @@
 const styleFaces = {
+  Romantic: ['#863f43', '#df7884', '#ba355a', 'M5 20Q2 1 20 3T35 19Q26 18 23 8Q19 15 9 15Q10 19 5 20'],
+  Elegant: ['#43232d', '#c39078', '#9b2440', 'M5 18Q4 1 20 3T35 19Q28 17 26 7Q20 14 5 18'],
+  Streetwear: ['#302539', '#719ec6', '#b64d63', 'M5 19Q4 1 20 3T35 18L28 12L30 16L16 10L12 16L10 13Z'],
   Goth: ['#2c1c39', '#70416b', '#481632', 'M6 17Q5 1 20 3T34 17L27 9L20 15L13 9Z'],
   Y2K: ['#744778', '#66c9fa', '#dd4189', 'M5 18Q4 0 20 3Q36 1 35 18Q25 16 20 7Q15 16 5 18'],
   Bold: ['#422033', '#eb3968', '#a00432', 'M5 19Q3 1 20 3T35 18L28 8Q20 16 5 19'],
@@ -7,10 +10,36 @@ const styleFaces = {
   Coquette: ['#71384b', '#f78ea3', '#c42357', 'M5 18Q3 1 20 3T35 18L29 13L28 16L19 14L17 10L16 15L10 16Z'],
 }
 
-export function StyleSymbol({ name }: { name: string }) {
+export function StyleSymbol({ name }: { name: keyof typeof styleFaces }) {
   const skin = '#e8c6af'
-  const [hair, shadow, lip, fringe] = styleFaces[name as keyof typeof styleFaces]
+  const [hair, shadow, lip, fringe] = styleFaces[name]
   const ornaments = {
+    Romantic: (
+      <>
+        <path fill="#659653" d="M9 11Q0 14 1 5Q7 5 9 11M9 11Q9 2 17 3Q17 10 9 11" />
+        <path fill="#c52c55" d="M3 10Q1 6 6 5Q9 0 13 5Q18 7 14 12Q12 17 7 14Q2 15 3 10" />
+        <path fill="#ffacb4" d="M5 7Q9 6 11 12Q7 14 5 7M13 6Q8 3 8 7Q10 6 11 8L12 10Z" />
+      </>
+    ),
+    Elegant: (
+      <>
+        <path stroke="#f7cf83" strokeWidth="2" d="M5 25v6m30-6v6" />
+        <g fill="#fff6d8">
+          <circle cx="5" cy="31" r="3" />
+          <circle cx="35" cy="31" r="3" />
+          <circle cx="11" cy="9" r="2" />
+          <circle cx="15" cy="7" r="1.7" />
+          <circle cx="19" cy="5.5" r="1.4" />
+        </g>
+      </>
+    ),
+    Streetwear: (
+      <>
+        <path fill="#465790" d="M3 14Q4 1 19 1Q34 1 36 14Z" />
+        <path fill="#829fe1" d="M2 14Q19 8 36 12L40 16Q23 14 5 16Z" />
+        <path fill="#fff1b1" d="M22 2L23 5L27 6L24 8L24 11L21 9L18 11L19 7L17 5L21 5Z" />
+      </>
+    ),
     Goth: (
       <>
         <path fill="#f9dea1" d="M22 5a4 4 0 1 0 3 5q-5 1-3-5" />
@@ -81,7 +110,7 @@ export function StyleSymbol({ name }: { name: string }) {
       <g transform="translate(40) scale(-1 1)">{eye}</g>
       <path d="M19 26.5q1 1 2 0" fill="none" stroke="#a8584a" strokeLinecap="round" opacity=".6" />
       <path fill={lip} d="M15 30q3-2 5-1 2-1 5 1-5 7-10 0" />
-      {ornaments[name as keyof typeof ornaments]}
+      {ornaments[name]}
     </svg>
   )
 }
