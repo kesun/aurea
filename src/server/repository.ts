@@ -7,7 +7,14 @@ import { randomBytes, createHash, randomUUID } from 'node:crypto'
 import { QueryBuilder } from 'drizzle-orm/sqlite-core'
 import { eq, sql } from 'drizzle-orm'
 import { preferences, photos } from './schema.ts'
-import { jpeg, type Item, type HairPrefs, type Today } from '../shared/inventory.ts'
+import {
+  type LookbookEntries,
+  lookbookSchema,
+  jpeg,
+  type Item,
+  type HairPrefs,
+  type Today,
+} from '../shared/inventory.ts'
 import { data, backups } from './config.ts'
 const databasePath = path.join(data, 'inventory.sqlite')
 const fresh = !fs.existsSync(databasePath)
@@ -43,16 +50,33 @@ export const revisions = store.revisions
 db.exec(
   'CREATE TABLE IF NOT EXISTS today_look(singleton INTEGER PRIMARY KEY CHECK(singleton=1), body TEXT NOT NULL)',
 )
+db.exec(
+  'CREATE TABLE IF NOT EXISTS lookbook(singleton INTEGER PRIMARY KEY CHECK(singleton=1), body TEXT NOT NULL)',
+)
+export function readLookbook(): LookbookEntries {
+  return lookbookSchema.parse(JSON.parse(String(db.prepare('SELECT body FROM lookbook').get()?.body ?? '[]')))
+}
+function replaceLookbook(entries: LookbookEntries) {
+  db.prepare('INSERT OR REPLACE INTO lookbook VALUES(1,?)').run(JSON.stringify(entries))
+}
+export function saveLookbook(entries: LookbookEntries) {
+  saveShared(() => replaceLookbook(entries))
+}
 const today = db.prepare('SELECT body FROM today_look')
 export function readToday(): Today {
   return JSON.parse(String(today.get()?.body ?? 'null'))
 }
 export function saveToday(look: Today) {
+  saveShared(() => {
+    if (look) db.prepare('INSERT OR REPLACE INTO today_look VALUES(1,?)').run(JSON.stringify(look))
+    else db.exec('DELETE FROM today_look')
+  })
+}
+function saveShared(write: () => void) {
   snapshot()
   db.exec('BEGIN IMMEDIATE')
   try {
-    if (look) db.prepare('INSERT OR REPLACE INTO today_look VALUES(1,?)').run(JSON.stringify(look))
-    else db.exec('DELETE FROM today_look')
+    write()
     db.exec('UPDATE record_state SET rev=rev+1 WHERE singleton=1')
     db.exec('COMMIT')
   } catch (error) {
@@ -68,7 +92,7 @@ export function snapshot() {
   db.prepare('VACUUM INTO ?').run(tmp)
   fs.renameSync(tmp, dest)
 }
-export function save(items: Item[], hairPrefs?: HairPrefs, original?: Item[]) {
+export function save(items: Item[], hairPrefs?: HairPrefs, original?: Item[], lookbook?: LookbookEntries) {
   snapshot()
   db.exec('BEGIN IMMEDIATE')
   try {
@@ -94,6 +118,7 @@ export function save(items: Item[], hairPrefs?: HairPrefs, original?: Item[]) {
     store.replace(items, revision() + 1, original)
     for (const { id } of db.prepare('SELECT id FROM photos').all())
       if (!used.has(String(id))) db.prepare('DELETE FROM photos WHERE id=?').run(id)
+    if (lookbook) replaceLookbook(lookbook)
     if (hairPrefs !== undefined)
       db.prepare('INSERT OR REPLACE INTO hair_preferences VALUES(1,?)').run(JSON.stringify(hairPrefs))
     db.exec('COMMIT')
@@ -111,5 +136,5 @@ export function exportLibrary() {
       if (!original) throw Error('Missing original')
       photoRef.src = 'data:image/jpeg;base64,' + Buffer.from(original).toString('base64')
     }
-  return { aurea: 2, items, hairPrefs: readHair() }
+  return { aurea: 2, items, lookbook: readLookbook(), hairPrefs: readHair() }
 }

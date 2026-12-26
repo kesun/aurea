@@ -2,10 +2,9 @@ import { sessionDraft } from './sessionDraft.ts'
 import { useEditing } from './navigation.ts'
 import { create } from 'zustand'
 import { z } from 'zod'
-import type { Item } from '../../shared/inventory'
+import { draftSchema, type Item } from '../../shared/inventory'
 import { availableForStyling } from '../../engines/styling'
 
-export const draftSchema = z.array(z.object({ uid: z.string(), locked: z.boolean() }))
 export type Draft = z.infer<typeof draftSchema>
 const session = sessionDraft('aurea-outfit', draftSchema, [])
 interface OutfitState {

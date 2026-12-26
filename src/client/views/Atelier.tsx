@@ -35,6 +35,7 @@ import { Portrait } from './HairstyleDialog'
 import { Chip, AtelierGuide } from './LookGuide'
 import { names, StylingOptions } from './StylingBrief'
 import { initialBrief, suggestCanvas, type Scope } from '../features/concierge'
+import { useConnection, isReadOnly } from '../stores/connection'
 import { Lookbook, saveLook } from './Lookbook'
 import { wardrobeShape } from '../features/wardrobe'
 import { slot } from '../../engines/outfit'
@@ -254,6 +255,7 @@ export function Atelier() {
   const beauty = useLook((s) => s.look)
   const fashion = useOutfit((s) => s.draft)
   const inventory = useInventory()
+  const saveDisabled = useConnection((s) => isReadOnly(s) || !!s.busy)
   const root = useRef<HTMLDivElement>(null)
   const last = useRef<AtelierEditor | null>(null)
   useLayoutEffect(() => {
@@ -263,7 +265,7 @@ export function Atelier() {
     }
     last.current = editing
   }, [editing, active])
-  if (view === 'lookbook' && inventory) return <Lookbook items={inventory.items} />
+  if (view === 'lookbook' && inventory) return <Lookbook inventory={inventory} />
   if (!active || !inventory) return null
   const { items } = inventory
   const { outfit, makeup, hair, fragrance, locks } = look
@@ -347,7 +349,10 @@ export function Atelier() {
             {overview ? 'Show details' : 'Overview'}
           </button>
         )}
-        <button disabled={!filled} onClick={() => setMessage(saveLook(look))}>
+        <button
+          disabled={!filled || saveDisabled}
+          onClick={async () => setMessage(await saveLook(look, inventory))}
+        >
           Save look
         </button>
         {filled && (

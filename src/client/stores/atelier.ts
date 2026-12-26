@@ -1,24 +1,15 @@
 import { sessionDraft } from './sessionDraft'
-import { atelierSections } from './navigation'
 import type { LookPick } from '../features/types'
 import { create } from 'zustand'
 import { z } from 'zod'
-import { makeupDraftSchema, type Item } from '../../shared/inventory'
+import { canvasSchema, type Item } from '../../shared/inventory'
 import { hairCatalogue } from '../../domain/hairstyles'
 import { availableFragrance } from '../../engines/fragrance'
-import { draftSchema, type Draft } from './outfit'
+import type { Draft } from './outfit'
 
-const makeup: z.ZodType<LookPick[]> = makeupDraftSchema
-export const canvasSchema = z.object({
-  makeup,
-  outfit: draftSchema,
-  hair: z.number().int().nullable(),
-  fragrance: z.string(),
-  locks: z.array(z.enum(atelierSections)),
-})
-export type Canvas = z.infer<typeof canvasSchema>
+export type Canvas = Omit<z.infer<typeof canvasSchema>, 'makeup'> & { makeup: LookPick[] }
 export const blank: Canvas = { makeup: [], outfit: [], hair: null, fragrance: '', locks: [] }
-const session = sessionDraft('aurea-atelier', canvasSchema, blank)
+const session = sessionDraft<Canvas>('aurea-atelier', canvasSchema, blank)
 interface State {
   look: Canvas
   past: Canvas[]

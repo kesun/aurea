@@ -11,12 +11,14 @@ import {
   photo,
   readHair,
   readToday,
+  readLookbook,
+  saveLookbook,
   saveToday,
   exportLibrary,
   save,
 } from './repository.ts'
 import { thumbnail, warmPreviews } from './thumbnails.ts'
-import { collectionSchema, protocol, todayWriteSchema } from '../shared/inventory.ts'
+import { collectionSchema, lookbookWriteSchema, protocol, todayWriteSchema } from '../shared/inventory.ts'
 
 export const app = Fastify({ bodyLimit: 512 * 1024 * 1024, exposeHeadRoutes: false })
 const dist = join(project, 'dist')
@@ -105,8 +107,16 @@ function library(items = readItems()) {
     itemRevisions: revisions(),
     hairPrefs: readHair(),
     today: readToday(),
+    lookbook: readLookbook(),
   }
 }
+app.put('/lookbook', (req, reply) => {
+  const parsed = lookbookWriteSchema.safeParse(req.body)
+  if (!parsed.success) return reply.code(400).send()
+  if (parsed.data.rev !== revision()) return reply.code(409).send()
+  saveLookbook(parsed.data.lookbook)
+  return reply.send(library())
+})
 app.put('/today', { bodyLimit: 1024 * 1024 }, (req, reply) => {
   const parsed = todayWriteSchema.safeParse(req.body)
   if (!parsed.success) return reply.code(400).send()
@@ -130,7 +140,7 @@ app.put('/library', (req, reply) => {
   const { items, hairPrefs, rev } = payload.data
   if (rev !== revision()) return reply.code(409).send()
   try {
-    save(items, hairPrefs)
+    save(items, hairPrefs, undefined, payload.data.lookbook)
   } catch {
     return reply.code(400).send()
   }

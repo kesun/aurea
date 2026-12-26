@@ -168,25 +168,6 @@ export const itemSchema = z.union([makeup, fragrance, wardrobe]).refine((p) => {
 })
 export type Item = z.infer<typeof itemSchema>
 export type HairPrefs = Record<string, string[]>
-export const collectionSchema = z
-  .object({
-    rev: z.int().nonnegative(),
-    items: z.array(itemSchema),
-    hairPrefs: z.custom<HairPrefs>(validHairPrefs).optional(),
-  })
-  .refine(({ items }) => {
-    const ids = new Set<string>(),
-      sets = new Map<string, string>()
-    for (const p of items) {
-      if (ids.has(p.uid)) return false
-      ids.add(p.uid)
-      if (p.collection === 'fashion' && p.setId && p.setName) {
-        if (sets.has(p.setId) && sets.get(p.setId) !== p.setName) return false
-        sets.set(p.setId, p.setName)
-      }
-    }
-    return true
-  })
 const swatch = z.object({
   key: z.string(),
   kind: category,
@@ -215,6 +196,46 @@ export const makeupDraftSchema = z.array(
     checkDepth: z.boolean().optional(),
   }),
 )
+export const atelierSections = ['makeup', 'outfit', 'hair', 'fragrance'] as const
+export const draftSchema = z.array(z.object({ uid: z.string(), locked: z.boolean() }))
+export const canvasSchema = z.object({
+  makeup: makeupDraftSchema,
+  outfit: draftSchema,
+  hair: z.number().int().nullable(),
+  fragrance: z.string(),
+  locks: z.array(z.enum(atelierSections)),
+})
+export const lookbookSchema = z
+  .array(
+    z.strictObject({
+      id: z.string().min(1),
+      name: z.string().trim().min(1),
+      look: canvasSchema,
+    }),
+  )
+  .refine((rows) => new Set(rows.map((row) => row.id)).size === rows.length)
+export type LookbookEntries = z.infer<typeof lookbookSchema>
+export const lookbookWriteSchema = z.strictObject({ rev: z.int().nonnegative(), lookbook: lookbookSchema })
+export const collectionSchema = z
+  .object({
+    lookbook: lookbookSchema.optional(),
+    rev: z.int().nonnegative(),
+    items: z.array(itemSchema),
+    hairPrefs: z.custom<HairPrefs>(validHairPrefs).optional(),
+  })
+  .refine(({ items }) => {
+    const ids = new Set<string>(),
+      sets = new Map<string, string>()
+    for (const p of items) {
+      if (ids.has(p.uid)) return false
+      ids.add(p.uid)
+      if (p.collection === 'fashion' && p.setId && p.setName) {
+        if (sets.has(p.setId) && sets.get(p.setId) !== p.setName) return false
+        sets.set(p.setId, p.setName)
+      }
+    }
+    return true
+  })
 export const todaySchema = makeupDraftSchema.min(1).nullable()
 export type Today = z.infer<typeof todaySchema>
 export const todayWriteSchema = z.strictObject({ rev: collectionSchema.shape.rev, today: todaySchema })
@@ -237,14 +258,16 @@ export function readBackup(value: unknown) {
   const backup = z
     .strictObject({
       aurea: z.literal(2),
+      lookbook: lookbookSchema.optional(),
       items: z.array(itemSchema),
       hairPrefs: z.custom<HairPrefs>(validHairPrefs),
     })
     .parse(value)
   const result = collectionSchema.parse({ rev: 0, items: backup.items, hairPrefs: backup.hairPrefs })
-  if (!result.items.length && !Object.keys(backup.hairPrefs).length) throw Error('Empty backup')
+  if (!backup.lookbook?.length && !result.items.length && !Object.keys(backup.hairPrefs).length)
+    throw Error('Empty backup')
   for (const item of result.items) {
     if (item.photos.some((photo) => !jpeg.test(photo.src))) throw Error('Invalid backup photo')
   }
-  return { items: result.items, hairPrefs: backup.hairPrefs }
+  return { items: result.items, hairPrefs: backup.hairPrefs, lookbook: backup.lookbook }
 }

@@ -136,6 +136,7 @@ async function put(
       item?: { shades: object[] }
       revision?: number
       rev?: number
+      lookbook?: object[]
       hairPrefs?: object
     }
   },
@@ -1698,10 +1699,73 @@ function atelierItems() {
   ]
 }
 
+test('Lookbook merges device saves, syncs edits and opens offline', async ({ page, browser, request }) => {
+  test.setTimeout(60000)
+  const initial = await (await request.get('/library')).json()
+  const reset = async (lookbook: unknown[]) => {
+    const { generation, rev } = await (await request.get('/library')).json()
+    const r = await request.put('/lookbook', {
+      headers: { 'X-Aurea-Protocol': protocol, 'X-Aurea-Generation': generation }, data: { rev, lookbook },
+    })
+    expect(r.ok()).toBeTruthy()
+  }
+  await reset([])
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  const look = { hair: 12, makeup: [], outfit: [], locks: [], fragrance: '' }
+  const entry = { id: 'desktop', name: 'Morning', look }
+  try {
+    await page.addInitScript((entry) => localStorage.setItem('aurea-lookbook', JSON.stringify([entry])), entry)
+    await page.goto('/')
+    await page.locator('#atelierTab').click()
+    await page.locator('#lookbook').click()
+    await expect(page.locator('#savedLooks h3')).toHaveText('Morning')
+    const before = await (await request.get('/library')).json()
+    await phone.addInitScript((entry) => {
+      localStorage.setItem('aurea-cache', 'yes')
+      if (!localStorage.getItem('seeded')) {
+        localStorage.setItem('seeded', 'yes')
+        localStorage.setItem('aurea-lookbook', JSON.stringify([
+          { ...entry, id: 'copy' }, { ...entry, id: 'phone', name: 'Evening', look: { ...entry.look, hair: 13 } },
+        ]))
+      }
+    }, entry)
+    await phone.goto('/')
+    await phone.locator('#atelierTab').click()
+    await phone.locator('#lookbook').click()
+    await expect(phone.locator('#savedLooks h3')).toHaveText(['Evening', 'Morning'])
+    await expect(page.locator('#savedLooks h3')).toHaveCount(2, { timeout: 12000 })
+    await expect.poll(() => phone.evaluate(() => localStorage.getItem('aurea-lookbook')), {timeout:10000}).toBeNull()
+    const stale = await request.put('/lookbook', {
+      headers: { 'X-Aurea-Protocol': protocol, 'X-Aurea-Generation': before.generation },
+      data: { rev: before.rev, lookbook: [] },
+    })
+    expect(stale.status()).toBe(409)
+    page.once('dialog', d => d.accept('Dinner'))
+    await page.getByRole('button', { name: 'Rename', exact: true }).first().click()
+    await expect(phone.locator('#savedLooks h3')).toHaveText(['Dinner', 'Morning'], {timeout:12000})
+    const backup = await (await request.get('/export')).json()
+    expect(backup.lookbook[0].name).toBe('Dinner')
+    await expect(phone.locator('#copyStatus')).toContainText('Synced', { timeout: 15000 })
+    await phone.context().setOffline(true)
+    await phone.reload()
+    await phone.locator('#atelierTab').click()
+    await phone.locator('#lookbook').click()
+    await expect(phone.locator('#savedLooks h3')).toHaveText(['Dinner', 'Morning'])
+    await expect(phone.locator('#savedLooks button').filter({ hasText: 'Delete' }).first()).toBeDisabled()
+    await phone.context().setOffline(false)
+    phone.once('dialog', d => d.accept())
+    await phone.locator('#savedLooks button').filter({ hasText: 'Delete' }).first().click()
+    await expect(page.locator('#savedLooks h3')).toHaveText(['Morning'], { timeout: 12000 })
+  } finally {
+    await phone.close()
+    await reset(initial.lookbook)
+  }
+})
+
 test('Studio rerolls in place, respects locks and saves a look', async ({ page, request }) => {
   const { rev } = await (await request.get('/library')).json()
   expect(
-    (await put(request, '/library', { data: { rev, items: atelierItems(), hairPrefs: {} } })).ok(),
+    (await put(request, '/library', { data: { rev, lookbook: [], items: atelierItems(), hairPrefs: {} } })).ok(),
   ).toBeTruthy()
   await page.goto('/')
   await page.locator('#atelierTab').click()
@@ -2097,7 +2161,7 @@ test('Studio fits wardrobe photos and keeps the complete hairstyle portrait', as
   const hairPrefs = Object.fromEntries(
     hairCatalogue.filter((h) => h.id !== 12).map((h) => [h.id, ['Unsuitable']]),
   )
-  expect((await put(request, '/library', { data: { rev, items, hairPrefs } })).ok()).toBeTruthy()
+  expect((await put(request, '/library', { data: { rev, lookbook: [], items, hairPrefs } })).ok()).toBeTruthy()
   await page.goto('/')
   await page.locator('#atelierTab').click()
   const board = page.locator('#atelier')

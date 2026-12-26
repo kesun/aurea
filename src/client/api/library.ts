@@ -5,6 +5,7 @@ import {
   type Collection,
   type Inventory,
   type Today,
+  type LookbookEntries,
 } from '../../shared/inventory.ts'
 const inventoryKey = ['library'] as const
 const initialInventory: Inventory = { rev: -1, generation: '', itemRevisions: {}, items: [], hairPrefs: {} }
@@ -93,6 +94,9 @@ export function writeRequest(previous: Inventory | undefined, next: Collection) 
 export async function saveLibrary(snapshot: Collection, scope: 'item' | 'collection') {
   const { url, payload } = writeRequest(scope === 'item' ? currentInventory() : undefined, snapshot)
   return putLibrary(url, payload)
+}
+export function saveLookbook(lookbook: LookbookEntries, rev: number) {
+  return putLibrary('/lookbook', { rev, lookbook })
 }
 export function saveTodayLook(today: Today) {
   return putLibrary('/today', { rev: currentInventory().rev, today })

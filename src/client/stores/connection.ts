@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 export type WriteAction =
-  'today' | 'save' | 'saveNext' | 'remove' | 'saveHair' | 'batchApply' | 'batchDelete' | 'import'
+  'lookbook' | 'today' | 'save' | 'saveNext' | 'remove' | 'saveHair' | 'batchApply' | 'batchDelete' | 'import'
 interface Connection {
   offline: boolean
   preferredMode: boolean

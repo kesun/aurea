@@ -34,7 +34,8 @@ export function restoreNavigation(saved: Partial<Navigation>) {
   })
 }
 
-export const atelierSections = ['makeup', 'outfit', 'hair', 'fragrance'] as const
+import { atelierSections } from '../../shared/inventory.ts'
+export { atelierSections }
 export type AtelierEditor = (typeof atelierSections)[number]
 export const useEditing = create<{ section: AtelierEditor | null }>(() => ({ section: null }))
 useNavigation.subscribe((state) => {

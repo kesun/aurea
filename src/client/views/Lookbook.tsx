@@ -1,70 +1,48 @@
-import { useState } from 'react'
-import { z } from 'zod'
-import { canvasSchema, updateCanvas, validateLook, type Canvas } from '../stores/atelier'
+import { writeLookbook } from '../features/sync'
+import { useConnection, isReadOnly } from '../stores/connection'
+import { freshID } from '../features/identity'
+import { updateCanvas, validateLook, type Canvas } from '../stores/atelier'
 import { wardrobeChoices, resolveOutfit } from '../stores/outfit'
 import { useLook } from '../stores/look'
 import { pickResolver } from '../features/choices'
 import { switchView } from '../features/navigation'
 import { hairCatalogue } from '../../domain/hairstyles'
-import { coverOf, type Item } from '../../shared/inventory'
+import { coverOf, canvasSchema, type Inventory } from '../../shared/inventory'
 import { gridPhoto } from '../features/catalog'
 import { Portrait } from './HairstyleDialog'
 import { pieceName } from '../../engines/styling'
-const storageKey = 'aurea-lookbook'
-const entries = z.array(z.object({ id: z.string(), name: z.string(), look: canvasSchema }))
-function read() {
-  return entries.parse(JSON.parse(localStorage.getItem(storageKey) ?? '[]'))
+export async function saveLook(look: Canvas, inventory: Inventory) {
+  const parsed = canvasSchema.safeParse(look)
+  if (!parsed.success) return 'Could not save this look. Check the selected items.'
+  const saved = inventory.lookbook ?? []
+  const name = 'Look ' + (saved.length + 1) + ' · ' + new Date().toLocaleDateString()
+  return (await writeLookbook(inventory, [{ id: freshID(), name, look: parsed.data }, ...saved]))
+    ? 'Saved in Lookbook.'
+    : 'Look not saved.'
 }
-export function saveLook(look: Canvas) {
-  try {
-    const saved = read()
-    const name = 'Look ' + (saved.length + 1) + ' · ' + new Date().toLocaleDateString()
-    localStorage.setItem(
-      storageKey,
-      JSON.stringify([{ id: crypto.getRandomValues(new Uint32Array(4)).join('-'), name, look }, ...saved]),
-    )
-    return 'Saved in Lookbook on this device.'
-  } catch {
-    return 'Could not save this look. Check browser storage.'
-  }
-}
-export function Lookbook({ items }: { items: Item[] }) {
-  const [saved, setSaved] = useState(() => {
-    try {
-      return read()
-    } catch {
-      return null
-    }
-  })
-  const [error, setError] = useState('')
+export function Lookbook({ inventory }: { inventory: Inventory }) {
+  const { items, lookbook: saved = [] } = inventory
+  const disabled = useConnection((s) => isReadOnly(s) || !!s.busy)
   const rows = useLook((s) => s.playRows)
   const stock = wardrobeChoices(items)
   const valid = validateLook(items, new Set(stock.map((p) => p.uid)), pickResolver(rows))
   function update(id: string, name?: string) {
-    try {
-      const next = read().flatMap((entry) => (entry.id !== id ? [entry] : name ? [{ ...entry, name }] : []))
-      localStorage.setItem(storageKey, JSON.stringify(next))
-      setSaved(next)
-      setError('')
-    } catch {
-      setError('Could not update Lookbook. Check browser storage.')
-    }
+    const next = saved.flatMap((entry) => (entry.id !== id ? [entry] : name ? [{ ...entry, name }] : []))
+    void writeLookbook(inventory, next)
   }
   return (
     <section id="savedLooks">
-      <p>Saved in this browser on this device. Looks use your current inventory.</p>
-      {!saved ? (
-        <p>Could not read Lookbook.</p>
-      ) : !saved.length ? (
+      <p>Saved looks sync across your devices. Studio drafts stay on this device.</p>
+      {!saved.length ? (
         <div className="lookBar">
           <h2>Your first look</h2>
           <p>Build a look in Studio, then use Save look to keep it here.</p>
           <button onClick={() => switchView('atelierStudio')}>Open Studio</button>
         </div>
       ) : null}
-      {error && <p role="alert">{error}</p>}
+
       <div className="savedGrid">
-        {saved?.map((entry) => {
+        {saved.map((entry) => {
           const look = valid(entry.look)
           const hair = hairCatalogue.find((h) => h.id === look.hair)
           const pieces = resolveOutfit(stock, look.outfit).map((d) => d.p)
@@ -103,6 +81,7 @@ export function Lookbook({ items }: { items: Item[] }) {
                   Open in Studio
                 </button>
                 <button
+                  disabled={disabled}
                   onClick={() => {
                     const name = window.prompt('Name this look', entry.name)?.trim()
                     if (name) update(entry.id, name)
@@ -111,6 +90,7 @@ export function Lookbook({ items }: { items: Item[] }) {
                   Rename
                 </button>
                 <button
+                  disabled={disabled}
                   onClick={() => {
                     if (window.confirm('Remove ' + entry.name + ' from Lookbook?')) update(entry.id)
                   }}

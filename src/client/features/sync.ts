@@ -12,9 +12,16 @@ import {
   syncProgress,
   statusText,
 } from '../stores/connection.ts'
-import type { Inventory, Today } from '../../shared/inventory.ts'
+import { lookbookSchema, type LookbookEntries, type Inventory, type Today } from '../../shared/inventory.ts'
 import { publishSnapshot, readSnapshot } from '../offline/snapshot.ts'
-import { currentInventory, publishInventory, getLibrary, saveLibrary, saveTodayLook } from '../api/library.ts'
+import {
+  currentInventory,
+  publishInventory,
+  getLibrary,
+  saveLibrary,
+  saveLookbook,
+  saveTodayLook,
+} from '../api/library.ts'
 import type { Product } from './types.ts'
 let reading: AbortController | null = null
 // Native dialogs suspend background replacement of the inventory while a draft is open.
@@ -200,12 +207,15 @@ async function refresh() {
         return statusText('Inventory not loaded')
       }
       browsingOnly(false)
+      migrateLookbook()
       cacheLibrary(currentInventory())
       return statusText('Connected · Stored on computer')
     }
     if (!r.ok) throw Error()
-    if (reading === request && !useConnection.getState().busy && currentInventory() === old && !editing())
+    if (reading === request && !useConnection.getState().busy && currentInventory() === old && !editing()) {
       applyLibrary(data!)
+      migrateLookbook()
+    }
   } catch {
     if (reading === request && !useConnection.getState().busy && currentInventory() === old && !editing()) {
       browsingOnly(true)
@@ -222,16 +232,55 @@ async function refresh() {
   }
 }
 
+export function writeLookbook(inventory: Inventory, entries: LookbookEntries) {
+  if (currentInventory().generation !== inventory.generation || currentInventory().rev !== inventory.rev) {
+    alert('The library changed. Please try again.')
+    return
+  }
+  return commit('lookbook', () => saveLookbook(entries, inventory.rev))
+}
+
+// Every browser profile owns its old list. Only retire it after confirming the shared copy.
+let importAttempt = ''
+function migrateLookbook() {
+  const key = 'aurea-lookbook'
+  const inventory = currentInventory()
+  if (!inventory.lookbook || isReadOnly() || useConnection.getState().busy) return
+  try {
+    const raw = localStorage.getItem(key)
+    if (!raw || importAttempt === inventory.generation + ':' + inventory.rev) return
+    const local = lookbookSchema.parse(JSON.parse(raw))
+    const shared = inventory.lookbook
+    const ids = new Set(shared.map((entry) => entry.id))
+    const seen = new Set(shared.map(({ name, look }) => JSON.stringify([name, look])))
+    const additions = local.filter(({ id, name, look }) => {
+      const content = JSON.stringify([name, look])
+      if (ids.has(id) || seen.has(content)) return false
+      seen.add(content)
+      return true
+    })
+    if (!additions.length) {
+      if (localStorage.getItem(key) === raw) localStorage.removeItem(key)
+      return
+    }
+    importAttempt = inventory.generation + ':' + inventory.rev
+    void writeLookbook(inventory, [...additions, ...shared])
+  } catch {
+    statusText('Could not import local Lookbook · Original saved on this device')
+  }
+}
+
 export function saveToday(today: Today) {
   return commit('today', () => saveTodayLook(today))
 }
 export function writeShared(
-  action: Exclude<WriteAction, 'today'>,
+  action: Exclude<WriteAction, 'today' | 'lookbook'>,
   next: Product[],
   afterSave?: (() => void) | null,
   keepFilters = false,
   prefs = currentInventory().hairPrefs ?? {},
   scope: 'collection' | 'item' = 'collection',
+  lookbook?: LookbookEntries,
 ) {
   return commit(
     action,
@@ -241,6 +290,7 @@ export function writeShared(
           rev: currentInventory().rev,
           items: next,
           hairPrefs: prefs,
+          lookbook,
         },
         scope,
       ),
@@ -268,6 +318,10 @@ async function commit(
     }
     if (r.status === 409) {
       statusText('Collection changed on another device')
+      if (action === 'lookbook') {
+        alert('Lookbook was not saved because the library changed. Wait for sync and try again.')
+        return
+      }
       alert(
         'Another device changed the collection. Your changes were not saved. Note your edits, close this window and reopen the updated product.',
       )
@@ -277,6 +331,7 @@ async function commit(
 
     applyLibrary(data!)
     afterSave?.()
+    return true
   } catch {
     statusText('Save unconfirmed')
     alert('Could not confirm the save. Check your computer and Wi-Fi before trying again.')

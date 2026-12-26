@@ -4,7 +4,11 @@
 
 Track all deferred cleanup here, including work that needs no database change. For each entry, record what remains, why it still exists, and how to verify that it can be removed. Close the entry when the cleanup and verification are complete.
 
-No open migrations or deferred cleanup.
+### Browser Lookbooks
+
+Each browser profile and installed app can have its own `aurea-lookbook` list. Open each one while connected with editing enabled. The importer merges saved entries by ID and skips exact name-and-look duplicates. It keeps the original key until a shared library response confirms the entries. Do not clear browser data before verification.
+
+Remove the importer in `src/client/features/sync.ts` after every device and browser used to save looks has connected, the local keys are gone, and a fresh export contains the expected looks. Version 2 backups that predate Lookbook omit that field. Keep omission support while those backups are needed, then require the field on backup import.
 
 ## Completed Windows migration
 
