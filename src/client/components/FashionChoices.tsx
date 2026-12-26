@@ -53,12 +53,10 @@ export function FashionChoices({
   brief,
   change,
   pieces,
-  mystery,
 }: {
   brief: Brief
   change: (brief: Brief) => void
   pieces: { aesthetics?: string[] }[]
-  mystery: () => void
 }) {
   const extra = brief.aesthetics.filter((t) => more.includes(t))
   return (
@@ -122,9 +120,6 @@ export function FashionChoices({
         </div>
       ))}
       <SetPreference brief={brief} change={change} />
-      <button className="fashionMystery" onClick={mystery}>
-        ✧ Wild card <small>Keep locks, skip preferences</small>
-      </button>
     </div>
   )
 }

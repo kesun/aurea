@@ -185,7 +185,7 @@
   container-type: inline-size;
 }
 #outfitOptions > .lookActions {
-  scroll-margin-top: 14px;
+  justify-content: center;
 }
 .outfit:has(#outfitOptions) {
   grid-template-columns: minmax(0, 1fr);
@@ -193,9 +193,7 @@
 .fashionOptions b {
   font: 18px Georgia;
 }
-.fashionMystery small {
-  font: 12px system-ui;
-}
+
 .fashionStyles button[aria-pressed='true'] {
   --lit: 1;
 }
@@ -253,15 +251,28 @@
     var(--metal) border-box;
   color: #fff9ed;
 }
-#outfitOptions .fashionMystery {
+.outfitRolls {
+  scroll-margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.outfitRolls svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#outfitOptions .outfitRolls button {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 4px 12px;
-  width: 100%;
-  margin-top: 8px;
-  padding: 10px;
+  gap: 4px;
+  padding: 10px 5px;
   font: 17px Georgia;
   color: #ffedca;
   background:
@@ -272,7 +283,9 @@
   border-radius: 14px;
   box-shadow: var(--rim);
 }
-.fashionMystery small {
+.outfitRolls small {
+  font: 12px/1.35 system-ui;
+  text-wrap: balance;
   color: inherit;
 }
 #outfitOptions button:focus-visible {
@@ -291,9 +304,6 @@
   }
 }
 @container (max-width: 440px) {
-  .fashionMystery small {
-    width: 100%;
-  }
   #outfitOptions .fashionOptions button {
     font-size: 12px;
   }

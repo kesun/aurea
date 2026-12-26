@@ -1501,10 +1501,15 @@ test('fashion playground keeps a private outfit draft', async ({ page, request }
   await outfit.locator('#outfitOptions').screenshot({ path: test.info().outputPath('styles.png') })
   await outfit.locator('.generateOutfit').click()
   const lock = outfit.getByRole('button', { name: 'Unlock Rose' })
-  const enamel = await outfit
-    .locator('.generateOutfit')
-    .evaluate((el) => getComputedStyle(el).backgroundImage)
-  await expect(lock).toHaveCSS('background-image', enamel)
+  const rolls = outfit.locator('.outfitRolls button')
+  const [suggest, wild] = await rolls.evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const { top, width, height } = button.getBoundingClientRect()
+      return { top, width, height, background: getComputedStyle(button).backgroundImage }
+    }),
+  )
+  expect(wild).toEqual(suggest)
+  await expect(lock).toHaveCSS('background-image', /gradient/)
   await expect(lock).toHaveCSS('color', 'rgb(255, 249, 237)')
   await expect(lock).toBeVisible()
   await expect(outfit.getByRole('button', { name: 'Lock Ivory', exact: true })).toBeVisible()

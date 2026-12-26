@@ -790,7 +790,7 @@ header:before,header:after{filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 1px 1p
 :is(.worlds,.makeupViews) button[aria-pressed=true]::before{opacity:1}
 :is(.worlds,.makeupViews) button[aria-pressed=true]{color:#fff9ed;text-shadow:0 1px 2px #470f24}
 :is(.worlds,.makeupViews) button{background:var(--porcelain);box-shadow:inset 0 1px white,0 1px 3px #5928228c;text-shadow:0 1px white}
-:is(#studio,#outfitStudio,#atelier) :is(#lookKinds,.pieceTools,.atelierActions) button[aria-pressed=true],:is(#studio,#outfitStudio,#atelier) :is(#surprise,#outfitSurprise)[aria-expanded=false],:is(#outfitStudio #outfitOptions .generateOutfit,#atelier .generateLook),dialog .primary{
+:is(#studio,#outfitStudio,#atelier) :is(#lookKinds,.pieceTools,.atelierActions) button[aria-pressed=true],:is(#studio,#outfitStudio,#atelier) :is(#surprise,#outfitSurprise)[aria-expanded=false],#atelier .generateLook,dialog .primary{
  background:var(--enamel) padding-box,var(--metal) border-box;color:#fff9ed;text-shadow:0 1px 2px #470f24;
  box-shadow:inset 0 2px 4px #3608219c,inset 0 -1px 1px #ecac97,0 1px #fff2da
 }
@@ -845,7 +845,7 @@ dialog button.primary,:is(.worlds,.makeupViews) button{
    &:is(dialog button.primary)::after{background-position:62% 0,38% 0,center}
    border-color:#b77b36;box-shadow:0 5px 17px #78315324;
    &::after{opacity:1}
-   &:is(#photoTools button[aria-pressed=true],:is(.worlds,.makeupViews) button[aria-pressed=true],:is(#lookKinds,.pieceTools,.atelierActions) button[aria-pressed=true],.generateOutfit,.generateLook,:is(#surprise,#outfitSurprise)[aria-expanded=false])::after{opacity:.2}
+   &:is(#photoTools button[aria-pressed=true],:is(.worlds,.makeupViews) button[aria-pressed=true],:is(#lookKinds,.pieceTools,.atelierActions) button[aria-pressed=true],.generateLook,:is(#surprise,#outfitSurprise)[aria-expanded=false])::after{opacity:.2}
   }
  }
 }
