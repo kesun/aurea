@@ -96,14 +96,10 @@
   width: 36px;
   height: 36px;
   padding: 0;
-  border: 2px solid transparent;
   border-radius: 50%;
-  background:
-    var(--nacre) padding-box,
-    var(--metal) border-box;
-  box-shadow: var(--rim);
 }
-#atelier .sectionTitle button[aria-pressed='true'] {
+#atelier .sectionTools button[aria-pressed='true'] {
+  text-shadow: none;
   background:
     var(--enamel) padding-box,
     var(--metal) border-box;

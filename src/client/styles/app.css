@@ -833,7 +833,7 @@ header:before,header:after{filter:drop-shadow(0 1px 0 light-dark(#fff, var(--nig
  border:2px solid transparent;background:var(--silk) padding-box,var(--porcelain) padding-box,var(--metal) border-box;box-shadow:var(--tray)
 }
 :is(#filterPanel,#hairPanel){margin-bottom:23px}
-:is(#filterToggle,#hairToggle),#data,:is(#reset,#hairReset,#addHair),#galleryToggle,:is(#studio,#outfitStudio,#atelier) :is(.lookActions,#lookKinds) button,dialog button:not(.primary,.photoX,.suggestion,[role=option],.tier button,.historyBox button,.materialTags button,.fabricSwatch button),dialog .file{
+:is(#filterToggle,#hairToggle),#data,:is(#reset,#hairReset,#addHair),#galleryToggle,#atelier .sectionTools button,:is(#studio,#outfitStudio,#atelier) :is(.lookActions,#lookKinds) button,dialog button:not(.primary,.photoX,.suggestion,[role=option],.tier button,.historyBox button,.materialTags button,.fabricSwatch button),dialog .file{
  border:1px solid transparent;background:var(--nacre) padding-box,var(--metal) border-box;
  box-shadow:var(--rim);text-shadow:0 1px light-dark(#fff, var(--night-shadow));color:light-dark(#692138, var(--night-ink));
 }
@@ -844,7 +844,7 @@ dialog button.primary{
 }
 dialog button.primary:focus-visible{outline:2px solid var(--wine);outline-offset:4px}
 /* Shared pearl glow sits behind text, icons and pan samples. */
-:is(#filterToggle,#hairToggle),#data,:is(#reset,#hairReset,#addHair),#galleryToggle,:is(#studio,#outfitStudio,#atelier) :is(.lookActions,#lookKinds) button,dialog button:not(.primary,.photoX,.suggestion,[role=option],.tier button,.historyBox button,.materialTags button,.fabricSwatch button),dialog .file,
+:is(#filterToggle,#hairToggle),#data,:is(#reset,#hairReset,#addHair),#galleryToggle,#atelier .sectionTools button,:is(#studio,#outfitStudio,#atelier) :is(.lookActions,#lookKinds) button,dialog button:not(.primary,.photoX,.suggestion,[role=option],.tier button,.historyBox button,.materialTags button,.fabricSwatch button),dialog .file,
 dialog button.primary,:is(.worlds,.makeupViews) button{
  position:relative;isolation:isolate;
  &::after{
