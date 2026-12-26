@@ -2,7 +2,7 @@ import { RollButtons } from '../components/RollButtons'
 import { useCardVisibility } from '../components/useCardVisibility'
 import { useState, useRef } from 'react'
 import { workingOutfit, changeOutfit, undoOutfit, wardrobeChoices, resolveOutfit } from '../stores/outfit'
-import { SurpriseButton } from '../components/SurpriseButton'
+import { StylePreferencesButton } from '../components/StylePreferencesButton'
 import { PlaygroundCardContent, SelectedPiece } from '../components/PlaygroundCard'
 import { type Item } from '../../shared/inventory'
 import { BriefFields } from '../components/BriefFields'
@@ -168,8 +168,7 @@ export function OutfitPlayground() {
       <section className="lookBar" ref={board} tabIndex={-1} aria-label="Outfit board">
         <div className="lookActions">
           <b aria-live="polite">My outfit{chosen.length ? ' · ' + chosen.length : ''}</b>
-          <SurpriseButton
-            id="outfitSurprise"
+          <StylePreferencesButton
             controls="outfitOptions"
             open={showBrief && !!pieces.length}
             disabled={!pieces.length}

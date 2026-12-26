@@ -1,3 +1,4 @@
+import { StylePreferencesButton } from '../components/StylePreferencesButton'
 import { RollButtons } from '../components/RollButtons'
 import { LockButton } from '../components/LockButton'
 import { PlaygroundCardContent } from '../components/PlaygroundCard'
@@ -339,9 +340,7 @@ export function Atelier() {
   const controls = (
     <section className="studioControls lookBar" aria-label="Styling brief">
       <div className="lookActions">
-        <button aria-expanded={open} aria-controls="atelierOptions" onClick={() => setOpen(!open)}>
-          Styling brief {open ? '−' : '+'}
-        </button>
+        <StylePreferencesButton controls="atelierOptions" open={open} toggle={() => setOpen(!open)} />
         <button
           disabled={!past.length}
           onClick={() => {

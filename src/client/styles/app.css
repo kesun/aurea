@@ -638,10 +638,21 @@ header{display:grid;grid-template-columns:1fr auto 1fr;padding-bottom:26px}
  :is(.worlds,.makeupViews) button{padding:8px 15px;font-size:17px}
 }
 
-:is(#surprise,#outfitSurprise) span{display:inline-block}
-:is(#surprise,#outfitSurprise)[aria-expanded=true] span{color:#913653;transform:rotate(1turn)}
+:is(#atelier,#outfitStudio) .lookActions .stylePreferences{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ padding:7px 12px;white-space:nowrap
+}
+:is(#atelier,#outfitStudio) :is(.lookActions,#lookKinds) button.stylePreferences[aria-expanded=true]{
+ background:var(--enamel) padding-box,var(--metal) border-box;color:#fff9ed;text-shadow:0 1px 2px #470f24
+}
+.stylePreferences[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
 @media(prefers-reduced-motion:no-preference){
- :is(#surprise,#outfitSurprise) span{transition:transform .55s cubic-bezier(.22,.7,.24,1)}
+ .stylePreferences svg:last-child{transition:transform .2s ease}
+}
+#surprise span{display:inline-block}
+#surprise[aria-expanded=true] span{color:#913653;transform:rotate(1turn)}
+@media(prefers-reduced-motion:no-preference){
+ #surprise span{transition:transform .55s cubic-bezier(.22,.7,.24,1)}
 }
 .styleChoices:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:10px 0}
 .styleChoices[hidden]~#paletteRule{display:none}
@@ -790,7 +801,7 @@ header:before,header:after{filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 1px 1p
 :is(.worlds,.makeupViews) button[aria-pressed=true]::before{opacity:1}
 :is(.worlds,.makeupViews) button[aria-pressed=true]{color:#fff9ed;text-shadow:0 1px 2px #470f24}
 :is(.worlds,.makeupViews) button{background:var(--porcelain);box-shadow:inset 0 1px white,0 1px 3px #5928228c;text-shadow:0 1px white}
-:is(#studio,#outfitStudio,#atelier) :is(#lookKinds,.pieceTools,.atelierActions) button[aria-pressed=true],:is(#studio,#outfitStudio,#atelier) :is(#surprise,#outfitSurprise)[aria-expanded=false],dialog .primary{
+:is(#studio,#outfitStudio,#atelier) :is(#lookKinds,.pieceTools,.atelierActions) button[aria-pressed=true],#studio #surprise[aria-expanded=false],dialog .primary{
  background:var(--enamel) padding-box,var(--metal) border-box;color:#fff9ed;text-shadow:0 1px 2px #470f24;
  box-shadow:inset 0 2px 4px #3608219c,inset 0 -1px 1px #ecac97,0 1px #fff2da
 }
@@ -845,11 +856,11 @@ dialog button.primary,:is(.worlds,.makeupViews) button{
    &:is(dialog button.primary)::after{background-position:62% 0,38% 0,center}
    border-color:#b77b36;box-shadow:0 5px 17px #78315324;
    &::after{opacity:1}
-   &:is(#photoTools button[aria-pressed=true],:is(.worlds,.makeupViews) button[aria-pressed=true],:is(#lookKinds,.pieceTools,.atelierActions) button[aria-pressed=true],:is(#surprise,#outfitSurprise)[aria-expanded=false])::after{opacity:.2}
+   &:is(#photoTools button[aria-pressed=true],:is(.worlds,.makeupViews) button[aria-pressed=true],:is(#lookKinds,.pieceTools,.atelierActions) button[aria-pressed=true],.stylePreferences[aria-expanded=true],#surprise[aria-expanded=false])::after{opacity:.2}
   }
  }
 }
-#galleryToggle[aria-pressed=true],:is(#studio,#outfitStudio,#atelier) :is(#surprise,#outfitSurprise)[aria-expanded=true]{box-shadow:var(--well),0 0 0 1px #c18355;background:linear-gradient(#ecc29e,#fff2cc);color:#70203e}
+#galleryToggle[aria-pressed=true],#studio #surprise[aria-expanded=true]{box-shadow:var(--well),0 0 0 1px #c18355;background:linear-gradient(#ecc29e,#fff2cc);color:#70203e}
 :is(.panel,dialog,#studio,#outfitStudio,#atelier) :is(input:not([type=color],[type=checkbox],[type=file],[type=range]),select:not(:where(.finishChip select)),textarea){
  border:1px solid #bd8f79;background-color:#fff9ef;box-shadow:inset 0 2px 4px #74362930,0 1px #fff;color:#552c33
 }

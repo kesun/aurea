@@ -1,5 +1,4 @@
 import { isLashProduct } from '../../domain/products'
-import { SurpriseButton } from '../components/SurpriseButton'
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useInventory } from '../api/library'
 import { switchView } from '../features/navigation'
@@ -289,13 +288,15 @@ export function Playground() {
                   <b id="lookCount" aria-live="polite">
                     My look{look.length ? ' · ' + look.length : ''}
                   </b>
-                  <SurpriseButton
+                  <button
                     id="surprise"
-                    controls="styleChoices"
-                    open={styles && canGenerate}
+                    aria-expanded={styles && canGenerate}
+                    aria-controls="styleChoices"
                     disabled={!canGenerate}
-                    toggle={() => setStyles(!styles)}
-                  />
+                    onClick={() => setStyles(!styles)}
+                  >
+                    <span aria-hidden="true">✦</span> Surprise me
+                  </button>
                   {snapshot && !editing && (
                     <button disabled={locked || saved} onClick={() => void saveToday(snapshot)}>
                       <span aria-hidden="true">{saved ? '✓' : '♥'}</span>{' '}
