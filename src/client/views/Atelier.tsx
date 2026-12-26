@@ -13,7 +13,6 @@ import { coverOf } from '../../shared/inventory'
 import { useInventory } from '../api/library'
 import { gridPhoto } from '../features/catalog'
 import { edit, closeEditor, applyEditor, applyBeauty } from '../features/atelier'
-import { pairedLashes } from '../features/look'
 import {
   blank,
   clearUnlocked,
@@ -426,10 +425,10 @@ export function Atelier() {
       const name = pieceName(p)
       const editable = !fixed('outfit') && !(p.kind === 'Hair accessories' && fixed('hair'))
       return (
-        <article key={uid} className="studioPiece card" data-kind={slot(p)}>
+        <article key={uid} className="studioPiece shadeTile fabricSwatch" data-kind={slot(p)}>
           <details>
             <summary aria-label={'Details for ' + name}>
-              <div className="art">
+              <div className="art shadePaint">
                 {coverOf(p) ? (
                   <Photo key={coverOf(p)} original={coverOf(p)} src={gridPhoto(coverOf(p))} />
                 ) : (
@@ -443,9 +442,12 @@ export function Atelier() {
                   </svg>
                 )}
               </div>
-              <span>{name}</span>
+              <span className="shadeText">
+                {p.brand && <b>{p.brand}</b>}
+                <span>{name}</span>
+              </span>
             </summary>
-            <small>{[p.brand, p.format, p.place, p.size, p.material].filter(Boolean).join(' · ')}</small>
+            <small>{[p.format, p.place, p.size, p.material].filter(Boolean).join(' · ')}</small>
           </details>
           {editable && (
             <div className="pieceTools">
@@ -456,19 +458,46 @@ export function Atelier() {
                   updateCanvas({ outfit: outfit.map((d) => (d.uid === uid ? { uid, locked: !locked } : d)) })
                 }
               />
-              {!locked && (
-                <>
-                  <button onClick={() => generate('outfit', uid)} aria-label={'Reroll ' + name}>
-                    ↻
-                  </button>
-                  <button
-                    aria-label={'Remove ' + name}
-                    onClick={() => updateCanvas({ outfit: outfit.filter((d) => d.uid !== uid) })}
+              <button
+                disabled={locked}
+                title={'Reroll ' + name}
+                onClick={() => generate('outfit', uid)}
+                aria-label={'Reroll ' + name}
+              >
+                <span aria-hidden="true">
+                  <svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                   >
-                    ×
-                  </button>
-                </>
-              )}
+                    <path d="M16 8a6.5 6.5 0 1 0 .2 4M16 3v5h-5" />
+                  </svg>
+                </span>
+              </button>
+              <button
+                disabled={locked}
+                title={'Remove ' + name + ' from look'}
+                aria-label={'Remove ' + name}
+                onClick={() => updateCanvas({ outfit: outfit.filter((d) => d.uid !== uid) })}
+              >
+                <span aria-hidden="true">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M3 5h14M7 5V2h6v3M5 5l1 13h8l1-13M8.5 8v6m3-6v6" />
+                  </svg>
+                </span>
+              </button>
             </div>
           )}
         </article>
@@ -527,20 +556,7 @@ export function Atelier() {
           >
             {makeup.length ? (
               <MakeupViews cards={routine}>
-                <AtelierGuide
-                  cards={routine}
-                  shadeNames={shadeNames}
-                  remove={
-                    fixed('makeup')
-                      ? undefined
-                      : (index, extra) => {
-                          const next = extra
-                            ? makeup.map((x, i) => (i === index ? { ...x, [extra]: undefined } : x))
-                            : makeup.filter((_, i) => i !== index)
-                          updateCanvas({ makeup: pairedLashes(next) })
-                        }
-                  }
-                />
+                <AtelierGuide cards={routine} shadeNames={shadeNames} />
               </MakeupViews>
             ) : (
               <div className="emptyPans" aria-hidden="true">

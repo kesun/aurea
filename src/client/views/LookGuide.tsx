@@ -115,21 +115,18 @@ export function LookGuide({
   )
 }
 
-type RemoveStep = (index: number, extra: string) => void
 function GuideSteps({
   cards,
   open,
   expanded,
   setExpanded,
   shadeNames,
-  remove,
 }: {
   cards: ReturnType<typeof applicationCards>
   open: Open
   expanded: string[]
   setExpanded: Dispatch<SetStateAction<string[]>>
   shadeNames?: Map<string, string>
-  remove?: RemoveStep
 }) {
   return (
     <ol
@@ -162,16 +159,6 @@ function GuideSteps({
             </summary>
             <p>{text}</p>
           </details>
-          {remove && (
-            <div className="lookActions">
-              <button
-                aria-label={'Remove ' + x.name + ' ' + (shadeNames?.get(x.key) || x.label || x.kind)}
-                onClick={() => remove(index, extra)}
-              >
-                ×
-              </button>
-            </div>
-          )}
         </li>
       ))}
     </ol>
@@ -181,11 +168,9 @@ function GuideSteps({
 export function AtelierGuide({
   cards,
   shadeNames,
-  remove,
 }: {
   cards: ReturnType<typeof applicationCards>
   shadeNames: Map<string, string>
-  remove?: RemoveStep
 }) {
   const [expanded, setExpanded] = useState<string[]>([])
   const [photo, setPhoto] = useState<Photo>()
@@ -208,7 +193,6 @@ export function AtelierGuide({
         expanded={expanded}
         setExpanded={setExpanded}
         shadeNames={shadeNames}
-        remove={remove}
       />
       {photo && <ShadePhotoDialog source={photo} close={close} />}
     </div>

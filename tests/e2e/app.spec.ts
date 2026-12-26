@@ -1707,6 +1707,7 @@ test('Studio rerolls in place, respects locks and saves a look', async ({ page, 
   await click('Products & application')
   await expect(board.locator('.studioPans')).toBeHidden()
   const guide = board.locator('#lookGuide')
+  await expect(guide.locator('button[aria-label^="Remove "]')).toHaveCount(0)
   await expect(guide).toHaveCSS('box-shadow', 'none')
   await expect(guide).toHaveCSS('border-top-width', '0px')
   const step = guide.locator('.lookPick').first()
@@ -1725,8 +1726,11 @@ test('Studio rerolls in place, respects locks and saves a look', async ({ page, 
   await click('Reroll Hairstyle')
   await expect(portrait).not.toHaveAttribute('style', first!)
   await board.screenshot({ path: test.info().outputPath('studio.png') })
-  await click('Show details')
+  const rose = board.locator('.studioPiece.fabricSwatch').filter({ hasText: 'Rose' }).first()
+  await expect(rose.locator('.pieceTools button:visible')).toHaveCount(3)
   await click('Lock Rose')
+  await expect(rose.locator('.pieceTools button:disabled')).toHaveCount(2)
+  await click('Show details')
   await click('Lock Makeup')
   const saved = await portrait.getAttribute('style')
   const picks = await board.locator('.lookPick').allTextContents()
@@ -1970,7 +1974,7 @@ test('Studio keeps twin tails with plain ties or a matching pair of small scrunc
     const board = page.locator('#atelier')
     await board.getByRole('button', { name: 'Generate a look' }).click()
     await expect(board.locator('.hair .canvasDetail')).toContainText('Twin tails')
-    await expect(board.locator('article.card')).toHaveCount(quantity === 2 ? 1 : 0)
+    await expect(board.locator('article.studioPiece')).toHaveCount(quantity === 2 ? 1 : 0)
     await expect(board.locator('.hair .canvasDetail')).toContainText(
       quantity === 2 ? '2 × Silk pair' : 'Use a plain elastic on each side.',
     )
@@ -1979,7 +1983,7 @@ test('Studio keeps twin tails with plain ties or a matching pair of small scrunc
       await expect(board.getByRole('button', { name: 'Undo' })).toBeEnabled()
       await board.getByRole('button', { name: 'Undo' }).click()
       await expect(board.locator('.hair .canvasDetail')).toContainText('Use a plain elastic on each side.')
-      await expect(board.locator('.hair article.card')).toHaveCount(0)
+      await expect(board.locator('.hair article.studioPiece')).toHaveCount(0)
       await board.getByRole('button', { name: 'Redo' }).click()
       await expect(board.locator('.hair .canvasDetail')).toContainText('2 × Silk pair')
     }

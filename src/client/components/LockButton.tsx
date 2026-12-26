@@ -12,6 +12,7 @@ export function LockButton({
     <button
       type="button"
       className="lockButton"
+      title={action + ' ' + name}
       aria-label={action + ' ' + name}
       aria-pressed={locked}
       onClick={onClick}

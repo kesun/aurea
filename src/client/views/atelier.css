@@ -103,8 +103,7 @@
   background: var(--wine);
   color: white;
 }
-.studioSection .spin,
-.studioPiece button:not(.lockButton) {
+.studioSection .spin {
   font: 20px/1 Georgia;
   min-width: 34px;
 }
@@ -129,7 +128,6 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 9px;
 }
-.studioPiece,
 .studioGap {
   min-width: 0;
   display: flex;
@@ -154,18 +152,20 @@
 }
 .studioPiece details {
   width: 100%;
+  position: relative;
+  overflow-wrap: anywhere;
 }
 .studioPiece summary {
   list-style: none;
-  font: 16px Georgia;
+  cursor: pointer;
 }
 .studioPiece summary::-webkit-details-marker {
   display: none;
 }
-.studioPiece summary > span,
 .studioPiece small {
   display: block;
-  padding: 6px;
+  padding: 4px;
+  font: 12px/1.25 system-ui;
 }
 .studioPiece .art {
   height: 125px;
@@ -177,11 +177,46 @@
 }
 
 .studioPiece .pieceTools {
-  margin: auto 0 6px;
-  gap: 3px;
+  position: relative;
+  margin: auto 0 0;
+  gap: 0;
+  border-top: 1px solid #ad745640;
 }
-.studioPiece .pieceTools button {
-  padding: 3px;
+#atelier .studioPiece .pieceTools button {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: none;
+  border: 0;
+  background: none;
+  color: #795025;
+  touch-action: manipulation;
+}
+#atelier .pieceTools .lockButton[aria-pressed='true'] {
+  color: var(--wine);
+  background: #c0507521;
+}
+#atelier .pieceTools .lockButton:focus-visible {
+  outline: 2px solid var(--wine);
+}
+.pieceTools button span {
+  margin-bottom: 0;
+}
+.pieceTools svg {
+  width: 16px;
+  height: 16px;
+  filter: drop-shadow(0 1px white);
+}
+@media (hover: hover) and (pointer: fine) {
+  #atelier .pieceTools .lockButton:hover {
+    color: var(--rose);
+  }
+  .pieceTools .lockButton:hover svg {
+    scale: 1.08;
+  }
 }
 .studioGap[data-kind='Tops'],
 .studioPiece[data-kind='Tops']:not([data-kind='Tops'] ~ article),
@@ -212,8 +247,7 @@
   margin: 0 0 10px;
   font: 18px/1.35 Georgia;
 }
-.canvasDetail small,
-.studioPiece small {
+.canvasDetail small {
   font: 13px/1.5 system-ui;
   display: block;
 }
@@ -371,10 +405,7 @@
   width: 100%;
   align-items: center;
 }
-#atelier #lookGuide li .lookActions {
-  position: relative;
-  z-index: 1;
-}
+
 #atelier #lookGuide li details[open] summary {
   padding-top: 2px;
 }
@@ -427,9 +458,6 @@
     width: 28px;
     padding: 2px;
   }
-  .studioPiece .pieceTools button {
-    min-width: 30px;
-  }
 }
 
 .studioPiece summary {
@@ -473,16 +501,9 @@
   .overview .hair .studioPiece .art {
     height: 68px;
   }
-  .overview .studioPiece:has(details[open]) {
-    grid-column: 1/-1;
-    grid-row: auto;
-  }
-  .overview .studioPiece details:not([open]) + .pieceTools,
-  .overview .studioPiece details:not([open]) summary > span {
-    display: none;
-  }
-  .overview .studioPiece summary {
-    font-size: 14px;
+  .overview .studioPieces:has(.studioPiece) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
   }
   .overview .studioGap {
     padding: 3px;
