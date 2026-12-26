@@ -1,4 +1,4 @@
-import { QueryClient, MutationObserver, useQuery } from '@tanstack/react-query'
+import { create } from 'zustand'
 import {
   inventorySchema,
   itemSchema,
@@ -8,36 +8,20 @@ import {
   type Today,
   type LookbookEntries,
 } from '../../shared/inventory.ts'
-const inventoryKey = ['library'] as const
+export const useInventory = create<Inventory | undefined>(() => undefined)
 const initialInventory: Inventory = { rev: -1, generation: '', itemRevisions: {}, items: [], hairPrefs: {} }
 export function currentInventory() {
-  return client.getQueryData<Inventory>(inventoryKey) ?? initialInventory
+  return useInventory.getState() ?? initialInventory
 }
 export function publishInventory(data: Inventory) {
-  const cached = client.getQueryData<Inventory>(inventoryKey)
-  if (data !== cached && (!cached || data.generation !== cached.generation || data.rev >= cached.rev))
-    client.setQueryData(inventoryKey, data)
-}
-export function useInventory() {
-  return useQuery<Inventory>({ queryKey: inventoryKey, enabled: false }).data
+  const cached = currentInventory()
+  if (data.generation === cached.generation && data.rev < cached.rev) return false
+  useInventory.setState(data, true)
+  return true
 }
 export function useArchivedCount() {
-  return (
-    useQuery<Inventory, Error, number>({
-      queryKey: inventoryKey,
-      enabled: false,
-      select: (data) => data.items.filter((item) => item.archivedAt).length,
-    }).data ?? 0
-  )
+  return useInventory((data) => data?.items.filter((item) => item.archivedAt).length ?? 0)
 }
-// A home LAN can work when the browser reports no internet connection.
-// Never queue inventory writes or automatically retry a stale revision.
-export const client = new QueryClient({
-  defaultOptions: {
-    queries: { retry: false, networkMode: 'always', structuralSharing: false },
-    mutations: { retry: false, networkMode: 'always', gcTime: 0 },
-  },
-})
 type Result = { response: Response; data?: Inventory }
 async function decode(response: Response, base?: Inventory): Promise<Result> {
   if (!response.ok || response.status === 204) return { response }
@@ -61,34 +45,14 @@ async function decode(response: Response, base?: Inventory): Promise<Result> {
   // The synchronization owner accepts the response only if the request is still current.
   return { response, data }
 }
-export async function getLibrary(rev: number, signal: AbortSignal) {
-  // Conditional polling stays separate from the snapshot. A 204 has no document.
-  const generation = currentInventory().generation
-  const queryKey = ['poll', generation, rev]
-  const cancel = () => {
-    void client.cancelQueries({ queryKey, exact: true })
-  }
-  signal.throwIfAborted()
-  signal.addEventListener('abort', cancel, { once: true })
-  return client
-    .fetchQuery({
-      queryKey,
-      gcTime: 0,
-      staleTime: 0,
-      queryFn: async () =>
-        decode(
-          await fetch('/library', {
-            headers: {
-              'X-Aurea-Protocol': protocol,
-              'X-Revision': String(rev),
-              'X-Aurea-Generation': generation,
-            },
-            cache: 'no-store',
-            signal,
-          }),
-        ),
-    })
-    .finally(() => signal.removeEventListener('abort', cancel))
+export async function getLibrary({ rev, generation }: Inventory, signal: AbortSignal) {
+  return decode(
+    await fetch('/library', {
+      headers: { 'X-Aurea-Protocol': protocol, 'X-Revision': String(rev), 'X-Aurea-Generation': generation },
+      cache: 'no-store',
+      signal,
+    }),
+  )
 }
 // Only a single in-place edit can use an item stamp. Reorders, imports,
 // inserts, deletes, bulk edits and preference changes require the whole revision.
@@ -121,20 +85,16 @@ export function saveTodayLook(today: Today) {
 }
 async function putLibrary(url: string, payload: unknown, base?: Inventory) {
   const { generation } = currentInventory()
-  const mutation = new MutationObserver(client, {
-    mutationFn: async () =>
-      decode(
-        await fetch(url, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Aurea-Protocol': protocol,
-            'X-Aurea-Generation': generation,
-          },
-          body: JSON.stringify(payload),
-        }),
-        base,
-      ),
-  })
-  return mutation.mutate()
+  return decode(
+    await fetch(url, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Aurea-Protocol': protocol,
+        'X-Aurea-Generation': generation,
+      },
+      body: JSON.stringify(payload),
+    }),
+    base,
+  )
 }

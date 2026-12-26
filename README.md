@@ -62,7 +62,7 @@ After the first refresh, connected tabs check for UI updates every four seconds.
 
 Use Node.js 24 or newer and run `npm ci` from the repository root. Windows launchers still use `serve.cjs`. The launcher builds missing or outdated client files before serving. Use `npm run dev` for server restarts and browser rebuilds. Stop any existing instance on the same port first. Set `AUREA_WATCH=0` to disable the client file watcher.
 
-- `src/client` contains React views, shared controls, design tokens, Zustand stores, the TanStack Query client and typed feature modules. React owns the collection, product editor, photo review, wardrobe and Playground. Components use refs for canvas drawing, native dialogs and grid measurements.
+- `src/client` contains React views, shared controls, design tokens, Zustand stores and typed feature modules. React owns the collection, product editor, photo review, wardrobe and Playground. Components use refs for canvas drawing, native dialogs and grid measurements.
 - `src/domain` and `src/engines` hold the styling, colour and photography rules. The browser and server share Zod validation in `src/shared`.
 - `src/server` contains Fastify routes, SQLite storage, Drizzle table definitions and thumbnail generation. Keep private inventory files outside the build.
 - Vite builds the client, artwork from `assets/` and the Workbox worker from `src/worker` into `dist/`.

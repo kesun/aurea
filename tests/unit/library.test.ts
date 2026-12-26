@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { writeRequest, currentInventory, publishInventory, client } from '../../src/client/api/library'
+import { writeRequest, currentInventory, publishInventory, useInventory } from '../../src/client/api/library'
 import type { Inventory, Item } from '../../src/shared/inventory'
 
 it('uses an item stamp only for a single in-place edit', () => {
@@ -46,6 +46,6 @@ it('keeps the accepted inventory and revision together when older reads arrive',
     publishInventory(restored)
     expect(currentInventory()).toBe(restored)
   } finally {
-    client.clear()
+    useInventory.setState(undefined, true)
   }
 })

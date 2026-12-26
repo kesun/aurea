@@ -1,9 +1,4 @@
-import { useSelection } from '../stores/selection.ts'
-import { useFilters, restoreCriteria } from '../stores/filters.ts'
-import { useNavigation, restoreNavigation } from '../stores/navigation.ts'
-import { useAvailability, setAvailability } from '../stores/availability.ts'
-
-import { families } from '../../engines/colour.ts'
+import { reloadIfChanged, restoreView } from './reload.ts'
 import { reconcileFilters, reset } from './collection.ts'
 import {
   type WriteAction,
@@ -26,63 +21,6 @@ import type { Product } from './types.ts'
 let reading: AbortController | null = null
 // Native dialogs suspend background replacement of the inventory while a draft is open.
 const editing = () => !!document.querySelector(':is(#editor,#back,#setView,#hairDialog,#batchDialog)[open]')
-const loadedBuild =
-  document.querySelector?.<HTMLMetaElement>('meta[name="aurea-build"]')?.content || '__AUREA_BUILD__'
-
-const viewKey = 'aurea-reload-view-2'
-
-function reloadIfChanged(response: Response) {
-  const version = response.headers.get('X-Aurea-Build')
-  if (
-    !!useSelection.getState().library ||
-    !version ||
-    version === loadedBuild ||
-    useConnection.getState().busy ||
-    document.hidden ||
-    document.querySelector('dialog[open]')
-  )
-    return false
-  try {
-    const { family, target, ...saved } = useFilters.getState()
-    const availability = useAvailability.getState().value
-    const filters = {
-      ...saved,
-      availabilityFilter: availability === 'all' ? '' : availability,
-    }
-    sessionStorage.setItem(
-      viewKey,
-      JSON.stringify({
-        navigation: useNavigation.getState(),
-        family,
-        target,
-        filters,
-        y: window.scrollY,
-      }),
-    )
-  } catch {}
-  location.reload()
-  return true
-}
-
-function restoreView() {
-  let view
-  try {
-    view = JSON.parse(sessionStorage.getItem(viewKey) ?? 'null')
-    sessionStorage.removeItem(viewKey)
-  } catch {
-    return
-  }
-  if (!view?.filters) return
-  restoreNavigation(view.navigation ?? {})
-  restoreCriteria({
-    ...view.filters,
-    family: Object.hasOwn(families, view.family) ? view.family : '',
-    target: /^#[a-f0-9]{6}$/i.test(view.target) ? view.target : '',
-  })
-  setAvailability(useNavigation.getState().world === 'fashion' ? 'all' : view.filters.availabilityFilter)
-  requestAnimationFrame(() => window.scrollTo(0, view.y))
-}
-
 // Only publish a snapshot after its photos have all been stored.
 const canCache =
   typeof navigator !== 'undefined' &&
@@ -170,8 +108,7 @@ async function startBrowsing(signal: AbortSignal) {
 
 function applyLibrary(data: Inventory, cached = false) {
   const initial = currentInventory().rev < 0
-  if (data.generation === currentInventory().generation && data.rev < currentInventory().rev) return
-  publishInventory(data)
+  if (!publishInventory(data)) return
   browsingOnly(cached)
   if (!offlineEnabled) syncProgress('', true)
   if (initial) restoreView()
@@ -196,7 +133,7 @@ async function refresh() {
   if (useConnection.getState().offline) useConnection.setState({ connecting: true })
   const old = currentInventory()
   try {
-    const { response: r, data } = await getLibrary(old.rev, request.signal)
+    const { response: r, data } = await getLibrary(old, request.signal)
     if (reading !== request) return
 
     if (r.ok && reloadIfChanged(r)) return
