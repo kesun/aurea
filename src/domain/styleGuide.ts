@@ -1,3 +1,4 @@
+export const flexibleTops = ['Zip-up top', 'Hoodie', 'Sweatshirt', 'Cardigan']
 // Option order is shared by the editor, field guides and styling scores.
 export const attributes = {
   'Weather protection': {
@@ -14,6 +15,22 @@ export const attributes = {
       Light: 'Thin and airy.',
       Medium: 'Has some body without feeling heavy.',
       Heavy: 'Dense or substantial, like thick denim.',
+    },
+  },
+  'Layer role': {
+    description: 'Defaults to Either for ' + flexibleTops.join(', ') + '. Other tops default to Base layer.',
+    options: {
+      'Base layer': 'Wear directly against the body, under an optional mid layer.',
+      'Mid layer': 'Wear over another top, such as a camisole, with room for a coat on top.',
+      Either: 'Wear alone as a top or over a lighter top.',
+    },
+  },
+  'Intended use': {
+    description: 'How you wear this piece. Stretch alone does not make leggings activewear.',
+    options: {
+      Everyday: 'Primarily for daily outfits.',
+      Activewear: 'Designed for exercise. Pairs with other activewear.',
+      Versatile: 'Works equally well for exercise and everyday wear.',
     },
   },
   Stretch: {

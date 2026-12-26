@@ -267,3 +267,35 @@ test('with equal styling evidence, only the checked toggle rewards shared set ID
   expect(paired(false)).toBeLessThan(245)
   expect(paired(true)).toBe(600)
 })
+
+test('a bodysuit needs bottoms and may take a mid layer and outerwear', () => {
+  const base = piece('Tops', 'Bodysuit')
+  const zip = piece('Tops', 'Zip-up top', { Fit: 'Fitted', 'Intended use': 'Activewear' })
+  const leggings = piece('Bottoms', 'Leggings', { Stretch: 'High', 'Intended use': 'Activewear' })
+  expect(suggestOutfit([base], [], defaultBrief, []).message).toContain('Add bottoms')
+  expect(assessPair(zip, leggings, 'Balanced').reasons).toContain('Coordinated activewear')
+  const cold = { ...defaultBrief, weather: 'Cold' as const }
+  const stock = [base, zip, leggings, coat]
+  expect(suggestOutfit(stock, [base, coat], cold, [], () => 0).pieces).toEqual([base, coat, leggings, zip])
+  expect(suggestOutfit(stock, [zip, coat], cold, [], () => 0).pieces).toContain(base)
+  expect(suggestOutfit(stock, [base], { ...cold, weather: 'Hot' }, [], () => 0).pieces).toEqual([
+    base,
+    leggings,
+  ])
+})
+test('mid layers never stand in for a base or allow a third top', () => {
+  const mid = piece('Tops', 'Sweatshirt', { 'Layer role': 'Mid layer' })
+  const track = piece('Outerwear', 'Track jacket')
+  const joggers = piece('Bottoms', 'Sweatpants')
+  const base = piece('Tops', 'Camisole')
+  const hoodie = piece('Tops', 'Hoodie')
+  const stock = [mid, base, hoodie, track, joggers]
+  expect(suggestOutfit([mid, joggers], [mid], defaultBrief, []).message).toContain('Add a top')
+  expect(suggestOutfit(stock, [base, mid, hoodie], defaultBrief, []).pieces).toBeUndefined()
+  expect(suggestOutfit(stock, [base, mid, track], defaultBrief, []).pieces).toEqual([
+    base,
+    mid,
+    track,
+    joggers,
+  ])
+})

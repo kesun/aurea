@@ -152,6 +152,8 @@ export function assessPair(a: Item, b: Item, adventure: Adventure = 'Balanced') 
     [ta.Intensity, tb.Intensity].includes('Vibrant')
   )
     reward('Muted and vivid contrast', 1)
+  if (x['Intended use'] === 'Activewear' && y['Intended use'] === 'Activewear')
+    reward('Coordinated activewear', 4)
   const prominence = [x['Visual prominence'], y['Visual prominence']]
   if (prominence.includes('Statement') && prominence.includes('Subtle')) reward('Balanced accents')
   if (prominence.every((p) => p === 'Statement')) score -= bold ? 0 : safe ? 5 : 3

@@ -22,10 +22,10 @@ export function suitableOccasions(formality?: string, selected?: string[]) {
       : []
 }
 export const wardrobeTypes = {
-  Tops: 'Top|Knitwear|Blouse|Camisole|Crop top|Halter top|Polo|Shirt|Sweater|T-shirt|Tank top|Tunic|Turtleneck|Vest',
-  Bottoms: 'Culottes|Jeans|Leggings|Shorts|Skirt|Skort|Trousers',
+  Tops: 'Top|Blouse|Bodysuit|Camisole|Cardigan|Crop top|Halter top|Hoodie|Knitwear|Polo|Shirt|Sweater|Sweatshirt|T-shirt|Tank top|Tunic|Turtleneck|Vest|Zip-up top',
+  Bottoms: 'Culottes|Jeans|Leggings|Shorts|Skirt|Skort|Sweatpants|Trousers',
   'Dresses & one-pieces': 'Dress|Jumpsuit|Playsuit|Romper',
-  Outerwear: 'Blazer|Cape|Cardigan|Coat|Jacket|Parka|Trench coat',
+  Outerwear: 'Blazer|Cape|Cardigan|Coat|Jacket|Parka|Track jacket|Trench coat',
   Shoes: 'Boots|Flats|Heels|Loafers|Mary Janes|Platforms|Sandals|Slippers|Sneakers|Wedges',
   Bags: 'Backpack|Clutch|Crossbody|Handbag|Shoulder bag|Tote|Wallet',
   Jewellery: 'Anklet|Bracelet|Brooch|Earrings|Necklace|Pendant|Ring|Watch',
@@ -140,9 +140,19 @@ export function specificKeys(kind: string, type: string): AttributeName[] {
       type === 'Earrings' ? 'Attachment' : 'Layer friendly',
     ]
   const fields: Record<string, AttributeName[]> = {
-    Tops: ['Fabric weight', 'Stretch', 'Neckline', 'Sleeves', 'Fit', 'Length'],
-    Bottoms: ['Fabric weight', 'Stretch', 'Rise', 'Silhouette', 'Length'],
+    Tops: [
+      'Intended use',
+      ...(type === 'Bodysuit' ? [] : (['Layer role'] as const)),
+      'Fabric weight',
+      'Stretch',
+      'Neckline',
+      'Sleeves',
+      'Fit',
+      'Length',
+    ],
+    Bottoms: ['Intended use', 'Fabric weight', 'Stretch', 'Rise', 'Silhouette', 'Length'],
     'Dresses & one-pieces': [
+      'Intended use',
       'Fabric weight',
       'Stretch',
       'Neckline',
@@ -151,8 +161,17 @@ export function specificKeys(kind: string, type: string): AttributeName[] {
       'Length',
       'Volume',
     ],
-    Outerwear: ['Weather protection', 'Fabric weight', 'Length', 'Fit', 'Layering', 'Hardware'],
+    Outerwear: [
+      'Intended use',
+      'Weather protection',
+      'Fabric weight',
+      'Length',
+      'Fit',
+      'Layering',
+      'Hardware',
+    ],
     Shoes: [
+      'Intended use',
       'Weather protection',
       ...(type === 'Boots' ? (['Shaft height'] as const) : []),
       'Heel height',

@@ -1,5 +1,5 @@
 import { aestheticMatch, aestheticWeight } from '../domain/style.ts'
-import { attributes } from '../domain/styleGuide.ts'
+import { attributes, flexibleTops } from '../domain/styleGuide.ts'
 import type { Item } from '../shared/inventory.ts'
 import { assessPair, availableForStyling, occasionsFor, pieceName, type Adventure } from './styling.ts'
 
@@ -21,7 +21,12 @@ export const defaultBrief: Brief = {
 type Piece = Extract<Item, { collection: 'fashion' }>
 const dress = 'Dresses & one-pieces'
 const basics = ['Tops', 'Bottoms', dress]
+function role(p: Piece) {
+  if (p.format === 'Bodysuit') return 'Base layer'
+  return p.attributes?.['Layer role'] || (flexibleTops.includes(p.format ?? '') ? 'Either' : 'Base layer')
+}
 export function slot(p: Piece) {
+  if (p.kind === 'Tops' && role(p) === 'Mid layer') return 'Mid layer'
   if (p.kind === 'Clothing' && p.format === 'Suit') return dress
   if (p.kind === 'Jewellery') return p.format === 'Pendant' ? 'Necklace' : p.format || p.kind
   return p.kind
@@ -29,19 +34,32 @@ export function slot(p: Piece) {
 export function conflicts(a: Piece, b: Piece) {
   const first = slot(a),
     second = slot(b)
+  if (a.kind === 'Tops' && b.kind === 'Tops') {
+    const fitsOver = (over: Piece, under: Piece) =>
+      role(over) !== 'Base layer' &&
+      role(under) !== 'Mid layer' &&
+      under.attributes?.Fit !== 'Oversized' &&
+      under.attributes?.['Fabric weight'] !== 'Heavy' &&
+      !(over.attributes?.Fit === 'Fitted' && under.attributes?.Fit === 'Relaxed')
+    return a.uid === b.uid || !(fitsOver(a, b) || fitsOver(b, a))
+  }
   if (first === second) return true
   if ([first, second].includes(dress) && basics.includes(first) && basics.includes(second)) return true
   const inner = first === 'Outerwear' ? b : second === 'Outerwear' ? a : null
   const coat = inner === a ? b : a
   return (
     !!inner &&
-    ['Tops', dress].includes(slot(inner)) &&
+    (inner.kind === 'Tops' || slot(inner) === dress) &&
     coat.attributes?.Layering === 'Close fit' &&
     (inner.attributes?.Fit === 'Oversized' || inner.attributes?.['Fabric weight'] === 'Heavy')
   )
 }
 export function pairingHints(p: Piece, others: Piece[], adventure: Adventure) {
-  if (others.some((q) => conflicts(p, q))) return []
+  if (
+    (p.kind === 'Tops' && others.filter((q) => q.kind === 'Tops').length >= 2) ||
+    others.some((q) => conflicts(p, q))
+  )
+    return []
   const hints = new Map<string, string>()
   for (const q of others) {
     for (const reason of assessPair(q, p, adventure).reasons) {
@@ -172,6 +190,8 @@ export function suggestOutfit(
     if (clash)
       return { message: 'Unlock either ' + pieceName(p) + ' or ' + pieceName(clash) + ' to suggest a look.' }
   }
+  const lockedTops = locked.filter((p) => p.kind === 'Tops')
+  if (lockedTops.length > 2) return { message: 'Unlock a top to leave one base and one mid layer.' }
   const pool = stock.filter(
     (p) =>
       availableForStyling(p) &&
@@ -185,6 +205,10 @@ export function suggestOutfit(
     groups.get(key)!.push(p)
   }
 
+  // An Either top can fill the base slot or complete a pair, never both.
+  const tops = pool.filter((p) => p.kind === 'Tops')
+  const layers = tops.filter((p) => role(p) !== 'Base layer')
+  if (lockedTops.some((p) => role(p) !== 'Mid layer')) groups.delete('Tops')
   const paths: string[][] = []
   if (groups.has(dress)) paths.push([dress])
   const separates = ['Tops', 'Bottoms'].filter((k) => groups.has(k))
@@ -267,6 +291,17 @@ export function suggestOutfit(
       for (const key of [...path, 'Shoes']) {
         const options = groups.get(key)
         if (options) looks = extend(looks, options)
+      }
+      if (
+        (layers.length || lockedTops.some((p) => role(p) === 'Either')) &&
+        lockedTops.length < 2 &&
+        !lockedTops.some((p) => role(p) === 'Mid layer') &&
+        brief.weather !== 'Hot' &&
+        (['Cool', 'Cold', 'Snowy'].includes(brief.weather) || random() < 0.35)
+      ) {
+        looks = looks.flatMap((look) =>
+          look.pieces.some((p) => p.kind === 'Tops') ? extend([look], tops) : [look],
+        )
       }
       return looks.flatMap((look) => {
         const core = look.pieces
