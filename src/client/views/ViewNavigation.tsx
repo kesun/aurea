@@ -260,7 +260,9 @@ export function ViewNavigation() {
               <span>{tabs[v].label}</span>
             </button>
           ))}
+          {/* A third-tab offset would overflow the wider two-tab layout during the slide. */}
           <span
+            key={pages.length}
             aria-hidden="true"
             className="tabOrnament"
             style={{ transform: 'translateX(calc(' + pages.indexOf(view) + ' * (100% + var(--tab-gap))))' }}

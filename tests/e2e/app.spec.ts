@@ -1642,6 +1642,26 @@ test('Atelier studio and independent destinations', { tag: '@visual' }, async ({
   }
 })
 
+test('switching from Fashion Playground to Atelier keeps the phone viewport stable', async ({ page }) => {
+  test.skip(!test.info().project.use.isMobile)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  await page.locator('#fashionTab').tap()
+  await page.locator('#outfitHome').tap()
+  await page.locator('.tabOrnament').evaluate(async (el) => {
+    await Promise.all(el.getAnimations().map((animation) => animation.finished))
+  })
+  const widths = await page.evaluate(async () => {
+    const before = innerWidth
+    document.getElementById('atelierTab')!.click()
+    await new Promise(requestAnimationFrame)
+    return { before, after: innerWidth, content: document.documentElement.scrollWidth }
+  })
+  expect(widths.after).toBe(widths.before)
+  expect(widths.content).toBe(widths.before)
+  await expect(page.locator('#atelierStudio')).toHaveAttribute('aria-current', 'page')
+})
+
 test('navigation ornament slides between tabs and respects reduced motion', async ({ page }) => {
   await page.goto('/')
   await page.locator('#atelierTab').click()
