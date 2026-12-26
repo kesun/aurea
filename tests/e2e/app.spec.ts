@@ -2080,7 +2080,8 @@ test('Studio fits wardrobe photos and keeps the complete hairstyle portrait', as
   await expect(board.locator('.hairPortrait')).toHaveCSS('border-top-left-radius', '0px')
   for (const section of ['.studioOutfit', '.hair']) {
     const img = board.locator(section + ' .art img')
-    await expect(img).toHaveCSS('object-fit', 'fill')
+    await expect(img).toHaveCSS('object-fit', 'cover')
+    await expect(img).toHaveCSS('object-position', '50% 50%')
     await expect
       .poll(() =>
         img.evaluate((el) => {

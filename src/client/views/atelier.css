@@ -171,9 +171,6 @@
   height: 125px;
   overflow: hidden;
 }
-.studioPiece .art img {
-  object-fit: fill;
-}
 .studioPiece .art svg {
   max-height: 90%;
   max-width: 90%;
