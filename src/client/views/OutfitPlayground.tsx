@@ -205,12 +205,6 @@ export function OutfitPlayground() {
                 setMessage('')
               }}
             />
-            <RollButtons
-              ref={actions}
-              label="Suggest outfit"
-              suggest={() => generate(brief)}
-              wild={() => generate(defaultBrief)}
-            />
             <div className="lookActions">
               <small>Both keep locked pieces.</small>
               <button
@@ -224,6 +218,13 @@ export function OutfitPlayground() {
             </div>
           </div>
         )}
+        <RollButtons
+          ref={actions}
+          disabled={!pieces.length}
+          label="Suggest outfit"
+          suggest={() => generate(brief)}
+          wild={() => generate(defaultBrief)}
+        />
         {message && <p role="status">{message}</p>}
         {!chosen.length && !message && (
           <p>

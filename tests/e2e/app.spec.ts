@@ -1499,6 +1499,10 @@ test('fashion playground keeps a private outfit draft', async ({ page, request }
   }
   await page.setViewportSize(viewport)
   await outfit.locator('#outfitOptions').screenshot({ path: test.info().outputPath('styles.png') })
+  await choose('Surprise me')
+  await expect(outfit.locator('#outfitOptions')).toBeHidden()
+  await expect(outfit.getByRole('button', { name: 'Wild card' })).toBeVisible()
+  await outfit.locator('.outfitRolls').screenshot({ path: test.info().outputPath('rolls.png') })
   await outfit.getByRole('button', { name: 'Suggest outfit' }).click()
   const lock = outfit.getByRole('button', { name: 'Unlock Rose' })
   const rolls = outfit.locator('.outfitRolls button')
@@ -1524,6 +1528,7 @@ test('fashion playground keeps a private outfit draft', async ({ page, request }
   await expect(outfit.locator('article')).toHaveCount(1)
   await outfit.getByRole('button', { name: /Wild card/ }).click()
   await expect(lock).toBeVisible()
+  await choose('Surprise me')
   await expect(outfit.getByRole('button', { name: /^Romantic/ })).toHaveAttribute('aria-pressed', 'true')
   const undo = outfit.getByRole('button', { name: 'Undo', exact: true })
   if (await undo.isEnabled()) await undo.click()
