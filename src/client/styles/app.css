@@ -1088,16 +1088,19 @@ dialog{box-shadow:var(--tray),0 20px 60px light-dark(#22082077,#05030777)}
  #collectionStats b{display:block;margin:0;font:600 17px/1.15 Georgia,serif;font-variant-numeric:tabular-nums;background:none;-webkit-text-fill-color:currentColor}
  #collectionStats:after{margin-left:7px;width:13px}
 }
-@media(max-width:410px){
- :is(#filterToggle,#hairToggle) svg:first-child{display:none}
- :is(#filterToggle,#hairToggle){grid-template-columns:minmax(0,auto) auto;padding-inline:7px;column-gap:4px}
- :is(#filterToggle,#hairToggle) svg:last-child{grid-column:2}
+@media(max-width:480px){
  #collectionStats:after{display:none}
-}
-@media(max-width:360px){
- :is(#filterToggle,#hairToggle) svg:last-child{display:none}
- :is(#filterToggle,#hairToggle){grid-template-columns:1fr}
  #collectionStats span{padding-inline:4px}
+ :is(#filterToggle,#hairToggle){padding-inline:7px;column-gap:4px}
+}
+@media(max-width:380px){
+ :is(#filterToggle,#hairToggle) svg:first-child{display:none}
+ :is(#filterToggle,#hairToggle){grid-template-columns:minmax(0,auto) auto}
+ :is(#filterToggle,#hairToggle) svg:last-child{grid-column:2}
+}
+@media(max-width:345px){
+ :is(#filterToggle,#hairToggle) svg:last-child{display:none}
+ :is(#filterToggle,#hairToggle){grid-template-columns:1fr;font-size:12px;padding-inline:4px}
 }
 #stock{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 #stock summary{cursor:pointer;color:var(--wine)}
@@ -1156,12 +1159,6 @@ body:has(#batchBar:not([hidden])) #add{display:none}
 @media(max-width:900px){
  #batchCount{width:100%}
  #batchBar button{flex:auto;padding:8px 5px}
-}
-@media(max-width:480px){
- .searchBar:has(#selectItems:not([hidden])) #collectionStats:after{display:none}
- .searchBar:has(#selectItems:not([hidden])) :is(#filterToggle,#hairToggle) svg:first-child{display:none}
- .searchBar:has(#selectItems:not([hidden])) :is(#filterToggle,#hairToggle){grid-template-columns:minmax(0,auto) auto;padding-inline:6px}
- .searchBar:has(#selectItems:not([hidden])) :is(#filterToggle,#hairToggle) svg:last-child{grid-column:2}
 }
 .batchLine{display:flex;align-items:center;gap:12px}
 .batchLine label:first-child{flex:1;min-width:0}
