@@ -165,9 +165,15 @@ function Section({
   const removable = filled && (id === 'hair' || id === 'fragrance')
   return (
     <section className={'studioSection ' + (id === 'outfit' ? 'studioOutfit' : id)} aria-label={name}>
-      <div className="sectionHeader">
-        <div className="sectionTitle">
-          <h2>{name}</h2>
+      <div className="sectionTitle">
+        <h2>{name}</h2>
+        <div className="sectionTools">
+          {!locked && actions}
+          {!locked && removable && (
+            <button aria-label={'Remove ' + name} onClick={() => updateCanvas({ [id]: blank[id] })}>
+              Remove
+            </button>
+          )}
           {!locked && (
             <button title={editLabel} aria-label={editLabel} onClick={() => edit(id)}>
               <svg
@@ -196,16 +202,6 @@ function Section({
             />
           )}
         </div>
-        {!locked && (actions || removable) && (
-          <div className="sectionEdit">
-            {actions}
-            {removable && (
-              <button aria-label={'Remove ' + name} onClick={() => updateCanvas({ [id]: blank[id] })}>
-                Remove
-              </button>
-            )}
-          </div>
-        )}
       </div>
       {children}
     </section>

@@ -59,7 +59,6 @@
   grid-area: scent;
 }
 .sectionTitle,
-.sectionEdit,
 .studioPiece .pieceTools {
   display: flex;
   align-items: center;
@@ -67,13 +66,13 @@
   gap: 6px;
   flex-wrap: wrap;
 }
-.sectionHeader {
+.sectionTitle {
   padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
   margin-bottom: 10px;
 }
 .sectionTitle h2 {
-  font: 24px/1.2 Georgia;
+  font: 21px/1.2 Georgia;
   color: var(--wine);
   margin-right: auto;
 }
@@ -89,7 +88,7 @@
 #atelier .studioSection .lockButton {
   font-size: 0;
 }
-#atelier .sectionTitle button {
+#atelier .sectionTools button:has(svg) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -114,18 +113,16 @@
   width: 18px;
   height: 18px;
 }
-.sectionEdit {
-  margin-top: 4px;
-  justify-content: flex-end;
+.sectionTools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
 }
-.sectionEdit button {
-  background: transparent;
-  border-color: transparent;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.sectionEdit button:hover {
-  background: light-dark(#f8e6de, var(--night-plum));
+#atelier .sectionTools button:not(:has(svg)) {
+  padding: 4px 8px;
+  font-size: 12px;
+  border-radius: 18px;
 }
 .studioSection summary,
 .studioWhy summary {
@@ -374,8 +371,6 @@
   }
   .sectionTitle h2 {
     font-size: 18px;
-    flex: 1 0 100%;
-    margin: 0;
   }
   .studioSection.hair .studioPieces {
     grid-template-columns: 1fr;
@@ -503,7 +498,7 @@
     padding: 6px;
     align-self: start;
   }
-  .overview .sectionHeader {
+  .overview .sectionTitle {
     margin-bottom: 6px;
     padding-bottom: 4px;
   }
@@ -533,15 +528,6 @@
   }
   .overview .studioBottle {
     height: 65px;
-  }
-  .overview .sectionEdit {
-    margin-top: 4px;
-    gap: 2px;
-  }
-  .overview .sectionEdit button {
-    font-size: 12px;
-    padding: 4px;
-    min-height: 28px;
   }
   .overview .studioGuide {
     margin-top: 6px;
