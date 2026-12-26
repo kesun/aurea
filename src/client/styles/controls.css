@@ -154,8 +154,8 @@
 #setDetails label{margin-top:8px}
 #setDetails :is(select,input){width:100%}
 #setCaption{font-size:13px}
-.setBadge{display:inline-flex;align-items:center;gap:4px;max-width:100%;margin-top:6px;padding:5px 8px;border-radius:16px;font:12px system-ui;color:var(--wine);background:var(--nacre);box-shadow:0 0 0 1px #c68964}
-.setBadge span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.setBadge{display:inline-flex;white-space:nowrap;align-items:center;gap:4px;max-width:100%;margin-top:6px;padding:5px 8px;border-radius:16px;font:12px system-ui;color:var(--wine);background:var(--nacre);box-shadow:0 0 0 1px #c68964}
+.setBadge span{text-overflow:ellipsis;overflow:hidden}
 .setBadge svg{flex:none}
 .setBadge:is(:hover,:focus-visible){outline:2px solid light-dark(#bd865a, var(--night-muted))}
 .pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}

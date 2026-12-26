@@ -820,6 +820,7 @@ test('wardrobe saves a camisole as a bodysuit', async ({ request, page }) => {
 
 test('wardrobe set members, seasons and standalone edits', async ({ request, page }) => {
   const { rev } = await (await request.get('/library')).json()
+  const setName = 'Meadow in Bloom Limited Edition Summer Collection'
   const items = ['Tote', 'Clutch'].map((format) => ({
     collection: 'fashion',
     brand: 'House',
@@ -833,7 +834,7 @@ test('wardrobe set members, seasons and standalone edits', async ({ request, pag
     photos: [],
     shades: [],
     setId: 'a'.repeat(32),
-    setName: 'Meadow',
+    setName,
     colours: format === 'Clutch' ? ['#325152', '#65808a', '#c19260'] : undefined,
   }))
   expect((await put(request, '/library', { data: { rev, items } })).ok()).toBeTruthy()
@@ -841,6 +842,12 @@ test('wardrobe set members, seasons and standalone edits', async ({ request, pag
   await page.locator('#fashionTab').click()
   const clutch = page.locator('#grid .card').filter({ hasText: 'Clutch' })
   await expect(clutch.locator('.setBadge + .productSwatches:last-child i')).toHaveCount(3)
+  const badge = clutch.locator('.setBadge')
+  const layout = await badge.locator('span').evaluate((name) => ({
+    truncated: name.scrollWidth > name.clientWidth,
+    singleLine: getComputedStyle(name.parentElement!).whiteSpace === 'nowrap',
+  }))
+  expect(layout).toEqual({ truncated: true, singleLine: true })
   await clutch.screenshot({ path: test.info().outputPath('clutch.png') })
   await page.locator('.setBadge').first().click()
   await expect(page.locator('#setPieces button')).toHaveCount(2)
@@ -868,7 +875,7 @@ test('wardrobe set members, seasons and standalone edits', async ({ request, pag
   expect(saved[0].wearState).toBe('In laundry')
   expect(saved[0].seasons).toHaveLength(4)
   expect(saved[0].setId).toBeUndefined()
-  expect(saved[1].setName).toBe('Meadow')
+  expect(saved[1].setName).toBe(setName)
 })
 
 test('false eyelashes save without a swatch and follow primer in suggested looks', async ({
