@@ -2,6 +2,26 @@ import type { ReactNode } from 'react'
 import { occasions, styleTags } from '../../domain/style'
 import { adventures } from '../../engines/styling'
 import { weatherOptions, type Brief } from '../../engines/outfit'
+export function toggleStyle(brief: Brief, tag: string) {
+  return {
+    ...brief,
+    aesthetics: brief.aesthetics.includes(tag)
+      ? brief.aesthetics.filter((t) => t !== tag)
+      : [...brief.aesthetics, tag],
+  }
+}
+export function SetPreference({ brief, change }: { brief: Brief; change: (next: Brief) => void }) {
+  return (
+    <label className="setPreference">
+      <input
+        type="checkbox"
+        checked={brief.preferSets}
+        onChange={(e) => change({ ...brief, preferSets: e.target.checked })}
+      />
+      Prioritize matching sets
+    </label>
+  )
+}
 export function BriefFields({
   brief,
   change,
@@ -21,14 +41,7 @@ export function BriefFields({
               <input
                 type="checkbox"
                 checked={brief.aesthetics.includes(tag)}
-                onChange={(e) =>
-                  change({
-                    ...brief,
-                    aesthetics: e.target.checked
-                      ? [...brief.aesthetics, tag]
-                      : brief.aesthetics.filter((t) => t !== tag),
-                  })
-                }
+                onChange={() => change(toggleStyle(brief, tag))}
               />
               {tag}
             </label>
@@ -70,14 +83,7 @@ export function BriefFields({
         </label>
         {children}
       </div>
-      <label className="setPreference">
-        <input
-          type="checkbox"
-          checked={brief.preferSets}
-          onChange={(e) => change({ ...brief, preferSets: e.target.checked })}
-        />
-        Prioritize matching sets
-      </label>
+      <SetPreference brief={brief} change={change} />
     </div>
   )
 }

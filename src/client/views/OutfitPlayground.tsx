@@ -4,7 +4,7 @@ import { workingOutfit, changeOutfit, undoOutfit, wardrobeChoices, resolveOutfit
 import { SurpriseButton } from '../components/SurpriseButton'
 import { PlaygroundCardContent, SelectedPiece } from '../components/PlaygroundCard'
 import { type Item } from '../../shared/inventory'
-import { BriefFields } from '../components/BriefFields'
+import { FashionChoices } from '../components/FashionChoices'
 import { suggestOutfit, defaultBrief, pairingHints, type Brief } from '../../engines/outfit'
 import { pieceName as title, occasionsFor } from '../../engines/styling'
 import { useInventory } from '../api/library'
@@ -104,6 +104,7 @@ export function OutfitPlayground() {
   const [query, setQuery] = useState('')
   const picker = useRef<HTMLElement>(null)
   const board = useRef<HTMLElement>(null)
+  const actions = useRef<HTMLDivElement>(null)
   if (!active) return null
   if (!inventory) return <p>Loading wardrobe…</p>
   const pieces = wardrobeChoices(inventory.items)
@@ -126,12 +127,12 @@ export function OutfitPlayground() {
             .toLowerCase()
             .includes(search)),
     )
-  function generate() {
+  function generate(options: Brief) {
     const locked = chosen.filter((d) => d.locked).map((d) => d.p)
     const result = suggestOutfit(
       pieces,
       locked,
-      brief,
+      options,
       chosen.map((d) => d.uid),
     )
     if (result.pieces) {
@@ -143,6 +144,7 @@ export function OutfitPlayground() {
       setKind('')
       setQuery('')
     } else setMessage(result.message)
+    actions.current?.scrollIntoView({ block: 'start' })
   }
   function browse(p?: Item) {
     setSwap(p?.uid ?? '')
@@ -194,15 +196,17 @@ export function OutfitPlayground() {
         </div>
         {showBrief && pieces.length > 0 && (
           <div id="outfitOptions">
-            <BriefFields
+            <FashionChoices
+              pieces={pieces}
+              mystery={() => generate(defaultBrief)}
               brief={brief}
               change={(b) => {
                 setBrief(b)
                 setMessage('')
               }}
             />
-            <div className="lookActions">
-              <button className="generateOutfit" onClick={generate}>
+            <div className="lookActions" ref={actions}>
+              <button className="generateOutfit" onClick={() => generate(brief)}>
                 ✦ Suggest outfit
               </button>
               <button
