@@ -950,7 +950,7 @@ dialog{box-shadow:var(--tray),0 20px 60px #22082077}
 #pauseField,#clearField:not([hidden]){display:flex;align-items:center;gap:9px;margin-top:12px;width:fit-content;cursor:pointer}
 #pauseField input,#clearField input{accent-color:var(--wine);width:18px;height:18px;margin:0}
 #clearField i{width:28px;height:28px;border-radius:50%;box-shadow:var(--pan)}
-#clearField i,.productSwatches i.clearChip,#studio i.clearChip,.art.clearChip{
+:is(#studio,#atelier) i.clearChip,.productSwatches i.clearChip,#clearField i,.art.clearChip{
  position:relative;isolation:isolate;background:#f6f4fa
 }
 .productSwatches .clearChip .finishIcon,#clearField .finishIcon{width:13px;height:13px;right:-1px;bottom:-1px}
