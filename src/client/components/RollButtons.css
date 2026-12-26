@@ -31,6 +31,8 @@
   box-shadow: var(--rim);
 }
 .outfitRolls .wildCard {
+  position: relative;
+  isolation: isolate;
   color: #fff8df;
   text-shadow: 0 1px 3px #340c51;
   background:
@@ -40,6 +42,31 @@
     radial-gradient(ellipse 46% 75% at 8% 115%, #e439a3, transparent 90%) padding-box,
     linear-gradient(125deg, #ba206f, #701b83 43%, #412390 69%, #663ad9) padding-box,
     var(--metal) border-box;
+}
+.outfitRolls .wildCard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  z-index: -1;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse at 72% 18%, #ff76c1, transparent 53%),
+    radial-gradient(ellipse at 24% 90%, #398ce9, transparent 56%),
+    linear-gradient(125deg, #5635ae, #551582 48%, #b71b69);
+  background-size: 145% 145%, 145% 145%, 100% 100%;
+  background-position: 90% 25%, 20% 90%, center;
+}
+@media (hover: hover) and (pointer: fine) {
+  .outfitRolls .wildCard:enabled:hover::before {
+    opacity: 1;
+    background-position: 0 100%, 100% 0, center;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .outfitRolls .wildCard::before {
+    transition: opacity .35s ease-out, background-position .65s;
+  }
 }
 .wildCard small::before,
 .wildCard small::after {
