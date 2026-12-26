@@ -2112,7 +2112,22 @@ test('Studio fits wardrobe photos and keeps the complete hairstyle portrait', as
       )
       .toBeTruthy()
   }
+  const viewport = page.viewportSize()!
   await page.setViewportSize({ width: 1280, height: 900 })
   await expect(board.locator('.studioOutfit .art img')).not.toHaveCSS('transform', 'none')
   await expect(board.locator('.hair .art img')).toHaveCSS('transform', 'none')
+  await page.setViewportSize(viewport)
+  await board.getByRole('button', { name: 'Save look' }).click()
+  await page.locator('#lookbook').click()
+  const photos = page.locator('.savedPhotos')
+  await expect(photos.locator('img')).toHaveCount(3)
+  await expect(photos.locator('.hairPortrait')).toBeVisible()
+  for (const photo of await photos.locator('img, .hairPortrait').all()) {
+    const box = (await photo.boundingBox())!
+    expect(Math.abs(box.width * 1.25 - box.height)).toBeLessThan(1)
+  }
+  for (const img of await photos.locator('img').all()) {
+    await expect(img).toHaveCSS('object-fit', 'cover')
+  }
+  await photos.screenshot({ path: test.info().outputPath('lookbook.png') })
 })

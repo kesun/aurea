@@ -333,14 +333,17 @@
 }
 .savedPhotos {
   display: grid;
+  align-items: start;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 5px;
   margin: 12px 0;
 }
-.savedPhotos > * {
+.savedPhotos :is(img, .hairPortrait) {
   width: 100%;
-  object-fit: contain;
-  max-height: 106px;
+}
+.savedPhotos img {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
   border-radius: 10px;
 }
 .savedGrid .lookActions {
