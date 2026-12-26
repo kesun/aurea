@@ -161,37 +161,53 @@ function Section({
   const { locks } = useAtelier((s) => s.look)
   const locked = locks.includes(id)
   const name = names[id]
+  const editLabel = (filled ? 'Edit ' : 'Choose ') + name
+  const removable = filled && (id === 'hair' || id === 'fragrance')
   return (
     <section className={'studioSection ' + (id === 'outfit' ? 'studioOutfit' : id)} aria-label={name}>
-      <div className="sectionTitle">
-        <h2>{name}</h2>
-        {!locked && (
-          <button title={'Reroll ' + name} aria-label={'Reroll ' + name} onClick={reroll}>
-            <RerollIcon />
-          </button>
-        )}
-        {filled && (
-          <LockButton
-            name={name}
-            locked={locked}
-            onClick={() => updateCanvas({ locks: locked ? locks.filter((k) => k !== id) : [...locks, id] })}
-          />
+      <div className="sectionHeader">
+        <div className="sectionTitle">
+          <h2>{name}</h2>
+          {!locked && (
+            <button title={editLabel} aria-label={editLabel} onClick={() => edit(id)}>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M4 16 16.5 3.5a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4" />
+              </svg>
+            </button>
+          )}
+          {!locked && (
+            <button title={'Reroll ' + name} aria-label={'Reroll ' + name} onClick={reroll}>
+              <RerollIcon />
+            </button>
+          )}
+          {filled && (
+            <LockButton
+              name={name}
+              locked={locked}
+              onClick={() => updateCanvas({ locks: locked ? locks.filter((k) => k !== id) : [...locks, id] })}
+            />
+          )}
+        </div>
+        {!locked && (actions || removable) && (
+          <div className="sectionEdit">
+            {actions}
+            {removable && (
+              <button aria-label={'Remove ' + name} onClick={() => updateCanvas({ [id]: blank[id] })}>
+                Remove
+              </button>
+            )}
+          </div>
         )}
       </div>
       {children}
-      {!locked && (
-        <div className="sectionEdit">
-          <button onClick={() => edit(id)} aria-label={(filled ? 'Edit ' : 'Choose ') + name}>
-            {filled ? 'Edit' : 'Choose'}
-          </button>
-          {actions}
-          {filled && (id === 'hair' || id === 'fragrance') && (
-            <button aria-label={'Remove ' + name} onClick={() => updateCanvas({ [id]: blank[id] })}>
-              Remove
-            </button>
-          )}
-        </div>
-      )}
     </section>
   )
 }

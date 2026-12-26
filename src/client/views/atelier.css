@@ -67,7 +67,7 @@
   gap: 6px;
   flex-wrap: wrap;
 }
-.sectionTitle {
+.sectionHeader {
   padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
   margin-bottom: 10px;
@@ -115,7 +115,8 @@
   height: 18px;
 }
 .sectionEdit {
-  margin-top: 10px;
+  margin-top: 4px;
+  justify-content: flex-end;
 }
 .sectionEdit button {
   background: transparent;
@@ -502,7 +503,7 @@
     padding: 6px;
     align-self: start;
   }
-  .overview .sectionTitle {
+  .overview .sectionHeader {
     margin-bottom: 6px;
     padding-bottom: 4px;
   }
