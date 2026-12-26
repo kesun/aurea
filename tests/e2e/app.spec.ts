@@ -776,6 +776,21 @@ test('hairstyle preferences survive reload and filter the catalogue', async ({ p
   await expect(cards).toHaveCount(hairCatalogue.length)
 })
 
+test('wardrobe saves a camisole as a bodysuit', async ({ request, page }) => {
+  const { rev } = await (await request.get('/library')).json()
+  const items = [{ ...atelierItems()[2], format: 'Camisole', attributes: { Stretch: 'High' } }]
+  expect((await put(request, '/library', { data: { rev, items } })).ok()).toBeTruthy()
+  await page.goto('/')
+  await page.locator('#fashionTab').click()
+  await page.locator('#grid .card').first().click()
+  await expect(page.locator('#format')).toHaveValue('Camisole')
+  await page.locator('#format').selectOption('Bodysuit')
+  await page.locator('#save').click()
+  await expect(page.locator('#editor')).toBeHidden()
+  const [saved] = (await (await request.get('/library')).json()).items
+  expect(saved).toMatchObject({ format: 'Bodysuit', attributes: { Stretch: 'High' } })
+})
+
 test('wardrobe set members, seasons and standalone edits', async ({ request, page }) => {
   const { rev } = await (await request.get('/library')).json()
   const items = ['Tote', 'Clutch'].map((format) => ({
