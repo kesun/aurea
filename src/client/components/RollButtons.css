@@ -14,9 +14,6 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.outfitRolls button:hover {
-  border-color: transparent;
-}
 .outfitRolls button {
   display: flex;
   flex-direction: column;
@@ -34,7 +31,6 @@
   box-shadow: var(--rim);
 }
 .outfitRolls .wildCard {
-  position: relative;
   color: #fff8df;
   text-shadow: 0 1px 3px #340c51;
   background:
@@ -45,8 +41,8 @@
     linear-gradient(125deg, #ba206f, #701b83 43%, #412390 69%, #663ad9) padding-box,
     var(--metal) border-box;
 }
-.wildCard::before,
-.wildCard::after {
+.wildCard small::before,
+.wildCard small::after {
   content: '✦';
   position: absolute;
   top: 22%;
@@ -54,7 +50,7 @@
   font-size: 16px;
   text-shadow: 0 0 7px light-dark(#fff3b2, var(--night-shadow));
 }
-.wildCard::after {
+.wildCard small::after {
   top: 40%;
   left: auto;
   right: 10%;
