@@ -192,6 +192,20 @@ html:has(dialog[open]){overflow:hidden;overscroll-behavior:none}
 dialog[open]{overscroll-behavior:contain}
 @keyframes aureaSpin{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:no-preference){
- #wordmark:not(.playful) .wordmarkArt{animation:aureaSpin 60s linear infinite}
+ #wordmark:not(.playful) .wordmarkArt,#wordmark .pearlOrbit,#wordmark .pearl{animation:aureaSpin 60s linear infinite}
+ /* The 1280px sun has 92px pearl faces on a 541px radius. Reuse the right-hand
+    pearl offset (523,140) from center, keeping its highlight upright inside each rotating rim. */
+ #wordmark .pearl{
+  --diameter:92;--face:calc(100% * var(--diameter) / 1280);--radius:calc(100% * 541 / 1280);
+  --crop:calc(100% / (1280 - var(--diameter)));
+  position:absolute;width:var(--face);height:var(--face);border-radius:50%;
+  filter:var(--emblem-filter,none);
+  left:calc(50% + var(--radius) * cos(var(--angle)));
+  top:calc(50% + var(--radius) * sin(var(--angle)));
+  translate:-50% -50%;animation-direction:reverse;
+  background:url("/aurea-rays.webp") no-repeat;
+  background-size:calc(100% * 1280 / var(--diameter));
+  background-position:calc(50% + 523 * var(--crop)) calc(50% + 140 * var(--crop))
+ }
 
 }
