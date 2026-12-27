@@ -330,6 +330,20 @@ function Wordmark({ playful }: { playful: boolean }) {
   }, [playful])
   return (
     <strong id="wordmark" className={playful ? 'playful' : undefined}>
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
+        <filter id="eveningGold" colorInterpolationFilters="sRGB">
+          {/* Shade by luminance so only the brightest reflections keep their intensity. */}
+          <feColorMatrix type="saturate" values="0" />
+          <feComponentTransfer>
+            <feFuncR type="table" tableValues=".46 .46 .48 .51 .54 .57 .61 .69 .97" />
+            <feFuncG type="table" tableValues=".34 .34 .36 .40 .44 .49 .55 .65 .94" />
+            <feFuncB type="table" tableValues=".52 .52 .51 .50 .50 .51 .54 .61 .88" />
+            <feFuncA type="linear" slope="0" intercept="1" />
+          </feComponentTransfer>
+          <feBlend in2="SourceGraphic" mode="multiply" />
+          <feComposite in2="SourceGraphic" operator="in" />
+        </filter>
+      </svg>
       <i className="wordmarkArt" aria-hidden="true">
         <img ref={emblem} className="emblem" src={playful ? logo : 'aurea-rays.webp'} alt="" />
       </i>
