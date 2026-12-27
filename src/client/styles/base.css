@@ -337,14 +337,14 @@ h1{font-size:clamp(34px,9.6vw,44px);white-space:nowrap}
  :is(#grid,#hairGrid,.outfitGrid) .card::before,:is(#grid,#hairGrid,.outfitGrid) .card .art::before{
   content:"";position:absolute;z-index:-1;pointer-events:none;opacity:0;
   left:0;top:0;width:310px;height:310px;border-radius:50%;
-  background:radial-gradient(ellipse at 50% 50%,light-dark(#fffef4, var(--night-base)) 0%,light-dark(#fff1cecc,#372634cc) 18%,light-dark(#f4b9b18c,#5433468c) 38%,light-dark(#e4bfd250,#452c3c50) 51%,transparent 71%);
+  background:radial-gradient(ellipse at 50% 50%,light-dark(#fffef4,#ffe0b857) 0%,light-dark(#fff1cecc,#ffabbc3d) 18%,light-dark(#f4b9b18c,#eb83b924) 38%,light-dark(#e4bfd250,#b296ff12) 51%,transparent 71%);
   transform:translate3d(var(--glow-x,50%),var(--glow-y,50%),0) translate(-50%,-50%);
   transition:opacity .45s ease,transform .14s ease-out
  }
  :is(#grid,#hairGrid,.outfitGrid) .card .art::before{left:-6px;top:-6px}
  :is(#grid,#hairGrid,.outfitGrid) .card .art{isolation:isolate}
  :is(#grid,#hairGrid,.outfitGrid) .card.lit::before,:is(#grid,#hairGrid,.outfitGrid) .card.lit .art::before{opacity:1}
- :is(#grid,#hairGrid,.outfitGrid) .card.lit{box-shadow:0 7px 23px light-dark(#a85f5624,#05030724),0 0 16px light-dark(#ffc8a954,#91694754)}
+ :is(#grid,#hairGrid,.outfitGrid) .card.lit{box-shadow:0 7px 23px light-dark(#a85f5624,#05030724),0 0 16px light-dark(#ffc8a954,#ec96b644)}
 }
 
 :is(#grid,#hairGrid,.outfitGrid):not(.shades) .info{padding:16px 9px 8px}
@@ -485,7 +485,7 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px);touch-action:non
  #opalGlow{
   display:block;position:absolute;width:520px;height:520px;left:-260px;top:-260px;
   opacity:0;transition:opacity .32s ease,transform .14s ease-out;
-  background:radial-gradient(circle,light-dark(#f5cbd670,#89536a70) 0%,light-dark(#dfa1b452,#54334652) 22%,light-dark(#cf91a832,#54334632) 40%,#bc8da514 56%,transparent 70%)
+  background:radial-gradient(circle,light-dark(#f5cbd670,#e699ac52) 0%,light-dark(#dfa1b452,#c4669138) 22%,light-dark(#cf91a832,#9c73c321) 40%,#bc8da514 56%,transparent 70%)
  }
  #opalGlow.visible{opacity:1}
  #opalGlow:not(.visible){transition-property:opacity}
