@@ -285,9 +285,9 @@ export function Atelier() {
   return (
     <div id="atelier" ref={root} tabIndex={-1}>
       {controls}
-      <div className={filled ? 'studioBoard lookBar overview' : 'studioBoard lookBar'}>
+      <div className={filled ? 'studioBoard overview' : 'studioBoard'}>
         {filled && (
-          <div className="colourStory">
+          <div className="studioCard colourStory">
             <StoryRow label="Makeup" values={makeup.flatMap((x) => (x.c ? [x.c] : []))} />
             <StoryRow label="Fashion" values={chosen.flatMap(({ p }) => p.colours ?? [])} />
           </div>
@@ -434,7 +434,7 @@ export function Atelier() {
           </Section>
         </div>
         {reasons?.look === look && !!reasons.lines.length && (
-          <details className="studioWhy">
+          <details className="studioCard studioWhy">
             <summary>Why these choices?</summary>
             <ul>
               {reasons.lines.map((line, i) => (

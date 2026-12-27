@@ -88,17 +88,20 @@ export function StoryRow({ label, values }: { label: string; values: string[] })
   const colours = [...new Set(values.map((c) => c.toUpperCase()))]
   if (!colours.length) return null
   return (
-    <div className="storyPans" role="group" aria-label={label + ' colours'}>
-      {colours.map((c) => (
-        <i
-          key={c}
-          role="img"
-          aria-label={colourFamily(c) + ' ' + c}
-          title={colourFamily(c) + ' · ' + c}
-          style={{ background: c }}
-        />
-      ))}
-    </div>
+    <>
+      <span>{label}</span>
+      <div className="storyPans" role="group" aria-label={label + ' colours'}>
+        {colours.map((c) => (
+          <i
+            key={c}
+            role="img"
+            aria-label={colourFamily(c) + ' ' + c}
+            title={colourFamily(c) + ' · ' + c}
+            style={{ background: c }}
+          />
+        ))}
+      </div>
+    </>
   )
 }
 export function RerollIcon() {
@@ -135,7 +138,10 @@ export function Section({
   const editLabel = (filled ? 'Edit ' : 'Choose ') + name
   const removable = filled && (id === 'hair' || id === 'fragrance')
   return (
-    <section className={'studioSection ' + (id === 'outfit' ? 'studioOutfit' : id)} aria-label={name}>
+    <section
+      className={'studioCard studioSection ' + (id === 'outfit' ? 'studioOutfit' : id)}
+      aria-label={name}
+    >
       <div className="sectionTitle">
         <h2>{name}</h2>
         <div className="sectionTools roundTools">

@@ -24,20 +24,29 @@
   text-align: left;
   margin: 14px 0;
 }
+.studioBoard,
 .studioGrid {
   display: grid;
+  gap: 16px;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.studioGrid {
   grid-template-columns: 1fr 1.28fr 1fr;
   grid-template-areas: 'makeup outfit hair' 'scent outfit hair';
-  gap: 12px;
-  align-items: start;
+}
+@media (width > 900px) {
+  .studioGrid {
+    grid-template-rows: min-content 1fr;
+  }
+}
+.studioCard {
+  min-width: 0;
+  padding: 14px;
+  border-radius: 18px;
+  color: var(--wine);
 }
 .studioSection {
-  min-width: 0;
-  padding: 12px;
-  border-radius: 17px;
-  color: var(--wine);
-  background: light-dark(#fffcf7b8,#211a23b8);
-  border: 1px solid #d5ac8866;
   text-align: center;
 }
 .studioSection.makeup {
@@ -45,7 +54,6 @@
 }
 .studioSection.studioOutfit {
   grid-area: outfit;
-  align-self: stretch;
 }
 .studioSection.hair {
   grid-area: hair;
@@ -62,9 +70,9 @@
   flex-wrap: wrap;
 }
 .sectionTitle {
-  padding-bottom: 8px;
+  padding-bottom: 10px;
   border-bottom: 1px solid var(--line);
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 .sectionTitle h2 {
   font: 21px/1.2 Georgia;
@@ -89,6 +97,8 @@
 }
 .sectionTools {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 4px;
   max-width: 100%;
@@ -268,15 +278,15 @@
   width: 34px;
   height: 34px;
 }
-.studioGuide,
-.studioWhy {
+.studioGuide {
   margin-top: 14px;
   text-align: left;
   font-size: 14px;
 }
 .studioWhy {
   text-align: center;
-  color: var(--wine);
+  font-size: 14px;
+  padding: 10px 14px;
 }
 .studioWhy ul {
   text-align: left;
@@ -284,8 +294,22 @@
 }
 .colourStory {
   display: grid;
-  margin: 0 0 14px;
-  gap: 6px;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 12px;
+  font: 15px Georgia;
+  padding: 10px 16px;
+}
+.colourStory:empty {
+  display: none;
+}
+.studioSection.hair .studioPiece:only-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(100%, 160px);
+}
+.studioSection .canvasDetail:last-child {
+  margin-bottom: 0;
 }
 .storyPans {
   display: flex;
@@ -332,14 +356,16 @@
   .studioGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas: 'makeup hair' 'outfit outfit' 'scent scent';
-    gap: 8px;
   }
-  #atelier .studioBoard,
+  .studioBoard,
+  .studioGrid {
+    gap: 12px;
+  }
   #atelier .studioControls {
     padding: 8px;
   }
-  .studioSection {
-    padding: 8px;
+  .studioCard {
+    padding: 10px;
   }
   .studioSection.studioOutfit .studioPieces {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -446,11 +472,6 @@
   @media (width > 650px) {
     .overview .studioGrid {
       grid-template-areas: 'outfit makeup' 'outfit hair' 'scent hair';
-      gap: 5px;
-    }
-    .overview .studioPieces:has(.studioPiece) {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 8px;
     }
     .overview .studioPiece .art,
     .overview .hair .studioPiece .art {
@@ -468,17 +489,6 @@
     .studioSection.hair .studioPieces {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-  }
-  .overview .studioSection {
-    padding: 6px;
-    align-self: start;
-  }
-  .overview .sectionTitle {
-    margin-bottom: 6px;
-    padding-bottom: 4px;
-  }
-  .overview .sectionTitle h2 {
-    font-size: 16px;
   }
   .overview .studioPieces,
   .overview .studioOutfit .studioPieces {
@@ -514,9 +524,6 @@
   }
   .overview .storyPans i {
     height: 14px;
-  }
-  .overview .colourStory {
-    margin-bottom: 6px;
   }
 }
 
