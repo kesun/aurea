@@ -198,11 +198,19 @@
   height: 16px;
   filter: drop-shadow(0 1px light-dark(white, var(--night-shadow)));
 }
+@media (prefers-reduced-motion: no-preference) {
+  #atelier .studioPiece .pieceTools button {
+    transition: color 0.15s ease;
+  }
+  .studioPiece .pieceTools svg {
+    transition: scale 0.15s ease;
+  }
+}
 @media (hover: hover) and (pointer: fine) {
-  #atelier .pieceTools .lockButton:hover {
+  #atelier .studioPiece .pieceTools button:enabled:hover {
     color: var(--rose);
   }
-  .pieceTools .lockButton:hover svg {
+  .studioPiece .pieceTools button:enabled:hover svg {
     scale: 1.08;
   }
 }
