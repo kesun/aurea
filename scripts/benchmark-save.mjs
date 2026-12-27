@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { execFileSync } from 'node:child_process'
@@ -68,5 +68,13 @@ if (process.argv[2] !== '--child' || !process.env.AUREA_TEST_DIR) {
   await edit('New photo')
   assert.ok(await thumbnail(item.photos[0].src.slice(7), '400'))
   assert.ok(await thumbnail(items[1].photos[0].src.slice(7), '600'))
+  const { mock } = await import('node:test')
+  const { backups } = await import('../src/server/config.ts')
+  assert.equal(readdirSync(backups).length, 1)
+  mock.timers.enable({ apis: ['Date'], now: Date.now() + 86400000 })
+  item.name = 'Next day'
+  await edit('First save after missed daily backup')
+  mock.timers.reset()
+  assert.equal(readdirSync(backups).length, 2)
   await app.close()
 }

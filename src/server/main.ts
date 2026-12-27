@@ -65,6 +65,10 @@ if (home && homeDir) {
   setInterval(checkNetwork, 30000).unref()
 }
 function daily() {
+  // Backup names use UTC. Keep hourly retries for a new or unavailable database.
+  const now = Date.now()
+  const day = 86400000
+  setTimeout(daily, Math.min(3600000, day - (now % day))).unref()
   try {
     snapshot()
   } catch (e) {
@@ -73,4 +77,3 @@ function daily() {
 }
 daily()
 warmPreviews(readItems()).catch(console.error)
-setInterval(daily, 3600000).unref()
