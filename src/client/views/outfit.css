@@ -35,8 +35,10 @@
   height: auto;
   aspect-ratio: 1;
 }
-.outfitGrid article.card:hover {
-  transform: none;
+@media (hover: hover) and (pointer: fine) {
+  .outfitGrid article.card:hover {
+    transform: none;
+  }
 }
 .outfitGrid .card.replacing,
 .outfitGrid button.card:focus-visible {
@@ -54,6 +56,7 @@
 }
 .pairingHint {
   position: absolute;
+  z-index: 2;
   top: 12px;
   right: 12px;
   width: 34px;
@@ -87,8 +90,13 @@
   box-shadow: var(--rim);
   text-align: left;
 }
-.outfitChoice:has(.pairingHint:is(:hover, :focus-visible, [aria-expanded='true'])) {
+.outfitChoice:has(.pairingHint:is(:focus-visible, [aria-expanded='true'])) {
   z-index: 2;
+}
+@media (hover: hover) and (pointer: fine) {
+  .outfitChoice:has(.pairingHint:hover) {
+    z-index: 2;
+  }
 }
 .pairingHint em {
   display: block;

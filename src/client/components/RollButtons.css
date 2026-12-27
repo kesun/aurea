@@ -14,8 +14,10 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.outfitRolls button:hover {
-  border-color: transparent;
+@media (hover: hover) and (pointer: fine) {
+  .outfitRolls button:hover {
+    border-color: transparent;
+  }
 }
 .outfitRolls button {
   display: flex;

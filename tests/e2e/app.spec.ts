@@ -601,9 +601,14 @@ test('mouse glow follows cards and respects touch and reduced motion', async ({ 
   if (info.project.name === 'phone') {
     await card.dispatchEvent('pointermove', { pointerType: 'touch' })
     await expect(card).not.toHaveClass(/lit/)
+    const shadow = await card.evaluate((el) => getComputedStyle(el).boxShadow)
+    await card.hover()
+    await expect(card).toHaveCSS('transform', 'none')
+    await expect(card).toHaveCSS('box-shadow', shadow)
     return
   }
   await card.hover()
+  await expect(card).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -2)')
   const glow = page.locator('#opalGlow')
   await expect(card).toHaveClass(/lit/)
   await expect(glow).toHaveClass(/visible/)

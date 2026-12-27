@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-const query = '(any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference)'
+const query = '(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)'
 export function CursorGlow() {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {

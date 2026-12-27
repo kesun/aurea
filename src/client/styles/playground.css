@@ -39,7 +39,8 @@
 .lookColours{display:flex;flex:1}
 #lookStrip p{margin:auto;text-align:center;padding:12px;font-size:14px}
 #lookStrip button{flex:1;min-width:26px;border:0;border-radius:0;padding:0;background:var(--paint)}
-#lookStrip button:is(:hover,:focus-visible){outline:2px solid white;outline-offset:-4px}
+#lookStrip button:focus-visible{outline:2px solid white;outline-offset:-4px}
+@media (hover:hover) and (pointer:fine){#lookStrip button:hover{outline:2px solid white;outline-offset:-4px}}
 .workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,30%);gap:inherit;align-items:start}
 #lookDetails{grid-column:2;grid-row:1;position:sticky;top:var(--look-offset,177px);max-height:calc(100dvh - var(--look-offset,177px) - 17px);overflow:auto}
 #lookDetails summary{cursor:pointer}
@@ -62,7 +63,8 @@
 #prepGroups ul{flex:1 1 145px;list-style:none;padding:0;margin:0;min-width:0;overflow-wrap:anywhere}
 #prepGroups li+li{margin-top:6px}
 #prepGroups button{display:block;text-align:left;font:inherit;color:inherit;background:none;border:0;box-shadow:none;padding:4px 0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-decoration:underline dotted #ad8075;text-underline-offset:4px}
-#prepGroups button:is(:hover,:focus-visible){color:var(--wine);text-decoration-style:solid}
+#prepGroups button:focus-visible{color:var(--wine);text-decoration-style:solid}
+@media (hover:hover) and (pointer:fine){#prepGroups button:hover{color:var(--wine);text-decoration-style:solid}}
 #prepList,#lookList details{border-top:1px solid var(--line);margin-top:10px}
 #prepList>summary,:is(#lookList,.outfitBrief) summary{display:flex;align-items:center;gap:8px;min-height:42px;padding:8px 5px 4px 0;font:18px/1.25 Georgia;overflow-wrap:anywhere;list-style:none}
 .lookProduct{border-top:1px solid var(--line);margin:14px 0 0;padding-top:13px}

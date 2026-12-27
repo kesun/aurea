@@ -146,7 +146,8 @@ dialog button.primary,.outfitRolls button:not(.wildCard),:is(.worlds,.makeupView
 .lookColours{box-shadow:var(--pan);border-radius:9px}
 #lookStrip button,.paletteRow .lookChip{box-shadow:inset 0 3px 3px light-dark(#42102a38,#05030738),inset 0 -1px 1px light-dark(#ffffff40,#91694740)}
 :is(#studio,#outfitStudio,#atelier) .styleChoices button{box-shadow:var(--rim);border-color:#c9977b}
-:is(#studio,#outfitStudio,#atelier) .styleChoices button:is(:hover,:focus-visible){box-shadow:var(--rim),0 0 12px light-dark(#cf658399,#05030799)}
+:is(#studio,#outfitStudio,#atelier) .styleChoices button:focus-visible{box-shadow:var(--rim),0 0 12px light-dark(#cf658399,#05030799)}
+@media (hover:hover) and (pointer:fine){:is(#studio,#outfitStudio,#atelier) .styleChoices button:hover{box-shadow:var(--rim),0 0 12px light-dark(#cf658399,#05030799)}}
 dialog{box-shadow:var(--tray),0 20px 60px light-dark(#22082077,#05030777)}
 #hairDialog .editorHeader,#product :is(.editorHeader,footer){background:var(--nacre);border-color:#c78c65;box-shadow:0 1px light-dark(#fff7e9, var(--night-bronze)),0 2px 4px light-dark(#8e4a3626,#05030726)}
 :is(#add,#toTop){
