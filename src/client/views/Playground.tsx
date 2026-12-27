@@ -242,7 +242,7 @@ export function Playground() {
                   </label>
                 </div>
                 {!styles && canGenerate && (
-                  <small className="beautyBrief">
+                  <small className="styleSummary">
                     {aesthetics[style].name}
                     {one && ' · One palette per category'}
                   </small>

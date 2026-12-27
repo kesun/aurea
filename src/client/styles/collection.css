@@ -80,7 +80,17 @@ header{display:grid;grid-template-columns:1fr auto 1fr;padding-bottom:26px}
 @media(prefers-reduced-motion:no-preference){
  .stylePreferences svg:last-child{transition:transform .2s ease}
 }
-#studio .beautyBrief{display:block;text-align:center;margin-top:8px;color:var(--wine)}
+.styleSummary{
+ display:flex;align-items:center;justify-content:center;gap:9px;margin-top:8px;
+ text-align:center;text-wrap:balance;color:var(--wine)
+}
+.styleSummary::before,.styleSummary::after{
+ content:"";flex:0 0 clamp(24px,8vw,58px);height:6px;
+ background:linear-gradient(90deg,transparent,#bb8557) left center/calc(100% - 9px) 1px no-repeat,
+  radial-gradient(ellipse closest-side,#bb8557 85%,transparent) right center/5px 5px no-repeat;
+ opacity:.8
+}
+.styleSummary::after{transform:scaleX(-1)}
 #studio .outfitRolls{margin-bottom:14px}
 #studio .lookBar>.saveToday{justify-content:center;margin:12px 0 0}
 #studio .saveToday button{min-width:200px}

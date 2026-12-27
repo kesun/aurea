@@ -167,7 +167,7 @@ export function Atelier() {
           }}
         />
       ) : (
-        <small>
+        <small className="styleSummary">
           {[
             brief.occasion,
             brief.weather,

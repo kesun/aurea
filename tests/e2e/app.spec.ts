@@ -247,7 +247,7 @@ test(
       .screenshot({ path: test.info().outputPath('beauty-options.png') })
     await page.getByRole('button', { name: 'Wild card', exact: true }).click()
     await expect(ui('lookCount')).toContainText('·')
-    await expect(ui('studio').locator('.beautyBrief')).toHaveText('Goth')
+    await expect(ui('studio').locator('.styleSummary')).toHaveText('Goth')
     await page.getByRole('button', { name: 'Suggest look', exact: true }).click()
     if (!(await ui('lookDetails').evaluate((el) => el.hasAttribute('open'))))
       await ui('lookDetails').locator(':scope > summary').click()

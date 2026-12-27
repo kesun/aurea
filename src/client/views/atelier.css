@@ -17,11 +17,6 @@
   margin: 0 0 12px;
   text-align: center;
 }
-.studioControls > small {
-  display: block;
-  margin-top: 8px;
-  color: var(--wine);
-}
 .studioControls p {
   margin: 8px 0 0;
 }
