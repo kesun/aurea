@@ -19,7 +19,7 @@ import {
   saveItem,
   itemState,
 } from './repository.ts'
-import { thumbnail, warmPreviews } from './thumbnails.ts'
+import { thumbnail, updatePreview, warmPreviews } from './thumbnails.ts'
 import {
   itemSchema,
   collectionSchema,
@@ -173,6 +173,6 @@ app.put<{ Params: { id: string } }>('/library/:id', (req, reply) => {
   } catch {
     return reply.code(400).send()
   }
-  warmPreviews([item]).catch(console.error)
+  updatePreview(item).catch(console.error)
   return reply.send(current ? { item, rev: revision() } : library())
 })

@@ -1,3 +1,4 @@
+import { setImmediate } from 'node:timers/promises'
 import { DatabaseSync } from 'node:sqlite'
 import path from 'node:path'
 import { data } from './config.ts'
@@ -10,7 +11,26 @@ const hasPreview = previews.prepare('SELECT 1 FROM thumbs WHERE id=?')
 const getPreview = previews.prepare('SELECT small,regular FROM thumbs WHERE id=?')
 const putPreview = previews.prepare('INSERT OR REPLACE INTO thumbs VALUES(?,?,?)')
 const pending = new Map<string, Promise<void>>()
-let gridPhotos = new Set<string>()
+const gridPhotos = new Set<string>()
+const covers = new Map<string, string>()
+function indexCover(item: Item) {
+  const id = cardPhoto(item)?.slice(7)
+  if (id) {
+    covers.set(item.uid, id)
+    gridPhotos.add(id)
+  } else covers.delete(item.uid)
+  return id
+}
+
+export async function updatePreview(item: Item) {
+  const previous = covers.get(item.uid)
+  const id = indexCover(item)
+  if (previous === id) return
+  if (previous && !Array.from(covers.values()).includes(previous)) gridPhotos.delete(previous)
+  if (!id) return
+  await setImmediate()
+  if (gridPhotos.has(id) && !hasPreview.get(id)) await generatePreview(id)
+}
 function generatePreview(id: string) {
   if (pending.has(id)) return pending.get(id)
   const task = (async () => {
@@ -35,12 +55,11 @@ function generatePreview(id: string) {
 let generation = 0
 export async function warmPreviews(items: Item[]) {
   const batch = ++generation
-  gridPhotos = new Set(
-    items
-      .map(cardPhoto)
-      .filter(Boolean)
-      .map((url) => url.slice(7)),
-  )
+  covers.clear()
+  gridPhotos.clear()
+  items.forEach(indexCover)
+  await setImmediate()
+  if (batch !== generation) return
   for (const { id } of previews.prepare('SELECT id FROM thumbs').all()) {
     if (!gridPhotos.has(String(id))) previews.prepare('DELETE FROM thumbs WHERE id=?').run(id)
   }

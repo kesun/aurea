@@ -135,6 +135,22 @@ async function test(){
  assert.deepEqual(backup.hairPrefs,data.hairPrefs)
  assert.deepEqual(backup.items.at(-1),accessory)
  assert.equal((await again('/library',{...data,rev:data.rev+1,items:[accessory,accessory]})).status,400)
+ const library=await (await again()).json()
+ const edited=library.items[1]
+ const replacement=await sharp(original).negate().jpeg().toBuffer()
+ edited.photos[0].src='data:image/jpeg;base64,'+replacement.toString('base64')
+ const edit=()=>again('/library/'+edited.uid,{item:edited,revision:library.itemRevisions[edited.uid],baseRev:library.rev})
+ const changed=await edit()
+ assert.equal(changed.status,200)
+ const result=await changed.json()
+ const newPreview=result.item.photos[0].src.replace('/photo/','/thumb/400/')
+ assert.equal((await again(newPreview)).status,200)
+ assert.equal((await again(preview(400))).status,200)
+ assert.equal((await edit()).status,409)
+ result.item.name='Text only'
+ assert.equal((await again('/library/'+edited.uid,{item:result.item,revision:result.rev,baseRev:result.rev})).status,200)
+ assert.equal((await again(preview(600))).status,200)
+ assert.equal((await again(newPreview)).status,200)
  console.log('Passed: direct access and origin checks, 120 products, photo retrieval, editing, stale update, export, backup creation, restart')
 }
 test().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>child?.kill())
