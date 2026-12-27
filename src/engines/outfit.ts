@@ -58,6 +58,19 @@ function fitsInsideCoat(inner: Piece, coat: Piece) {
   if (inner.format === 'Suit' || substantial(inner) || inner.attributes?.Fit === 'Oversized') return false
   return room !== 'Close fit' || inner.attributes?.Fit !== 'Relaxed'
 }
+function tallBoots(p: Piece) {
+  return (
+    p.kind === 'Shoes' &&
+    p.format === 'Boots' &&
+    ['Knee', 'Over knee'].includes(p.attributes?.['Shaft height'] ?? '')
+  )
+}
+function blocksTallBoots(p: Piece) {
+  if (p.kind === dress) return p.format === 'Jumpsuit'
+  if (p.kind !== 'Bottoms') return false
+  if (p.format === 'Leggings') return p.attributes?.Silhouette !== 'Bodycon'
+  return ['Culottes', 'Jeans', 'Sweatpants', 'Trousers'].includes(p.format ?? '')
+}
 export function conflicts(a: Piece, b: Piece) {
   const first = slot(a),
     second = slot(b)
@@ -65,6 +78,8 @@ export function conflicts(a: Piece, b: Piece) {
     return a.uid === b.uid || !(fitsOver(a, b) || fitsOver(b, a))
   }
   if (first === second) return true
+  if (tallBoots(a)) return blocksTallBoots(b)
+  if (tallBoots(b)) return blocksTallBoots(a)
   if ([first, second].includes(dress) && basics.includes(first) && basics.includes(second)) return true
   if (first === 'Outerwear') return !fitsInsideCoat(b, a)
   if (second === 'Outerwear') return !fitsInsideCoat(a, b)
@@ -129,7 +144,7 @@ export function preference(p: Piece, brief: Brief) {
   }
   if (weather === 'Hot') {
     if (a.Sleeves === 'Sleeveless' || a.Toe === 'Open' || a.Brim === 'Wide') score += 2
-    if (['Knee', 'Over knee'].includes(a['Shaft height']) || p.format === 'Winter scarf') score -= 6
+    if (tallBoots(p) || p.format === 'Winter scarf') score -= 6
   }
   if (weather === 'Cold') {
     if (a.Sleeves === 'Long' || a.Coverage === 'Opaque' || p.format === 'Winter scarf') score += 2

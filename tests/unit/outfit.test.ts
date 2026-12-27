@@ -351,3 +351,28 @@ test('layering uses garment bulk in either order and respects explicit roles', (
     expect(conflicts(b, a)).toBe(false)
   }
 })
+
+test.each(['Knee', 'Over knee'])('%s boots exclude pants and loose leggings', (height) => {
+  const flats = piece('Shoes', 'Flats')
+  const skirt = piece('Bottoms', 'Skirt')
+  const tall = piece('Shoes', 'Boots', { 'Shaft height': height })
+  const fitted = piece('Bottoms', 'Leggings', { Silhouette: 'Bodycon' })
+  const pants = [
+    piece('Bottoms', 'Trousers', { Silhouette: 'Straight' }),
+    piece('Bottoms', 'Jeans', { Silhouette: 'Wide' }),
+    piece('Bottoms', 'Sweatpants'),
+    piece('Bottoms', 'Culottes'),
+    piece('Dresses & one-pieces', 'Jumpsuit'),
+    piece('Bottoms', 'Leggings'),
+    piece('Bottoms', 'Leggings', { Silhouette: 'Slim' }),
+  ]
+  for (const p of pants) {
+    expect(conflicts(tall, p)).toBe(true)
+    expect(conflicts(p, tall)).toBe(true)
+    expect(conflicts(piece('Shoes', 'Boots', { 'Shaft height': 'Mid calf' }), p)).toBe(false)
+  }
+  for (const p of [skirt, fitted, piece('Hosiery', 'Tights'), piece('Dresses & one-pieces', 'Dress')])
+    expect(conflicts(tall, p)).toBe(false)
+  expect(suggestOutfit([...pants, fitted], [tall], defaultBrief, []).pieces).toContain(fitted)
+  expect(suggestOutfit([tall, flats], [pants[0]], defaultBrief, []).pieces).toContain(flats)
+})
