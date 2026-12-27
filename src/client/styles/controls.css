@@ -23,7 +23,7 @@
 #wordmark.playful .wordmarkArt{width:5.6em;height:1.87em;translate:-34% -50%}
 
 #wordmark.playful img.emblem{transform-origin:19% 52%}
-#wordmark .wordmarkArt,#wordmark .pearlOrbit{
+#wordmark .wordmarkArt{
  position:absolute;left:50%;top:calc(70% - 5px);translate:-50% -50%;width:6.4em;height:6.4em;
  pointer-events:none
 }

@@ -347,17 +347,6 @@ function Wordmark({ playful }: { playful: boolean }) {
       <i className="wordmarkArt" aria-hidden="true">
         <img ref={emblem} className="emblem" src={playful ? logo : 'aurea-rays.webp'} alt="" />
       </i>
-      {!playful && (
-        <i className="pearlOrbit" aria-hidden="true">
-          {Array.from({ length: 12 }, (_, index) => (
-            <i
-              key={index}
-              className="pearl"
-              style={{ '--angle': 15 + 30 * index + 'deg' } as React.CSSProperties}
-            />
-          ))}
-        </i>
-      )}
       <span>{playful ? 'Zaloupeau' : 'Auréa'}</span>
     </strong>
   )

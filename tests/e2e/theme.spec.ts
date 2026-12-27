@@ -21,26 +21,17 @@ test('dark mode follows the system and remembers a manual choice', async ({ page
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
 })
 
-test('pearl highlights stay upright as the sun turns and stop with reduced motion', async ({ page }) => {
+test('the sun rotates as one image and stops with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
   const mark = page.locator('#wordmark')
-  await expect(mark.locator('.pearl')).toHaveCount(12)
-  const angles = await mark.evaluate((root) => {
-    for (const animation of root.getAnimations({ subtree: true })) {
-      animation.pause()
-      animation.currentTime = 15000
-    }
-    const angle = (selector: string) => {
-      const matrix = new DOMMatrix(getComputedStyle(root.querySelector(selector)!).transform)
-      return Math.atan2(matrix.b, matrix.a)
-    }
-    return [angle('.wordmarkArt'), angle('.pearlOrbit'), angle('.pearl')]
-  })
-  expect(angles[0]).toBeCloseTo(Math.PI / 2)
-  expect(angles[1]).toBeCloseTo(angles[0])
-  expect(angles[2]).toBeCloseTo(-angles[0])
+  const image = mark.locator('img')
+  await expect(image).toHaveAttribute('src', 'aurea-rays.webp')
+  await image.evaluate((img: HTMLImageElement) => img.decode())
+  const animations = await mark.evaluate((root) =>
+    root.getAnimations({ subtree: true }).map((a) => (a as CSSAnimation).animationName),
+  )
+  expect(animations).toEqual(['aureaSpin'])
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(mark.locator('.wordmarkArt')).toHaveCSS('animation-name', 'none')
-  await expect(mark.locator('.pearl').first()).toHaveCSS('animation-name', 'none')
 })
