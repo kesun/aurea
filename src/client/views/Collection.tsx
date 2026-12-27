@@ -1,3 +1,5 @@
+import { EmptyState } from '../components/EmptyState'
+import { edit } from '../features/editor'
 import { SearchPanel } from '../components/SearchPanel'
 import { useMemo } from 'react'
 import { useFilters, useSorting } from '../stores/filters'
@@ -32,18 +34,8 @@ export function Collection() {
   const sort = useSorting((s) => s.keys[index])
   const readOnly = offline || preferredMode
   const { grid, count, totals, activeLabel } = useMemo(
-    () =>
-      collectionModel(
-        active ? (items ?? []) : [],
-        filters,
-        availability,
-        fashion,
-        shades,
-        sort,
-        readOnly,
-        inventory?.rev ?? -1,
-      ),
-    [active, inventory, filters, availability, fashion, shades, sort, readOnly],
+    () => collectionModel(active ? (items ?? []) : [], filters, availability, fashion, shades, sort),
+    [active, items, filters, availability, fashion, shades, sort],
   )
   const loading = active && !inventory && !offline
   const canSelect =
@@ -130,6 +122,38 @@ export function Collection() {
       <section className={gridClass(shades, compact)} id="grid" aria-busy={loading}>
         {loading ? (
           <CollectionPreview shades={shades} compact={compact} />
+        ) : grid.kind === 'empty' ? (
+          <EmptyState
+            view={fashion ? 'wardrobe' : shades ? 'library' : 'collection'}
+            title={
+              grid.filtered
+                ? 'No matches'
+                : fashion
+                  ? 'Your wardrobe is empty'
+                  : shades
+                    ? 'Your first shade'
+                    : 'Your first product'
+            }
+            action={
+              grid.filtered ? (
+                <button onClick={reset}>Clear filters</button>
+              ) : (
+                !readOnly && (
+                  <button disabled={!!busy} onClick={() => edit()}>
+                    {fashion ? 'Add a piece' : 'Add a product'}
+                  </button>
+                )
+              )
+            }
+          >
+            {grid.filtered
+              ? 'Try a different search or clear your filters.'
+              : shades
+                ? 'Shades from your makeup products will appear here, grouped by colour.'
+                : fashion
+                  ? 'Start with a favourite piece to build outfits around.'
+                  : 'Keep your beauty essentials together, from everyday makeup to favourite scents.'}
+          </EmptyState>
         ) : (
           <Grid
             model={grid}

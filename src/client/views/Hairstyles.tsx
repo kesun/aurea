@@ -1,3 +1,4 @@
+import { EmptyState } from '../components/EmptyState'
 import { CardDivider } from '../components/ProductCards'
 import { SearchPanel } from '../components/SearchPanel'
 import { closeEditor } from '../features/atelier'
@@ -14,9 +15,11 @@ import { HairstyleDialog, Portrait } from './HairstyleDialog'
 
 const empty = { query: '', focus: '', kit: '', flag: '', level: '', shape: '', time: '' }
 function HairResults({
+  reset,
   results,
   onPick,
 }: {
+  reset: () => void
   results: ReturnType<typeof hairResults>
   onPick: (h: Hair) => void
 }) {
@@ -51,7 +54,13 @@ function HairResults({
             )
           })
         ) : (
-          <p>No styles match. Try resetting the filters.</p>
+          <EmptyState
+            view="hair"
+            title="No styles match"
+            action={<button onClick={reset}>Clear filters</button>}
+          >
+            Try a different length, time or accessory.
+          </EmptyState>
         )}
       </div>
     </>
@@ -148,6 +157,7 @@ export function Hairstyles() {
         </SearchPanel>
         {index && (
           <HairResults
+            reset={() => setFilters(empty)}
             results={hairResults(index, inventory?.hairPrefs ?? {}, criteria)}
             onPick={
               editing

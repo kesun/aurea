@@ -1,3 +1,6 @@
+import { EmptyState } from './components/EmptyState'
+import { useNavigation, currentView, browsesInventory } from './stores/navigation'
+import { useConnection } from './stores/connection'
 import { refreshAtelier } from './stores/atelier'
 import { Atelier } from './views/Atelier'
 import { useEffect, useLayoutEffect } from 'react'
@@ -5,7 +8,7 @@ import { useInventory } from './api/library'
 import { refreshSources } from './features/choices'
 import { refreshOutfit } from './stores/outfit'
 import { OutfitPlayground } from './views/OutfitPlayground'
-import { startApp } from './features/sync'
+import { reconnect, startApp } from './features/sync'
 import { CursorGlow } from './components/Glow'
 import { restorePreferences, setHubbyMode } from './features/preferences'
 import { ConnectionStatus, CopyStatus, OfflineNotice } from './components/Connection'
@@ -31,6 +34,41 @@ function PlaygroundDrafts() {
   }, [inventory])
 
   return null
+}
+function Content() {
+  const loaded = useInventory((data) => !!data)
+  const view = useNavigation(currentView)
+  const offline = useConnection((s) => s.offline)
+  const connecting = useConnection((s) => s.connecting)
+  if (!loaded && offline)
+    return (
+      <EmptyState
+        view={view}
+        title="Library unavailable"
+        action={
+          <button disabled={connecting} onClick={reconnect}>
+            {connecting ? 'Connecting…' : 'Try again'}
+          </button>
+        }
+      >
+        Check that Auréa is running on your computer and both devices are on the same Wi-Fi.
+      </EmptyState>
+    )
+  if (!loaded && !browsesInventory(view))
+    return (
+      <EmptyState view={view} title="Opening your library">
+        Loading your collection…
+      </EmptyState>
+    )
+  return (
+    <>
+      <Atelier />
+      <Playground />
+      <OutfitPlayground />
+      <Hairstyles />
+      <Collection />
+    </>
+  )
 }
 export function App() {
   useEffect(() => {
@@ -58,11 +96,7 @@ export function App() {
         <ViewNavigation />
 
         <PlaygroundDrafts />
-        <Atelier />
-        <Playground />
-        <OutfitPlayground />
-        <Hairstyles />
-        <Collection />
+        <Content />
         <div className={'row connection'} style={{ marginTop: '16px' }}>
           <ConnectionStatus />
         </div>

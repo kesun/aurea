@@ -1,3 +1,4 @@
+import { EmptyState } from '../components/EmptyState'
 import { DraftIcon } from '../components/DraftIcon'
 import { MakeupViews, StoryRow, RerollIcon, Section, Gap, Fragrances } from './AtelierSections'
 import { RemoveIcon } from '../components/RemoveIcon'
@@ -284,6 +285,11 @@ export function Atelier() {
   const showIdeas = ideas
   return (
     <div id="atelier" ref={root} tabIndex={-1}>
+      {!filled && !items.some((p) => !p.archivedAt) && (
+        <EmptyState view="atelierStudio" title="Start with a hairstyle">
+          Choose a hairstyle below, or add pieces in Fashion and products in Beauty to build a complete look.
+        </EmptyState>
+      )}
       {controls}
       <div className={filled ? 'studioBoard overview' : 'studioBoard'}>
         {filled && (

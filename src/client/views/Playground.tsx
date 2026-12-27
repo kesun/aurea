@@ -1,3 +1,4 @@
+import { EmptyState } from '../components/EmptyState'
 import { DraftIcon } from '../components/DraftIcon'
 import { Sources } from './ShadeSources'
 import { RollButtons } from '../components/RollButtons'
@@ -162,6 +163,15 @@ export function Playground() {
       )}
       {active && (
         <section id="studio">
+          {!playRows.length && !look.length && (
+            <EmptyState
+              view="playground"
+              title="Start with a shade"
+              action={<button onClick={() => switchView('collection')}>Open collection</button>}
+            >
+              Add a makeup product with shades to create your first look.
+            </EmptyState>
+          )}
           <div className="lookBar" ref={bar}>
             {viewing ? (
               <div className="lookActions">
@@ -355,7 +365,7 @@ export function Playground() {
                 )}
               </div>
             </details>
-            {!viewing && <Sources added={added} />}
+            {!viewing && (playRows.length > 0 || look.length > 0) && <Sources added={added} />}
           </div>
         </section>
       )}

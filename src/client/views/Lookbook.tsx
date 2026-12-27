@@ -1,3 +1,4 @@
+import { EmptyState } from '../components/EmptyState'
 import { writeLookbook } from '../features/sync'
 import { useConnection, isReadOnly } from '../stores/connection'
 import { freshID } from '../features/identity'
@@ -34,11 +35,13 @@ export function Lookbook({ inventory }: { inventory: Inventory }) {
     <section id="savedLooks">
       <p>Saved looks sync across your devices. Studio drafts stay on this device.</p>
       {!saved.length ? (
-        <div className="lookBar">
-          <h2>Your first look</h2>
-          <p>Build a look in Studio, then use Save look to keep it here.</p>
-          <button onClick={() => switchView('atelierStudio')}>Open Studio</button>
-        </div>
+        <EmptyState
+          view="lookbook"
+          title="Your first look"
+          action={<button onClick={() => switchView('atelierStudio')}>Open Studio</button>}
+        >
+          Build a look in Studio, then choose Save look to keep it here.
+        </EmptyState>
       ) : null}
 
       <div className="savedGrid">

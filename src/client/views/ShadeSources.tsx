@@ -1,5 +1,5 @@
+import { EmptyState } from '../components/EmptyState'
 import { memo, useMemo } from 'react'
-import { switchView } from '../features/navigation'
 import { useWorkingLook, workingLook } from '../stores/look'
 import { families, colourFamily } from '../../engines/colour'
 import { alphabetical } from '../features/controls'
@@ -110,21 +110,19 @@ export const Sources = memo(function Sources({ added }: { added: (key: string) =
             </div>
           ))
         ) : (
-          <div className="lookActions">
-            {playRows.length ? (
-              <>
-                <p>No matching shades.</p>
+          <EmptyState
+            view="playground"
+            title="No matching shades"
+            action={
+              query || family ? (
                 <button onClick={() => workingLook().setState({ query: '', family: '' })}>
                   Clear filters
                 </button>
-              </>
-            ) : (
-              <>
-                <p>Add a makeup product with shades to start a look.</p>
-                <button onClick={() => switchView('collection')}>Open collection</button>
-              </>
-            )}
-          </div>
+              ) : null
+            }
+          >
+            Try another colour or category.
+          </EmptyState>
         )}
       </div>
     </section>

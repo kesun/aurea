@@ -22,4 +22,4 @@ export type CardData = {
 export type GridData =
   | { kind: 'products'; cards: CardData[] }
   | { kind: 'shades'; rows: ResultRow[]; groups: ShadeGroup[] }
-  | { kind: 'empty'; message: string; art?: string }
+  | { kind: 'empty'; filtered: boolean }

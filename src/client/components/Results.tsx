@@ -1,6 +1,6 @@
 import type { GridData } from '../stores/results.ts'
 import type { ResultRow } from '../features/types.ts'
-import { ProductCards, FinishIcon, WardrobeArt } from './ProductCards'
+import { ProductCards, FinishIcon } from './ProductCards'
 import type { CSSProperties } from 'react'
 import type { PrepGroup } from '../stores/results'
 import type { scentInfo } from '../features/preparation'
@@ -81,23 +81,11 @@ export function Grid({
   compact = false,
   selected,
 }: {
-  model: GridData
+  model: Exclude<GridData, { kind: 'empty' }>
   activate?: (row: ResultRow, set?: boolean) => void
   compact?: boolean
   selected?: Set<string>
 }) {
-  if (model.kind === 'empty')
-    return model.art ? (
-      <div className="wardrobeStart">
-        <span style={{ display: 'contents' }}>
-          <WardrobeArt path={model.art} />
-        </span>
-        <h2>Your wardrobe is empty</h2>
-        <p>{model.message}</p>
-      </div>
-    ) : (
-      <p>{model.message}</p>
-    )
   if (model.kind === 'products')
     return <ProductCards cards={model.cards} activate={activate} compact={compact} selected={selected} />
   return model.groups.map(({ name, count, tiles }) => (

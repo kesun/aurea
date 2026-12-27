@@ -1,3 +1,4 @@
+import { EmptyState } from '../components/EmptyState'
 import { DraftIcon } from '../components/DraftIcon'
 import { RollButtons } from '../components/RollButtons'
 import { useCardVisibility } from '../components/useCardVisibility'
@@ -228,14 +229,18 @@ export function OutfitPlayground() {
           wild={() => generate(defaultBrief)}
         />
         {message && <p role="status">{message}</p>}
-        {!chosen.length && !message && (
-          <p>
-            {pieces.length
-              ? 'Choose a piece from your wardrobe to start an outfit.'
-              : inventory.items.some((p) => p.collection === 'fashion' && !p.archivedAt)
-                ? 'No pieces are available. Check wear status and pieces set aside in Wardrobe.'
-                : 'Add your first wardrobe piece to start an outfit.'}
-          </p>
+        {!pieces.length ? (
+          <EmptyState
+            view="outfit"
+            title="Start with one piece"
+            action={<button onClick={() => switchView('wardrobe')}>Open wardrobe</button>}
+          >
+            {inventory.items.some((p) => p.collection === 'fashion' && !p.archivedAt)
+              ? 'Check wear status and pieces set aside in Wardrobe.'
+              : 'Add a piece to your wardrobe to start building outfits.'}
+          </EmptyState>
+        ) : (
+          !chosen.length && !message && <p>Choose a piece from your wardrobe to start an outfit.</p>
         )}
         <div className="outfitGrid">
           {chosen.map((piece) => (
@@ -253,13 +258,9 @@ export function OutfitPlayground() {
           ))}
         </div>
         <div className="lookActions outfitFooter">
-          {pieces.length ? (
+          {!!pieces.length && (
             <button className="browsePieces" onClick={() => browse()}>
               Browse wardrobe ↓
-            </button>
-          ) : (
-            <button className="openWardrobe" onClick={() => switchView('wardrobe')}>
-              Open wardrobe
             </button>
           )}
         </div>

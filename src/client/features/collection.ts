@@ -60,8 +60,6 @@ export function collectionModel(
   fashion: boolean,
   mode: boolean,
   order: string,
-  readOnly: boolean,
-  revision: number,
 ) {
   const list = items.filter((p) => !p.archivedAt && isFashion(p) === fashion)
   const sets = setsFor(list)
@@ -105,27 +103,8 @@ export function collectionModel(
       (filters.target ? ' near ' + filters.target : '')
 
   let grid: GridData
-  if (fashion && !list.length && revision >= 0) {
-    grid = {
-      kind: 'empty',
-      art: wardrobeShape('Clothing'),
-      message: readOnly
-        ? 'No fashion items yet.'
-        : 'Tap + to add clothing, shoes, bags, jewellery or accessories.',
-    }
-  } else if (!rows.length) {
-    grid = {
-      kind: 'empty',
-      message:
-        list.length && filters.family
-          ? 'No ' + filters.family.toLowerCase() + ' shades found with these filters.'
-          : list.length && filters.target
-            ? 'No close shades found. Try another colour.'
-            : list.length
-              ? 'No matches. Try changing your filters.'
-              : 'Add your first product to start your library.',
-    }
-  } else if (mode)
+  if (!rows.length) grid = { kind: 'empty', filtered: !!list.length && !!activeCount }
+  else if (mode)
     grid = { kind: 'shades', rows, groups: shadeLibrary(rows, filters.target, filters.family, sort) }
   else {
     grid = {
