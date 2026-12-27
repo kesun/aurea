@@ -18,18 +18,14 @@
  :is(#data,:is(#add,#toTop),:is(#filterToggle,#hairToggle),:is(#reset,#hairReset,#addHair),#galleryToggle,#selectItems,:is(.worlds,.makeupViews) button,:is(#studio,#outfitStudio,#atelier) button,dialog button):enabled:active{translate:none!important}
 }
 
-#wordmark{position:relative;justify-self:start;isolation:isolate}
+#wordmark{height:1em;position:relative;justify-self:start;isolation:isolate}
 #wordmark>span{position:relative;filter:drop-shadow(0 1px 0 light-dark(#fff9ef, var(--night-shadow))) drop-shadow(0 0 3px light-dark(#fff9ec, var(--night-shadow)))}
 /* Give the script Z and p room below the line for the clipped gradient. */
 #wordmark.playful>span{padding-bottom:.2em;margin-bottom:-.2em}
 #wordmark.playful .wordmarkArt{width:6.05em;height:2.02em;translate:-33% -50%}
 
-@media(min-width:451px){#wordmark.playful{margin-top:6px}}
-@media(min-width:451px) and (max-width:1100px){#wordmark.playful{margin-bottom:.45em}}
-@media(min-width:941px) and (max-width:1100px){
- header:has(#wordmark.playful){grid-template-columns:1fr auto}
- #wordmark.playful + .worlds{grid-column:1/-1;grid-row:2}
-}
+@media(min-width:451px){#wordmark{margin-top:6px}}
+@media(min-width:451px) and (max-width:1100px){#wordmark{margin-bottom:.45em}}
 #wordmark.playful img.emblem{transform-origin:19% 52%}
 #wordmark .wordmarkArt{
  position:absolute;left:50%;top:calc(70% - 5px);translate:-50% -50%;width:6.4em;height:6.4em;

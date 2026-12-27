@@ -386,8 +386,8 @@ header img.emblem{object-fit:contain;flex-shrink:0}header .emblem{width:54px;hei
 @media(max-width:850px){header strong{font-size:46px}header .emblem{width:42px;height:43px}}
 @media(max-width:430px){header strong{font-size:40px;gap:6px}header .emblem{width:36px;height:39px}}
 @media(max-width:365px){header strong{font-size:34px}header .emblem{width:29px}.actions{gap:5px}}
-@media(max-width:850px){#wordmark.playful{font-size:clamp(18px,calc(14vw - 30px),46px)}}
-@media(min-width:481px) and (max-width:850px){#wordmark.playful{font-size:min(calc(14vw - 37px),46px)}}
+@media(max-width:850px){#wordmark.playful>:is(span,.wordmarkArt){font-size:clamp(18px,calc(14vw - 30px),46px)}}
+@media(min-width:481px) and (max-width:850px){#wordmark.playful>:is(span,.wordmarkArt){font-size:min(calc(14vw - 37px),46px)}}
 
 #wordmark:not(.playful),h1,h2,.shadeHeading,nav button.active{color:var(--wine)}
 header:before,header:after{border:0;background:var(--gilt) top/100% 1px no-repeat,radial-gradient(circle,light-dark(#cf9e56, var(--night-accent)) 1px,transparent 1.4px) bottom/10px 3px repeat-x}
