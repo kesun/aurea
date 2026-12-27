@@ -20,8 +20,14 @@
 
 #wordmark{position:relative;justify-self:start;isolation:isolate}
 #wordmark>span{position:relative;filter:drop-shadow(0 1px 0 light-dark(#fff9ef, var(--night-shadow))) drop-shadow(0 0 3px light-dark(#fff9ec, var(--night-shadow)))}
-#wordmark.playful .wordmarkArt{width:5.6em;height:1.87em;translate:-34% -50%}
+#wordmark.playful .wordmarkArt{width:6.05em;height:2.02em;translate:-33% -50%}
 
+@media(min-width:451px){#wordmark.playful{margin-top:6px}}
+@media(min-width:451px) and (max-width:1100px){#wordmark.playful{margin-bottom:.45em}}
+@media(min-width:941px) and (max-width:1100px){
+ header:has(#wordmark.playful){grid-template-columns:1fr auto}
+ #wordmark.playful + .worlds{grid-column:1/-1;grid-row:2}
+}
 #wordmark.playful img.emblem{transform-origin:19% 52%}
 #wordmark .wordmarkArt{
  position:absolute;left:50%;top:calc(70% - 5px);translate:-50% -50%;width:6.4em;height:6.4em;
