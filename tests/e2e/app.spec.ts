@@ -1567,6 +1567,16 @@ test('fashion playground keeps a private outfit draft', async ({ page, request }
   const viewport = page.viewportSize()!
   for (const width of [320, 375, 390, 601, 851, 990, 1280]) {
     await page.setViewportSize({ width, height: 850 })
+    const titleOffsets = await outfit
+      .locator('.lookBar > .lookActions:first-child > b')
+      .evaluateAll((titles) =>
+        titles.map(
+          (title) =>
+            title.getBoundingClientRect().top - title.closest('.lookBar')!.getBoundingClientRect().top,
+        ),
+      )
+    expect(titleOffsets).toHaveLength(2)
+    expect(titleOffsets[0]).toBe(titleOffsets[1])
     const cards = outfit.locator('.fashionStyles button')
     expect(
       await cards.evaluateAll((nodes) =>

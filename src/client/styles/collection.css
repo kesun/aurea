@@ -60,7 +60,7 @@ header{display:grid;grid-template-columns:1fr auto 1fr;padding-bottom:26px}
 .outfit .draftActions{grid-template-columns:1fr max-content 148px}
 .draftActions button{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
 .draftActions svg{flex:none}
-.draftActions b{align-self:center}
+.lookBar>.lookActions>b,.studioSection .sectionTitle h2{align-self:start;margin-block:0;padding-block:7px}
 .draftActions button.stylePreferences{grid-column:1/-1;gap:7px;padding:7px 12px}
 #studio .draftActions{grid-template-columns:1fr repeat(3,max-content)}
 @media(max-width:600px){
