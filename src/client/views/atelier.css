@@ -572,30 +572,9 @@
   min-height: 0;
   overflow: hidden;
 }
-.paletteLabels {
-  display: flex;
-}
-.paletteRow .lookColours > div,
-.paletteTone {
+.paletteRow .lookColours > div {
   flex: 1;
   min-width: 0;
-}
-.paletteTone span,
-.paletteTone small {
-  padding-inline: 2px;
-  overflow-wrap: anywhere;
-}
-.paletteTone {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  text-align: center;
-  font-size: 12px;
-  line-height: 1.2;
-}
-.paletteTone small {
-  color: light-dark(#765954, var(--night-ink));
-  font-size: 11px;
 }
 #atelier .paletteRow .lookChip {
   display: grid;
@@ -609,9 +588,6 @@
   max-height: 100%;
   max-width: 100%;
 }
-.overview .paletteTone small {
-  display: none;
-}
 #atelier .overview .paletteRow .lookChip {
   height: 28px;
 }
@@ -621,9 +597,6 @@
   }
   .overview .paletteRow {
     gap: 3px;
-  }
-  .overview .paletteTone span {
-    font-size: 10px;
   }
   .overview .paletteRow > b {
     font-size: 10px;

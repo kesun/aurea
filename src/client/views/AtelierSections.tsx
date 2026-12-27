@@ -66,16 +66,8 @@ function MakeupPalette({ cards }: { cards: ReturnType<typeof applicationCards> }
           <b>{name}</b>
           <div className="lookColours">
             {entries.map(({ x, title }) => (
-              <div key={x.key} title={[title, x.finish].filter(Boolean).join(' · ')}>
+              <div key={x.key} role="img" title={[title, x.finish].filter(Boolean).join(' · ')}>
                 <Chip x={x} />
-              </div>
-            ))}
-          </div>
-          <div className="paletteLabels">
-            {entries.map(({ x, title }) => (
-              <div key={x.key} className="paletteTone">
-                {title !== name && <span>{title}</span>}
-                {x.finish && x.finish !== 'Unknown' && <small>{x.finish}</small>}
               </div>
             ))}
           </div>
