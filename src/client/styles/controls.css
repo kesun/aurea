@@ -20,6 +20,8 @@
 
 #wordmark{position:relative;justify-self:start;isolation:isolate}
 #wordmark>span{position:relative;filter:drop-shadow(0 1px 0 light-dark(#fff9ef, var(--night-shadow))) drop-shadow(0 0 3px light-dark(#fff9ec, var(--night-shadow)))}
+/* Give the script Z and p room below the line for the clipped gradient. */
+#wordmark.playful>span{padding-bottom:.2em;margin-bottom:-.2em}
 #wordmark.playful .wordmarkArt{width:6.05em;height:2.02em;translate:-33% -50%}
 
 @media(min-width:451px){#wordmark.playful{margin-top:6px}}
