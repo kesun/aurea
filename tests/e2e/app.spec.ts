@@ -1605,6 +1605,17 @@ test('fashion playground keeps a private outfit draft', async ({ page, request }
     }),
   )
   expect(wild).toEqual(suggest)
+  if (test.info().project.name === 'desktop') {
+    const hoverFrame = async (index: number) => {
+      const button = rolls.nth(index)
+      await button.hover()
+      return button.evaluate((el) => {
+        const { border, boxShadow } = getComputedStyle(el)
+        return { border, boxShadow }
+      })
+    }
+    expect(await hoverFrame(0)).toEqual(await hoverFrame(1))
+  }
   await expect(rolls.last()).not.toHaveCSS(
     'background-image',
     await rolls.first().evaluate((el) => getComputedStyle(el).backgroundImage),

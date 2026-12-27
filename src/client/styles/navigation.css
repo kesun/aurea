@@ -91,7 +91,7 @@ dialog button.primary,.outfitRolls button:not(.wildCard),:is(.worlds,.makeupView
  @media(hover:hover) and (pointer:fine){
   &:hover:not(:active,:disabled,[aria-disabled=true],:has(input:disabled)){
    &:is(dialog button.primary,.outfitRolls button:not(.wildCard))::after{background-position:62% 0,38% 0,center}
-   border-color:#b77b36;box-shadow:0 5px 17px light-dark(#78315324,#05030724);
+   &:not(.outfitRolls button){border-color:#b77b36;box-shadow:0 5px 17px light-dark(#78315324,#05030724)}
    &::after{opacity:1}
    &:is(#photoTools button[aria-pressed=true],:is(.worlds,.makeupViews) button[aria-pressed=true],:is(#lookKinds,.pieceTools,.atelierActions) button[aria-pressed=true],.stylePreferences[aria-expanded=true])::after{opacity:.2}
   }

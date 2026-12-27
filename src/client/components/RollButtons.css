@@ -14,6 +14,9 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.outfitRolls button:hover {
+  border-color: transparent;
+}
 .outfitRolls button {
   display: flex;
   flex-direction: column;
@@ -58,12 +61,18 @@
   background-position: 90% 25%, 20% 90%, center;
 }
 @media (hover: hover) and (pointer: fine) {
-  .outfitRolls .wildCard:enabled:hover::before {
+  .outfitRolls button:enabled:hover:not(:active) {
+    box-shadow: var(--rim), 0 5px 17px light-dark(#78315324, #05030724);
+  }
+  .outfitRolls .wildCard:enabled:hover:not(:active)::before {
     opacity: 1;
     background-position: 0 100%, 100% 0, center;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .outfitRolls button {
+    transition: box-shadow .25s ease;
+  }
   .outfitRolls .wildCard::before {
     transition: opacity .35s ease-out, background-position .65s;
   }
