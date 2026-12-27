@@ -70,8 +70,6 @@
   flex-wrap: wrap;
 }
 .sectionTitle {
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--line);
   margin-bottom: 12px;
 }
 .sectionTitle h2 {
