@@ -8,8 +8,8 @@ import { useWardrobeDraft } from '../stores/wardrobe'
 import { useShades } from '../stores/shades'
 import { wornIn } from './collectionSelectors'
 import { kinds } from './controls'
-import { isClear, browPans } from '../../domain/products'
-import { syncDetails } from './editorOptions'
+import { clearFormat, isClear, browPans } from '../../domain/products'
+import { propertyFor, syncDetails } from './editorOptions'
 import { makeShade } from './sampling'
 import type { Product } from './types'
 
@@ -52,4 +52,42 @@ export function edit(p?: Product, j = -1, matches: number[] = [], accessory = fa
     focus,
     action,
   }))
+}
+
+export function duplicateItem() {
+  const d = useEditorDraft.getState()
+  if (!d.existing || isReadOnly()) return
+  const { seasons } = useWardrobeDraft.getState()
+  const attributes = { ...d.attributes }
+  delete attributes.Temperature
+  delete attributes.Intensity
+  delete attributes.Hardware
+  if (['Gold', 'Silver'].includes(attributes.Decoration)) delete attributes.Decoration
+  const format = clearFormat(d.kind, d.format) ? '' : d.format
+  const property = propertyFor(d.kind, format)
+  const resetDetail = ['Colour payoff', 'Undertone', 'Glow intensity', 'Finish'].includes(property.detail)
+
+  edit()
+  useWardrobeDraft.setState({ seasons })
+  useEditorDraft.setState({
+    brand: d.brand,
+    name: d.name,
+    series: d.series,
+    place: d.place,
+    kind: d.kind,
+    format,
+    detail: resetDetail ? '' : d.detail,
+    lashPlacement: d.lashPlacement,
+    attributes,
+    occasions: d.occasions,
+    aestheticLevels: d.aestheticLevels,
+    itemSize: d.itemSize,
+    materials: d.materials,
+    material: d.material,
+    volume: d.volume,
+    families: d.families,
+    topNotes: d.topNotes,
+    heartNotes: d.heartNotes,
+    baseNotes: d.baseNotes,
+  })
 }

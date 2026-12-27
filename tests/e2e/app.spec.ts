@@ -2430,3 +2430,52 @@ test('Studio fits wardrobe photos and keeps the complete hairstyle portrait', as
   }
   await photos.screenshot({ path: test.info().outputPath('lookbook.png') })
 })
+
+test('duplicate an item without photos or colours', async ({ page, request }) => {
+  const { rev } = await (await request.get('/library')).json()
+  const jpeg = await sharp({ create: { width: 32, height: 32, channels: 3, background: '#784f5b' } })
+    .jpeg()
+    .toBuffer()
+  const source = {
+    brand: 'Studio',
+    name: 'Velvet',
+    place: 'Drawer',
+    kind: 'Blush',
+    format: 'Cream',
+    detail: 'Intense',
+    colourLabel: 'Rose',
+    backupCount: 2,
+    photos: [{ position: 0, src: 'data:image/jpeg;base64,' + jpeg.toString('base64') }],
+    shades: [{ c: '#784f5b', n: 'Rose', f: 'Matte' }],
+  }
+  expect(
+    (await put(request, '/library', { data: { rev, items: [source], hairPrefs: {} } })).ok(),
+  ).toBeTruthy()
+  await page.goto('/')
+  await page.locator('#grid .card').first().click()
+  await page.getByRole('button', { name: 'Duplicate', exact: true }).click()
+  await expect(page.locator('#heading')).toHaveText('New product')
+  for (const key of ['colourLabel', 'detail', 'backupCount'])
+    await expect(page.locator('#' + key)).toHaveValue('')
+  await page.locator('#colourless').check()
+  await page.locator('#save').click()
+  await expect(page.locator('#editor')).toBeHidden()
+  const { items } = await (await request.get('/library')).json()
+  expect(items).toHaveLength(2)
+  expect(items[0]).toMatchObject({
+    name: 'Velvet',
+    brand: 'Studio',
+    place: 'Drawer',
+    format: 'Cream',
+    photos: [],
+    shades: [],
+  })
+  expect(items[0].uid).not.toBe(items[1].uid)
+  expect(items[1]).toMatchObject({
+    colourLabel: 'Rose',
+    detail: 'Intense',
+    backupCount: 2,
+    shades: source.shades,
+  })
+  expect(items[1].photos).toHaveLength(1)
+})

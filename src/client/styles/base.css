@@ -492,3 +492,4 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px);touch-action:non
  #opalGlow.visible{opacity:1}
  #opalGlow:not(.visible){transition-property:opacity}
 }
+#product .editorHeader h2{margin-right:auto}#product .editorHeader button{margin-left:0;flex-shrink:0}

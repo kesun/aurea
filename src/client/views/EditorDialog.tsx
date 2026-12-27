@@ -1,3 +1,4 @@
+import { duplicateItem } from '../features/editor'
 import { useShades } from '../stores/shades'
 import { PhotoEditor } from './PhotoEditor'
 import { StyleFields } from './StyleFields'
@@ -100,7 +101,18 @@ function EditorForm() {
                 ? 'Archived product'
                 : (draft.existing ? 'Edit ' : 'New ') + (fashion ? 'fashion item' : 'product')
           }
-        />
+        >
+          {draft.existing && !readOnly && (
+            <button
+              type="button"
+              disabled={!!busy || uploading}
+              title="Create a new item without photos or colours"
+              onClick={duplicateItem}
+            >
+              Duplicate
+            </button>
+          )}
+        </DialogHeader>
         <div
           id="editorBody"
           onClick={(e) => {
