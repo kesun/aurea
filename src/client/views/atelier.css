@@ -298,7 +298,6 @@
   align-items: center;
   gap: 6px 12px;
   font: 15px Georgia;
-  padding: 10px 16px;
 }
 .colourStory:empty {
   display: none;
