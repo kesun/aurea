@@ -650,11 +650,11 @@ export function selectMakeupShades(
   // Pick the type of lash step before the product so owning many pairs
   // doesn't crowd mascara out of the rotation.
   const stylesForLook = {
-    Goth: [['Dramatic', 'Cat-eye', 'Spiky'], 0.75, 0.55],
-    Bold: [['Dramatic', 'Cat-eye', 'Spiky', 'Doll-eye'], 0.75, 0.5],
+    Goth: [['Dramatic', 'Foxy', 'Spiky'], 0.75, 0.55],
+    Bold: [['Dramatic', 'Foxy', 'Spiky', 'Doll-eye'], 0.75, 0.5],
     Y2K: [['Spiky', 'Wispy', 'Doll-eye'], 0.6, 0.65],
     Natural: [['Natural'], 0.15, 0],
-    'Soft glam': [['Wispy', 'Natural', 'Cat-eye'], 0.45, 0.2],
+    'Soft glam': [['Wispy', 'Natural', 'Foxy'], 0.45, 0.2],
     Coquette: [['Doll-eye', 'Wispy', 'Natural'], 0.65, 0.7],
   } as const satisfies Record<typeof name, readonly [readonly string[], number, number]>
   const [suitable, frequency, lowerChance] = stylesForLook[name]

@@ -77,7 +77,7 @@ export const specs = {
   [falseLashes]: {
     forms: ['Strip lashes', 'Half lashes', 'Clusters', 'Individual lashes', 'Magnetic lashes'],
     detail: 'Lash style',
-    values: ['Natural', 'Wispy', 'Doll-eye', 'Cat-eye', 'Spiky', 'Dramatic'],
+    values: ['Natural', 'Wispy', 'Doll-eye', 'Foxy', 'Spiky', 'Dramatic'],
   },
   'Aegyo sal': {
     forms: [
