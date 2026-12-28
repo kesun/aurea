@@ -75,7 +75,12 @@ function Guide({ name, close }: { name: Field; close: () => void }) {
             .filter(([key]) => name !== 'Length' || lengths.includes(key))
             .map(([option, meaning]) => (
               <div key={option}>
-                <dt>{option}</dt>
+                <dt>
+                  {option}
+                  {name === 'Lash style' && (
+                    <img className="lashExample" src={'/lash-' + option.toLowerCase() + '.webp'} alt="" />
+                  )}
+                </dt>
                 <dd>{meaning}</dd>
               </div>
             ))}

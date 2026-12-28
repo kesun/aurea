@@ -12,6 +12,7 @@
 .styleGuide p,.styleGuide dl{font:14px/1.45 system-ui;color:light-dark(#553836, var(--night-ink));margin:14px 0 0}
 .styleGuide dl>div{display:grid;grid-template-columns:34% 1fr;gap:10px;border-top:1px solid var(--line);padding:9px 0}
 .styleGuide dt{font-weight:600;color:var(--wine);overflow-wrap:anywhere}
+.lashExample{display:block;width:100%;aspect-ratio:360/157;margin-top:4px;border-radius:6px}
 .styleGuide dd{margin:0}
 
 .aestheticPicker[open] summary small{display:none}
