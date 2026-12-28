@@ -1,7 +1,7 @@
 import { duplicateItem } from '../features/editor'
 import { useShades } from '../stores/shades'
 import { PhotoEditor } from './PhotoEditor'
-import { StyleFields } from './StyleFields'
+import { StyleFields, useFieldGuide } from './StyleFields'
 import { changeKind, changeFormat, propertyFor } from '../features/editorOptions'
 import { browDefinition, browStyling, clearFormat, falseLashes, settingKind } from '../../domain/products'
 import { accessoryGroups } from '../../domain/hairAccessories'
@@ -42,6 +42,7 @@ function EditorForm() {
   const { kind, format, detail } = draft
   const scent = kind === 'Fragrances'
   const fashion = useNavigation((s) => s.world === 'fashion')
+  const { help, dialog: fieldGuide } = useFieldGuide(fashion)
   const saving = busy === 'save'
   const [saveLabel, pendingLabel] =
     draft.archived === draft.usedUp
@@ -180,8 +181,13 @@ function EditorForm() {
                 )}
               </select>
             </label>
-            <label id="detailField" hidden={fashion || scent}>
-              <span id={'detailName'}>{property.detail}</span>
+            <div className="styleControl" id="detailField" hidden={fashion || scent}>
+              <div>
+                <label htmlFor="detail" id="detailName">
+                  {property.detail}
+                </label>
+                {kind === falseLashes && help('Lash style')}
+              </div>
               <select
                 disabled={readOnly}
                 id="detail"
@@ -191,7 +197,7 @@ function EditorForm() {
                 <option value="">Not specified</option>
                 {options(property.values)}
               </select>
-            </label>
+            </div>
             {kind === falseLashes && (
               <label>
                 Lash placement
@@ -266,7 +272,8 @@ function EditorForm() {
             </fieldset>
             <SetFields />
           </section>
-          <StyleFields fashion={fashion} />
+          <StyleFields fashion={fashion} help={help} />
+          {fieldGuide}
           <fieldset id="scentFields" hidden={!scent} disabled={!scent}>
             <div className={'row'}>
               <label>

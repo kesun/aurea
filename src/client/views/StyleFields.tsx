@@ -1,3 +1,4 @@
+import { lashStyles } from '../features/controls'
 import {
   type AttributeName,
   availability,
@@ -22,6 +23,11 @@ import { useConnection } from '../stores/connection'
 
 const guides = {
   ...styleGuide,
+  'Lash style': {
+    description:
+      'Choose the feature that stands out most. Look at the length, spacing and fullness of the lashes.',
+    options: lashStyles,
+  },
   Occasions: {
     description:
       'Choose where you would wear the item. Leave all unchecked to use the suggestions below based on Formality. Your selections replace those suggestions.',
@@ -118,7 +124,24 @@ function Attributes({ names, help }: { names: AttributeName[]; help: Help }) {
   })
 }
 
-export function StyleFields({ fashion }: { fashion: boolean }) {
+export function useFieldGuide(fashion: boolean) {
+  const [guide, setGuide] = useState<Field | null>(null)
+  const help: Help = (name) =>
+    (fashion || name === 'Aesthetics' || name === 'Lash style') && (
+      <button
+        className={name === 'Aesthetics' ? 'styleHint glossaryButton' : 'styleHint'}
+        type="button"
+        aria-label={name === 'Aesthetics' ? 'Aesthetics glossary' : 'About ' + name}
+        aria-haspopup="dialog"
+        onClick={() => setGuide(name)}
+      >
+        {name === 'Aesthetics' ? 'Glossary' : '?'}
+      </button>
+    )
+  return { help, dialog: guide && <Guide name={guide} close={() => setGuide(null)} /> }
+}
+
+export function StyleFields({ fashion, help }: { fashion: boolean; help: Help }) {
   const {
     aestheticLevels,
     occasions: selected,
@@ -130,19 +153,6 @@ export function StyleFields({ fashion }: { fashion: boolean }) {
   } = useEditorDraft()
   const styleOpen = useEditorDraft((s) => s.styleOpen)
   const readOnly = useConnection((s) => s.offline || s.preferredMode)
-  const [guide, setGuide] = useState<Field | null>(null)
-  const help: Help = (name) =>
-    (fashion || name === 'Aesthetics') && (
-      <button
-        className={name === 'Aesthetics' ? 'styleHint glossaryButton' : 'styleHint'}
-        type="button"
-        aria-label={name === 'Aesthetics' ? 'Aesthetics glossary' : 'About ' + name}
-        aria-haspopup="dialog"
-        onClick={() => setGuide(name)}
-      >
-        {name === 'Aesthetics' ? 'Glossary' : '?'}
-      </button>
-    )
   const tags = selectedAesthetics(aestheticLevels)
   const inferred = suitableOccasions(attributes.Formality)
   return (
@@ -254,7 +264,6 @@ export function StyleFields({ fashion }: { fashion: boolean }) {
           </div>
         </div>
       )}
-      {guide && <Guide name={guide} close={() => setGuide(null)} />}
     </details>
   )
 }

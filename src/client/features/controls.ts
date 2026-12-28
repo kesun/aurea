@@ -9,6 +9,15 @@ import {
   settingKind,
 } from '../../domain/products.ts'
 
+export const lashStyles = {
+  Natural: 'Short, fine lashes blend in with your own for subtle definition.',
+  Wispy: 'Longer strands peek through shorter ones for a soft, feathery edge.',
+  'Doll-eye': 'The longest lashes sit in the centre, making the eyes look rounder.',
+  Foxy: 'Lashes get longer towards the outer corners for a lifted, elongated look.',
+  Spiky: 'Distinct pointed groups with gaps between them create a bold, separated look.',
+  Dramatic: 'Thick, densely packed lashes add full volume across the lash line.',
+}
+
 export const finishEffects = {
   Matte: 'Flat colour with no shine.',
   Satin: 'A subtle, silky sheen.',
@@ -77,7 +86,7 @@ export const specs = {
   [falseLashes]: {
     forms: ['Strip lashes', 'Half lashes', 'Clusters', 'Individual lashes', 'Magnetic lashes'],
     detail: 'Lash style',
-    values: ['Natural', 'Wispy', 'Doll-eye', 'Foxy', 'Spiky', 'Dramatic'],
+    values: Object.keys(lashStyles),
   },
   'Aegyo sal': {
     forms: [
