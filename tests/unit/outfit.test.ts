@@ -94,6 +94,16 @@ test('styling preferences guide choices', () => {
   const print = piece('Bottoms', 'Skirt', { Pattern: 'Stripe' })
   expect(assessPair(top, print, 'Safe').score).toBeLessThan(assessPair(top, print, 'Experimental').score)
 })
+test('dry-only bags stay out of wet weather suggestions unless locked', () => {
+  const tote = piece('Bags', 'Tote', { 'Weather protection': 'Dry only' })
+  const suggest = (weather: (typeof weatherOptions)[number], locked: (typeof tote)[] = []) =>
+    suggestOutfit([top, pants, tote], locked, { ...defaultBrief, weather }, [], () => 0).pieces!
+  expect(suggest('Mild')).toContain(tote)
+  for (const weather of ['Rainy', 'Snowy'] as const) {
+    expect(suggest(weather)).not.toContain(tote)
+    expect(suggest(weather, [tote])).toContain(tote)
+  }
+})
 test('coordinated outfits across 210 briefs and lock combinations', () => {
   for (const weather of weatherOptions)
     for (const occasion of occasions)

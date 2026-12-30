@@ -226,6 +226,11 @@ export function suggestOutfit(
   const pool = stock.filter(
     (p) =>
       availableForStyling(p) &&
+      !(
+        p.kind === 'Bags' &&
+        p.attributes?.['Weather protection'] === 'Dry only' &&
+        (brief.weather === 'Rainy' || brief.weather === 'Snowy')
+      ) &&
       !locked.some((q) => p.uid === q.uid || conflicts(p, q)) &&
       (p.kind !== 'Clothing' || p.format === 'Suit'),
   )

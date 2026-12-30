@@ -178,7 +178,7 @@ export function specificKeys(kind: string, type: string): AttributeName[] {
       'Toe',
       'Hardware',
     ],
-    Bags: ['Capacity', 'Carry', 'Hardware'],
+    Bags: ['Capacity', 'Carry', 'Weather protection', 'Hardware'],
     'Hair accessories': ['Attachment', 'Hold', 'Decoration', 'Hardware'],
     Headwear: ['Brim', 'Decoration'],
     Hosiery: ['Sock height', 'Coverage'],
