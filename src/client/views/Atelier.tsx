@@ -233,7 +233,12 @@ export function Atelier() {
             <summary aria-label={'Details for ' + name}>
               <div className="art shadePaint">
                 {coverOf(p) ? (
-                  <Photo key={coverOf(p)} original={coverOf(p)} src={gridPhoto(coverOf(p))} />
+                  <Photo
+                    rotated={p.photos[0].cardRotated}
+                    key={coverOf(p)}
+                    original={coverOf(p)}
+                    src={gridPhoto(coverOf(p))}
+                  />
                 ) : (
                   <svg viewBox="0 0 90 90" aria-hidden="true">
                     <path

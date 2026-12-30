@@ -4,6 +4,16 @@ import sharp from 'sharp'
 import { shortCommit } from '../../scripts/commit'
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
 
+test('an older server cannot accept rotated photos', async ({ page }) => {
+  await page.route('**/library', async (route) => {
+    const response = await route.fetch({ headers: { ...route.request().headers(), 'x-aurea-protocol': '5' } })
+    await route.fulfill({ response, headers: { 'x-aurea-build': response.headers()['x-aurea-build'] } })
+  })
+  await page.goto('/')
+  await expect(page.locator('#state')).toContainText('Server update required')
+  await expect(page.locator('#copyStatus')).toContainText('Restart Aurea')
+})
+
 test('an empty initial sync response never reports a connected inventory', async ({ page }) => {
   await page.route('**/library', (route) => route.fulfill({ status: 204 }))
   await page.goto('/')

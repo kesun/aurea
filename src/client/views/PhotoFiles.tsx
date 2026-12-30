@@ -1,3 +1,4 @@
+import { Photo } from '../components/ProductCards'
 import { useState, type ChangeEvent } from 'react'
 import { useShades } from '../stores/shades'
 import { useEditorDraft } from '../stores/editor'
@@ -14,10 +15,12 @@ export function PhotoRemove({ label, remove }: { label: string; remove: () => vo
   )
 }
 export function PhotoFiles({ fashion, readOnly }: PhotoEditorProps) {
-  const { kind, format, cover, colourless } = useEditorDraft()
-  const { uploading, version } = useShades()
+  const { kind, format, cover, colourless, rotatedPhoto } = useEditorDraft()
+  const { uploading, version, tiers } = useShades()
   const [loadingFile, setLoadingFile] = useState('')
   const scent = kind === 'Fragrances'
+  const preview = cover || (!fashion && !scent && tiers[0]?.src)
+  const rotated = preview === rotatedPhoto
   async function upload(e: ChangeEvent<HTMLInputElement>) {
     const input = e.currentTarget
     const file = input.files?.[0]
@@ -96,6 +99,24 @@ export function PhotoFiles({ fashion, readOnly }: PhotoEditorProps) {
           />
         </label>
       </div>
+      {preview && !readOnly && (
+        <div className="cardPreview">
+          <div className="art">
+            <Photo key={preview} src={preview} original={preview} rotated={rotated} />
+          </div>
+          <div>
+            <small>Card preview</small>
+            <button
+              type="button"
+              aria-pressed={rotated}
+              disabled={uploading}
+              onClick={() => useEditorDraft.setState({ rotatedPhoto: rotated ? '' : preview })}
+            >
+              Rotate 180°
+            </button>
+          </div>
+        </div>
+      )}
       {fashion && !readOnly && (
         <small>For calibrated colours, add a swatch photo with your Lumina card beside the item.</small>
       )}

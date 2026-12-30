@@ -7,7 +7,7 @@ import {
   syncProgress,
   statusText,
 } from '../stores/connection.ts'
-import { type LookbookEntries, type Inventory, type Today } from '../../shared/inventory.ts'
+import { protocol, type LookbookEntries, type Inventory, type Today } from '../../shared/inventory.ts'
 import { publishSnapshot, readSnapshot } from '../offline/snapshot.ts'
 import {
   currentInventory,
@@ -138,6 +138,12 @@ async function refresh() {
 
     if (r.ok && reloadIfChanged(r)) return
     if (r.status === 204) {
+      // An older server also returns 204 for incompatible clients, even with a cached inventory.
+      if (r.headers.has('X-Aurea-Build') && r.headers.get('X-Aurea-Protocol') !== protocol) {
+        browsingOnly(true)
+        progress('Restart Aurea on your computer, then reload this page.')
+        return statusText('Server update required')
+      }
       if (old.rev < 0) {
         browsingOnly(true)
         progress('Inventory unavailable · Restart Auréa on your computer and reload.')

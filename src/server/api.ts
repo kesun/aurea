@@ -134,6 +134,7 @@ app.put('/today', { bodyLimit: 1024 * 1024 }, (req, reply) => {
 })
 app.get('/library', (req, reply) => {
   reply.header('X-Aurea-Build', page().version)
+  reply.header('X-Aurea-Protocol', protocol)
   // Older tabs understand the build header but cannot parse the new inventory.
   if (req.headers['x-revision'] !== undefined && req.headers['x-aurea-protocol'] !== protocol)
     return reply.code(204).send()

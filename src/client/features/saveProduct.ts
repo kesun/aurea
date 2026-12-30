@@ -62,6 +62,7 @@ export function saveProduct(submitter: HTMLElement | null) {
     detail: scent ? draft.families.join(', ') : draft.detail,
   } as Product
 
+  if (draft.rotatedPhoto && p.photos[0]?.src === draft.rotatedPhoto) p.photos[0].cardRotated = true
   if (draft.kind === falseLashes) p.lashPlacement = draft.lashPlacement
   if (!fashion) {
     const counts = readStock(draft)

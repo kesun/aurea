@@ -49,7 +49,7 @@ export function Crystal({ finish }: { finish: string }) {
     </>
   )
 }
-export function Photo({ src, original }: { src: string; original: string }) {
+export function Photo({ src, original, rotated }: { src: string; original: string; rotated?: boolean }) {
   const [url, setUrl] = useState(src)
   const [state, setState] = useState('photoPending')
   if (!url) return <span className="photoMissing">Photo unavailable</span>
@@ -57,6 +57,7 @@ export function Photo({ src, original }: { src: string; original: string }) {
     <>
       <img
         className={state}
+        style={rotated ? { rotate: '180deg' } : undefined}
         loading="lazy"
         decoding="async"
         alt="Product"
@@ -83,7 +84,7 @@ function Artwork({ card, compact }: { card: CardData; compact: boolean }) {
     return <div className="bottle" aria-hidden="true" />
   if (original) {
     const src = original.replace(/^\/photo\/([a-f0-9]{64})$/, '/thumb/' + (compact ? 400 : 600) + '/$1')
-    return <Photo key={src} src={src} original={original} />
+    return <Photo key={src} src={src} original={original} rotated={p.photos[0].cardRotated} />
   }
   if (card.fashion) return <WardrobeArt path={card.shape} />
   if (!s) return <div className="pan blush" style={{ '--c': 'var(--nacre)' } as CSSProperties} />

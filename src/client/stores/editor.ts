@@ -11,6 +11,7 @@ export function editorDraft(p?: Product) {
     current: -1,
     placePicked: false,
     styleOpen: false,
+    rotatedPhoto: p?.photos[0]?.cardRotated ? p.photos[0].src : '',
     cover: p ? coverOf(p) : '',
     brand: p?.brand ?? '',
     name: p?.name ?? '',

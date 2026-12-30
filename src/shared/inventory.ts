@@ -54,6 +54,7 @@ export const jpeg = /^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/
 const photoSchema = z.strictObject({
   position: z.int().min(-1),
   src: z.string().refine((s) => /^\/photo\/[0-9a-f]{64}$/.test(s) || jpeg.test(s)),
+  cardRotated: z.literal(true).optional(),
   whiteRef: hex.nullish(),
 })
 export type ProductPhoto = z.infer<typeof photoSchema>
@@ -240,7 +241,7 @@ export const collectionSchema = z
 export const todaySchema = makeupDraftSchema.min(1).nullable()
 export type Today = z.infer<typeof todaySchema>
 export const todayWriteSchema = z.strictObject({ rev: collectionSchema.shape.rev, today: todaySchema })
-export const protocol = '5'
+export const protocol = '6'
 export const inventorySchema = collectionSchema
   .safeExtend({
     generation: z.uuid(),
