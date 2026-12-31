@@ -6,7 +6,7 @@ import { useNavigation } from '../stores/navigation'
 import { useInventory } from '../api/library'
 import { openArchive, openOverview, closeSummary, useSummary } from '../stores/summary'
 
-import { byName } from '../features/controls'
+import { byName } from '../../domain/controls.ts'
 import { isFashion } from '../features/wardrobe'
 import { stockLabel, stockFields } from '../features/stock'
 import type { Product } from '../features/types'

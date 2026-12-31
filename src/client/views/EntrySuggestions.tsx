@@ -61,12 +61,13 @@ export function ProductMatches({ fashion, uploading }: { fashion: boolean; uploa
         {details}
       </div>
       <div className="entryChips">
-        {!sampled && (
+        {!d.existing && !sampled && (
           <button type="button" disabled={uploading} onClick={() => applyProductDetails(p)}>
             Use these details
           </button>
         )}
         {unique &&
+          !d.existing &&
           !d.batch &&
           !fashion &&
           (p.archivedAt ? (

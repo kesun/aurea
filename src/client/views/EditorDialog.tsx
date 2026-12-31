@@ -10,7 +10,7 @@ import { changeKind, changeFormat, propertyFor } from '../features/editorOptions
 import { browDefinition, browStyling, clearFormat, falseLashes, settingKind } from '../../domain/products'
 import { accessoryGroups } from '../../domain/hairAccessories'
 import { fashionTypes } from '../../domain/style'
-import { alphabetical } from '../features/controls'
+import { alphabetical } from '../../domain/controls.ts'
 import { useEditorDraft } from '../stores/editor'
 import { saveProduct, removeProduct, closeEditor } from '../features/saveProduct'
 import { readStock, validStock, stockLabel } from '../features/stock'
@@ -19,7 +19,7 @@ import { FinishIcon } from '../components/ProductCards'
 import { useRef, useLayoutEffect, type ChangeEvent } from 'react'
 import { SeasonChoices, SetFields } from './SetViewDialog'
 import { useNavigation } from '../stores/navigation'
-import { categoryOptions, finishEffects, specs } from '../features/controls'
+import { categoryOptions, finishEffects, specs } from '../../domain/controls.ts'
 import { fashionKinds } from '../features/wardrobe'
 import { useConnection } from '../stores/connection'
 import { Dialog } from '../components/Dialog'
@@ -178,6 +178,16 @@ function EditorForm() {
               <small>Finish later on any connected device.</small>
             </div>
           )}
+          {draft.capture && (
+            <details className="labelReader captureReport">
+              <summary>
+                iPhone label · {draft.capture.uncertain ? 'Check identification' : 'Review source'}
+                {draft.capture.grams ? ' · ' + draft.capture.grams + ' g' : ''}
+                {draft.capture.ml ? ' · ' + draft.capture.ml + ' ml' : ''}
+              </summary>
+              <pre>{draft.capture.report}</pre>
+            </details>
+          )}
           {!readOnly && <LabelReader fashion={fashion} />}
           <div className={'row'}>
             <HistoryField id="brand" label="Brand" />
@@ -199,7 +209,9 @@ function EditorForm() {
               placeholder={fashion ? 'e.g. Dusty rose' : 'e.g. 012 Rosewood'}
             />
           </div>
-          {!draft.existing && !readOnly && <ProductMatches fashion={fashion} uploading={uploading} />}
+          {(!draft.existing || draft.inboxId) && !readOnly && (
+            <ProductMatches fashion={fashion} uploading={uploading} />
+          )}
           <div className={'row'}>
             <HistoryField id="place" label="Where it's stored" placeholder="Top drawer" />
             <label>

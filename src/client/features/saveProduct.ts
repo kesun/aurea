@@ -145,6 +145,7 @@ export function saveProduct(submitter: HTMLElement | null) {
     !confirm('Changing category removes the saved fragrance details. Continue?')
   )
     return
+  if (previous?.capture) p.capture = previous.capture
   saveStyle(p, previous)
   rememberPlace(p, previous)
   const remaining = draft.inboxId ? inbox.filter((item) => item.uid !== draft.inboxId) : inbox

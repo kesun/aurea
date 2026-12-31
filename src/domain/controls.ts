@@ -7,7 +7,7 @@ import {
   lashTop,
   lashMulti,
   settingKind,
-} from '../../domain/products.ts'
+} from './products.ts'
 
 export const lashStyles = {
   Natural: 'Short, fine lashes blend in with your own for subtle definition.',

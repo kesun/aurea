@@ -1,5 +1,5 @@
 import { interiors, coverOf } from '../../shared/inventory.ts'
-import { kinds } from './controls.ts'
+import { kinds } from '../../domain/controls.ts'
 import type { Product, Photo } from './types.ts'
 import {
   falseLashes,

@@ -1,4 +1,4 @@
-import { lashStyles } from '../features/controls'
+import { lashStyles } from '../../domain/controls.ts'
 import {
   type AttributeName,
   availability,

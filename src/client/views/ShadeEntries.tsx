@@ -4,7 +4,7 @@ import { useShades, patchShade } from '../stores/shades'
 import { useEditorDraft } from '../stores/editor'
 import { settingKind, usesPans } from '../../domain/products'
 import { unitLabel, allFinishes } from '../features/editorOptions'
-import { finishes } from '../features/controls'
+import { finishes } from '../../domain/controls.ts'
 import { addShade, selectShade, removeShade } from '../features/sampling'
 import type { PanRow } from '../features/types'
 

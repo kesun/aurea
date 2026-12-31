@@ -1,7 +1,7 @@
 import { seasonLabel } from './collectionSelectors.ts'
 import { useSorting } from '../stores/filters.ts'
 
-import { byName } from './controls.ts'
+import { byName } from '../../domain/controls.ts'
 import type { ResultRow } from './types.ts'
 import { lab } from '../../engines/colour.ts'
 import { productTitle } from '../../domain/products.ts'

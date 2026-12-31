@@ -7,7 +7,7 @@ import { useInventory } from '../api/library'
 import { suggestions } from '../features/suggestions'
 import { fashionKinds, setsFor, isFashion } from '../features/wardrobe'
 
-import { categoryOptions, specs, byName, alphabetical } from '../features/controls'
+import { categoryOptions, specs, byName, alphabetical } from '../../domain/controls.ts'
 import { sortViews, changeSort } from '../features/ordering'
 import { reconcileFilters, reset } from '../features/collection'
 import { allFinishes } from '../features/editorOptions'

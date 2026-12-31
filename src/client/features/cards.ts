@@ -1,7 +1,7 @@
 import { seasonLabel } from './collectionSelectors.ts'
 import type { Product } from './types.ts'
 import { productTitle, productType } from '../../domain/products.ts'
-import { byName } from './controls.ts'
+import { byName } from '../../domain/controls.ts'
 import { stockLabel } from './stock.ts'
 
 export function cardLabels(p: Product) {

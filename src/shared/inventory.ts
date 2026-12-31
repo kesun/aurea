@@ -62,7 +62,16 @@ export const coverOf = (p: { photos: ProductPhoto[] }) =>
   p.photos[0]?.position === -1 ? p.photos[0].src : ''
 export const cardPhoto = (p: Item) => (p.collection === 'fashion' ? coverOf(p) : p.photos[0]?.src)
 export const interiors = (p: { photos: ProductPhoto[] }) => p.photos.filter((t) => t.position >= 0)
+export const captureSchema = z.strictObject({
+  digest: z.string().regex(/^[a-f0-9]{64}$/),
+  report: z.string().trim().min(1).max(32000),
+  alias: z.string().max(120).optional(),
+  grams: z.number().positive().optional(),
+  ml: z.number().positive().optional(),
+  uncertain: z.boolean(),
+})
 const base = z.strictObject({
+  capture: captureSchema.optional(),
   uid,
   placeOrder: z.int().nonnegative().optional(),
   brand: z.string(),
@@ -247,7 +256,7 @@ export const collectionSchema = z
 export const todaySchema = makeupDraftSchema.min(1).nullable()
 export type Today = z.infer<typeof todaySchema>
 export const todayWriteSchema = z.strictObject({ rev: collectionSchema.shape.rev, today: todaySchema })
-export const protocol = '7'
+export const protocol = '8'
 export const inventorySchema = collectionSchema
   .safeExtend({
     generation: z.uuid(),

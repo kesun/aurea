@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import { finishEffects } from '../features/controls'
+import { finishEffects } from '../../domain/controls.ts'
 import { FinishIcon } from './ProductCards'
 export function FinishGuide({ id }: { id: string }) {
   return (

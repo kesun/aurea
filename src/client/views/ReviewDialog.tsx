@@ -1,7 +1,7 @@
 import { ScanButton } from '../components/ScanButton'
 import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { finishes } from '../features/controls'
+import { finishes } from '../../domain/controls.ts'
 import { FinishGuide } from '../components/FinishGuide'
 import { Dialog } from '../components/Dialog'
 import { useShades } from '../stores/shades'

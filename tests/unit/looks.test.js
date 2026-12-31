@@ -14,7 +14,7 @@ import {
   usesPans,
 } from '../../src/domain/products'
 import { playSources as sourcesFor } from '../../src/client/features/playground'
-import { specs, kinds } from '../../src/client/features/controls'
+import { specs, kinds } from '../../src/domain/controls'
 import { guideFor } from '../../src/client/features/instructions'
 import { choiceGroups, refreshSources } from '../../src/client/features/choices'
 import { useLook } from '../../src/client/stores/look'

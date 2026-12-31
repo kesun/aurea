@@ -2,7 +2,7 @@ import { filterKey } from './collectionSelectors.ts'
 import type { PrepGroup, PrepItem } from '../stores/results.ts'
 import { scentStyles, pairScent, scentId } from '../../engines/fragrance.ts'
 import type { Scent, LookPick, Product, Photo } from './types.ts'
-import { byName } from './controls.ts'
+import { byName } from '../../domain/controls.ts'
 import { gridPhoto } from './catalog.ts'
 import { scentFamilies } from '../../domain/products.ts'
 

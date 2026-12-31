@@ -5,7 +5,7 @@ import { useEditorDraft } from '../stores/editor'
 import { useShades } from '../stores/shades'
 import { readImage } from '../features/photos'
 import { changeKind, changeFormat } from '../features/editorOptions'
-import { fieldNames, parseLabel } from '../features/label'
+import { fieldNames, parseLabel } from '../../domain/label.ts'
 
 export function LabelReader({ fashion }: { fashion: boolean }) {
   const panel = useRef<HTMLDetailsElement>(null)

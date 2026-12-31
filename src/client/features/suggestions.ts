@@ -5,7 +5,7 @@ import { useEditorDraft } from '../stores/editor.ts'
 import { filterKey } from './collectionSelectors.ts'
 
 import { isFashion } from './wardrobe.ts'
-import { byName } from './controls.ts'
+import { byName } from '../../domain/controls.ts'
 
 import type { Product } from './types.ts'
 

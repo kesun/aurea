@@ -1,5 +1,5 @@
-import { fashionTypes } from '../../domain/style'
-import { specs } from './controls'
+import { fashionTypes } from './style.ts'
+import { specs } from './controls.ts'
 
 export const fieldNames = {
   brand: 'Brand',
@@ -24,6 +24,11 @@ function words(s: string) {
     ' '
   )
 }
+const beautyTypes = Object.fromEntries(Object.entries(specs).map(([k, v]) => [k, v.forms]))
+export function labelCatalog(fashion: boolean): Record<string, string[]> {
+  return fashion ? fashionTypes : beautyTypes
+}
+
 export function parseLabel(text: string, fashion: boolean): Fields {
   const result: Fields = {}
   const free: string[] = []
@@ -74,9 +79,7 @@ export function parseLabel(text: string, fashion: boolean): Fields {
     if (!/^(?:\d+[.,]?\d*\s*(?:ml|g|oz)\b|made in\b|ingredients\b|wash\b|care\b)/i.test(line)) free.push(line)
   }
   const source = words([result.name, ...free].join(' '))
-  const catalog = fashion
-    ? fashionTypes
-    : Object.fromEntries(Object.entries(specs).map(([k, v]) => [k, v.forms]))
+  const catalog = labelCatalog(fashion)
   const kinds = Object.keys(catalog).filter((k) => k !== 'Other' && source.includes(words(k)))
   const forms = Object.entries(catalog)
     .flatMap(([kind, values]) =>

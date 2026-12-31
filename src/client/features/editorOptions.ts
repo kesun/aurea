@@ -11,7 +11,7 @@ import {
   clearFormat,
   settingKind,
 } from '../../domain/products.ts'
-import { specs, alphabetical, finishes } from './controls.ts'
+import { specs, alphabetical, finishes } from '../../domain/controls.ts'
 import type { Product } from './types.ts'
 import { fashionTypes } from '../../domain/style.ts'
 

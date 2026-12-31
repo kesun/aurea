@@ -436,3 +436,5 @@ button[aria-busy="true"], .file[aria-busy="true"] { cursor: progress; opacity: .
 #inbox button{display:flex;align-items:center;gap:12px;text-align:left;overflow-wrap:anywhere}
 #inbox img{width:52px;height:60px;object-fit:contain;border-radius:8px}
 #inbox small{display:block;margin-top:4px}
+
+.captureReport pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:38dvh;overflow:auto;user-select:text;font:inherit}

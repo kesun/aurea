@@ -1,7 +1,7 @@
 import { currentInventory } from '../api/library.ts'
 import { useEditorDraft } from '../stores/editor.ts'
 import { filterKey } from './collectionSelectors.ts'
-import { alphabetical } from './controls.ts'
+import { alphabetical } from '../../domain/controls.ts'
 import { fashionTypes } from '../../domain/style.ts'
 import type { Product, Group } from './types.ts'
 import { useWardrobeDraft, useSetView } from '../stores/wardrobe.ts'
