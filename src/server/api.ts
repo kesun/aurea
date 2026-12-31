@@ -1,3 +1,4 @@
+import { shortcuts } from './shortcut.ts'
 import { readLabel } from './label.ts'
 import { staticAssets } from '../shared/assets.ts'
 import Fastify from 'fastify'
@@ -64,6 +65,7 @@ app.setErrorHandler((error, _, reply) => {
   if (status >= 500) console.error('Server error', error instanceof Error ? error.message : 'Unknown')
   reply.code(status).send()
 })
+shortcuts(app)
 app.get('/', (_, reply) => {
   const { html, version } = page()
   return reply.header('X-Aurea-Build', version).type('text/html; charset=utf-8').send(html)

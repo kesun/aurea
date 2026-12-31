@@ -32,6 +32,8 @@ For a fresh installation use PowerShell 7 with `.\Install-Aurea.ps1 -Address YOU
 
 ## Capture now and finish later
 
+For iPhone label scans, [pair an Apple Shortcut](SHORTCUT.md) to send its photo, OCR, translation and model output directly to the shared inbox.
+
 In Beauty or Fashion, open Add and choose **Save to inbox** after entering details or attaching a photo. For a batch, **Inbox & next** saves the current group of photos as one shared draft. Closing a batch only pauses the remaining queue in the current tab. Reloading clears that queue.
 
 Open **Inbox** below the collection filters on a connected device to update a draft or finish it. Finishing runs the regular item checks and moves the draft into the collection. Drafts stay out of counts and recommendations. They are included in backups and viewable in a synced offline copy. If a device reports a conflict, keep a note of your unsaved edits, close the editor and reopen the synced draft.

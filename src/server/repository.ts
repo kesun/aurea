@@ -107,6 +107,15 @@ function resolvePhotos(items: Item[]) {
 
   return used
 }
+function replaceInbox(inbox: Item[]) {
+  db.prepare('INSERT OR REPLACE INTO inbox VALUES(1,?)').run(JSON.stringify(inbox))
+}
+export function appendCapture(draft: Item, inbox: Item[]) {
+  saveShared(() => {
+    resolvePhotos([draft])
+    replaceInbox([draft, ...inbox])
+  })
+}
 export const itemState = store.itemState
 export function saveItem(item: Item, index: number) {
   saveShared(() => {
@@ -122,7 +131,7 @@ export function save(items: Item[], hairPrefs?: HairPrefs, lookbook?: LookbookEn
     const ids = new Set(inbox.map((p) => p.uid))
     if (items.some((p) => ids.has(p.uid))) throw Error('Draft already exists')
     const used = resolvePhotos([...items, ...inbox])
-    db.prepare('INSERT OR REPLACE INTO inbox VALUES(1,?)').run(JSON.stringify(inbox))
+    replaceInbox(inbox)
     store.replace(items, revision() + 1)
     for (const { id } of db.prepare('SELECT id FROM photos').all())
       if (!used.has(String(id))) db.prepare('DELETE FROM photos WHERE id=?').run(id)

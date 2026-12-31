@@ -1,3 +1,4 @@
+import { ShortcutSetup } from './ShortcutSetup'
 import { useState, type Ref } from 'react'
 import { useConnection } from '../stores/connection'
 import { enableOffline } from '../features/sync'
@@ -12,6 +13,7 @@ export function BackDialog({ ref }: { ref: Ref<HTMLDialogElement> }) {
   const canEnableOffline = useConnection((s) => s.canEnableOffline)
   const progress = useConnection((s) => s.progress)
   const locked = offline || preferredMode
+  const [session, newSession] = useState(0)
   const [transfer, setTransfer] = useState<Transfer | null>(null)
   const pending = !!busy || !!transfer
   async function run(kind: Transfer, action: () => Promise<void>) {
@@ -24,7 +26,7 @@ export function BackDialog({ ref }: { ref: Ref<HTMLDialogElement> }) {
     }
   }
   return (
-    <Dialog ref={ref} id={'back'}>
+    <Dialog ref={ref} id={'back'} onClose={() => newSession((s) => s + 1)}>
       <div className={'row'}>
         <h2>{'Backups'}</h2>
         <CloseButton />
@@ -82,6 +84,7 @@ export function BackDialog({ ref }: { ref: Ref<HTMLDialogElement> }) {
           />
         </label>
       </div>
+      {!locked && <ShortcutSetup key={session} />}
     </Dialog>
   )
 }

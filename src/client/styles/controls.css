@@ -438,3 +438,10 @@ button[aria-busy="true"], .file[aria-busy="true"] { cursor: progress; opacity: .
 #inbox small{display:block;margin-top:4px}
 
 .captureReport pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:38dvh;overflow:auto;user-select:text;font:inherit}
+
+.shortcutSetup{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;font-size:14px}
+.shortcutSetup summary{font:18px Georgia;color:var(--wine);cursor:pointer}
+.shortcutSetup output{font:600 22px monospace;letter-spacing:3px}
+.shortcutSetup input{width:100%;font-size:16px}
+.shortcutSetup .row{gap:8px}
+.shortcutSetup small{display:block;line-height:1.5}

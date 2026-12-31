@@ -158,10 +158,23 @@ async function test(){
  const changedItem={...active.items[1],photos:[],shades:active.items[1].shades.map(s=>({...s,point:null}))}
  assert.equal((await again('/library/'+changedItem.uid,{item:changedItem,revision:active.itemRevisions[changedItem.uid],baseRev:active.rev})).status,200)
  assert.deepEqual(Buffer.from(await (await again(draft.photos[0].src)).arrayBuffer()),replacement)
+ const {code}=await (await again('/shortcut/code',{})).json()
+ const {authorization}=await (await again('/shortcut/pair',{code})).json()
  await stop()
  await start()
  const restored=await (await client()()).json()
  assert.deepEqual(restored.inbox,[draft])
+ const report='ORIGINAL TEXT\nStudio\nSize M\nENGLISH TRANSLATION\nStudio\nSize M\nFINAL JSON\n{"category":"fashion","brand":"Studio","product_type":"Sweater","clothing_size":"M"}'
+ const sendCapture=()=>fetch(url+'/api/capture',{method:'POST',headers:{authorization,'Content-Type':'application/json'},body:JSON.stringify({report,photo:original.toString('base64')})})
+ assert.equal((await sendCapture()).status,200)
+ const captured=await (await client()()).json()
+ assert.equal(captured.inbox[0].format,'Sweater')
+ assert.equal(captured.rev,restored.rev+1)
+ const exportedCapture=await (await client()('/export')).json()
+ assert.equal(exportedCapture.inbox[0].capture.report,report)
+ assert.equal(JSON.stringify(exportedCapture).includes(authorization),false)
+ assert.equal((await client()('/shortcut/revoke',{})).status,200)
+ assert.equal((await sendCapture()).status,401)
  require('node:child_process').execFileSync(process.execPath,['scripts/verify-inventory.mjs',root+'/Data/inventory.sqlite'])
  console.log('Passed: direct access and origin checks, 120 products, photo retrieval, editing, stale update, export, backup creation, restart')
 }

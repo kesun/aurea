@@ -2895,3 +2895,76 @@ test('fashion inbox stays available offline and batch capture survives reconnect
     (await put(request, '/library', { data: { rev: data.rev, items: [], inbox: [] } })).ok(),
   ).toBeTruthy()
 })
+
+test('Shortcut pairs, submits a report once, syncs and revokes access', async ({ page, request }, info) => {
+  const get = async () => (await request.get('/library')).json()
+  const { rev } = await get()
+  expect((await put(request, '/library', { data: { rev, items: [], inbox: [] } })).ok()).toBeTruthy()
+  await page.goto('/')
+  await page.locator('#data').click()
+  await page.locator('.shortcutSetup summary').click()
+  await page.getByText('Generate code').click()
+  const code = await page.locator('.shortcutSetup output').innerText()
+  await page.getByLabel('Pairing code').fill(code)
+  await page.getByText('Pair Shortcut', { exact: true }).click()
+  const authorization = await page.getByLabel('Authorization', { exact: true }).inputValue()
+  expect(authorization.startsWith('Bearer ')).toBeTruthy()
+  await page.screenshot({ path: info.outputPath('paired.png') })
+  await page.locator('#back').getByText('Close').click()
+  const photo = (
+    await sharp({ create: { width: 240, height: 120, channels: 3, background: '#b74362' } })
+      .jpeg()
+      .toBuffer()
+  ).toString('base64')
+  const report =
+    'ORIGINAL TEXT\nROUGE COCO BLOOM\n144\nUNEXPECTED\nCHANEL\nENGLISH TRANSLATION\nChannel\nFINAL JSON\n' +
+    JSON.stringify({
+      product_name: 'Rouge Coco Bloom',
+      brand: 'Chanel',
+      product_type: 'lipstick',
+      series: 'Unexpected',
+    })
+  const send = (data: object = { photo, report }, token = authorization) =>
+    request.post('/api/capture', { headers: { authorization: token }, data })
+  expect((await send({ photo, report }, 'Bearer wrong')).status()).toBe(401)
+  expect((await send({ photo: 'invalid', report })).status()).toBe(400)
+  expect((await send({ photo, report: 'missing' })).status()).toBe(400)
+  const pair = await get()
+  expect(
+    (
+      await request.put('/shortcut/pair', {
+        data: { code },
+        headers: { 'X-Aurea-Protocol': protocol, 'X-Aurea-Generation': pair.generation },
+      })
+    ).status(),
+  ).toBe(403)
+  const replies = await Promise.all([send(), send()])
+  expect(replies.map((r) => r.status())).toEqual([200, 200])
+  const latest = await get()
+  expect(latest.rev).toBe(pair.rev + 1)
+  expect(latest.items).toHaveLength(0)
+  expect(latest.inbox).toHaveLength(1)
+  await expect(page.locator('#inbox summary')).toBeVisible({ timeout: 12000 })
+  await page.locator('#inbox summary').click()
+  await page.locator('#inbox button').click()
+  await expect(page.locator('#colourLabel')).toHaveValue('144 Unexpected')
+  await expect(page.locator('#series')).toHaveValue('')
+  await expect(page.locator('#format')).toHaveValue('Lipstick')
+  await page.locator('.captureReport summary').click()
+  await expect(page.locator('.captureReport pre')).toHaveText(report)
+  await page
+    .locator('#inside')
+    .setInputFiles({ name: 'swatch.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(photo, 'base64') })
+  await page.locator('.photoSuggestions button').first().click()
+  await page.locator('#save').click()
+  await expect(page.locator('#editor')).toBeHidden()
+  expect((await get()).items[0].capture.report).toBe(report)
+  expect((await (await send()).json()).message).toContain('Already received')
+  expect((await get()).inbox).toHaveLength(0)
+  await page.locator('#data').click()
+  await page.locator('.shortcutSetup summary').click()
+  page.once('dialog', (d) => d.accept())
+  await page.getByRole('button', { name: 'Revoke access', exact: true }).click()
+  await expect(page.getByText('Shortcut uploads disabled.')).toBeVisible()
+  expect((await send()).status()).toBe(401)
+})
