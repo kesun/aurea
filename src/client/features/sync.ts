@@ -184,15 +184,25 @@ export function writeLookbook(inventory: Inventory, entries: LookbookEntries) {
 export function saveToday(today: Today) {
   return commit('today', () => saveTodayLook(today))
 }
+type SharedWrite = {
+  afterSave?: () => void
+  keepFilters?: boolean
+  hairPrefs?: Inventory['hairPrefs']
+  scope?: 'collection' | 'item'
+  lookbook?: LookbookEntries
+  inbox?: Product[]
+}
 export function writeShared(
   action: Exclude<WriteAction, 'today' | 'lookbook'>,
   next: Product[],
-  afterSave?: (() => void) | null,
-  keepFilters = false,
-  prefs = currentInventory().hairPrefs ?? {},
-  scope: 'collection' | 'item' = 'collection',
-  lookbook?: LookbookEntries,
-  inbox?: Product[],
+  {
+    afterSave,
+    keepFilters = false,
+    hairPrefs = currentInventory().hairPrefs,
+    scope = 'collection',
+    lookbook,
+    inbox,
+  }: SharedWrite = {},
 ) {
   return commit(
     action,
@@ -202,7 +212,7 @@ export function writeShared(
           rev: currentInventory().rev,
           items: next,
           inbox,
-          hairPrefs: prefs,
+          hairPrefs,
           lookbook,
         },
         scope,

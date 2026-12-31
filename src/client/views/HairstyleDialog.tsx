@@ -101,9 +101,13 @@ function Details({ h, focus, close }: { h: Hair; focus: string; close: () => voi
   const { matched, missing, alternatives } = matchKit(h, inventory?.items ?? [], [focus])
   function save() {
     if (!inventory || busy || readOnly) return
-    void writeShared('saveHair', inventory.items, close, true, {
-      ...inventory.hairPrefs,
-      [h.id]: hairFlags.filter((v) => flags.includes(v)),
+    void writeShared('saveHair', inventory.items, {
+      afterSave: close,
+      keepFilters: true,
+      hairPrefs: {
+        ...inventory.hairPrefs,
+        [h.id]: hairFlags.filter((v) => flags.includes(v)),
+      },
     })
   }
   return (

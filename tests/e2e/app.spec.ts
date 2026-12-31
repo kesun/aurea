@@ -198,10 +198,6 @@ test(
     await expect(beautyDots).toHaveCount(4)
     await expect(beautyDots.first()).toHaveCSS('width', '15px')
     await expect(page).toHaveScreenshot('collection.png')
-    await ui('grid')
-      .locator('.card')
-      .first()
-      .screenshot({ path: test.info().outputPath('beauty.png') })
     await ui('grid').locator('.card').first().click()
     await expect(ui('editor')).toBeVisible()
     await expect(page).toHaveScreenshot('editor.png')
@@ -244,7 +240,6 @@ test(
     await pan.click()
     await expect(pan).toHaveAttribute('aria-pressed', 'true')
     await expect(pan.locator('.finishIcon')).toBeVisible()
-    await pan.screenshot({ path: test.info().outputPath('selected-pan.png') })
     await pan.click()
     await expect(pan).toHaveAttribute('aria-pressed', 'false')
     await ui('studio').locator('.stylePreferences').click()
@@ -253,9 +248,6 @@ test(
     await cards.first().click()
     await expect(cards.first()).toHaveAttribute('aria-pressed', 'true')
     await expect(ui('lookCount')).toHaveText('My look')
-    await ui('studio')
-      .locator('.lookBar')
-      .screenshot({ path: test.info().outputPath('beauty-options.png') })
     await page.getByRole('button', { name: 'Wild card', exact: true }).click()
     await expect(ui('lookCount')).toContainText('·')
     await expect(ui('studio').locator('.styleSummary')).toHaveText('Goth')
@@ -644,7 +636,6 @@ test('Hubby mode persists online and leaves export available', async ({ page }) 
   await expect(page.locator('#state')).toContainText('Connected')
   const toggle = page.getByRole('switch', { name: 'Hubby mode' })
   await expect(toggle).not.toBeChecked()
-  await page.locator('header .actions').screenshot({ path: test.info().outputPath('peach.png') })
   await page.getByRole('button', { name: 'Dark mode' }).click()
   const art = page.locator('#wordmark .wordmarkArt')
   await expect(art).toHaveCSS('opacity', '1')
@@ -655,11 +646,9 @@ test('Hubby mode persists online and leaves export available', async ({ page }) 
   await expect(art).toHaveCSS('filter', /#eveningGold/)
   await page.reload()
   await expect(toggle).toHaveAttribute('aria-checked', 'true')
-  await page.locator('header .actions').screenshot({ path: test.info().outputPath('egg.png') })
   const logo = page.locator('#wordmark img')
   await expect(logo).toHaveAttribute('src', 'eggplant.webp')
   await logo.evaluate((img: HTMLImageElement) => img.decode())
-  await page.locator('header').screenshot({ path: test.info().outputPath('hubby.png') })
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready
   })
@@ -806,11 +795,9 @@ test('hairstyle preferences survive reload and filter the catalogue', async ({ p
   await expect(details).toContainText('oversized scrunchie')
   await expect(details).toContainText('decorative pin')
   await expect(details).toContainText('You have the essentials')
-  await page.locator('#hairDialog').screenshot({ path: test.info().outputPath('variation.png') })
   await page.keyboard.press('Escape')
   await page.locator('#hairQuery').fill('')
   await cards.filter({ hasText: 'High plait' }).click()
-  await page.locator('#hairDialog').screenshot({ path: test.info().outputPath('flower.png') })
   const first = page.locator('#hairFlags input').first()
   const flag = await first.inputValue()
   await first.check()
@@ -873,7 +860,6 @@ test('wardrobe set members, seasons and standalone edits', async ({ request, pag
     singleLine: getComputedStyle(name.parentElement!).whiteSpace === 'nowrap',
   }))
   expect(layout).toEqual({ truncated: true, singleLine: true })
-  await clutch.screenshot({ path: test.info().outputPath('clutch.png') })
   await page.locator('.setBadge').first().click()
   await expect(page.locator('#setPieces button')).toHaveCount(2)
   await page.locator('#setPieces button').first().click()
@@ -1493,7 +1479,6 @@ test('Style preferences sits below the editing actions in each studio', async ({
     await page.locator('#' + view).click()
     const actions = page.locator('.draftActions:visible')
     await expect(actions.locator('.stylePreferences')).toBeVisible()
-    await actions.screenshot({ path: test.info().outputPath(view + '.png') })
     const layout = await draftLayout(page)
     const toggle = layout.pop()!
     expect(toggle[1]).toBeGreaterThanOrEqual(Math.max(...layout.map(([, top, , height]) => top + height)))
@@ -1556,10 +1541,6 @@ test('fashion playground keeps a private outfit draft', async ({ page, request }
   }
   await hint.click()
   await expect(hint.locator('em')).toHaveCount(3)
-  await page
-    .locator('.outfitChoice')
-    .last()
-    .screenshot({ path: test.info().outputPath('hint-hover.png') })
   await expect(hint.locator('span')).toBeVisible()
   await expect(ivory).toBeVisible()
   expect(await ivory.evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(initialHeight, 2)
@@ -1574,10 +1555,6 @@ test('fashion playground keeps a private outfit draft', async ({ page, request }
   await preferences.click()
   await expect(preferences).toHaveAttribute('aria-expanded', 'true')
   await expect(preferences).toHaveCSS('color', 'rgb(255, 249, 237)')
-  await outfit
-    .locator('.lookActions')
-    .first()
-    .screenshot({ path: test.info().outputPath('toggle.png') })
   const sets = outfit.getByLabel('Prioritize matching sets')
   await expect(sets).not.toBeChecked()
   await sets.check()
@@ -1618,11 +1595,9 @@ test('fashion playground keeps a private outfit draft', async ({ page, request }
     expect(await outfit.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
   }
   await page.setViewportSize(viewport)
-  await outfit.locator('#outfitOptions').screenshot({ path: test.info().outputPath('styles.png') })
   await choose('Style preferences')
   await expect(outfit.locator('#outfitOptions')).toBeHidden()
   await expect(outfit.getByRole('button', { name: 'Wild card' })).toBeVisible()
-  await outfit.locator('.outfitRolls').screenshot({ path: test.info().outputPath('rolls.png') })
   await outfit.getByRole('button', { name: 'Suggest outfit' }).click()
   const lock = outfit.getByRole('button', { name: 'Unlock Rose' })
   const rolls = outfit.locator('.outfitRolls button')
@@ -1654,7 +1629,6 @@ test('fashion playground keeps a private outfit draft', async ({ page, request }
   await expect(outfit.getByRole('button', { name: 'Lock Ivory', exact: true })).toBeVisible()
   await expect(outfit.getByRole('status')).toContainText('Partial look')
   await expect(outfit.getByRole('status')).toContainText('Rose + Ivory')
-  await outfit.screenshot({ path: test.info().outputPath('suggestion.png') })
   await outfit.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect(outfit.locator('article')).toHaveCount(1)
   await outfit.getByRole('button', { name: /Wild card/ }).click()
@@ -1707,7 +1681,6 @@ test('fashion playground keeps a private outfit draft', async ({ page, request }
   const outfitDots = page.locator('.outfitGrid .info > .productSwatches:last-child i')
   await expect(outfitDots).toHaveCount(3)
   await expect(outfitDots.first()).toHaveCSS('width', '15px')
-  await page.screenshot({ path: test.info().outputPath('outfit.png'), fullPage: true })
   if (test.info().project.name === 'desktop') {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     for (const card of [cards.first(), cards.last()]) {
@@ -1974,10 +1947,6 @@ test('Studio rerolls in place, respects locks and saves a look', async ({ page, 
   await preferences.click()
   await expect(preferences).toHaveAttribute('aria-expanded', 'true')
   await expect(preferences).toHaveCSS('color', 'rgb(255, 249, 237)')
-  await board
-    .locator('.lookActions')
-    .first()
-    .screenshot({ path: test.info().outputPath('toggle.png') })
   await preferences.click()
   await expect(preferences).toHaveAttribute('aria-expanded', 'false')
   await expect(board.locator('#atelierOptions')).toBeHidden()
@@ -2010,7 +1979,6 @@ test('Studio rerolls in place, respects locks and saves a look', async ({ page, 
     expect(await options.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
   }
   await page.setViewportSize(viewport)
-  await options.screenshot({ path: test.info().outputPath('brief.png') })
   await click('Suggest look')
   await expect(board).toContainText('Night')
   await expect(board).toContainText('Rose')
@@ -2026,7 +1994,6 @@ test('Studio rerolls in place, respects locks and saves a look', async ({ page, 
   await expect(step.locator('summary small')).toHaveCount(0)
   await step.locator('summary').click()
   await expect(step.locator('p')).toBeVisible()
-  await board.screenshot({ path: test.info().outputPath('applying.png') })
   await expect(step.locator('.placeTag')).toHaveCount(1)
   await step.locator('summary').click()
   const portrait = board.locator('.hairPortrait')
@@ -2036,7 +2003,6 @@ test('Studio rerolls in place, respects locks and saves a look', async ({ page, 
   await expect(board.locator('.studioPans')).toBeVisible()
   await click('Reroll Hairstyle')
   await expect(portrait).not.toHaveAttribute('style', first!)
-  await board.screenshot({ path: test.info().outputPath('studio.png') })
   const rose = board.locator('.studioPiece.fabricSwatch').filter({ hasText: 'Rose' }).first()
   await expect(rose.locator('.pieceTools button:visible')).toHaveCount(3)
   await click('Lock Rose')
@@ -2085,7 +2051,6 @@ test('Atelier canvas isolates drafts and restores a complete look', async ({ pag
   await ui('outfitHome').click()
   await click('Add Rose')
   await ui('atelierTab').click()
-  await board.screenshot({ path: test.info().outputPath('empty.png') })
   const makeupColours = board.getByRole('group', { name: 'Makeup colours' }).getByRole('img')
   const fashionColours = board.getByRole('group', { name: 'Fashion colours' }).getByRole('img')
   await click('Use Beauty look')
@@ -2106,7 +2071,6 @@ test('Atelier canvas isolates drafts and restores a complete look', async ({ pag
   await click('Choose Hairstyle')
   await ui('hairGrid').locator('button').first().click()
   await click('Choose Fragrance')
-  await board.screenshot({ path: test.info().outputPath('fragrance.png') })
   await click('Choose Night')
   await expect(board).toContainText('Incense')
   await click('Lock Outfit')
@@ -2114,7 +2078,6 @@ test('Atelier canvas isolates drafts and restores a complete look', async ({ pag
   await expect(board).toContainText('Ivory')
   await expect(board).not.toContainText('Incense')
   await click('Undo')
-  await board.screenshot({ path: test.info().outputPath('complete.png') })
   await expect(board.locator('.studioPans .lookChip')).toHaveCount(2)
   await click('Edit Makeup')
   await ui('clearLook').click()
@@ -2241,7 +2204,6 @@ test('Studio changes makeup in a full look without touching outfit, hairstyle or
   await board.getByRole('button', { name: 'Reroll Makeup', exact: true }).click()
   await expect.poll(() => makeupTiles.innerHTML()).not.toEqual(first)
   expect(await rest()).toEqual(retained)
-  await board.screenshot({ path: test.info().outputPath('full-look.png') })
   await board.getByRole('button', { name: 'Undo' }).click()
   expect(await makeupTiles.innerHTML()).toEqual(first)
 })
@@ -2294,7 +2256,6 @@ test('Studio keeps twin tails with plain ties or a matching pair of small scrunc
     await expect(board.locator('.hair .canvasDetail')).toContainText(
       quantity === 2 ? '2 × Silk pair' : 'Use a plain elastic on each side.',
     )
-    await board.screenshot({ path: test.info().outputPath('twins-' + quantity + '.png') })
     if (quantity === 2) {
       await expect(board.getByRole('button', { name: 'Undo' })).toBeEnabled()
       await board.getByRole('button', { name: 'Undo' }).click()
@@ -2373,7 +2334,6 @@ test('hairstyle accessory grid reveals the selected photo and location', async (
   await expect
     .poll(() => panel.locator('img').evaluate((img) => (img as HTMLImageElement).naturalWidth))
     .toBeGreaterThan(0)
-  await page.locator('#hairDialog').screenshot({ path: test.info().outputPath('accessories.png') })
   await grid.getByRole('button', { name: /Bow 5/ }).click()
   await expect(panel.locator('.placeTag')).toHaveText('Drawer 5')
   await expect(panel.locator('img')).toHaveCount(0)
@@ -2419,7 +2379,6 @@ test('Studio fits wardrobe photos and keeps the complete hairstyle portrait', as
     )
     .toBeLessThan(1)
   await expect(board.locator('.hairPortrait')).toHaveCSS('aspect-ratio', '4 / 5')
-  await board.screenshot({ path: test.info().outputPath('frames.png') })
   for (const section of ['.studioOutfit', '.hair']) {
     const img = board.locator(section + ' .art img')
     await expect(img).toHaveCSS('object-fit', 'cover')
@@ -2451,7 +2410,6 @@ test('Studio fits wardrobe photos and keeps the complete hairstyle portrait', as
   for (const img of await photos.locator('img').all()) {
     await expect(img).toHaveCSS('object-fit', 'cover')
   }
-  await photos.screenshot({ path: test.info().outputPath('lookbook.png') })
 })
 
 test('duplicate an item without photos or colours', async ({ page, request }) => {
@@ -2561,7 +2519,7 @@ test('quick entry carries filters and separates variants from new items', async 
   expect((await (await request.get('/library')).json()).items).toHaveLength(3)
 })
 
-test('quick entry suggests details and restocks the original', async ({ page, request }, info) => {
+test('quick entry suggests details and restocks the original', async ({ page, request }) => {
   const { rev } = await (await request.get('/library')).json()
   const items = [
     {
@@ -2589,7 +2547,6 @@ test('quick entry suggests details and restocks the original', async ({ page, re
   await page.locator('#colourLabel').fill('Black')
   await page.locator('#colourLabel').blur()
   await expect(page.getByText('Possible duplicate')).toBeVisible()
-  await page.screenshot({ path: info.outputPath('entry.png') })
   page.once('dialog', (dialog) => dialog.accept())
   await page.getByText('+ Backup', { exact: true }).click()
   await expect(page.locator('#editor')).toBeHidden()
@@ -2645,10 +2602,7 @@ test('photo suggestions ignore the border and review pans before adding', async 
   await expect(page.locator('.sampleRing')).toHaveCount(2)
 })
 
-test('photo batch groups, pauses, survives a conflict and advances after save', async ({
-  page,
-  request,
-}, info) => {
+test('photo batch groups, pauses, survives a conflict and advances after save', async ({ page, request }) => {
   const { rev } = await (await request.get('/library')).json()
   expect((await put(request, '/library', { data: { rev, items: [] } })).ok()).toBeTruthy()
   const files = await Promise.all(
@@ -2670,7 +2624,6 @@ test('photo batch groups, pauses, survives a conflict and advances after save', 
   await page.getByText('Use as cover').click()
   await page.getByText('Group next · 1.jpg').click()
   await expect(page.locator('.batchPanel')).toContainText('Photo 1–2 of 4')
-  await page.screenshot({ path: info.outputPath('batch.png') })
   await page.locator('.photoSuggestions button').first().click()
   await ui('name').fill('Flutter')
   await page.getByText('Keep product details for variants').click()
@@ -2761,7 +2714,7 @@ test('shared inbox syncs an unfinished photo, protects conflicts and finishes on
   page,
   request,
   browser,
-}, info) => {
+}) => {
   const get = async () => (await request.get('/library')).json()
   const { rev } = await get()
   expect((await put(request, '/library', { data: { rev, items: [], inbox: [] } })).ok()).toBeTruthy()
@@ -2817,7 +2770,6 @@ test('shared inbox syncs an unfinished photo, protects conflicts and finishes on
     await page.reload()
     await page.locator('#inbox summary').click()
     await expect(page.locator('#inbox button')).toContainText('Unfinished rose')
-    await page.screenshot({ path: info.outputPath('inbox.png') })
     await page.locator('#inbox button').click()
     page.once('dialog', (dialog) => dialog.accept())
     await page.getByText('Delete draft').click()
@@ -2888,7 +2840,7 @@ test('fashion inbox stays available offline and batch capture survives reconnect
   ).toBeTruthy()
 })
 
-test('Shortcut pairs, submits a report once, syncs and revokes access', async ({ page, request }, info) => {
+test('Shortcut pairs, submits a report once, syncs and revokes access', async ({ page, request }) => {
   const get = async () => (await request.get('/library')).json()
   const { rev } = await get()
   expect((await put(request, '/library', { data: { rev, items: [], inbox: [] } })).ok()).toBeTruthy()
@@ -2901,7 +2853,6 @@ test('Shortcut pairs, submits a report once, syncs and revokes access', async ({
   await page.getByText('Pair Shortcut', { exact: true }).click()
   const authorization = await page.getByLabel('Authorization', { exact: true }).inputValue()
   expect(authorization.startsWith('Bearer ')).toBeTruthy()
-  await page.screenshot({ path: info.outputPath('paired.png') })
   await page.locator('#back').getByText('Close').click()
   const photo = (
     await sharp({ create: { width: 240, height: 120, channels: 3, background: '#b74362' } })

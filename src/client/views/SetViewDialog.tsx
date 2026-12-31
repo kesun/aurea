@@ -74,7 +74,7 @@ export function SeasonChoices() {
   )
 }
 
-export function SetFields() {
+export function SetFields({ onNext }: { onNext: () => void }) {
   const batch = useEditorDraft((s) => s.batch)
   const busy = useConnection((s) => s.busy)
   const uploading = useShades((s) => s.uploading)
@@ -137,10 +137,7 @@ export function SetFields() {
         disabled={readOnly || !!busy || uploading}
         aria-busy={busy === 'saveNext'}
         hidden={!id || !!batch}
-        onClick={(e) => {
-          const form = e.currentTarget.form!
-          form.requestSubmit(form.querySelector<HTMLButtonElement>('#saveNext'))
-        }}
+        onClick={onNext}
       >
         {busy === 'saveNext' ? 'Saving…' : 'Save & add another piece'}
       </button>

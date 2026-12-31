@@ -17,13 +17,14 @@ import { scentKeys, useEditorDraft } from '../stores/editor.ts'
 import { saveStyle } from './attributes.ts'
 import { rememberPlace } from './suggestions.ts'
 import { writeShared } from './sync.ts'
-export function saveProduct(submitter: HTMLElement | null) {
-  const { items, hairPrefs, inbox = [] } = currentInventory()
+export type SaveAction = 'save' | 'draft' | 'piece' | 'another' | 'variant'
+export function saveProduct(action: SaveAction) {
+  const { items, inbox = [] } = currentInventory()
   const fashion = useNavigation.getState().world === 'fashion'
   const draft = useEditorDraft.getState()
   const { tiers, choosing, rows } = useShades.getState()
   if (isReadOnly()) return
-  const toInbox = submitter?.id === 'saveDraft' && draft.current < 0
+  const toInbox = action === 'draft' && draft.current < 0
   const previous = draft.inboxId ? inbox.find((item) => item.uid === draft.inboxId) : items[draft.current]
   const scent = draft.kind === 'Fragrances'
   if ((draft.inboxId || toInbox) && scent && tiers.length)
@@ -50,6 +51,7 @@ export function saveProduct(submitter: HTMLElement | null) {
   const clearBrow = draft.kind === 'Eyebrow' && draft.format === 'Clear gel'
   const clear = !fashion && !scent && (draft.colourless || clearFormat(draft.kind, draft.format))
   if (!scent && !clear && choosing) return alert('Apply or cancel white balance before saving.')
+  const pans = editorPans()
   let shades = Array.from(fashion ? [] : rows, ({ uid, c, f, point, raw, manual, tier, area, n }, i) => ({
     uid,
     tier,
@@ -57,7 +59,7 @@ export function saveProduct(submitter: HTMLElement | null) {
     raw,
     manual,
     c,
-    n: (editorPans() && n.trim()) || unitLabel(i, rows.length, editorPans()),
+    n: (pans && n.trim()) || unitLabel(i, rows.length, pans),
     f,
     point,
   }))
@@ -148,23 +150,23 @@ export function saveProduct(submitter: HTMLElement | null) {
   if (previous?.capture) p.capture = previous.capture
   saveStyle(p, previous)
   rememberPlace(p, previous)
-  const remaining = draft.inboxId ? inbox.filter((item) => item.uid !== draft.inboxId) : inbox
-  if (toInbox) {
-    if (!inboxItemSchema.safeParse(p).success) return alert('Check the draft details and photo positions.')
-    return writeShared(
-      'save',
-      items,
-      draft.batch ? advanceBatch : closeEditor,
-      true,
-      hairPrefs,
-      'collection',
-      undefined,
-      [p, ...remaining],
+  const schema = toInbox ? inboxItemSchema : itemSchema
+  if (!schema.safeParse(p).success)
+    return alert(
+      toInbox
+        ? 'Check the draft details and photo positions.'
+        : 'Could not save this product. Check its category, shades and details.',
     )
+  const remaining = draft.inboxId ? inbox.filter((item) => item.uid !== draft.inboxId) : undefined
+  const piece = action === 'piece' && !!p.setId
+  function afterSave() {
+    if (draft.batch) return advanceBatch()
+    if (piece) return startPiece(p)
+    if (action === 'another' || action === 'variant') return continueEntry(action === 'variant')
+    closeEditor()
   }
-  // Validate the assembled editor draft before committing it to the shared inventory.
-  if (!itemSchema.safeParse(p).success)
-    return alert('Could not save this product. Check its category, shades and details.')
+  if (toInbox)
+    return writeShared('save', items, { afterSave, keepFilters: true, inbox: [p, ...(remaining ?? inbox)] })
   const next = items.map((item) =>
     p.setId && item.collection === 'fashion' && item.setId === p.setId && item.setName !== p.setName
       ? { ...item, setName: p.setName }
@@ -172,24 +174,11 @@ export function saveProduct(submitter: HTMLElement | null) {
   )
   if (draft.current < 0) next.unshift(p)
   else next[draft.current] = p
-  const addNext = submitter?.id === 'saveNext' && !!p.setId
-  const again = submitter?.id === 'another' || submitter?.id === 'variant'
-  writeShared(
-    addNext ? 'saveNext' : 'save',
-    next,
-    draft.batch
-      ? advanceBatch
-      : addNext
-        ? () => startPiece(p)
-        : again
-          ? () => continueEntry(submitter?.id === 'variant')
-          : closeEditor,
-    false,
-    hairPrefs,
-    draft.inboxId ? 'collection' : 'item',
-    undefined,
-    draft.inboxId ? remaining : undefined,
-  )
+  return writeShared(piece ? 'saveNext' : 'save', next, {
+    afterSave,
+    scope: remaining ? 'collection' : 'item',
+    inbox: remaining,
+  })
 }
 
 export function closeEditor() {
@@ -199,18 +188,13 @@ export function closeEditor() {
 export function removeProduct() {
   const draft = useEditorDraft.getState()
   if (draft.inboxId) {
-    const { items, hairPrefs, inbox = [] } = currentInventory()
+    const { items, inbox = [] } = currentInventory()
     if (confirm('Delete this shared draft and its photos from the inbox?'))
-      writeShared(
-        'remove',
-        items,
-        closeEditor,
-        true,
-        hairPrefs,
-        'collection',
-        undefined,
-        inbox.filter((p) => p.uid !== draft.inboxId),
-      )
+      writeShared('remove', items, {
+        afterSave: closeEditor,
+        keepFilters: true,
+        inbox: inbox.filter((p) => p.uid !== draft.inboxId),
+      })
     return
   }
   if (
@@ -221,12 +205,12 @@ export function removeProduct() {
     writeShared(
       'remove',
       currentInventory().items.filter((_, i) => i !== draft.current),
-      closeEditor,
+      { afterSave: closeEditor },
     )
 }
 
 export function restock(p: Product, field: (typeof stockFields)[number] | 'restore') {
-  const { items, hairPrefs } = currentInventory()
+  const { items } = currentInventory()
   if (useEditorDraft.getState().batch || isReadOnly() || !items.includes(p) || p.collection === 'fashion')
     return
   const updated = { ...p }
@@ -246,9 +230,6 @@ export function restock(p: Product, field: (typeof stockFields)[number] | 'resto
   writeShared(
     'save',
     items.map((item) => (item === p ? updated : item)),
-    closeEditor,
-    true,
-    hairPrefs,
-    'item',
+    { afterSave: closeEditor, keepFilters: true, scope: 'item' },
   )
 }

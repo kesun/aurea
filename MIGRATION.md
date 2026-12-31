@@ -6,11 +6,11 @@ Track all deferred cleanup here, including work that needs no database change. F
 
 ### Older JSON backups
 
-Version 2 backups that predate Lookbook omit that field. Keep omission support while those backups are needed, then require the field on backup import.
+Version 2 backups can omit Lookbook or Inbox if created before those features existed. Import preserves the corresponding shared data when omitted. Require both fields once older backups are retired and a fresh export has passed a restore check including original photos.
 
 ## Retired browser Lookbooks
 
-The shared list starts empty by request. Browser-local lists are ignored. Protocol 5 prevents outdated clients from importing them again.
+The shared list starts empty by request. Browser-local lists are ignored. The current protocol (8) rejects writes from older clients and supports shared inbox capture reports.
 
 ## Completed Windows migration
 
@@ -40,7 +40,7 @@ Stop the server with `npm stop`. Preserve the current database separately and re
 
 ## Architecture
 
-- `src/client/main.tsx` mounts the React tree inside the query provider. `App.tsx` connects the app to browser lifecycle events.
+- `src/client/main.tsx` mounts the React tree. `App.tsx` connects the app to browser lifecycle events.
 - `src/client/views` and `src/client/components` render the interface and handle interactions. Shared state lives in typed Zustand stores under `src/client/stores`. Local state and refs manage transient interactions such as sampling a photo.
 - `src/client/features` contains feature logic, including filters, photo detection, Playground choices and synchronization. Test these modules directly with Vitest and exercise the rendered views through Playwright.
 - `src/shared` defines the Zod inventory and import contracts. `src/domain` and `src/engines` hold category rules, colour science, photography, styling, fragrance and hairstyle matching.

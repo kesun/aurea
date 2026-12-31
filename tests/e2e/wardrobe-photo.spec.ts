@@ -350,7 +350,6 @@ test('card rotation survives reload and resets for a replacement photo', async (
   const image = (await preview.boundingBox())!
   expect(image.x).toBeCloseTo(frame.x, 0)
   expect(image.y).toBeCloseTo(frame.y, 0)
-  await page.locator('.cardPreview').screenshot({ path: test.info().outputPath('preview.png') })
   await page.locator('#save').click()
   await expect(page.locator('#editor')).toBeHidden()
   await page.reload()

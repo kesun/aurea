@@ -46,7 +46,7 @@ export async function importLibrary(file: File, close: () => void) {
           (!clothingCount && currentInventory().items.some(isFashion) ? ' This clears your wardrobe.' : ''),
       )
     ) {
-      await writeShared('import', next, close, false, restored, 'collection', lookbook, inbox)
+      await writeShared('import', next, { afterSave: close, hairPrefs: restored, lookbook, inbox })
     }
   } catch {
     alert('Choose an Auréa version 2 backup. Older formats are unsupported.')

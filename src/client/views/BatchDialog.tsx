@@ -64,8 +64,7 @@ export function BatchDialog({ grid }: { grid: GridData }) {
       void writeShared(
         'batchDelete',
         library.filter((p) => !selected.has(p)),
-        null,
-        true,
+        { keepFilters: true },
       )
   }
   return (
@@ -116,7 +115,7 @@ export function BatchDialog({ grid }: { grid: GridData }) {
           onSubmit={(e) => {
             e.preventDefault()
             if (library && valid() && changed)
-              void writeShared('batchApply', batchUpdate(library, selected, patch), null, true)
+              void writeShared('batchApply', batchUpdate(library, selected, patch), { keepFilters: true })
           }}
         >
           <div className="row editorHeader">

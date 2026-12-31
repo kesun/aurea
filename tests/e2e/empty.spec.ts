@@ -25,7 +25,6 @@ test('empty views and retry after a missing inventory', async ({ page, request }
     await page.locator('#' + id).click()
     await expect(state).toContainText(title)
     await state.scrollIntoViewIfNeeded()
-    await page.screenshot({ path: test.info().outputPath(id + '.png') })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       page.viewportSize()!.width,
     )
