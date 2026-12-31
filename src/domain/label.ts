@@ -29,6 +29,35 @@ export function labelCatalog(fashion: boolean): Record<string, string[]> {
   return fashion ? fashionTypes : beautyTypes
 }
 
+function measurement(raw: string, pattern: RegExp) {
+  const found = raw.match(pattern)
+  const value = Number(found?.[1].replace(',', '.'))
+  return value > 0 && Number.isFinite(value) ? value : undefined
+}
+
+export function measurements(raw: string) {
+  const ml = measurement(raw, /(?:^|[^\p{L}\d.])(\d+(?:[.,]\d+)?)\s*(?:ml\b|毫升)/iu)
+  const grams = measurement(raw, /(?:^|[^\p{L}\d.])(\d+(?:[.,]\d+)?)\s*(?:g\b|grams?\b|克)/iu)
+  return { ml, grams }
+}
+export function classifyProduct(text: string, fashion: boolean) {
+  const source = words(text)
+  const result: Fields = {}
+  const catalog = labelCatalog(fashion)
+  const kinds = Object.keys(catalog).filter((k) => k !== 'Other' && source.includes(words(k)))
+  const forms = Object.entries(catalog)
+    .flatMap(([kind, values]) =>
+      (values as string[])
+        .filter((f) => f !== 'Other' && source.includes(words(f)))
+        .map((format) => ({ kind, format })),
+    )
+    .sort((a, b) => b.format.length - a.format.length)
+  const best = forms.filter((f) => !kinds.length || kinds.includes(f.kind))
+  if (best.length && !best.some((f) => f.kind !== best[0].kind && f.format.length === best[0].format.length))
+    Object.assign(result, best[0])
+  else if (kinds.length === 1) result.kind = kinds[0]
+  return result
+}
 export function parseLabel(text: string, fashion: boolean): Fields {
   const result: Fields = {}
   const free: string[] = []
@@ -72,29 +101,16 @@ export function parseLabel(text: string, fashion: boolean): Fields {
       result.colourLabel = line.replace(/^(shade|colou?r)\s+/i, '')
       continue
     }
-    if (!fashion && /^#?\d{2,4}\s+[a-z]/i.test(line) && !/^\d+\s*ml/i.test(line)) {
+    if (!fashion && /^#?\d{2,4}\s+[a-z]/i.test(line) && !/^#?\d+\s*(?:ml|g|grams?|oz)\b/i.test(line)) {
       result.colourLabel = line
       continue
     }
     if (!/^(?:\d+[.,]?\d*\s*(?:ml|g|oz)\b|made in\b|ingredients\b|wash\b|care\b)/i.test(line)) free.push(line)
   }
-  const source = words([result.name, ...free].join(' '))
-  const catalog = labelCatalog(fashion)
-  const kinds = Object.keys(catalog).filter((k) => k !== 'Other' && source.includes(words(k)))
-  const forms = Object.entries(catalog)
-    .flatMap(([kind, values]) =>
-      (values as string[])
-        .filter((f) => f !== 'Other' && source.includes(words(f)))
-        .map((format) => ({ kind, format })),
-    )
-    .sort((a, b) => b.format.length - a.format.length)
-  const best = forms.filter((f) => !kinds.length || kinds.includes(f.kind))
-  if (best.length && !best.some((f) => f.kind !== best[0].kind && f.format.length === best[0].format.length))
-    Object.assign(result, best[0])
-  else if (kinds.length === 1) result.kind = kinds[0]
-  if (!fashion) {
-    const ml = text.match(/(\d+(?:[.,]\d+)?)\s*ml\b/i)
-    if (ml && result.kind === 'Fragrances') result.volume = ml[1].replace(',', '.')
+  Object.assign(result, classifyProduct([result.name, ...free].join(' '), fashion))
+  if (result.kind === 'Fragrances') {
+    const { ml } = measurements(text)
+    if (ml) result.volume = String(ml)
   }
   const names = free.filter(
     (line) => ![result.kind, result.format].some((v) => v && words(v) === words(line)),

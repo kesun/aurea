@@ -1,21 +1,8 @@
-import { labelCatalog, parseLabel } from './label.ts'
+import { classifyProduct, labelCatalog, measurements, parseLabel } from './label.ts'
+import { identifyBrand, key, labelSeries, type BrandSource } from './brands.ts'
 import { clearFormat } from './products.ts'
-import { inboxItemSchema, type Item } from '../shared/inventory.ts'
+import { inboxItemSchema } from '../shared/inventory.ts'
 
-const key = (s = '') => s.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ')
-const aliases = new Map(
-  Object.entries({
-    花知晓: 'Flower Knows',
-    花西子: 'Florasis',
-    完美日记: 'Perfect Diary',
-    资生堂: 'Shiseido',
-    資生堂: 'Shiseido',
-    植村秀: 'Shu Uemura',
-    珂润: 'Curél',
-    キャンメイク: 'CANMAKE',
-    롬앤: 'rom&nd',
-  }),
-)
 function readModel(text: string) {
   try {
     const obj: unknown = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1))
@@ -25,12 +12,6 @@ function readModel(text: string) {
   }
   return {}
 }
-function measurement(raw: string, pattern: RegExp) {
-  const found = raw.match(pattern)
-  const value = Number(found?.[1].replace(',', '.'))
-  return value > 0 && Number.isFinite(value) ? value : undefined
-}
-
 function shadeFromLabel(raw: string, proposed: string) {
   const text = raw.split(/\b(?:made in|paris|new york|london|neuilly|distributed by)\b/i)[0]
   const match = text.match(
@@ -48,7 +29,7 @@ function shadeFromLabel(raw: string, proposed: string) {
   return proposed && key(text).includes(key(proposed)) ? proposed : ''
 }
 
-export function captureDraft(report: string, src: string, digest: string, items: Item[]) {
+export function captureDraft(report: string, src: string, digest: string, items: BrandSource[]) {
   const sections = report
     .replace(/\r/g, '')
     .match(
@@ -68,26 +49,12 @@ export function captureDraft(report: string, src: string, digest: string, items:
     .filter(Boolean)
   const fashion =
     key(field('category')) === 'fashion' || !!(field('clothing_size') || field('material_composition'))
-  const known = items.filter((p) => (p.collection === 'fashion') === fashion)
   const inferred = parseLabel(raw + '\n' + translated, fashion)
-  const reported = field('brand')
-  // Only reuse unambiguous spellings from finished items, never other unreviewed drafts.
-  const alias =
-    lines.find((line) => aliases.has(line) || known.some((p) => p.capture?.alias === line)) ||
-    (reported && reported.length <= 120 && lines.includes(reported) ? reported : undefined)
-  const confirmed = new Set(
-    known.filter((p) => alias && p.capture?.alias === alias && p.brand).map((p) => p.brand),
-  )
-  const brand =
-    (confirmed.size === 1 ? [...confirmed][0] : '') ||
-    aliases.get(alias ?? '') ||
-    known.find((p) => p.brand && lines.some((l) => key(l) === key(p.brand)))?.brand ||
-    reported ||
-    (lines.some((l) => key(l) === 'chanel') ? 'Chanel' : '')
+  const { alias, brand } = identifyBrand(lines, field('brand'), items, fashion)
   const name = field('product_name') || inferred.name || ''
   const type = field('product_type')
   const concentration = field('fragrance_concentration')
-  const classified = parseLabel([type, concentration, name].join('\n'), fashion)
+  const classified = classifyProduct([type, concentration, name].join('\n'), fashion)
   const catalog = labelCatalog(fashion)
   const kind =
     Object.keys(catalog).find((k) => key(k) === key(type)) ||
@@ -106,17 +73,14 @@ export function captureDraft(report: string, src: string, digest: string, items:
       .filter(Boolean)
       .map((v) => forms.find((f) => key(f) === key(v)))
       .find(Boolean) ?? ''
-  const ml = measurement(raw, /(?:^|[^\p{L}\d.])(\d+(?:[.,]\d+)?)\s*(?:ml\b|毫升)/iu)
-  const grams = measurement(raw, /(?:^|[^\p{L}\d.])(\d+(?:[.,]\d+)?)\s*(?:g\b|grams?\b|克)/iu)
+  const { ml, grams } = measurements(raw)
   const proposed = field('colour_or_shade_name_and_number')
   const colourLabel = fashion
     ? proposed || inferred.colourLabel
     : kind === 'Fragrances' || (kind === 'Face primer' && !proposed)
       ? ''
       : shadeFromLabel(raw, proposed)
-  let series = field('series')
-  if (series && key(colourLabel).replace(/^\d+\s+/, '') === key(series)) series = ''
-  if (brand === 'Flower Knows' && lines.includes('小天使系列')) series = 'Little Angel Collection'
+  const series = labelSeries(brand, lines, field('series'), colourLabel)
   const capture = {
     digest,
     report,
