@@ -2732,3 +2732,34 @@ test('photo batch skips an unreadable file and saves wardrobe samples', async ({
   expect(items[0].colours).toHaveLength(1)
   expect(items[0].colourSamples[0].tier).toBe(-1)
 })
+
+test('label reader recognises a local photo and previews pasted details', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('#add').click()
+  await page.locator('.labelReader summary').click()
+  const buffer = await sharp(
+    Buffer.from(
+      '<svg width="900" height="360"><rect width="100%" height="100%" fill="white"/><text x="60" y="135" font-size="80" font-family="Arial">Brand: Studio</text><text x="60" y="255" font-size="80" font-family="Arial">Name: Rose</text></svg>',
+    ),
+  )
+    .png()
+    .toBuffer()
+  await page.locator('#labelFile').setInputFiles({ name: 'label.png', mimeType: 'image/png', buffer })
+  await expect(page.locator('.labelReader textarea')).toHaveValue(/Studio/i, { timeout: 20000 })
+  await expect(page.locator('#brand')).toHaveValue('')
+  await page.getByText('Apply selected fields').click()
+  await expect(page.locator('#brand')).toHaveValue(/Studio/i)
+  await page.locator('#editor .editorHeader button').last().click()
+  await page.locator('#fashionTab').click()
+  await page.locator('#add').click()
+  await page.locator('.labelReader summary').click()
+  await page
+    .locator('.labelReader textarea')
+    .fill('UNIQLO\nMerino Crew Neck Sweater\nColor: 09 BLACK\nSize: M\n100% Wool')
+  await page.getByText('Apply selected fields').click()
+  await expect(page.locator('#brand')).toHaveValue('UNIQLO')
+  await expect(page.locator('#format')).toHaveValue('Sweater')
+  await expect(page.locator('#itemSize')).toHaveValue('M')
+  await expect(page.locator('#colourLabel')).toHaveValue('09 BLACK')
+  await expect(page.locator('.materialTags')).toContainText(/wool/i)
+})

@@ -1,3 +1,4 @@
+import { LabelReader } from './LabelReader'
 import { PhotoBatch } from './PhotoBatch'
 import { advanceBatch, startBatch, usePausedImports } from '../features/photoBatch'
 import { RecentValues, ProductMatches } from './EntrySuggestions'
@@ -160,6 +161,7 @@ function EditorForm() {
           }}
         >
           {!draft.existing && !readOnly && <PhotoBatch fashion={fashion} />}
+          {!readOnly && <LabelReader fashion={fashion} />}
           <div className={'row'}>
             <HistoryField id="brand" label="Brand" />
             <HistoryField id="series" label="Series" wrapperId="seriesField" hidden={fashion} />

@@ -84,17 +84,22 @@ export function saveTodayLook(today: Today) {
   return putLibrary('/today', { rev: currentInventory().rev, today })
 }
 async function putLibrary(url: string, payload: unknown, base?: Inventory) {
+  return decode(await putJson(url, payload), base)
+}
+export async function recognizeLabel(src: string): Promise<string> {
+  const r = await putJson('/label', { src })
+  if (!r.ok) throw Error()
+  return (await r.json()).text
+}
+function putJson(url: string, payload: unknown) {
   const { generation } = currentInventory()
-  return decode(
-    await fetch(url, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Aurea-Protocol': protocol,
-        'X-Aurea-Generation': generation,
-      },
-      body: JSON.stringify(payload),
-    }),
-    base,
-  )
+  return fetch(url, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Aurea-Protocol': protocol,
+      'X-Aurea-Generation': generation,
+    },
+    body: JSON.stringify(payload),
+  })
 }
