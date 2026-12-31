@@ -1,44 +1,19 @@
 import { useRef, useState } from 'react'
-import { recognizeLabel } from '../api/library'
 import { materialNames } from '../../domain/materials'
 import { useEditorDraft } from '../stores/editor'
 import { useShades } from '../stores/shades'
-import { readImage } from '../features/photos'
 import { changeKind, changeFormat } from '../features/editorOptions'
 import { fieldNames, parseLabel } from '../../domain/label.ts'
 
-export function LabelReader({ fashion }: { fashion: boolean }) {
+export function DescriptionImport({ fashion }: { fashion: boolean }) {
   const panel = useRef<HTMLDetailsElement>(null)
-  const file = useRef<HTMLInputElement>(null)
   const [text, setText] = useState('')
-  const [reading, setReading] = useState(false)
   const [message, status] = useState('')
   const [skip, setSkip] = useState<string[]>([])
   const d = useEditorDraft()
-  const { tier, tiers, rows } = useShades()
-  const photo = tiers[tier]?.src || d.cover
+  const { tiers, rows } = useShades()
   const fields = parseLabel(text, fashion)
   const keys = Object.keys(fields) as (keyof typeof fields)[]
-  async function scan(source: File | string) {
-    setReading(true)
-    status('Reading the English label on your home computer…')
-    try {
-      const value = await recognizeLabel(typeof source === 'string' ? source : await readImage(source))
-      if (value) {
-        setText((old) => [old, value].filter(Boolean).join('\n'))
-        setSkip([])
-      }
-      status(
-        value
-          ? 'Review the text and select fields to apply.'
-          : 'No text found. Try a closer, brighter photo.',
-      )
-    } catch {
-      status('Could not read this label. Check the connection or try another photo.')
-    } finally {
-      setReading(false)
-    }
-  }
   function apply() {
     const { kind, format, material, ...values } = fields
     for (const key of Object.keys(values) as (keyof typeof values)[])
@@ -55,36 +30,12 @@ export function LabelReader({ fashion }: { fashion: boolean }) {
     panel.current!.open = false
   }
   return (
-    <details ref={panel} className="labelReader">
-      <summary>Read a label or paste a description</summary>
-      <div className="batchStart">
-        <input
-          hidden
-          id="labelFile"
-          type="file"
-          accept="image/*"
-          ref={file}
-          onChange={(e) => {
-            const f = e.target.files?.[0]
-            e.target.value = ''
-            if (f) void scan(f)
-          }}
-        />
-        <button type="button" disabled={reading} onClick={() => file.current?.click()}>
-          Choose label photo
-        </button>
-        {photo && (
-          <button type="button" disabled={reading} onClick={() => void scan(photo)}>
-            Read selected photo
-          </button>
-        )}
-      </div>
-      <small>English text only. A separate label photo is used for reading only.</small>
+    <details ref={panel} className="entryDetails">
+      <summary>Paste a description</summary>
       <textarea
         rows={4}
-        aria-label="Label or description"
-        placeholder="Paste a product description or edit scanned text"
-        disabled={reading}
+        aria-label="Product description"
+        placeholder="Paste product details here"
         value={text}
         onChange={(e) => {
           setText(e.target.value)
@@ -104,7 +55,7 @@ export function LabelReader({ fashion }: { fashion: boolean }) {
         </label>
       ))}
       {keys.length > 0 && (
-        <button type="button" disabled={reading || skip.length === keys.length} onClick={apply}>
+        <button type="button" disabled={skip.length === keys.length} onClick={apply}>
           Apply selected fields
         </button>
       )}

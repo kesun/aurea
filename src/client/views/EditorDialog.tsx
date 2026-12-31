@@ -1,4 +1,4 @@
-import { LabelReader } from './LabelReader'
+import { DescriptionImport } from './DescriptionImport'
 import { PhotoBatch } from './PhotoBatch'
 import { advanceBatch, startBatch, usePausedImports } from '../features/photoBatch'
 import { RecentValues, ProductMatches } from './EntrySuggestions'
@@ -179,7 +179,7 @@ function EditorForm() {
             </div>
           )}
           {draft.capture && (
-            <details className="labelReader captureReport">
+            <details className="entryDetails captureReport">
               <summary>
                 iPhone label · {draft.capture.uncertain ? 'Check identification' : 'Review source'}
                 {draft.capture.grams ? ' · ' + draft.capture.grams + ' g' : ''}
@@ -188,7 +188,7 @@ function EditorForm() {
               <pre>{draft.capture.report}</pre>
             </details>
           )}
-          {!readOnly && <LabelReader fashion={fashion} />}
+          {!readOnly && <DescriptionImport fashion={fashion} />}
           <div className={'row'}>
             <HistoryField id="brand" label="Brand" />
             <HistoryField id="series" label="Series" wrapperId="seriesField" hidden={fashion} />

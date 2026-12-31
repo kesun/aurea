@@ -421,12 +421,11 @@ button[aria-busy="true"], .file[aria-busy="true"] { cursor: progress; opacity: .
 .batchPanel .batchStart{clear:both}
 .batchStart img{width:30px;height:30px;vertical-align:middle;margin-right:7px}
 
-.labelReader{font-size:14px;margin:8px 0;border-block:1px solid var(--line);padding:10px 0}
-.labelReader summary{color:var(--wine);cursor:pointer}
-.labelReader .batchStart{margin-top:10px}
-.labelReader textarea{display:block;box-sizing:border-box;width:100%;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--nacre);color:inherit}
-.labelReader label{display:flex;align-items:center;margin:8px 0;overflow-wrap:anywhere}
-.labelReader input[type=checkbox]{accent-color:var(--wine);width:18px;height:18px;flex:none}
+.entryDetails{font-size:14px;margin:8px 0;border-block:1px solid var(--line);padding:10px 0}
+.entryDetails summary{color:var(--wine);cursor:pointer}
+.entryDetails textarea{display:block;box-sizing:border-box;width:100%;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--nacre);color:inherit}
+.entryDetails label{display:flex;align-items:center;margin:8px 0;overflow-wrap:anywhere}
+.entryDetails input[type=checkbox]{accent-color:var(--wine);width:18px;height:18px;flex:none}
 
 .draftAction{display:flex;align-items:center;gap:10px;margin-block:8px}
 #product .draftAction button{padding:8px 12px;min-height:40px;font-size:14px;flex:none}

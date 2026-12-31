@@ -1,5 +1,4 @@
 import { shortcuts } from './shortcut.ts'
-import { readLabel } from './label.ts'
 import { staticAssets } from '../shared/assets.ts'
 import Fastify from 'fastify'
 import { existsSync, readFileSync } from 'node:fs'
@@ -123,10 +122,6 @@ function library(items = readItems()) {
     lookbook: readLookbook(),
   }
 }
-app.put('/label', { bodyLimit: 12 * 1024 * 1024 }, async (req, reply) => {
-  const text = await readLabel((req.body as { src?: unknown })?.src)
-  return text === undefined ? reply.code(400).send() : reply.send({ text })
-})
 app.put('/lookbook', (req, reply) => {
   const parsed = lookbookWriteSchema.safeParse(req.body)
   if (!parsed.success) return reply.code(400).send()

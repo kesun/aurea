@@ -87,11 +87,6 @@ export function saveTodayLook(today: Today) {
 async function putLibrary(url: string, payload: unknown, base?: Inventory) {
   return decode(await putJson(url, payload), base)
 }
-export async function recognizeLabel(src: string): Promise<string> {
-  const r = await putJson('/label', { src })
-  if (!r.ok) throw Error()
-  return (await r.json()).text
-}
 export async function shortcutSetup(action: 'code' | 'pair' | 'revoke', code?: string) {
   const response = await putJson('/shortcut/' + action, { code })
   if (!response.ok) throw Error()

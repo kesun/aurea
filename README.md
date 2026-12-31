@@ -38,7 +38,7 @@ In Beauty or Fashion, open Add and choose **Save to inbox** after entering detai
 
 Open **Inbox** below the collection filters on a connected device to update a draft or finish it. Finishing runs the regular item checks and moves the draft into the collection. Drafts stay out of counts and recommendations. They are included in backups and viewable in a synced offline copy. If a device reports a conflict, keep a note of your unsaved edits, close the editor and reopen the synced draft.
 
-**Read a label or paste a description** accepts pasted text, the selected item photo or a separate label image. English recognition runs on the computer hosting Auréa with locally installed Tesseract language data. A separate scan is not added to the item. Review the text, deselect unwanted suggestions and apply the selected fields before saving. Unapplied text is temporary.
+**Paste a description** previews fields from pasted product text. Deselect any suggestions you want to skip, then choose **Apply selected fields**. Unapplied text is temporary.
 
 ## Updating an existing installation
 

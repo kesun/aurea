@@ -3,7 +3,7 @@ import { useShades } from '../stores/shades'
 import { useEditorDraft } from '../stores/editor'
 import { browPans } from '../../domain/products'
 import type { PanRow, Tier } from './types'
-export async function readImage(file: File) {
+async function readImage(file: File) {
   const url = URL.createObjectURL(file)
   try {
     const img = new Image()
