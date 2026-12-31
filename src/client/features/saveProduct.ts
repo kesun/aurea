@@ -43,7 +43,7 @@ export function saveProduct(action: SaveAction) {
   )
     return alert('Add a photo or identifying details first.')
   if (draft.batch) {
-    if (draft.batch.end === draft.batch.index || (!draft.cover && !tiers.length))
+    if (!draft.batch.grouped || (!draft.cover && !tiers.length))
       return alert('Add a photo or skip this item.')
     if (scent && tiers.length)
       return alert('Fragrances use a bottle photo. Move the photo to the cover or remove extra photos first.')

@@ -245,13 +245,13 @@ function EditorForm() {
             title="Ctrl / ⌘ + Enter"
             className={'primary right'}
             id={'save'}
-            disabled={!!busy || uploading || (!!batch && batch.index === batch.end)}
+            disabled={!!busy || uploading || (!!batch && !batch.grouped)}
             aria-busy={saving}
           >
             {saving
               ? pendingLabel
               : batch
-                ? batch.end === batch.files.length
+                ? batch.grouped === batch.files.length
                   ? 'Save & finish'
                   : 'Save & next'
                 : draft.inboxId

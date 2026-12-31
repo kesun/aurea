@@ -1,3 +1,4 @@
+import { photoMaxEdge } from '../../shared/inventory.ts'
 import { isReadOnly } from '../stores/connection'
 import { useShades } from '../stores/shades'
 import { useEditorDraft } from '../stores/editor'
@@ -10,7 +11,7 @@ async function readImage(file: File) {
     img.src = url
     await img.decode()
     const canvas = document.createElement('canvas')
-    const scale = Math.min(1, 1400 / Math.max(img.width, img.height))
+    const scale = Math.min(1, photoMaxEdge / Math.max(img.width, img.height))
     canvas.width = img.width * scale
     canvas.height = img.height * scale
     canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)

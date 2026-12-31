@@ -2,12 +2,12 @@ import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto
 import { existsSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
-import sharp from 'sharp'
+import { preparePhoto } from './capturePhoto.ts'
 import { z } from 'zod'
 import { captureDraft } from '../domain/capture.ts'
 import { captureSchema } from '../shared/inventory.ts'
 import { data } from './config.ts'
-import { appendCapture, readInbox, readItems } from './repository.ts'
+import { appendCapture, readInbox, captureSources } from './repository.ts'
 
 const path = join(data, 'shortcut.sha256')
 const hash = (text: string) => createHash('sha256').update(text).digest()
@@ -25,24 +25,6 @@ function authorized(req: FastifyRequest) {
   )
 }
 const body = z.strictObject({ report: captureSchema.shape.report, photo: z.string().max(12 * 1024 * 1024) })
-async function preparePhoto(photo: string) {
-  const encoded = photo.replace(/\s/g, '')
-  if (!/^\/9j\/[a-z0-9+/]*={0,2}$/i.test(encoded)) return
-  const bytes = Buffer.from(encoded, 'base64')
-  if (bytes.toString('base64') !== encoded) return
-  const image = sharp(bytes, { limitInputPixels: 25000000 })
-  if ((await image.metadata()).format !== 'jpeg') return
-  const clean = await image
-    .autoOrient()
-    .resize({ width: 1400, height: 1400, fit: 'inside', withoutEnlargement: true })
-    .jpeg({ quality: 90 })
-    .toBuffer()
-  return {
-    digest: createHash('sha256').update(bytes).digest('hex'),
-    src: 'data:image/jpeg;base64,' + clean.toString('base64'),
-  }
-}
-
 export function shortcuts(app: FastifyInstance) {
   // Token management requires the local listener. Only redemption and capture work over home HTTPS.
   app.put('/shortcut/code', { bodyLimit: 1024 }, async (req, reply) => {
@@ -93,12 +75,13 @@ export function shortcuts(app: FastifyInstance) {
       if (!image) return fail('Send a Base64 JPEG, up to 9 MB and 25 megapixels.')
       // No awaits between rechecking the token, reading the current library and committing.
       if (!authorized(req)) return reply.code(401).send({ success: false, message: 'Pair again.' })
-      const items = readItems()
+      const items = captureSources()
       const draft = captureDraft(input.data.report, image.src, image.digest, items)
       if (!draft) return fail('Expected ORIGINAL TEXT, ENGLISH TRANSLATION and FINAL JSON headings.')
       const inbox = readInbox()
-      const all = [...inbox, ...items]
-      if (all.some((p) => p.uid === draft.uid || p.capture?.digest === image.digest))
+      const duplicate = (p: { uid: string; capture?: { digest: string } }) =>
+        p.uid === draft.uid || p.capture?.digest === image.digest
+      if (inbox.some(duplicate) || items.some(duplicate))
         return { success: true, message: 'Already received this photo. No duplicate added.' }
       appendCapture(draft, inbox)
       const world = draft.collection === 'fashion' ? 'Fashion' : 'Beauty'

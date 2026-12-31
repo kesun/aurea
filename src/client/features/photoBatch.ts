@@ -53,25 +53,25 @@ export function resumeBatch() {
 export async function loadBatchPhoto(batch: Batch) {
   const { kind, colourless, cover } = useEditorDraft.getState()
   const outside = !cover && (collection() === 'fashion' || kind === 'Fragrances' || colourless)
-  if ((await attachPhoto(batch.files[batch.end], outside)) && useEditorDraft.getState().batch === batch)
-    useEditorDraft.setState({ batch: { ...batch, end: batch.end + 1 } })
+  if ((await attachPhoto(batch.files[batch.grouped], outside)) && useEditorDraft.getState().batch === batch)
+    useEditorDraft.setState({ batch: { ...batch, grouped: batch.grouped + 1 } })
 }
 export function startBatch(files: File[]) {
   if (!files.length || isReadOnly()) return
-  const batch = { files, index: 0, end: 0, variant: false }
+  const batch = { files, processed: 0, grouped: 0, variant: false }
   useEditorDraft.setState({ batch })
   void loadBatchPhoto(batch)
 }
 export function advanceBatch() {
   const { batch } = useEditorDraft.getState()
   if (!batch) return
-  const index = Math.max(batch.index + 1, batch.end)
-  if (index === batch.files.length) {
+  const count = Math.max(1, batch.grouped)
+  if (count === batch.files.length) {
     useEditorDraft.setState({ batch: null, open: false })
     return
   }
   continueEntry(batch.variant)
-  const next = { ...batch, index, end: index }
+  const next = { ...batch, files: batch.files.slice(count), processed: batch.processed + count, grouped: 0 }
   useEditorDraft.setState({ batch: next })
   void loadBatchPhoto(next)
 }

@@ -50,6 +50,7 @@ const category = z.enum([
   'Other',
 ])
 const text = z.string().optional()
+export const photoMaxEdge = 1400
 export const jpeg = /^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/
 const photoSchema = z.strictObject({
   position: z.int().min(-1),

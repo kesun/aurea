@@ -36,6 +36,20 @@ const bytes = db.prepare('SELECT jpeg FROM photos WHERE id=?')
 export const readHair = (): HairPrefs => JSON.parse(String(prefs.get()?.body ?? '{}'))
 export const photo = (id: string) => bytes.get(id)?.jpeg as Uint8Array | undefined
 export const readItems = store.items
+// Keep inventory order for brand matches without loading shades, photos or full reports.
+const captureRows = db.prepare(
+  "SELECT id,brand,json_extract(attributes,'$.collection') AS collection,json_extract(attributes,'$.capture.alias') AS alias,json_extract(attributes,'$.capture.digest') AS digest FROM products ORDER BY position",
+)
+export function captureSources() {
+  return captureRows.all().map((row) => ({
+    uid: String(row.id),
+    brand: String(row.brand),
+    collection: row.collection === 'fashion' ? 'fashion' : 'beauty',
+    capture: row.digest
+      ? { digest: String(row.digest), alias: typeof row.alias === 'string' ? row.alias : undefined }
+      : undefined,
+  }))
+}
 export const revisions = store.revisions
 db.exec(
   'CREATE TABLE IF NOT EXISTS today_look(singleton INTEGER PRIMARY KEY CHECK(singleton=1), body TEXT NOT NULL)',

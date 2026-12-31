@@ -58,9 +58,10 @@ export function PhotoBatch({ fashion }: { fashion: boolean }) {
       </div>
     )
   }
-  const { index, end, files, variant } = batch
-  const failed = index === end
-  const next = files[end]
+  const { processed, grouped, files, variant } = batch
+  const total = processed + files.length
+  const failed = !grouped
+  const next = files[grouped]
   const preview = tiers[tier]?.src || cover || tiers[0]?.src
   return (
     <section className="batchPanel" aria-label="Photo batch">
@@ -80,10 +81,10 @@ export function PhotoBatch({ fashion }: { fashion: boolean }) {
         </button>
       )}
       <div role="status">
-        Photo {index + 1}
-        {end > index + 1 ? '–' + end : ''} of {files.length} · {files[index].name}
+        Photo {processed + 1}
+        {grouped > 1 ? '–' + (processed + grouped) : ''} of {total} · {files[0].name}
       </div>
-      <progress value={index} max={files.length} aria-label="Photos processed" />
+      <progress value={processed} max={total} aria-label="Photos processed" />
       <small>
         Keep category, brand, {fashion ? 'size' : 'series'}, format and location. Close to pause in this tab.
       </small>
