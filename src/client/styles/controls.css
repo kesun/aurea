@@ -400,3 +400,8 @@ button[aria-busy="true"], .file[aria-busy="true"] { cursor: progress; opacity: .
 #editorBody>.row:has(#colourField){align-items:flex-end}
 .entryMatch .entryChips{margin:6px 0 0;flex-wrap:wrap}
 #product:has(#another) #editorBody>.row{margin-block:8px}
+
+.photoSuggestions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0;font-size:14px}
+.photoSuggestions span{width:100%;color:var(--wine)}
+#product .photoSuggestions button{display:flex;align-items:center;gap:6px;padding:7px 10px;min-height:40px}
+.photoSuggestions i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line)}

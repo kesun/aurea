@@ -1,4 +1,4 @@
-import { rgb } from './colour.ts'
+import { rgb, lab } from './colour.ts'
 type Pixels = Pick<CanvasRenderingContext2D, 'canvas' | 'getImageData'>
 export function samplePan(source: Pixels, x: number, y: number, r: number) {
   const { width: w, height: h } = source.canvas
@@ -309,4 +309,37 @@ export function balanceCanvas(input: HTMLCanvasElement, output: HTMLCanvasElemen
     output.height = input.height
   }
   output.getContext('2d')!.putImageData(image, 0, 0)
+}
+
+// Rank recurring colours near the centre. A flat border is usually the backdrop.
+// Return real sample positions so balance and manual resampling work as for taps.
+export function colourPoints(source: Pixels, card?: { contains(x: number, y: number): boolean } | null) {
+  const { width, height } = source.canvas
+  const pixels = source.getImageData(0, 0, width, height).data
+  const groups: { tone: number[]; count: number; edge: number; x: number; y: number; centre: number }[] = []
+  const steps = 25
+  for (let j = 0; j < steps; j++)
+    for (let i = 0; i < steps; i++) {
+      const u = (i + 0.5) / steps,
+        v = (j + 0.5) / steps
+      const x = Math.floor(u * width),
+        y = Math.floor(v * height)
+      if (card?.contains(x, y)) continue
+      const offset = 4 * (y * width + x)
+      const tone = lab('#' + [0, 1, 2].map((c) => pixels[offset + c].toString(16).padStart(2, '0')).join(''))
+      const centre = Math.hypot(u - 0.5, v - 0.5)
+      let g = groups.find(({ tone: t }) => Math.hypot(t[0] - tone[0], t[1] - tone[1], t[2] - tone[2]) < 0.085)
+      if (!g) {
+        g = { tone, count: 0, edge: 0, x, y, centre }
+        groups.push(g)
+      }
+      if (!i || !j || i === steps - 1 || j === steps - 1) g.edge++
+      else g.count++
+      if (centre < g.centre) Object.assign(g, { centre, x, y })
+    }
+  const common = groups.filter((g) => g.count >= 12)
+  const subject = common.filter((g) => g.edge < 25)
+  return (subject.length ? subject : common)
+    .sort((a, b) => b.count * (1 - b.centre) - a.count * (1 - a.centre))
+    .slice(0, 3)
 }

@@ -11,6 +11,8 @@ import { balancedRows, makeShade, samplingTip, selectShade } from '../features/s
 import { unitLabel } from '../features/editorOptions'
 import { browPans, usesPans } from '../../domain/products'
 import {
+  colourPoints,
+  detectPans,
   validReference,
   balanceCanvas,
   locateLumina,
@@ -29,8 +31,7 @@ type Balance = {
   marker?: { x: number; y: number; radius: number }
 }
 const initial: Balance = { pending: null, compare: false, message: '', marker: undefined }
-function locate(original: HTMLCanvasElement) {
-  const found = locateLumina(original.getContext('2d')!)
+function locate(found: ReturnType<typeof locateLumina>) {
   if (!found?.ref)
     return {
       ...initial,
@@ -83,8 +84,46 @@ export function PhotoCanvas({ readOnly, fashion }: PhotoEditorProps) {
     balanceCanvas(image, surface, ref)
     return surface
   }, [image, choosing, pending, white])
-  function find(original: HTMLCanvasElement) {
-    const result = locate(original)
+  const [card, setCard] = useState<ReturnType<typeof locateLumina>>(null)
+  const detected = useMemo(
+    () => (image && pans && !readOnly ? detectPans(image.getContext('2d')!, card) : []),
+    [image, pans, readOnly, card],
+  )
+  const points = useMemo(
+    () => (image && !pans && !readOnly ? colourPoints(image.getContext('2d')!, card) : []),
+    [image, pans, readOnly, card],
+  )
+  const proposals = useMemo(
+    () =>
+      image
+        ? points.slice(0, fashion ? 3 : 1).map(({ x, y }) => {
+            const raw = samplePan(
+              image.getContext('2d')!,
+              x,
+              y,
+              Math.max(1, Math.round(scale * 0.015)),
+            ).balanced
+            return {
+              raw,
+              c: white ? adjustHex(raw, whiteTables(white)) : raw,
+              point: [x, y] as Point,
+              area: 0.015,
+              tier,
+              f: 'Unknown',
+            }
+          })
+        : [],
+    [image, points, scale, tier, white, fashion],
+  )
+  function accept(samples: typeof proposals) {
+    useShades.setState({
+      rows: [...rows, ...samples.map((s) => makeShade(s))],
+      focus: rows.length,
+      action: 'select',
+    })
+  }
+  function find(found: ReturnType<typeof locateLumina>) {
+    const result = locate(found)
     update(result)
     useShades.setState({ choosing: !!result.pending })
   }
@@ -100,10 +139,12 @@ export function PhotoCanvas({ readOnly, fashion }: PhotoEditorProps) {
         original.width = img.naturalWidth
         original.height = img.naturalHeight
         original.getContext('2d', { willReadFrequently: true })!.drawImage(img, 0, 0)
+        const found = isReadOnly() ? null : locateLumina(original.getContext('2d')!)
+        setCard(found)
         setImage(original)
         if (useShades.getState().scan === src && !isReadOnly()) {
           useShades.setState({ scan: null })
-          find(original)
+          find(found)
         }
       },
       () => {
@@ -213,7 +254,7 @@ export function PhotoCanvas({ readOnly, fashion }: PhotoEditorProps) {
     <>
       <section id="wb" hidden={!image || isCover}>
         <div className="row">
-          <ScanButton type="button" id="lumina" hidden={choosing} onClick={() => image && find(image)}>
+          <ScanButton type="button" id="lumina" hidden={choosing} onClick={() => image && find(card)}>
             Find Lumina card
           </ScanButton>
           <button
@@ -275,7 +316,7 @@ export function PhotoCanvas({ readOnly, fashion }: PhotoEditorProps) {
               hidden={!pans}
               onClick={() => setReview('auto')}
             >
-              Auto-detect pans
+              {detected.length ? 'Review detected pans (' + detected.length + ')' : 'Auto-detect pans'}
             </ScanButton>
             <button type="button" id="gridPans" hidden={!pans} onClick={() => setReview('grid')}>
               Grid
@@ -292,6 +333,26 @@ export function PhotoCanvas({ readOnly, fashion }: PhotoEditorProps) {
           </div>
         </div>
       )}
+      {!choosing &&
+        !readOnly &&
+        !rows.some((r) => r.tier === tier && r.point) &&
+        (!fashion || rows.length < maxWardrobeColours) &&
+        proposals.length > 0 && (
+          <div className="photoSuggestions">
+            <span>Suggested {fashion ? 'colours' : 'shade'}</span>
+            {proposals.map((s, i) => (
+              <button key={i} type="button" onClick={() => accept([s])}>
+                <i style={{ background: s.c }} />
+                {s.c}
+              </button>
+            ))}
+            {proposals.length > 1 && rows.length + proposals.length <= maxWardrobeColours && (
+              <button type="button" onClick={() => accept(proposals)}>
+                Add all
+              </button>
+            )}
+          </div>
+        )}
       <p id="tip" role="status">
         {error ||
           (fashion
@@ -391,6 +452,8 @@ export function PhotoCanvas({ readOnly, fashion }: PhotoEditorProps) {
         <>
           {review && image && corrected && !readOnly && (
             <ReviewDialog
+              card={card}
+              detected={detected}
               original={image}
               display={corrected}
               white={white}

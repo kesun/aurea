@@ -2610,3 +2610,36 @@ test('quick entry suggests details and restocks the original', async ({ page, re
   await expect(page.locator('#itemSize')).toHaveValue('M')
   await expect(page.locator('.materialTags')).toHaveCount(0)
 })
+
+test('photo suggestions ignore the border and review pans before adding', async ({ page, request }) => {
+  const { rev } = await (await request.get('/library')).json()
+  expect((await put(request, '/library', { data: { rev, items: [] } })).ok()).toBeTruthy()
+  const buffer = await sharp(
+    Buffer.from(
+      '<svg width="400" height="300"><rect width="400" height="300" fill="white"/><rect x="55" y="80" width="130" height="140" fill="#153970"/><rect x="230" y="90" width="100" height="110" fill="#be2355"/></svg>',
+    ),
+  )
+    .png()
+    .toBuffer()
+  const file = { name: 'two.png', mimeType: 'image/png', buffer }
+  await page.goto('/')
+  await page.locator('#add').click()
+  await page.locator('#kind').selectOption('Eyeshadow')
+  await page.locator('#format').selectOption('Palette')
+  await page.locator('#inside').setInputFiles(file)
+  await expect(page.locator('#autoPans')).toContainText('Review detected pans')
+  await page.locator('#autoPans').click()
+  await expect(page.locator('#entries .entry')).toHaveCount(0)
+  await page.locator('#scanFinish').selectOption('Matte')
+  await page.locator('#acceptPans').click()
+  await expect(page.locator('#entries .entry')).toHaveCount(2)
+  await page.locator('#editor .editorHeader button').last().click()
+  await page.locator('#fashionTab').click()
+  await page.locator('#add').click()
+  await page.locator('#outside').setInputFiles(file)
+  await expect(page.locator('.photoSuggestions i')).toHaveCount(2)
+  await expect(page.locator('#colourPicks .fabricSwatch')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Add all', exact: true }).click()
+  await expect(page.locator('#colourPicks .fabricSwatch')).toHaveCount(2)
+  await expect(page.locator('.sampleRing')).toHaveCount(2)
+})

@@ -1,5 +1,5 @@
 import { ScanButton } from '../components/ScanButton'
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { finishes } from '../features/controls'
 import { FinishGuide } from '../components/FinishGuide'
@@ -8,21 +8,22 @@ import { useShades } from '../stores/shades'
 import { makeShade } from '../features/sampling'
 import type { XY } from '../features/types'
 import { paintReview, gridPositions, proposal, type Proposal } from '../features/detection'
-import { locateLumina, detectPans } from '../../engines/photography'
+import type { locateLumina, detectPans } from '../../engines/photography'
 interface Props {
+  card: ReturnType<typeof locateLumina>
+  detected: ReturnType<typeof detectPans>
   original: HTMLCanvasElement
   display: HTMLCanvasElement
   white: string | null
   grid: boolean
   close: () => void
 }
-export function ReviewDialog({ original, display, white, grid, close }: Props) {
+export function ReviewDialog({ original, display, white, grid, close, card, detected }: Props) {
   const { rows, tier } = useShades()
   const dialog = useRef<HTMLDialogElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const drag = useRef<{ start: XY; pan: Proposal } | null>(null)
   const size = Math.min(original.width, original.height)
-  const card = useMemo(() => locateLumina(original.getContext('2d')!), [original])
   function blocked(x: number, y: number) {
     return (
       card?.contains(x, y) ||
@@ -30,9 +31,7 @@ export function ReviewDialog({ original, display, white, grid, close }: Props) {
     )
   }
   function scan() {
-    const found = detectPans(original.getContext('2d')!, card)
-      .filter((p) => !blocked(p.x, p.y))
-      .sort((a, b) => a.y - b.y)
+    const found = detected.filter((p) => !blocked(p.x, p.y)).sort((a, b) => a.y - b.y)
     const result: Proposal[] = []
     while (found.length) {
       const first = found.shift()!,
