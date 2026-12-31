@@ -2501,3 +2501,61 @@ test('duplicate an item without photos or colours', async ({ page, request }) =>
   })
   expect(items[1].photos).toHaveLength(1)
 })
+
+test('quick entry carries filters and separates variants from new items', async ({ page, request }) => {
+  const { rev } = await (await request.get('/library')).json()
+  const items = [
+    {
+      brand: 'Studio',
+      series: 'Night',
+      name: 'First',
+      place: 'Shelf',
+      kind: 'False eyelashes',
+      photos: [],
+      shades: [],
+    },
+  ]
+  expect((await put(request, '/library', { data: { rev, items } })).ok()).toBeTruthy()
+  await page.goto('/')
+  const ui = (id: string) => page.locator('#' + id)
+  await expect(ui('add')).toBeEnabled()
+  if (!(await ui('category').isVisible())) await ui('filterToggle').click()
+  for (const [id, label] of Object.entries({
+    category: 'False eyelashes',
+    brandFilter: 'Studio',
+    seriesFilter: 'Night',
+    placeFilter: 'Shelf',
+  }))
+    await ui(id).selectOption({ label })
+  await ui('add').click()
+  for (const [id, v] of Object.entries({
+    kind: 'False eyelashes',
+    brand: 'Studio',
+    series: 'Night',
+    place: 'Shelf',
+  }))
+    await expect(ui(id)).toHaveValue(v)
+  await ui('name').fill('Flutter')
+  await ui('format').selectOption('Half lashes')
+  await ui('colourLabel').fill('Black')
+  await ui('stock').locator('summary').click()
+  await ui('backupCount').fill('2')
+  await page.route('**/library', (route) =>
+    route.request().method() === 'PUT' ? route.fulfill({ status: 409 }) : route.continue(),
+  )
+  page.once('dialog', (dialog) => dialog.accept())
+  await ui('variant').click()
+  await expect(ui('state')).toContainText('changed')
+  await expect(ui('colourLabel')).toHaveValue('Black')
+  await page.unroute('**/library')
+  await ui('variant').click()
+  await expect(ui('colourLabel')).toHaveValue('')
+  await expect(ui('backupCount')).toHaveValue('')
+  await expect(ui('name')).toHaveValue('Flutter')
+  await ui('colourLabel').fill('Brown')
+  await ui('another').click()
+  await expect(ui('name')).toHaveValue('')
+  await expect(ui('format')).toHaveValue('Half lashes')
+  await expect(ui('brand')).toHaveValue('Studio')
+  expect((await (await request.get('/library')).json()).items).toHaveLength(3)
+})

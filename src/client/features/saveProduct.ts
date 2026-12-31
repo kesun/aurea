@@ -1,3 +1,4 @@
+import { continueEntry } from './editor'
 import { materialNames } from '../../domain/materials.ts'
 import { isReadOnly } from '../stores/connection.ts'
 import { useNavigation } from '../stores/navigation.ts'
@@ -133,10 +134,11 @@ export function saveProduct(submitter: HTMLElement | null) {
   if (draft.current < 0) next.unshift(p)
   else next[draft.current] = p
   const addNext = submitter?.id === 'saveNext' && !!p.setId
+  const again = submitter?.id === 'another' || submitter?.id === 'variant'
   writeShared(
     addNext ? 'saveNext' : 'save',
     next,
-    addNext ? () => startPiece(p) : closeEditor,
+    addNext ? () => startPiece(p) : again ? () => continueEntry(submitter?.id === 'variant') : closeEditor,
     false,
     hairPrefs,
     'item',

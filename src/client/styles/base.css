@@ -497,3 +497,8 @@ dialog::backdrop{background:#32142e66;backdrop-filter:blur(4px);touch-action:non
  #opalGlow:not(.visible){transition-property:opacity}
 }
 #product .editorHeader h2{margin-right:auto}#product .editorHeader button{margin-left:0;flex-shrink:0}
+
+#product footer:has(#another){gap:6px}
+#product footer:has(#another) #save{order:1;margin-left:auto}
+#product footer :is(#another,#variant){font-size:13px;white-space:normal;line-height:1.2;padding-inline:8px}
+@media(max-width:520px){#product footer:has(#another) #save{white-space:normal;padding-inline:8px;line-height:1.2}}

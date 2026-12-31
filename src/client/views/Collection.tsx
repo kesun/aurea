@@ -1,5 +1,5 @@
 import { EmptyState } from '../components/EmptyState'
-import { edit } from '../features/editor'
+import { addItem } from '../features/editor'
 import { SearchPanel } from '../components/SearchPanel'
 import { useMemo } from 'react'
 import { useFilters, useSorting } from '../stores/filters'
@@ -139,7 +139,7 @@ export function Collection() {
                 <button onClick={reset}>Clear filters</button>
               ) : (
                 !readOnly && (
-                  <button disabled={!!busy} onClick={() => edit()}>
+                  <button disabled={!!busy} onClick={addItem}>
                     {fashion ? 'Add a piece' : 'Add a product'}
                   </button>
                 )

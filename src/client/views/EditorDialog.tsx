@@ -1,4 +1,4 @@
-import { duplicateItem } from '../features/editor'
+import { continueEntry, edit } from '../features/editor'
 import { useShades } from '../stores/shades'
 import { PhotoEditor } from './PhotoEditor'
 import { StyleFields, useFieldGuide } from './StyleFields'
@@ -103,12 +103,23 @@ function EditorForm() {
                 : (draft.existing ? 'Edit ' : 'New ') + (fashion ? 'fashion item' : 'product')
           }
         >
+          {draft.continued && !readOnly && (
+            <button
+              type="button"
+              disabled={!!busy || uploading}
+              onClick={() => {
+                if (confirm('Clear all fields and photos in this new draft?')) edit()
+              }}
+            >
+              Reset all
+            </button>
+          )}
           {draft.existing && !readOnly && (
             <button
               type="button"
               disabled={!!busy || uploading}
               title="Create a new item without photos or colours"
-              onClick={duplicateItem}
+              onClick={() => continueEntry()}
             >
               Duplicate
             </button>
@@ -447,6 +458,16 @@ function EditorForm() {
           <button className={'primary right'} id={'save'} disabled={!!busy || uploading} aria-busy={saving}>
             {saving ? pendingLabel : saveLabel}
           </button>
+          {!draft.existing && (
+            <>
+              <button id="another" disabled={!!busy || uploading}>
+                Save &amp; add another
+              </button>
+              <button id="variant" disabled={!!busy || uploading}>
+                Save &amp; add variant
+              </button>
+            </>
+          )}
           <button type={'submit'} hidden id={'saveNext'} style={{ display: 'none' }} />
         </footer>
       </form>

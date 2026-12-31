@@ -8,6 +8,7 @@ export const scentKeys = ['volume', 'remaining', 'topNotes', 'heartNotes', 'base
 export function editorDraft(p?: Product) {
   return {
     open: false,
+    continued: false,
     current: -1,
     placePicked: false,
     styleOpen: false,
@@ -24,7 +25,9 @@ export function editorDraft(p?: Product) {
     lashPlacement: p?.lashPlacement ?? 'Upper',
     colourless: false,
     occasions: p?.occasions ?? [],
-    aestheticLevels: Object.fromEntries((p?.aesthetics ?? []).map((tag) => [tag, aestheticWeight(p ?? {}, tag)])),
+    aestheticLevels: Object.fromEntries(
+      (p?.aesthetics ?? []).map((tag) => [tag, aestheticWeight(p ?? {}, tag)]),
+    ),
     attributes: p?.attributes ?? {},
     wearState: p?.wearState ?? 'Available',
     quantity: String(p?.quantity ?? 1),

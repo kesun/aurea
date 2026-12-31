@@ -1,7 +1,7 @@
 import { useConnection } from '../stores/connection'
 import { useInventory } from '../api/library'
 import { setHubbyMode } from '../features/preferences'
-import { edit } from '../features/editor'
+import { addItem } from '../features/editor'
 import { useRef } from 'react'
 import { BackDialog } from './BackDialog'
 import { useEffect, useState } from 'react'
@@ -78,7 +78,7 @@ export function Header() {
           id={'add'}
           hidden={world === 'atelier' || offline || preferredMode}
           disabled={!!busy || !library}
-          onClick={() => edit()}
+          onClick={addItem}
           aria-label={fashion ? 'Add fashion item' : 'Add product'}
           title={fashion ? 'Add fashion item' : 'Add product'}
         >

@@ -1,15 +1,16 @@
 import { interiors } from '../../shared/inventory.ts'
 import { currentInventory } from '../api/library'
-import { useNavigation } from '../stores/navigation'
+import { useNavigation, currentView, browsesInventory } from '../stores/navigation'
 import { isReadOnly } from '../stores/connection'
 import { useHistoryMenu } from '../stores/autocomplete'
 import { useEditorDraft, editorDraft } from '../stores/editor'
 import { useWardrobeDraft } from '../stores/wardrobe'
 import { useShades } from '../stores/shades'
-import { wornIn } from './collectionSelectors'
+import { useFilters } from '../stores/filters'
+import { filterKey, wornIn } from './collectionSelectors'
 import { kinds } from './controls'
 import { clearFormat, isClear, browPans } from '../../domain/products'
-import { propertyFor, syncDetails } from './editorOptions'
+import { changeKind, propertyFor, syncDetails } from './editorOptions'
 import { makeShade } from './sampling'
 import type { Product } from './types'
 
@@ -54,10 +55,50 @@ export function edit(p?: Product, j = -1, matches: number[] = [], accessory = fa
   }))
 }
 
-export function duplicateItem() {
+export function addItem() {
+  if (isReadOnly()) return
+  edit()
+  const nav = useNavigation.getState()
+  if (!browsesInventory(currentView(nav))) return
+  const fashion = nav.world === 'fashion'
+  const { category, brandFilter, placeFilter, seriesFilter } = useFilters.getState()
+  const list = currentInventory().items.filter(
+    (p) => !p.archivedAt && (p.collection === 'fashion') === fashion,
+  )
+  function original(field: 'brand' | 'series' | 'place', key: string) {
+    return key
+      ? (list.find(
+          (p) =>
+            filterKey(p[field]) === key &&
+            (field !== 'series' || !brandFilter || filterKey(p.brand) === brandFilter),
+        )?.[field] ?? '')
+      : ''
+  }
+  useEditorDraft.setState({
+    brand: original('brand', brandFilter),
+    series: fashion ? '' : original('series', seriesFilter),
+    place: original('place', placeFilter),
+  })
+  if (category) changeKind(category)
+}
+
+export function continueEntry(variant = true) {
   const d = useEditorDraft.getState()
-  if (!d.existing || isReadOnly()) return
+  if (isReadOnly()) return
   const { seasons } = useWardrobeDraft.getState()
+  edit()
+  useEditorDraft.setState({
+    continued: true,
+    brand: d.brand,
+    series: d.series,
+    place: d.place,
+    kind: d.kind,
+    itemSize: d.itemSize,
+  })
+  if (!variant) {
+    syncDetails({ format: d.format })
+    return
+  }
   const attributes = { ...d.attributes }
   delete attributes.Temperature
   delete attributes.Intensity
@@ -67,21 +108,15 @@ export function duplicateItem() {
   const property = propertyFor(d.kind, format)
   const resetDetail = ['Colour payoff', 'Undertone', 'Glow intensity', 'Finish'].includes(property.detail)
 
-  edit()
   useWardrobeDraft.setState({ seasons })
   useEditorDraft.setState({
-    brand: d.brand,
     name: d.name,
-    series: d.series,
-    place: d.place,
-    kind: d.kind,
     format,
     detail: resetDetail ? '' : d.detail,
     lashPlacement: d.lashPlacement,
     attributes,
     occasions: d.occasions,
     aestheticLevels: d.aestheticLevels,
-    itemSize: d.itemSize,
     materials: d.materials,
     material: d.material,
     volume: d.volume,
