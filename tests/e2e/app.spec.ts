@@ -2559,3 +2559,54 @@ test('quick entry carries filters and separates variants from new items', async 
   await expect(ui('brand')).toHaveValue('Studio')
   expect((await (await request.get('/library')).json()).items).toHaveLength(3)
 })
+
+test('quick entry suggests details and restocks the original', async ({ page, request }, info) => {
+  const { rev } = await (await request.get('/library')).json()
+  const items = [
+    {
+      brand: 'Studio',
+      series: 'Night',
+      name: 'Flutter',
+      place: 'Shelf',
+      kind: 'False eyelashes',
+      format: 'Half lashes',
+      colourLabel: 'Black',
+      photos: [],
+      shades: [],
+    },
+  ]
+  expect((await put(request, '/library', { data: { rev, items } })).ok()).toBeTruthy()
+  await page.goto('/')
+  await page.locator('#add').click()
+  await page.getByRole('group', { name: 'Recent brands' }).getByText('Studio').click()
+  await page.locator('#name').fill('Flutter')
+  await page.locator('#name').press('Escape')
+  await page.getByText('Use these details').click()
+  await expect(page.locator('#format')).toHaveValue('Half lashes')
+  await expect(page.locator('#place')).toHaveValue('Shelf')
+  await expect(page.locator('#colourLabel')).toHaveValue('')
+  await page.locator('#colourLabel').fill('Black')
+  await page.locator('#colourLabel').blur()
+  await expect(page.getByText('Possible duplicate')).toBeVisible()
+  await page.screenshot({ path: info.outputPath('entry.png') })
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.getByText('+ Backup', { exact: true }).click()
+  await expect(page.locator('#editor')).toBeHidden()
+  const saved = (await (await request.get('/library')).json()).items
+  expect(saved).toHaveLength(1)
+  expect(saved[0].backupCount).toBe(1)
+  await page.locator('#fashionTab').click()
+  await page.locator('#add').click()
+  await page.locator('#itemSize').fill('M')
+  await page.locator('#material').fill('Cotton')
+  await page.locator('#material').press('Enter')
+  await page.locator('#name').fill('Tee')
+  await page.locator('#variant').click()
+  await expect(page.getByText('Reset all')).toBeVisible()
+  await expect(page.locator('#name')).toHaveValue('Tee')
+  await expect(page.locator('.materialTags')).toContainText('Cotton')
+  await page.locator('#another').click()
+  await expect(page.locator('#name')).toHaveValue('')
+  await expect(page.locator('#itemSize')).toHaveValue('M')
+  await expect(page.locator('.materialTags')).toHaveCount(0)
+})

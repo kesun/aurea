@@ -9,7 +9,7 @@ import { byName } from './controls.ts'
 
 import type { Product } from './types.ts'
 
-function collectionItems() {
+function collectionItems(): Product[] {
   const fashion = useNavigation.getState().world === 'fashion'
   return currentInventory().items.filter((p) => isFashion(p) === fashion)
 }
@@ -65,4 +65,42 @@ export function rememberPlace(p: Product, previous?: Product) {
   if (useEditorDraft.getState().placePicked || filterKey(p.place) !== filterKey(previous?.place)) {
     p.placeOrder = currentInventory().items.reduce((max, item) => Math.max(max, placeOrder(item)), 0) + 1
   } else if (previous?.placeOrder) p.placeOrder = previous.placeOrder
+}
+
+export function recentValues(field: 'brand' | 'place') {
+  const items = collectionItems().filter((p) => !p.archivedAt)
+  if (field === 'place') return suggestions(field, '', items).slice(0, 3)
+  const names = new Map<string, string>()
+  for (const p of items) {
+    const key = filterKey(p.brand)
+    if (key && !names.has(key)) names.set(key, p.brand.trim())
+    if (names.size === 3) break
+  }
+  return [...names.values()]
+}
+
+export function matchingProducts(d: ReturnType<typeof useEditorDraft.getState>) {
+  const brand = filterKey(d.brand),
+    name = filterKey(d.name),
+    series = filterKey(d.series)
+  if (!brand || !name) return
+  const matches = collectionItems().filter(
+    (p) =>
+      filterKey(p.brand) === brand &&
+      filterKey(p.name) === name &&
+      (!series || filterKey(p.series) === series),
+  )
+  if (!matches.length) return
+  const same = matches.filter(
+    (p) =>
+      p.kind === d.kind &&
+      filterKey(p.colourLabel) === filterKey(d.colourLabel) &&
+      (!d.format || p.format === d.format) &&
+      (p.collection !== 'fashion' || !d.itemSize || filterKey(p.size) === filterKey(d.itemSize)) &&
+      (p.kind !== 'Fragrances' || !d.volume || Number(p.volume) === Number(d.volume)),
+  )
+  const list = same.length ? same : matches
+  const p = list.find((item) => !item.archivedAt) ?? list[0]
+  const unique = same.length === 1
+  return { same, list, p, unique }
 }

@@ -99,6 +99,11 @@ export function continueEntry(variant = true) {
     syncDetails({ format: d.format })
     return
   }
+  useWardrobeDraft.setState({ seasons })
+  useEditorDraft.setState(variantFields(d))
+}
+
+function variantFields(d: ReturnType<typeof editorDraft>) {
   const attributes = { ...d.attributes }
   delete attributes.Temperature
   delete attributes.Intensity
@@ -108,8 +113,7 @@ export function continueEntry(variant = true) {
   const property = propertyFor(d.kind, format)
   const resetDetail = ['Colour payoff', 'Undertone', 'Glow intensity', 'Finish'].includes(property.detail)
 
-  useWardrobeDraft.setState({ seasons })
-  useEditorDraft.setState({
+  return {
     name: d.name,
     format,
     detail: resetDetail ? '' : d.detail,
@@ -124,5 +128,33 @@ export function continueEntry(variant = true) {
     topNotes: d.topNotes,
     heartNotes: d.heartNotes,
     baseNotes: d.baseNotes,
+  }
+}
+
+export function applyProductDetails(p: Product) {
+  const d = useEditorDraft.getState()
+  if (d.existing || isReadOnly()) return
+  const fields = variantFields(editorDraft(p))
+  changeKind(p.kind)
+  syncDetails({ ...p, format: fields.format })
+  const { families } = useEditorDraft.getState()
+  useEditorDraft.setState({
+    ...fields,
+    families,
+    series: d.series || p.series || '',
+    place: d.place || p.place || '',
+    itemSize: d.itemSize || p.size || '',
+    name: d.name,
+    materials: d.materials.length || d.material ? d.materials : fields.materials,
+    material: d.material,
+    attributes: { ...fields.attributes, ...d.attributes },
+    occasions: d.occasions.length ? d.occasions : fields.occasions,
+    aestheticLevels: { ...fields.aestheticLevels, ...d.aestheticLevels },
+    volume: d.volume || fields.volume,
+    topNotes: d.topNotes || fields.topNotes,
+    heartNotes: d.heartNotes || fields.heartNotes,
+    baseNotes: d.baseNotes || fields.baseNotes,
+    continued: true,
   })
+  if (!useWardrobeDraft.getState().seasons.length) useWardrobeDraft.setState({ seasons: wornIn(p) })
 }

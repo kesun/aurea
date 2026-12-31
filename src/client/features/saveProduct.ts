@@ -161,3 +161,30 @@ export function removeProduct() {
       closeEditor,
     )
 }
+
+export function restock(p: Product, field: (typeof stockFields)[number] | 'restore') {
+  const { items, hairPrefs } = currentInventory()
+  if (isReadOnly() || !items.includes(p) || p.collection === 'fashion') return
+  const updated = { ...p }
+  if (field === 'restore') delete updated.archivedAt
+  else updated[field] = (p[field] ?? 0) + 1
+  const action =
+    field === 'restore' ? 'Restore' : field === 'backupCount' ? 'Add one backup to' : 'Add one refill to'
+  if (
+    !confirm(
+      action +
+        ' ' +
+        [p.brand, p.name, p.colourLabel].filter(Boolean).join(' ') +
+        '? This closes the new draft without saving its photos or changes.',
+    )
+  )
+    return
+  writeShared(
+    'save',
+    items.map((item) => (item === p ? updated : item)),
+    closeEditor,
+    true,
+    hairPrefs,
+    'item',
+  )
+}

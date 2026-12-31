@@ -392,3 +392,11 @@ button[aria-busy="true"], .file[aria-busy="true"] { cursor: progress; opacity: .
 @supports (content-visibility:auto) and (overflow-clip-margin:8px){
  #lookChoices .lookProduct {content-visibility:auto;contain-intrinsic-block-size:auto 185px;overflow-clip-margin:8px}
 }
+
+.entryChips{display:flex;gap:6px;margin:-6px 0 10px}
+#product .entryChips button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;padding:5px 10px;min-height:34px;border-radius:20px}
+.entryMatch{background:var(--nacre);padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:14px;overflow-wrap:anywhere}
+.entryMatch strong{color:var(--wine);font:18px Georgia;margin-bottom:4px}
+#editorBody>.row:has(#colourField){align-items:flex-end}
+.entryMatch .entryChips{margin:6px 0 0;flex-wrap:wrap}
+#product:has(#another) #editorBody>.row{margin-block:8px}

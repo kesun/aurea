@@ -1,3 +1,4 @@
+import { RecentValues, ProductMatches } from './EntrySuggestions'
 import { continueEntry, edit } from '../features/editor'
 import { useShades } from '../stores/shades'
 import { PhotoEditor } from './PhotoEditor'
@@ -135,6 +136,7 @@ function EditorForm() {
             <HistoryField id="brand" label="Brand" />
             <HistoryField id="series" label="Series" wrapperId="seriesField" hidden={fashion} />
           </div>
+          {!draft.existing && !readOnly && <RecentValues field="brand" />}
           <div className={'row'}>
             <HistoryField
               id="name"
@@ -142,14 +144,15 @@ function EditorForm() {
               labelId="itemNameLabel"
               placeholder="Defaults to category"
             />
+            <HistoryField
+              id="colourLabel"
+              label={draft.existing ? 'Colour name or code (optional)' : 'Colour or code (optional)'}
+              wrapperId="colourField"
+              hidden={scent || (kind === 'Eyebrow' && format === 'Clear gel')}
+              placeholder={fashion ? 'e.g. Dusty rose' : 'e.g. 012 Rosewood'}
+            />
           </div>
-          <HistoryField
-            id="colourLabel"
-            label="Colour name or code (optional)"
-            wrapperId="colourField"
-            hidden={scent || (kind === 'Eyebrow' && format === 'Clear gel')}
-            placeholder={fashion ? 'e.g. Dusty rose' : 'e.g. 012 Rosewood'}
-          />
+          {!draft.existing && !readOnly && <ProductMatches fashion={fashion} uploading={uploading} />}
           <div className={'row'}>
             <HistoryField id="place" label="Where it's stored" placeholder="Top drawer" />
             <label>
@@ -161,6 +164,7 @@ function EditorForm() {
               </select>
             </label>
           </div>
+          {!draft.existing && !readOnly && <RecentValues field="place" />}
           <div className={'row'} id={'detailsRow'}>
             <label>
               <span id={'formatName'}>
@@ -374,6 +378,7 @@ function EditorForm() {
             </label>
             <FinishGuide id={'clearHelp'} />
           </div>
+          {!draft.existing && <PhotoEditor fashion={fashion} readOnly={readOnly} />}
           <label id="pauseField">
             <input
               disabled={readOnly}
@@ -442,7 +447,7 @@ function EditorForm() {
                 : 'Move to the archive on save. Photos and shades are kept, but excluded from your collection and looks.'}
             </small>
           </div>
-          <PhotoEditor fashion={fashion} readOnly={readOnly} />
+          {draft.existing && <PhotoEditor fashion={fashion} readOnly={readOnly} />}
         </div>
         <footer className={'row'}>
           <button
