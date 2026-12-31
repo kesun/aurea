@@ -1,3 +1,4 @@
+import { isReadOnly } from '../stores/connection'
 import { useShades } from '../stores/shades'
 import { useEditorDraft } from '../stores/editor'
 import { browPans } from '../../domain/products'
@@ -57,4 +58,29 @@ export function removeTier(index: number, isWardrobe: boolean) {
       ? -1
       : Math.max(0, Math.min(tier - Number(index < tier), remaining.length - 1))
   selectTier(next, remaining)
+}
+
+export async function attachPhoto(file: File, cover: boolean) {
+  const { version, uploading } = useShades.getState()
+  if (uploading || isReadOnly()) return false
+  const current = () => version === useShades.getState().version && useEditorDraft.getState().open
+  useShades.setState({ uploading: true })
+  try {
+    const src = await readImage(file)
+    if (!current() || isReadOnly()) return false
+    if (cover) {
+      useEditorDraft.setState({ cover: src })
+      selectTier(-1)
+    } else {
+      const { tiers } = useShades.getState()
+      useShades.setState({ scan: src })
+      selectTier(tiers.length, [...tiers, { src, whiteRef: null }])
+    }
+    return true
+  } catch {
+    if (current()) alert('Could not open ' + file.name + '. Try a JPEG or a screenshot.')
+    return false
+  } finally {
+    if (current()) useShades.setState({ uploading: false })
+  }
 }

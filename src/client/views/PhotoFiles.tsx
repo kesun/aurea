@@ -2,8 +2,7 @@ import { Photo } from '../components/ProductCards'
 import { useState, type ChangeEvent } from 'react'
 import { useShades } from '../stores/shades'
 import { useEditorDraft } from '../stores/editor'
-import { isReadOnly } from '../stores/connection'
-import { readImage, selectTier } from '../features/photos'
+import { attachPhoto, selectTier } from '../features/photos'
 import { categoryHelp } from '../features/editorOptions'
 
 export type PhotoEditorProps = { fashion: boolean; readOnly: boolean }
@@ -16,7 +15,7 @@ export function PhotoRemove({ label, remove }: { label: string; remove: () => vo
 }
 export function PhotoFiles({ fashion, readOnly }: PhotoEditorProps) {
   const { kind, format, cover, colourless, rotatedPhoto } = useEditorDraft()
-  const { uploading, version, tiers } = useShades()
+  const { uploading, tiers } = useShades()
   const [loadingFile, setLoadingFile] = useState('')
   const scent = kind === 'Fragrances'
   const preview = cover || (!fashion && !scent && tiers[0]?.src)
@@ -26,25 +25,9 @@ export function PhotoFiles({ fashion, readOnly }: PhotoEditorProps) {
     const file = input.files?.[0]
     if (!file || readOnly || uploading) return
     input.value = ''
-    const current = () => version === useShades.getState().version && useEditorDraft.getState().open
     setLoadingFile(input.id)
-    useShades.setState({ uploading: true })
-    try {
-      const src = await readImage(file)
-      if (!current() || isReadOnly()) return
-      if (input.id === 'outside') {
-        useEditorDraft.setState({ cover: src })
-        selectTier(-1)
-      } else {
-        const { tiers } = useShades.getState()
-        useShades.setState({ scan: src })
-        selectTier(tiers.length, [...tiers, { src, whiteRef: null }])
-      }
-    } catch {
-      if (current()) alert('Could not open this photo. Try a JPEG or a screenshot.')
-    } finally {
-      if (current()) useShades.setState({ uploading: false })
-    }
+    await attachPhoto(file, input.id === 'outside')
+    setLoadingFile('')
   }
   return (
     <div id="productPhotos">

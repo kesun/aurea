@@ -405,3 +405,18 @@ button[aria-busy="true"], .file[aria-busy="true"] { cursor: progress; opacity: .
 .photoSuggestions span{width:100%;color:var(--wine)}
 #product .photoSuggestions button{display:flex;align-items:center;gap:6px;padding:7px 10px;min-height:40px}
 .photoSuggestions i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line)}
+
+.batchStart{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.batchStart small{flex:1 1 155px}
+#product .batchStart button{font-size:14px;min-height:40px;padding:7px 12px;overflow-wrap:anywhere}
+.batchPanel{background:var(--nacre);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;overflow-wrap:anywhere}
+.batchPanel [role=status]{font-weight:600;color:var(--wine)}
+.batchPanel progress{display:block;width:calc(100% - 105px);height:7px;accent-color:var(--wine);margin:6px 0}
+.batchPanel label{display:flex;align-items:center;margin:8px 0}
+.batchPanel input{accent-color:var(--wine);width:18px;height:18px}
+.batchPanel .batchStart{margin:0}
+
+#product .batchPreview{float:right;display:grid;justify-items:center;gap:3px;margin-left:10px;font-size:12px;padding:5px 8px}
+.batchPanel img{object-fit:contain;border-radius:5px;width:68px;height:48px}
+.batchPanel .batchStart{clear:both}
+.batchStart img{width:30px;height:30px;vertical-align:middle;margin-right:7px}

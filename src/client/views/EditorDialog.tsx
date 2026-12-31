@@ -1,3 +1,5 @@
+import { PhotoBatch } from './PhotoBatch'
+import { advanceBatch, startBatch, usePausedImports } from '../features/photoBatch'
 import { RecentValues, ProductMatches } from './EntrySuggestions'
 import { continueEntry, edit } from '../features/editor'
 import { useShades } from '../stores/shades'
@@ -40,7 +42,7 @@ function EditorForm() {
 
   const draft = useEditorDraft()
   const readOnly = useConnection((s) => s.preferredMode || s.offline)
-  const { kind, format, detail } = draft
+  const { kind, format, detail, batch } = draft
   const scent = kind === 'Fragrances'
   const fashion = useNavigation((s) => s.world === 'fashion')
   const { help, dialog: fieldGuide } = useFieldGuide(fashion)
@@ -89,6 +91,31 @@ function EditorForm() {
       <form
         id="product"
         inert={!!busy}
+        onKeyDown={(e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault()
+            if (!busy && !uploading && !readOnly && !e.repeat)
+              e.currentTarget.requestSubmit(e.currentTarget.querySelector<HTMLButtonElement>('#save')!)
+          }
+        }}
+        onPaste={(e) => {
+          const files = Array.from(e.clipboardData.files).filter((file) => file.type.startsWith('image/'))
+          if (
+            files.length &&
+            !draft.existing &&
+            !batch &&
+            !draft.cover &&
+            !uploading &&
+            !busy &&
+            !readOnly &&
+            !useShades.getState().tiers.length &&
+            !useShades.getState().rows.length &&
+            !usePausedImports.getState()[fashion ? 'fashion' : 'beauty']
+          ) {
+            e.preventDefault()
+            startBatch(files)
+          }
+        }}
         onSubmit={(e) => {
           e.preventDefault()
           if (!busy && !uploading) saveProduct((e.nativeEvent as SubmitEvent).submitter)
@@ -104,7 +131,7 @@ function EditorForm() {
                 : (draft.existing ? 'Edit ' : 'New ') + (fashion ? 'fashion item' : 'product')
           }
         >
-          {draft.continued && !readOnly && (
+          {draft.continued && !batch && !readOnly && (
             <button
               type="button"
               disabled={!!busy || uploading}
@@ -132,6 +159,7 @@ function EditorForm() {
             if (menu.current && !(e.target as Element).closest('#scentPicker')) menu.current.open = false
           }}
         >
+          {!draft.existing && !readOnly && <PhotoBatch fashion={fashion} />}
           <div className={'row'}>
             <HistoryField id="brand" label="Brand" />
             <HistoryField id="series" label="Series" wrapperId="seriesField" hidden={fashion} />
@@ -460,10 +488,33 @@ function EditorForm() {
           >
             {busy === 'remove' ? 'Deleting…' : fashion ? 'Delete item' : 'Delete product'}
           </button>
-          <button className={'primary right'} id={'save'} disabled={!!busy || uploading} aria-busy={saving}>
-            {saving ? pendingLabel : saveLabel}
+          {batch && (
+            <button
+              type="button"
+              disabled={!!busy || uploading}
+              onClick={() => {
+                if (confirm('Skip this item and its grouped photos without saving?')) advanceBatch()
+              }}
+            >
+              Skip
+            </button>
+          )}
+          <button
+            title="Ctrl / ⌘ + Enter"
+            className={'primary right'}
+            id={'save'}
+            disabled={!!busy || uploading || (!!batch && batch.index === batch.end)}
+            aria-busy={saving}
+          >
+            {saving
+              ? pendingLabel
+              : batch
+                ? batch.end === batch.files.length
+                  ? 'Save & finish'
+                  : 'Save & next'
+                : saveLabel}
           </button>
-          {!draft.existing && (
+          {!draft.existing && !batch && (
             <>
               <button id="another" disabled={!!busy || uploading}>
                 Save &amp; add another

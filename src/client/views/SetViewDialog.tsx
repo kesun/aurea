@@ -1,3 +1,4 @@
+import { useEditorDraft } from '../stores/editor'
 import { coverOf } from '../../shared/inventory.ts'
 import { useRef, useLayoutEffect } from 'react'
 import { Dialog } from '../components/Dialog'
@@ -74,6 +75,7 @@ export function SeasonChoices() {
 }
 
 export function SetFields() {
+  const batch = useEditorDraft((s) => s.batch)
   const busy = useConnection((s) => s.busy)
   const uploading = useShades((s) => s.uploading)
   const readOnly = useConnection((s) => s.offline || s.preferredMode)
@@ -134,7 +136,7 @@ export function SetFields() {
         id="addPiece"
         disabled={readOnly || !!busy || uploading}
         aria-busy={busy === 'saveNext'}
-        hidden={!id}
+        hidden={!id || !!batch}
         onClick={(e) => {
           const form = e.currentTarget.form!
           form.requestSubmit(form.querySelector<HTMLButtonElement>('#saveNext'))

@@ -1,3 +1,4 @@
+import { advanceBatch, pauseBatch } from './photoBatch'
 import { continueEntry } from './editor'
 import { materialNames } from '../../domain/materials.ts'
 import { isReadOnly } from '../stores/connection.ts'
@@ -23,6 +24,12 @@ export function saveProduct(submitter: HTMLElement | null) {
   const { tiers, choosing, rows } = useShades.getState()
   if (isReadOnly()) return
   const scent = draft.kind === 'Fragrances'
+  if (draft.batch) {
+    if (draft.batch.end === draft.batch.index || (!draft.cover && !tiers.length))
+      return alert('Add a photo or skip this item.')
+    if (scent && tiers.length)
+      return alert('Fragrances use a bottle photo. Move the photo to the cover or remove extra photos first.')
+  }
   const clearBrow = draft.kind === 'Eyebrow' && draft.format === 'Clear gel'
   const clear = !fashion && !scent && (draft.colourless || clearFormat(draft.kind, draft.format))
   if (!scent && !clear && choosing) return alert('Apply or cancel white balance before saving.')
@@ -138,7 +145,13 @@ export function saveProduct(submitter: HTMLElement | null) {
   writeShared(
     addNext ? 'saveNext' : 'save',
     next,
-    addNext ? () => startPiece(p) : again ? () => continueEntry(submitter?.id === 'variant') : closeEditor,
+    draft.batch
+      ? advanceBatch
+      : addNext
+        ? () => startPiece(p)
+        : again
+          ? () => continueEntry(submitter?.id === 'variant')
+          : closeEditor,
     false,
     hairPrefs,
     'item',
@@ -146,7 +159,8 @@ export function saveProduct(submitter: HTMLElement | null) {
 }
 
 export function closeEditor() {
-  useEditorDraft.setState({ open: false })
+  pauseBatch()
+  useEditorDraft.setState({ open: false, batch: null })
 }
 export function removeProduct() {
   const draft = useEditorDraft.getState()
@@ -164,7 +178,8 @@ export function removeProduct() {
 
 export function restock(p: Product, field: (typeof stockFields)[number] | 'restore') {
   const { items, hairPrefs } = currentInventory()
-  if (isReadOnly() || !items.includes(p) || p.collection === 'fashion') return
+  if (useEditorDraft.getState().batch || isReadOnly() || !items.includes(p) || p.collection === 'fashion')
+    return
   const updated = { ...p }
   if (field === 'restore') delete updated.archivedAt
   else updated[field] = (p[field] ?? 0) + 1

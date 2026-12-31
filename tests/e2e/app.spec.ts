@@ -2643,3 +2643,92 @@ test('photo suggestions ignore the border and review pans before adding', async 
   await expect(page.locator('#colourPicks .fabricSwatch')).toHaveCount(2)
   await expect(page.locator('.sampleRing')).toHaveCount(2)
 })
+
+test('photo batch groups, pauses, survives a conflict and advances after save', async ({
+  page,
+  request,
+}, info) => {
+  const { rev } = await (await request.get('/library')).json()
+  expect((await put(request, '/library', { data: { rev, items: [] } })).ok()).toBeTruthy()
+  const files = await Promise.all(
+    ['#112244', '#ab4556', '#885533', '#223344'].map(async (background, i) => ({
+      name: i + '.jpg',
+      mimeType: 'image/jpeg',
+      buffer: await sharp({ create: { width: 250, height: 200, channels: 3, background } })
+        .jpeg()
+        .toBuffer(),
+    })),
+  )
+  await page.goto('/')
+  const ui = (id: string) => page.locator('#' + id)
+  await ui('add').click()
+  await ui('kind').selectOption('False eyelashes')
+  await ui('brand').fill('Studio')
+  await ui('place').fill('Shelf')
+  await ui('batchFiles').setInputFiles(files)
+  await page.getByText('Use as cover').click()
+  await page.getByText('Group next · 1.jpg').click()
+  await expect(page.locator('.batchPanel')).toContainText('Photo 1–2 of 4')
+  await page.screenshot({ path: info.outputPath('batch.png') })
+  await page.locator('.photoSuggestions button').first().click()
+  await ui('name').fill('Flutter')
+  await page.getByText('Keep product details for variants').click()
+  await page.route('**/library', (route) =>
+    route.request().method() === 'PUT' ? route.fulfill({ status: 409 }) : route.continue(),
+  )
+  page.once('dialog', (dialog) => dialog.accept())
+  await ui('save').click()
+  await expect(ui('state')).toContainText('changed')
+  await page.unroute('**/library')
+  await page.locator('#editor .editorHeader button').last().click()
+  await ui('add').click()
+  await page.getByText('Resume photo batch').click()
+  await expect(page.locator('.batchPanel')).toContainText('Photo 1–2 of 4')
+  await expect(page.locator('#entries .entry')).toHaveCount(1)
+  await ui('name').press('Control+Enter')
+  await expect(page.locator('.batchPanel')).toContainText('Photo 3 of 4')
+  await expect(ui('name')).toHaveValue('Flutter')
+  await expect(ui('place')).toHaveValue('Shelf')
+  await expect(ui('brand')).toHaveValue('Studio')
+  await expect(page.locator('#entries .entry')).toHaveCount(0)
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.getByRole('button', { name: 'Skip', exact: true }).click()
+  await expect(ui('save')).toHaveText('Save & finish')
+  await ui('name').fill('Last')
+  await ui('save').click()
+  await expect(ui('editor')).toBeHidden()
+  const saved = (await (await request.get('/library')).json()).items
+  expect(saved).toHaveLength(2)
+  expect(saved[1].photos).toHaveLength(2)
+  expect(saved[1].shades).toHaveLength(1)
+  expect(saved[0].name).toBe('Last')
+  expect(saved[0].photos).toHaveLength(1)
+})
+
+test('photo batch skips an unreadable file and saves wardrobe samples', async ({ page, request }) => {
+  const { rev } = await (await request.get('/library')).json()
+  expect((await put(request, '/library', { data: { rev, items: [] } })).ok()).toBeTruthy()
+  await page.goto('/')
+  await page.locator('#fashionTab').click()
+  await page.locator('#add').click()
+  const buffer = await sharp({ create: { width: 160, height: 120, channels: 3, background: '#a83242' } })
+    .jpeg()
+    .toBuffer()
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.locator('#batchFiles').setInputFiles([
+    { name: 'bad.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('bad') },
+    { name: 'tee.jpg', mimeType: 'image/jpeg', buffer },
+  ])
+  await expect(page.getByText('Retry photo')).toBeVisible()
+  await expect(page.locator('#save')).toBeDisabled()
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.getByRole('button', { name: 'Skip', exact: true }).click()
+  await page.getByRole('button', { name: 'Review photo' }).click()
+  await page.locator('.photoSuggestions button').first().click()
+  await page.locator('#save').click()
+  await expect(page.locator('#editor')).toBeHidden()
+  const { items } = await (await request.get('/library')).json()
+  expect(items).toHaveLength(1)
+  expect(items[0].colours).toHaveLength(1)
+  expect(items[0].colourSamples[0].tier).toBe(-1)
+})

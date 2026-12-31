@@ -7,6 +7,7 @@ import type { Product } from '../features/types'
 export const scentKeys = ['volume', 'remaining', 'topNotes', 'heartNotes', 'baseNotes'] as const
 export function editorDraft(p?: Product) {
   return {
+    batch: null as null | { files: File[]; index: number; end: number; variant: boolean },
     open: false,
     continued: false,
     current: -1,

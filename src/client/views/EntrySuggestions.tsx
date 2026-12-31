@@ -67,6 +67,7 @@ export function ProductMatches({ fashion, uploading }: { fashion: boolean; uploa
           </button>
         )}
         {unique &&
+          !d.batch &&
           !fashion &&
           (p.archivedAt ? (
             <button type="button" disabled={uploading} onClick={() => restock(p, 'restore')}>
