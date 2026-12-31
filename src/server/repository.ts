@@ -5,6 +5,7 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { randomBytes, createHash, randomUUID } from 'node:crypto'
 import {
+  inboxSchema,
   type LookbookEntries,
   lookbookSchema,
   jpeg,
@@ -24,6 +25,12 @@ revision()
 // then starts a new history for connected clients and offline snapshots.
 export const generation = randomUUID()
 
+db.exec(
+  'CREATE TABLE IF NOT EXISTS inbox(singleton INTEGER PRIMARY KEY CHECK(singleton=1),body TEXT NOT NULL)',
+)
+export function readInbox(): Item[] {
+  return inboxSchema.parse(JSON.parse(String(db.prepare('SELECT body FROM inbox').get()?.body ?? '[]')))
+}
 const prefs = db.prepare('SELECT body FROM hair_preferences WHERE id=1')
 const bytes = db.prepare('SELECT jpeg FROM photos WHERE id=?')
 export const readHair = (): HairPrefs => JSON.parse(String(prefs.get()?.body ?? '{}'))
@@ -104,14 +111,18 @@ export const itemState = store.itemState
 export function saveItem(item: Item, index: number) {
   saveShared(() => {
     resolvePhotos([item])
-    store.replaceItem(item, index, revision() + 1)
+    const retained = new Set(readInbox().flatMap((p) => p.photos.map((t) => t.src.slice(7))))
+    store.replaceItem(item, index, revision() + 1, retained)
   })
 }
-export function save(items: Item[], hairPrefs?: HairPrefs, lookbook?: LookbookEntries) {
+export function save(items: Item[], hairPrefs?: HairPrefs, lookbook?: LookbookEntries, inbox = readInbox()) {
   snapshot()
   db.exec('BEGIN IMMEDIATE')
   try {
-    const used = resolvePhotos(items)
+    const ids = new Set(inbox.map((p) => p.uid))
+    if (items.some((p) => ids.has(p.uid))) throw Error('Draft already exists')
+    const used = resolvePhotos([...items, ...inbox])
+    db.prepare('INSERT OR REPLACE INTO inbox VALUES(1,?)').run(JSON.stringify(inbox))
     store.replace(items, revision() + 1)
     for (const { id } of db.prepare('SELECT id FROM photos').all())
       if (!used.has(String(id))) db.prepare('DELETE FROM photos WHERE id=?').run(id)
@@ -126,12 +137,13 @@ export function save(items: Item[], hairPrefs?: HairPrefs, lookbook?: LookbookEn
 }
 
 export function exportLibrary() {
-  const items = readItems()
-  for (const p of items)
+  const items = readItems(),
+    inbox = readInbox()
+  for (const p of [...items, ...inbox])
     for (const photoRef of p.photos) {
       const original = photo(photoRef.src.slice(7))
       if (!original) throw Error('Missing original')
       photoRef.src = 'data:image/jpeg;base64,' + Buffer.from(original).toString('base64')
     }
-  return { aurea: 2, items, lookbook: readLookbook(), hairPrefs: readHair() }
+  return { aurea: 2, inbox, items, lookbook: readLookbook(), hairPrefs: readHair() }
 }

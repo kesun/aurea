@@ -192,6 +192,7 @@ export function writeShared(
   prefs = currentInventory().hairPrefs ?? {},
   scope: 'collection' | 'item' = 'collection',
   lookbook?: LookbookEntries,
+  inbox?: Product[],
 ) {
   return commit(
     action,
@@ -200,6 +201,7 @@ export function writeShared(
         {
           rev: currentInventory().rev,
           items: next,
+          inbox,
           hairPrefs: prefs,
           lookbook,
         },

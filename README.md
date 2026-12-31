@@ -30,6 +30,14 @@ Use `Start Aurea.cmd` and `Stop Aurea.cmd` for manual control. Remove `Aurea.lnk
 
 For a fresh installation use PowerShell 7 with `.\Install-Aurea.ps1 -Address YOUR-PC-IP` on your trusted home network and restart the server. For a new address or certificate, remove the old iPhone trust profile, move the existing local Aurea configuration folder to a private location, then repeat setup. Do not remove the inventory in Data.
 
+## Capture now and finish later
+
+In Beauty or Fashion, open Add and choose **Save to inbox** after entering details or attaching a photo. For a batch, **Inbox & next** saves the current group of photos as one shared draft. Closing a batch only pauses the remaining queue in the current tab. Reloading clears that queue.
+
+Open **Inbox** below the collection filters on a connected device to update a draft or finish it. Finishing runs the regular item checks and moves the draft into the collection. Drafts stay out of counts and recommendations. They are included in backups and viewable in a synced offline copy. If a device reports a conflict, keep a note of your unsaved edits, close the editor and reopen the synced draft.
+
+**Read a label or paste a description** accepts pasted text, the selected item photo or a separate label image. English recognition runs on the computer hosting Auréa with locally installed Tesseract language data. A separate scan is not added to the item. Review the text, deselect unwanted suggestions and apply the selected fields before saving. Unapplied text is temporary.
+
 ## Updating an existing installation
 
 This release requires a matching schema 2 database. See [recovery and phone refresh instructions](MIGRATION.md) for existing installations. A new installation with no database starts empty.

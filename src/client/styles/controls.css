@@ -427,3 +427,12 @@ button[aria-busy="true"], .file[aria-busy="true"] { cursor: progress; opacity: .
 .labelReader textarea{display:block;box-sizing:border-box;width:100%;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--nacre);color:inherit}
 .labelReader label{display:flex;align-items:center;margin:8px 0;overflow-wrap:anywhere}
 .labelReader input[type=checkbox]{accent-color:var(--wine);width:18px;height:18px;flex:none}
+
+.draftAction{display:flex;align-items:center;gap:10px;margin-block:8px}
+#product .draftAction button{padding:8px 12px;min-height:40px;font-size:14px;flex:none}
+#inbox{border:1px solid var(--line);background:var(--nacre);border-radius:16px;margin:14px 0;padding:12px 16px}
+#inbox summary{font:18px Georgia;color:var(--wine);cursor:pointer}
+#inbox>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px;margin-top:12px}
+#inbox button{display:flex;align-items:center;gap:12px;text-align:left;overflow-wrap:anywhere}
+#inbox img{width:52px;height:60px;object-fit:contain;border-radius:8px}
+#inbox small{display:block;margin-top:4px}

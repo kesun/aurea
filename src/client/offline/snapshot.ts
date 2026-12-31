@@ -11,7 +11,7 @@ export async function readSnapshot(cache?: Cache) {
   if (!saved) return
   return snapshotSchema.safeParse(await saved.json().catch(() => null)).data
 }
-export function offlineFiles(list: Item[]) {
+export function offlineFiles(list: Item[], inbox: Item[] = []) {
   const files = new Set<string>()
   for (const p of list) {
     for (const { src: url } of p.photos) if (/^\/photo\/[0-9a-f]{64}$/.test(url)) files.add(url)
@@ -19,6 +19,7 @@ export function offlineFiles(list: Item[]) {
     if (grid?.startsWith('/photo/'))
       for (const size of [400, 600]) files.add(grid.replace('/photo/', '/thumb/' + size + '/'))
   }
+  for (const draft of inbox) for (const { src } of draft.photos) if (src.startsWith('/photo/')) files.add(src)
   return files
 }
 
@@ -33,7 +34,7 @@ export async function publishSnapshot(
 ) {
   const store = async () => {
     const cache = await caches.open('aurea-photos-1')
-    const files = offlineFiles(data.items)
+    const files = offlineFiles(data.items, data.inbox)
     const previous = (await readSnapshot(cache))?.inventory
     if (!isCurrent() || (previous?.generation === data.generation && previous.rev > data.rev)) return
     const existing =

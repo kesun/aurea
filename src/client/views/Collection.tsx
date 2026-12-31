@@ -1,5 +1,5 @@
 import { EmptyState } from '../components/EmptyState'
-import { addItem } from '../features/editor'
+import { addItem, edit } from '../features/editor'
 import { SearchPanel } from '../components/SearchPanel'
 import { useMemo } from 'react'
 import { useFilters, useSorting } from '../stores/filters'
@@ -21,6 +21,7 @@ export function Collection() {
   const fashion = navigation.world === 'fashion'
   const inventory = useInventory()
   const items = inventory?.items
+  const drafts = inventory?.inbox?.filter((p) => isFashion(p) === fashion) ?? []
   const offline = useConnection((s) => s.offline)
   const preferredMode = useConnection((s) => s.preferredMode)
   const busy = useConnection((s) => s.busy)
@@ -119,6 +120,22 @@ export function Collection() {
         <CollectionFilters totals={totals} />
       </SearchPanel>
       <BatchDialog grid={grid} />
+      {!!drafts.length && !selecting && (
+        <details id="inbox">
+          <summary>Inbox · {drafts.length} unfinished</summary>
+          <div>
+            {drafts.map((p) => (
+              <button key={p.uid} disabled={!!busy} onClick={() => edit(p)}>
+                {p.photos.length > 0 && <img src={p.photos[0].src} loading="lazy" alt="" />}
+                <span>
+                  {[p.brand, p.name || p.kind, p.colourLabel].filter(Boolean).join(' · ')}
+                  <small>{[p.format, p.place].filter(Boolean).join(' · ')}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+        </details>
+      )}
       <section className={gridClass(shades, compact)} id="grid" aria-busy={loading}>
         {loading ? (
           <CollectionPreview shades={shades} compact={compact} />

@@ -1,5 +1,5 @@
 import { hairCatalogue } from '../../src/domain/hairstyles'
-import { protocol } from '../../src/shared/inventory'
+import { protocol, readBackup } from '../../src/shared/inventory'
 import sharp from 'sharp'
 import { shortCommit } from '../../scripts/commit'
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
@@ -143,6 +143,7 @@ async function put(
     data,
   }: {
     data: {
+      inbox?: object[]
       items?: { uid?: string; shades: object[] }[]
       item?: { shades: object[] }
       revision?: number
@@ -2762,4 +2763,135 @@ test('label reader recognises a local photo and previews pasted details', async 
   await expect(page.locator('#itemSize')).toHaveValue('M')
   await expect(page.locator('#colourLabel')).toHaveValue('09 BLACK')
   await expect(page.locator('.materialTags')).toContainText(/wool/i)
+})
+
+test('shared inbox syncs an unfinished photo, protects conflicts and finishes once', async ({
+  page,
+  request,
+  browser,
+}, info) => {
+  const get = async () => (await request.get('/library')).json()
+  const { rev } = await get()
+  expect((await put(request, '/library', { data: { rev, items: [], inbox: [] } })).ok()).toBeTruthy()
+  const other = await browser.newPage()
+  try {
+    await other.goto('/')
+    await expect(other.locator('#add')).toBeEnabled()
+    await page.goto('/')
+    await page.locator('#add').click()
+    await page.locator('#kind').selectOption('Lip')
+    await page.locator('#name').fill('Unfinished rose')
+    const buffer = await sharp({ create: { width: 210, height: 160, channels: 3, background: '#ad5577' } })
+      .jpeg()
+      .toBuffer()
+    await page.locator('#inside').setInputFiles({ name: 'rose.jpg', mimeType: 'image/jpeg', buffer })
+    await page.getByText('Save to inbox').click()
+    await expect(page.locator('#editor')).toBeHidden()
+    await expect(page.locator('#grid')).not.toContainText('Unfinished rose')
+    const initial = await get()
+    expect(initial.items).toHaveLength(0)
+    expect(initial.inbox).toHaveLength(1)
+    const draft = initial.inbox[0]
+    expect(draft.colourless).toBeUndefined()
+    const backup = readBackup(await (await request.get('/export')).json())
+    const bytes = Buffer.from(backup.inbox![0].photos[0].src.slice(23), 'base64')
+    expect(await (await request.get(draft.photos[0].src)).body()).toEqual(bytes)
+    await expect(other.locator('#inbox summary')).toBeVisible({ timeout: 12000 })
+    for (const tab of [page, other]) {
+      await tab.locator('#inbox summary').click()
+      await tab.locator('#inbox button').first().click()
+    }
+    await page.locator('#brand').fill('Studio')
+    await page.getByText('Update draft').click()
+    await expect(page.locator('#editor')).toBeHidden()
+    await other.locator('#brand').fill('Stale')
+    other.once('dialog', (dialog) => dialog.accept())
+    await other.getByText('Update draft').click()
+    await expect(other.locator('#state')).toContainText('changed')
+    await expect(other.locator('#brand')).toHaveValue('Stale')
+    await other.locator('#editor .editorHeader button').last().click()
+    await expect(other.locator('#inbox button')).toContainText('Studio', { timeout: 12000 })
+    await other.locator('#inbox button').click()
+    await other.locator('.photoSuggestions button').first().click()
+    await other.getByText('Finish item', { exact: true }).click()
+    await expect(other.locator('#editor')).toBeHidden()
+    const done = await get()
+    expect(done.inbox).toHaveLength(0)
+    expect(done.items).toHaveLength(1)
+    expect(done.items[0].uid).toBe(draft.uid)
+    expect(done.items[0].photos).toEqual(draft.photos)
+    expect(done.items[0].shades).toHaveLength(1)
+    expect((await put(request, '/library', { data: { rev: done.rev, ...backup } })).ok()).toBeTruthy()
+    await page.reload()
+    await page.locator('#inbox summary').click()
+    await expect(page.locator('#inbox button')).toContainText('Unfinished rose')
+    await page.screenshot({ path: info.outputPath('inbox.png') })
+    await page.locator('#inbox button').click()
+    page.once('dialog', (dialog) => dialog.accept())
+    await page.getByText('Delete draft').click()
+    await expect(page.locator('#inbox')).toHaveCount(0)
+    expect((await get()).items).toHaveLength(0)
+  } finally {
+    await other.close()
+  }
+})
+
+test('fashion inbox stays available offline and batch capture survives reconnect', async ({
+  page,
+  request,
+  context,
+}) => {
+  const { rev } = await (await request.get('/library')).json()
+  expect((await put(request, '/library', { data: { rev, items: [], inbox: [] } })).ok()).toBeTruthy()
+  await page.goto('/')
+  await page.locator('#fashionTab').click()
+  await page.locator('#add').click()
+  await page.locator('#brand').fill('Atelier')
+  const files = await Promise.all(
+    ['#824566', '#693122'].map(async (background, i) => ({
+      name: i + '.jpg',
+      mimeType: 'image/jpeg',
+      buffer: await sharp({ create: { width: 160, height: 190, channels: 3, background } })
+        .jpeg()
+        .toBuffer(),
+    })),
+  )
+  await page.locator('#batchFiles').setInputFiles(files)
+  await page.getByText('Inbox & next').click()
+  await expect(page.locator('.batchPanel')).toContainText('Photo 2 of 2')
+  await page.getByText('Inbox & next').click()
+  await expect(page.locator('#editor')).toBeHidden()
+  await expect(page.locator('#inbox button')).toHaveCount(2)
+  await page.locator('#data').click()
+  await page.locator('#enableOffline').click()
+  await expect(page.locator('#copyStatus')).toContainText('Synced', { timeout: 15000 })
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+  })
+  await context.setOffline(true)
+  await page.reload()
+  await page.locator('#fashionTab').click()
+  await page.locator('#inbox summary').click()
+  await expect
+    .poll(() =>
+      page
+        .locator('#inbox img')
+        .evaluateAll((images) => images.filter((img) => (img as HTMLImageElement).naturalWidth > 0).length),
+    )
+    .toBe(2)
+  await page.locator('#inbox button').first().click()
+  await expect(page.locator('#brand')).toBeDisabled()
+  await expect(page.locator('#save')).toBeHidden()
+  await page.locator('#editor .editorHeader button').last().click()
+  await context.setOffline(false)
+  await expect(page.locator('#add')).toBeVisible({ timeout: 12000 })
+  await page.locator('#inbox button').first().click()
+  await page.locator('#save').click()
+  await expect(page.locator('#inbox button')).toHaveCount(1)
+  const data = await (await request.get('/library')).json()
+  expect(data.items).toHaveLength(1)
+  expect(data.inbox).toHaveLength(1)
+  expect(
+    (await put(request, '/library', { data: { rev: data.rev, items: [], inbox: [] } })).ok(),
+  ).toBeTruthy()
 })

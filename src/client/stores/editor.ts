@@ -8,6 +8,7 @@ export const scentKeys = ['volume', 'remaining', 'topNotes', 'heartNotes', 'base
 export function editorDraft(p?: Product) {
   return {
     batch: null as null | { files: File[]; index: number; end: number; variant: boolean },
+    inboxId: '',
     open: false,
     continued: false,
     current: -1,

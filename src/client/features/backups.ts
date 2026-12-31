@@ -7,6 +7,7 @@ import { writeShared } from './sync.ts'
 export async function exportLibrary() {
   if (useConnection.getState().offline || useConnection.getState().busy) return
   if (
+    !currentInventory().inbox?.length &&
     !currentInventory().lookbook?.length &&
     !currentInventory().items.length &&
     !Object.keys(currentInventory().hairPrefs ?? {}).length
@@ -28,7 +29,7 @@ export async function exportLibrary() {
 export async function importLibrary(file: File, close: () => void) {
   if (isReadOnly() || useConnection.getState().busy) return
   try {
-    const { items: next, hairPrefs: restored, lookbook } = readBackup(JSON.parse(await file.text()))
+    const { items: next, hairPrefs: restored, lookbook, inbox } = readBackup(JSON.parse(await file.text()))
     const clothingCount = next.filter(isFashion).length,
       archiveCount = next.filter((p) => p.archivedAt).length
     if (
@@ -40,11 +41,12 @@ export async function importLibrary(file: File, close: () => void) {
           ' archived and ' +
           clothingCount +
           ' Fashion items?' +
+          (inbox ? ' This replaces the inbox with ' + inbox.length + ' drafts.' : '') +
           (lookbook ? ' This also replaces Lookbook with ' + lookbook.length + ' saved looks.' : '') +
           (!clothingCount && currentInventory().items.some(isFashion) ? ' This clears your wardrobe.' : ''),
       )
     ) {
-      await writeShared('import', next, close, false, restored, 'collection', lookbook)
+      await writeShared('import', next, close, false, restored, 'collection', lookbook, inbox)
     }
   } catch {
     alert('Choose an Auréa version 2 backup. Older formats are unsupported.')

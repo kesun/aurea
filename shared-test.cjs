@@ -151,6 +151,18 @@ async function test(){
  assert.equal((await again('/library/'+edited.uid,{item:result.item,revision:result.rev,baseRev:result.rev})).status,200)
  assert.equal((await again(preview(600))).status,200)
  assert.equal((await again(newPreview)).status,200)
+ const last=await (await again()).json()
+ const draft={uid:id(),brand:'Draft',kind:'Lip',place:'',shades:[],photos:last.items[1].photos}
+ assert.equal((await again('/library',{rev:last.rev,items:last.items,inbox:[draft]})).status,200)
+ const active=await (await again()).json()
+ const changedItem={...active.items[1],photos:[],shades:active.items[1].shades.map(s=>({...s,point:null}))}
+ assert.equal((await again('/library/'+changedItem.uid,{item:changedItem,revision:active.itemRevisions[changedItem.uid],baseRev:active.rev})).status,200)
+ assert.deepEqual(Buffer.from(await (await again(draft.photos[0].src)).arrayBuffer()),replacement)
+ await stop()
+ await start()
+ const restored=await (await client()()).json()
+ assert.deepEqual(restored.inbox,[draft])
+ require('node:child_process').execFileSync(process.execPath,['scripts/verify-inventory.mjs',root+'/Data/inventory.sqlite'])
  console.log('Passed: direct access and origin checks, 120 products, photo retrieval, editing, stale update, export, backup creation, restart')
 }
 test().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>child?.kill())

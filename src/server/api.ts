@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { addresses, homeDir, home, port, project } from './config.ts'
 import {
+  readInbox,
   readItems,
   revisions,
   revision,
@@ -112,6 +113,7 @@ function library(items = readItems()) {
   return {
     rev: revision(),
     items,
+    inbox: readInbox(),
     generation,
     itemRevisions: revisions(),
     hairPrefs: readHair(),
@@ -154,7 +156,7 @@ app.put('/library', (req, reply) => {
   const { items, hairPrefs, rev } = payload.data
   if (rev !== revision()) return reply.code(409).send()
   try {
-    save(items, hairPrefs, payload.data.lookbook)
+    save(items, hairPrefs, payload.data.lookbook, payload.data.inbox)
   } catch {
     return reply.code(400).send()
   }

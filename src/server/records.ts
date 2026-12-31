@@ -99,7 +99,7 @@ export function records(db: DatabaseSync) {
   const cleanSets = db.prepare(
     'DELETE FROM item_sets WHERE NOT EXISTS(SELECT 1 FROM products WHERE set_id=item_sets.id)',
   )
-  function replaceItem(item: Item, index: number, rev: number) {
+  function replaceItem(item: Item, index: number, rev: number, retained: ReadonlySet<string> = new Set()) {
     if (item.collection === 'fashion' && item.setId) {
       const shared = otherSet.get(item.setId, item.uid)
       if (shared && shared.name !== item.setName) throw Error('Inconsistent set name')
@@ -109,7 +109,8 @@ export function records(db: DatabaseSync) {
     insertItem(item, index, rev)
     cleanSets.run()
     const kept = new Set(item.photos.map((p) => p.src.slice(7)))
-    for (const { photo } of old) if (!kept.has(String(photo))) dropPhoto.run(photo)
+    for (const { photo } of old)
+      if (!retained.has(String(photo)) && !kept.has(String(photo))) dropPhoto.run(photo)
   }
   function replace(items: Item[], rev: number) {
     const previous = read()

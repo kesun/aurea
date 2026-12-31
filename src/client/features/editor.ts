@@ -30,6 +30,7 @@ export function edit(p?: Product, j = -1, matches: number[] = [], accessory = fa
     ...editorDraft(p),
     open: true,
     current: p ? currentInventory().items.indexOf(p) : -1,
+    inboxId: p && currentInventory().inbox?.includes(p) ? p.uid : '',
     styleOpen: accessory,
     kind,
     series: fashion ? '' : (p?.series ?? ''),

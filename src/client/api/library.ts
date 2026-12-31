@@ -59,6 +59,7 @@ export async function getLibrary({ rev, generation }: Inventory, signal: AbortSi
 export function writeRequest(previous: Inventory | undefined, next: Collection) {
   if (
     previous &&
+    next.inbox === undefined &&
     previous.rev === next.rev &&
     previous.items.length === next.items.length &&
     previous.hairPrefs === next.hairPrefs

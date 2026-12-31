@@ -6,7 +6,7 @@ import { useNavigation } from '../stores/navigation.ts'
 import { currentInventory } from '../api/library.ts'
 import { useShades } from '../stores/shades.ts'
 import { useWardrobeDraft } from '../stores/wardrobe.ts'
-import { itemSchema } from '../../shared/inventory.ts'
+import { inboxItemSchema, itemSchema } from '../../shared/inventory.ts'
 
 import { falseLashes, clearFormat, settingKind, optionalShade } from '../../domain/products.ts'
 import { editorPans, unitLabel } from './editorOptions.ts'
@@ -18,12 +18,29 @@ import { saveStyle } from './attributes.ts'
 import { rememberPlace } from './suggestions.ts'
 import { writeShared } from './sync.ts'
 export function saveProduct(submitter: HTMLElement | null) {
-  const { items, hairPrefs } = currentInventory()
+  const { items, hairPrefs, inbox = [] } = currentInventory()
   const fashion = useNavigation.getState().world === 'fashion'
   const draft = useEditorDraft.getState()
   const { tiers, choosing, rows } = useShades.getState()
   if (isReadOnly()) return
+  const toInbox = submitter?.id === 'saveDraft' && draft.current < 0
+  const previous = draft.inboxId ? inbox.find((item) => item.uid === draft.inboxId) : items[draft.current]
   const scent = draft.kind === 'Fragrances'
+  if ((draft.inboxId || toInbox) && scent && tiers.length)
+    return alert('Switch back to a makeup category and remove interior photos before saving as a fragrance.')
+  if (
+    toInbox &&
+    !draft.cover &&
+    !tiers.length &&
+    !draft.name.trim() &&
+    !draft.brand.trim() &&
+    !rows.length &&
+    !draft.colourLabel.trim() &&
+    !draft.materials.length &&
+    !draft.material.trim() &&
+    !draft.itemSize.trim()
+  )
+    return alert('Add a photo or identifying details first.')
   if (draft.batch) {
     if (draft.batch.end === draft.batch.index || (!draft.cover && !tiers.length))
       return alert('Add a photo or skip this item.')
@@ -49,7 +66,7 @@ export function saveProduct(submitter: HTMLElement | null) {
     if (!confirm('Saving as clear removes the recorded shades. Keep the product photos and continue?')) return
     shades = []
   }
-  if (!fashion && !scent && !clear && !optionalShade(draft.kind, draft.format) && !shades.length)
+  if (!toInbox && !fashion && !scent && !clear && !optionalShade(draft.kind, draft.format) && !shades.length)
     return alert('Sample the photo or add a shade first.')
   const p = {
     brand: draft.brand.trim(),
@@ -108,7 +125,7 @@ export function saveProduct(submitter: HTMLElement | null) {
       material: materialNames(draft.material, draft.materials).join(', '),
       shades: [],
     })
-  } else if (clear || (!scent && draft.kind !== falseLashes && !shades.length)) {
+  } else if (clear || (!toInbox && !scent && draft.kind !== falseLashes && !shades.length)) {
     p.colourless = true
     if (p.kind !== settingKind && draft.clearTexture)
       p.colourlessFinish = draft.clearTexture as Product['colourlessFinish']
@@ -128,8 +145,22 @@ export function saveProduct(submitter: HTMLElement | null) {
     !confirm('Changing category removes the saved fragrance details. Continue?')
   )
     return
-  saveStyle(p, items[draft.current])
-  rememberPlace(p, items[draft.current])
+  saveStyle(p, previous)
+  rememberPlace(p, previous)
+  const remaining = draft.inboxId ? inbox.filter((item) => item.uid !== draft.inboxId) : inbox
+  if (toInbox) {
+    if (!inboxItemSchema.safeParse(p).success) return alert('Check the draft details and photo positions.')
+    return writeShared(
+      'save',
+      items,
+      draft.batch ? advanceBatch : closeEditor,
+      true,
+      hairPrefs,
+      'collection',
+      undefined,
+      [p, ...remaining],
+    )
+  }
   // Validate the assembled editor draft before committing it to the shared inventory.
   if (!itemSchema.safeParse(p).success)
     return alert('Could not save this product. Check its category, shades and details.')
@@ -154,7 +185,9 @@ export function saveProduct(submitter: HTMLElement | null) {
           : closeEditor,
     false,
     hairPrefs,
-    'item',
+    draft.inboxId ? 'collection' : 'item',
+    undefined,
+    draft.inboxId ? remaining : undefined,
   )
 }
 
@@ -164,6 +197,21 @@ export function closeEditor() {
 }
 export function removeProduct() {
   const draft = useEditorDraft.getState()
+  if (draft.inboxId) {
+    const { items, hairPrefs, inbox = [] } = currentInventory()
+    if (confirm('Delete this shared draft and its photos from the inbox?'))
+      writeShared(
+        'remove',
+        items,
+        closeEditor,
+        true,
+        hairPrefs,
+        'collection',
+        undefined,
+        inbox.filter((p) => p.uid !== draft.inboxId),
+      )
+    return
+  }
   if (
     confirm(
       useNavigation.getState().world === 'fashion' ? 'Delete this fashion item?' : 'Delete this product?',

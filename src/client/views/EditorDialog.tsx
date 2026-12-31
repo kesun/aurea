@@ -127,9 +127,11 @@ function EditorForm() {
           title={
             readOnly
               ? 'View only'
-              : draft.archived
-                ? 'Archived product'
-                : (draft.existing ? 'Edit ' : 'New ') + (fashion ? 'fashion item' : 'product')
+              : draft.inboxId
+                ? 'Inbox draft'
+                : draft.archived
+                  ? 'Archived product'
+                  : (draft.existing ? 'Edit ' : 'New ') + (fashion ? 'fashion item' : 'product')
           }
         >
           {draft.continued && !batch && !readOnly && (
@@ -143,7 +145,7 @@ function EditorForm() {
               Reset all
             </button>
           )}
-          {draft.existing && !readOnly && (
+          {draft.existing && !draft.inboxId && !readOnly && (
             <button
               type="button"
               disabled={!!busy || uploading}
@@ -161,6 +163,21 @@ function EditorForm() {
           }}
         >
           {!draft.existing && !readOnly && <PhotoBatch fashion={fashion} />}
+          {!readOnly && draft.current < 0 && (
+            <div className="draftAction">
+              <button
+                type="button"
+                disabled={!!busy || uploading}
+                onClick={(e) => {
+                  const form = e.currentTarget.form!
+                  form.requestSubmit(form.querySelector<HTMLButtonElement>('#saveDraft'))
+                }}
+              >
+                {draft.inboxId ? 'Update draft' : batch ? 'Inbox & next' : 'Save to inbox'}
+              </button>
+              <small>Finish later on any connected device.</small>
+            </div>
+          )}
           {!readOnly && <LabelReader fashion={fashion} />}
           <div className={'row'}>
             <HistoryField id="brand" label="Brand" />
@@ -460,7 +477,7 @@ function EditorForm() {
               </label>
             </div>
           </details>
-          <div id={'usedField'} hidden={fashion || !draft.existing}>
+          <div id={'usedField'} hidden={fashion || !draft.existing || !!draft.inboxId}>
             <label>
               <input
                 disabled={readOnly}
@@ -488,7 +505,13 @@ function EditorForm() {
             hidden={!draft.existing}
             onClick={removeProduct}
           >
-            {busy === 'remove' ? 'Deleting…' : fashion ? 'Delete item' : 'Delete product'}
+            {busy === 'remove'
+              ? 'Deleting…'
+              : draft.inboxId
+                ? 'Delete draft'
+                : fashion
+                  ? 'Delete item'
+                  : 'Delete product'}
           </button>
           {batch && (
             <button
@@ -514,7 +537,9 @@ function EditorForm() {
                 ? batch.end === batch.files.length
                   ? 'Save & finish'
                   : 'Save & next'
-                : saveLabel}
+                : draft.inboxId
+                  ? 'Finish item'
+                  : saveLabel}
           </button>
           {!draft.existing && !batch && (
             <>
@@ -526,6 +551,7 @@ function EditorForm() {
               </button>
             </>
           )}
+          <button type="submit" hidden id="saveDraft" />
           <button type={'submit'} hidden id={'saveNext'} style={{ display: 'none' }} />
         </footer>
       </form>
