@@ -20,7 +20,7 @@ test('Fashion Shortcut groups the cover and labels through review', async ({ pag
     ),
   )
   const report =
-    'ORIGINAL TEXT\nStudio\nStyle: AB-123\n012345678905\nSize M\n100% Wool\nENGLISH TRANSLATION\nStudio\nSize M\n100% Wool\nFINAL JSON\n{"brand":"Studio","visual_type":"Sweater","seasons":["Winter"],"pattern":"Solid","product_name":"Classic","clothing_size":"M","material_composition":"100% Wool"}'
+    'ORIGINAL TEXT\nStudio\nStyle: AB-123\n012345678905\nSize M\n100% Wool\nENGLISH TRANSLATION\nStudio\nSize M\n100% Wool\nFINAL JSON\n{"brand":"Studio","visual_type":"Sweater","seasons":["Winter"],"pattern":"Solid","sleeve_length":"Long","neckline":"Crew","product_name":"Classic","clothing_size":"M","material_composition":"100% Wool"}'
   const send = (fashionLabels = [tag, care]) =>
     request.post('/api/capture', { headers: { authorization }, data: { photo, report, fashionLabels } })
   const before = await library()
@@ -39,7 +39,7 @@ test('Fashion Shortcut groups the cover and labels through review', async ({ pag
     material: 'Wool',
     format: 'Sweater',
     seasons: ['Winter'],
-    attributes: { Pattern: 'Solid' },
+    attributes: { Pattern: 'Solid', Sleeves: 'Long', Neckline: 'Crew' },
     colours: [expect.stringMatching(/^#f[ef]0[01]0[01]$/)],
     photos: [{ position: -1 }, { position: 0 }, { position: 1 }],
   })
@@ -49,6 +49,9 @@ test('Fashion Shortcut groups the cover and labels through review', async ({ pag
   await page.locator('#inbox button').click()
   await expect(page.locator('#itemSize')).toHaveValue('M')
   await expect(page.locator('#format')).toHaveValue('Sweater')
+  await expect(page.locator('[data-attribute="Pattern"]')).toHaveValue('Solid')
+  await expect(page.locator('[data-attribute="Sleeves"]')).toHaveValue('Long')
+  await expect(page.locator('[data-attribute="Neckline"]')).toHaveValue('Crew')
   let requests = 0
   await page.route('**/api/product-lookup', async (route) => {
     requests++

@@ -163,6 +163,8 @@ export function specificKeys(kind: string, type: string): AttributeName[] {
       'Volume',
     ],
     Outerwear: [
+      'Neckline',
+      'Sleeves',
       'Intended use',
       'Weather protection',
       'Fabric weight',
@@ -187,7 +189,7 @@ export function specificKeys(kind: string, type: string): AttributeName[] {
     Scarves: ['Width', 'Hair friendly'],
     Eyewear: ['Frame', 'Frame weight', 'Hardware'],
     Accessories: ['Hardware', 'Decoration'],
-    Clothing: ['Fabric weight', 'Stretch', 'Fit', 'Length'],
+    Clothing: ['Neckline', 'Sleeves', 'Fabric weight', 'Stretch', 'Fit', 'Length'],
   }
   return fields[kind] ?? []
 }

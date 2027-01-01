@@ -1,5 +1,5 @@
-import {parseReport} from './report.ts'
-import { wearSeasons } from './style.ts'
+import { parseReport } from './report.ts'
+import { specificKeys, wearSeasons } from './style.ts'
 import { attributes } from './styleGuide.ts'
 import { classifyProduct, labelCatalog, measurements, parseLabel } from './label.ts'
 import { identifyBrand, key, labelSeries, type BrandSource } from './brands.ts'
@@ -33,7 +33,7 @@ export function captureDraft(
 ) {
   const parsed = parseReport(report)
   if (!parsed) return
-  const {raw,translated,model}=parsed
+  const { raw, translated, model } = parsed
   function field(k: string) {
     const v = model[k]
     return typeof v === 'string' || typeof v === 'number' ? String(v).trim().slice(0, 300) : ''
@@ -82,7 +82,20 @@ export function captureDraft(
       ? ''
       : shadeFromLabel(raw, proposed)
   const series = labelSeries(brand, lines, field('series'), colourLabel)
-  const pattern = Object.keys(attributes.Pattern.options).find((p) => key(p) === key(field('pattern')))
+  const details: Record<string, string> = {}
+  if (fashion) {
+    const available = specificKeys(kind, format)
+    for (const [name, source] of [
+      ['Pattern', 'pattern'],
+      ['Sleeves', 'sleeve_length'],
+      ['Neckline', 'neckline'],
+    ] as const) {
+      if (name !== 'Pattern' && !available.includes(name)) continue
+      const value = key(field(source))
+      const match = Object.keys(attributes[name].options).find((option) => key(option) === value)
+      if (match) details[name] = match
+    }
+  }
   const suggested = Array.isArray(model.seasons)
     ? model.seasons.filter((s): s is string => typeof s === 'string').map((s) => key(s))
     : []
@@ -114,7 +127,7 @@ export function captureDraft(
       ? {
           collection: 'fashion',
           seasons: wearSeasons.filter((s) => suggested.includes(key(s))),
-          ...(pattern && { attributes: { Pattern: pattern } }),
+          ...(Object.keys(details).length && { attributes: details }),
           ...(colours?.length && { colours }),
           size: field('clothing_size') || inferred.itemSize || '',
           material: field('material_composition') || inferred.material || '',

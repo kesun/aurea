@@ -106,20 +106,35 @@ test('visual suggestions respect printed types and the wardrobe vocabulary', () 
     category: 'fashion',
     visual_type: 'Sneakers',
     pattern: 'floral',
+    sleeve_length: 'three-quarter',
+    neckline: 'V-NECK',
     seasons: ['summer', 'Summer', 'Winter', null, 'Rainy'],
   })
   expect(p).toMatchObject({
     kind: 'Dresses & one-pieces',
     format: 'Dress',
-    attributes: { Pattern: 'Floral' },
+    attributes: { Pattern: 'Floral', Sleeves: 'Three-quarter', Neckline: 'V-neck' },
     seasons: ['Summer', 'Winter'],
   })
   const q = capture('', {
     category: 'fashion',
     visual_type: 'Trench coat',
     pattern: 'unknown',
+    sleeve_length: 'unclear',
+    neckline: 'unknown',
     seasons: 'cold',
   })
   expect(q).toMatchObject({ kind: 'Outerwear', format: 'Trench coat', seasons: [], size: '', material: '' })
   expect(q?.attributes).toBeUndefined()
+})
+
+test('bottoms retain a pattern but ignore suggestions about the top in the photo', () => {
+  const item = capture('', {
+    category: 'fashion',
+    visual_type: 'Skirt',
+    pattern: 'Stripe',
+    sleeve_length: 'Long',
+    neckline: 'Crew',
+  })
+  expect(item?.attributes).toEqual({ Pattern: 'Stripe' })
 })
