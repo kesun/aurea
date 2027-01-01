@@ -24,7 +24,12 @@ function authorized(req: FastifyRequest) {
     timingSafeEqual(active, hash(header.slice(7)))
   )
 }
-const body = z.strictObject({ report: captureSchema.shape.report, photo: z.string().max(12 * 1024 * 1024) })
+const jpeg = z.string().max(12 * 1024 * 1024)
+const body = z.strictObject({
+  report: captureSchema.shape.report,
+  photo: jpeg,
+  fashionLabels: z.array(jpeg).max(2).optional(),
+})
 export function shortcuts(app: FastifyInstance) {
   // Token management requires the local listener. Only redemption and capture work over home HTTPS.
   app.put('/shortcut/code', { bodyLimit: 1024 }, async (req, reply) => {
@@ -70,13 +75,29 @@ export function shortcuts(app: FastifyInstance) {
     async (req, reply) => {
       const input = body.safeParse(req.body)
       const fail = (message: string) => reply.code(400).send({ success: false, message })
-      if (!input.success) return fail('Send report and photo as text.')
-      const image = await preparePhoto(input.data.photo).catch(() => undefined)
+      if (!input.success) return fail('Send report and photo as text and optionally up to two fashionLabels.')
+      const { fashionLabels } = input.data
+      const image = await preparePhoto(input.data.photo, fashionLabels !== undefined).catch(() => undefined)
       if (!image) return fail('Send a Base64 JPEG, up to 9 MB and 25 megapixels.')
+      const labels: string[] = []
+      for (const [index, photo] of (fashionLabels ?? []).entries()) {
+        const label = await preparePhoto(photo).catch(() => undefined)
+        if (!label) return fail('Check label photo ' + (index + 1) + ' and resend the item.')
+        if (label.src === image.src || labels.includes(label.src))
+          return fail('Select distinct photos for each label and the cover.')
+        labels.push(label.src)
+      }
       // No awaits between rechecking the token, reading the current library and committing.
       if (!authorized(req)) return reply.code(401).send({ success: false, message: 'Pair again.' })
       const items = captureSources()
-      const draft = captureDraft(input.data.report, image.src, image.digest, items)
+      const draft = captureDraft(
+        input.data.report,
+        image.src,
+        image.digest,
+        items,
+        fashionLabels ? labels : undefined,
+        image.colours,
+      )
       if (!draft) return fail('Expected ORIGINAL TEXT, ENGLISH TRANSLATION and FINAL JSON headings.')
       const inbox = readInbox()
       const duplicate = (p: { uid: string; capture?: { digest: string } }) =>

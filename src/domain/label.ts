@@ -58,7 +58,7 @@ export function classifyProduct(text: string, fashion: boolean) {
   else if (kinds.length === 1) result.kind = kinds[0]
   return result
 }
-export function parseLabel(text: string, fashion: boolean): Fields {
+export function parseLabel(text: string, fashion: boolean, inferNames = true): Fields {
   const result: Fields = {}
   const free: string[] = []
   const keys: Record<string, keyof Fields> = {
@@ -112,6 +112,7 @@ export function parseLabel(text: string, fashion: boolean): Fields {
     const { ml } = measurements(text)
     if (ml) result.volume = String(ml)
   }
+  if (!inferNames) return result
   const names = free.filter(
     (line) => ![result.kind, result.format].some((v) => v && words(v) === words(line)),
   )

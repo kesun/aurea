@@ -21,6 +21,7 @@ export function suitableOccasions(formality?: string, selected?: string[]) {
       ? occasions.filter((o) => occasionFormality[o].includes(formality))
       : []
 }
+export const wearSeasons = ['Spring', 'Summer', 'Autumn', 'Winter'] as const
 export const wardrobeTypes = {
   Tops: 'Top|Blouse|Bodysuit|Camisole|Cardigan|Crop top|Halter top|Hoodie|Knitwear|Polo|Shirt|Sweater|Sweatshirt|T-shirt|Tank top|Tunic|Turtleneck|Vest|Zip-up top',
   Bottoms: 'Culottes|Jeans|Leggings|Shorts|Skirt|Skort|Sweatpants|Trousers',

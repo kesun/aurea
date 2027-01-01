@@ -1,17 +1,11 @@
+import {parseReport} from './report.ts'
+import { wearSeasons } from './style.ts'
+import { attributes } from './styleGuide.ts'
 import { classifyProduct, labelCatalog, measurements, parseLabel } from './label.ts'
 import { identifyBrand, key, labelSeries, type BrandSource } from './brands.ts'
 import { clearFormat } from './products.ts'
 import { inboxItemSchema } from '../shared/inventory.ts'
 
-function readModel(text: string) {
-  try {
-    const obj: unknown = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1))
-    if (obj && typeof obj === 'object' && !Array.isArray(obj)) return obj as Record<string, unknown>
-  } catch {
-    /* Preserve the original report for review even if the model failed. */
-  }
-  return {}
-}
 function shadeFromLabel(raw: string, proposed: string) {
   const text = raw.split(/\b(?:made in|paris|new york|london|neuilly|distributed by)\b/i)[0]
   const match = text.match(
@@ -29,16 +23,17 @@ function shadeFromLabel(raw: string, proposed: string) {
   return proposed && key(text).includes(key(proposed)) ? proposed : ''
 }
 
-export function captureDraft(report: string, src: string, digest: string, items: BrandSource[]) {
-  const sections = report
-    .replace(/\r/g, '')
-    .match(
-      /^\s*ORIGINAL TEXT[ \t]*[:：]?\s*\n([\s\S]*?)\n\s*ENGLISH TRANSLATION[ \t]*[:：]?\s*\n([\s\S]*?)\n\s*FINAL JSON[ \t]*[:：]?\s*\n([\s\S]*)$/i,
-    )
-  if (!sections) return
-  const raw = sections[1].normalize('NFKC').trim()
-  const translated = sections[2].trim()
-  const model = readModel(sections[3])
+export function captureDraft(
+  report: string,
+  src: string,
+  digest: string,
+  items: BrandSource[],
+  fashionLabels?: string[],
+  colours?: string[],
+) {
+  const parsed = parseReport(report)
+  if (!parsed) return
+  const {raw,translated,model}=parsed
   function field(k: string) {
     const v = model[k]
     return typeof v === 'string' || typeof v === 'number' ? String(v).trim().slice(0, 300) : ''
@@ -48,13 +43,18 @@ export function captureDraft(report: string, src: string, digest: string, items:
     .map((s) => s.trim())
     .filter(Boolean)
   const fashion =
-    key(field('category')) === 'fashion' || !!(field('clothing_size') || field('material_composition'))
-  const inferred = parseLabel(raw + '\n' + translated, fashion)
-  const { alias, brand } = identifyBrand(lines, field('brand'), items, fashion)
+    fashionLabels !== undefined ||
+    key(field('category')) === 'fashion' ||
+    !!(field('clothing_size') || field('material_composition'))
+  const text = raw + '\n' + translated
+  const inferred = parseLabel(text, fashion, !fashion)
+  const { alias, brand: matched } = identifyBrand(lines, field('brand'), items, fashion)
+  const brand = matched || (fashion ? (inferred.brand ?? '') : '')
   const name = field('product_name') || inferred.name || ''
   const type = field('product_type')
-  const concentration = field('fragrance_concentration')
+  const concentration = fashion ? '' : field('fragrance_concentration')
   const classified = classifyProduct([type, concentration, name].join('\n'), fashion)
+  const visual = fashion ? classifyProduct(field('visual_type'), true) : {}
   const catalog = labelCatalog(fashion)
   const kind =
     Object.keys(catalog).find((k) => key(k) === key(type)) ||
@@ -66,10 +66,11 @@ export function captureDraft(report: string, src: string, digest: string, items:
       : '') ||
     classified.kind ||
     inferred.kind ||
+    visual.kind ||
     (fashion ? 'Clothing' : 'Other')
   const forms: string[] = catalog[kind]
   const format =
-    [concentration, type, classified.format, inferred.format]
+    [concentration, type, classified.format, inferred.format, visual.format]
       .filter(Boolean)
       .map((v) => forms.find((f) => key(f) === key(v)))
       .find(Boolean) ?? ''
@@ -81,13 +82,22 @@ export function captureDraft(report: string, src: string, digest: string, items:
       ? ''
       : shadeFromLabel(raw, proposed)
   const series = labelSeries(brand, lines, field('series'), colourLabel)
+  const pattern = Object.keys(attributes.Pattern.options).find((p) => key(p) === key(field('pattern')))
+  const suggested = Array.isArray(model.seasons)
+    ? model.seasons.filter((s): s is string => typeof s === 'string').map((s) => key(s))
+    : []
   const capture = {
     digest,
     report,
     alias,
     ml,
     grams,
-    uncertain: !brand || !field('product_name') || kind === 'Other' || !!(proposed && !colourLabel),
+    uncertain:
+      !brand ||
+      !field('product_name') ||
+      kind === 'Other' ||
+      (fashion && !format) ||
+      !!(proposed && !colourLabel),
   }
   return inboxItemSchema.parse({
     uid: digest.slice(0, 32),
@@ -98,12 +108,14 @@ export function captureDraft(report: string, src: string, digest: string, items:
     colourLabel,
     place: '',
     capture,
-    photos: [{ position: -1, src }],
+    photos: [{ position: -1, src }, ...(fashionLabels ?? []).map((src, position) => ({ src, position }))],
     shades: [],
     ...(fashion
       ? {
           collection: 'fashion',
-          seasons: [],
+          seasons: wearSeasons.filter((s) => suggested.includes(key(s))),
+          ...(pattern && { attributes: { Pattern: pattern } }),
+          ...(colours?.length && { colours }),
           size: field('clothing_size') || inferred.itemSize || '',
           material: field('material_composition') || inferred.material || '',
         }

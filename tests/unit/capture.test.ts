@@ -62,3 +62,64 @@ test('accepts fragrance concentrations and explicit volumes, wardrobe types and 
   })
   expect(capture('牌子', model, [{ ...p, brand: 'Confirmed' }])?.brand).toBe('Confirmed')
 })
+
+test('cover-only fashion stays in Fashion even with no readable model output', () => {
+  const draft = captureDraft(
+    'ORIGINAL TEXT\n\nENGLISH TRANSLATION\n\nFINAL JSON\nunreadable',
+    '/photo/' + 'a'.repeat(64),
+    'b'.repeat(64),
+    [],
+    [],
+  )
+  expect(draft).toMatchObject({
+    collection: 'fashion',
+    brand: '',
+    name: '',
+    material: '',
+    size: '',
+    format: '',
+    photos: [{ position: -1 }],
+    capture: { uncertain: true },
+  })
+})
+
+test('fashion uses explicit fields without turning a care line into a product name', () => {
+  const draft = captureDraft(
+    'ORIGINAL TEXT\nBrand: Studio\nSize M\n100% Wool\nRN 123456\nENGLISH TRANSLATION\nSweater\nFINAL JSON\n{}',
+    '/photo/' + 'a'.repeat(64),
+    'b'.repeat(64),
+    [],
+    ['/photo/' + 'c'.repeat(64)],
+  )
+  expect(draft).toMatchObject({
+    collection: 'fashion',
+    brand: 'Studio',
+    name: '',
+    material: 'Wool',
+    size: 'M',
+    format: 'Sweater',
+    photos: [{ position: -1 }, { position: 0 }],
+  })
+})
+test('visual suggestions respect printed types and the wardrobe vocabulary', () => {
+  const p = capture('Dress', {
+    category: 'fashion',
+    visual_type: 'Sneakers',
+    pattern: 'floral',
+    seasons: ['summer', 'Summer', 'Winter', null, 'Rainy'],
+  })
+  expect(p).toMatchObject({
+    kind: 'Dresses & one-pieces',
+    format: 'Dress',
+    attributes: { Pattern: 'Floral' },
+    seasons: ['Summer', 'Winter'],
+  })
+  const q = capture('', {
+    category: 'fashion',
+    visual_type: 'Trench coat',
+    pattern: 'unknown',
+    seasons: 'cold',
+  })
+  expect(q).toMatchObject({ kind: 'Outerwear', format: 'Trench coat', seasons: [], size: '', material: '' })
+  expect(q?.attributes).toBeUndefined()
+})

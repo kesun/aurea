@@ -1,4 +1,4 @@
-import { suitableOccasions } from '../../domain/style.ts'
+import { suitableOccasions, wearSeasons } from '../../domain/style.ts'
 import { itemTraits } from '../../engines/styling.ts'
 import type { Product, ResultRow } from './types.ts'
 import type { Shade } from '../../shared/inventory.ts'
@@ -17,7 +17,7 @@ export const filterKey = (value: unknown) =>
   String(value ?? '')
     .trim()
     .toLowerCase()
-export const seasons = ['All year', 'Spring', 'Summer', 'Autumn', 'Winter']
+export const seasons = ['All year', ...wearSeasons]
 
 export const quarters = seasons.slice(1)
 

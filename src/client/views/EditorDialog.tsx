@@ -1,3 +1,4 @@
+import { ProductLookup } from './ProductLookup'
 import { AvailabilityFields, BeautyFields, ProductDetails } from './EditorFields'
 import { DescriptionImport } from './DescriptionImport'
 import { PhotoBatch } from './PhotoBatch'
@@ -153,6 +154,13 @@ function EditorForm() {
               </summary>
               <pre>{draft.capture.report}</pre>
             </details>
+          )}
+          {fashion && draft.capture && !readOnly && (
+            <ProductLookup
+              key={draft.capture.digest}
+              digest={draft.capture.digest}
+              report={draft.capture.report}
+            />
           )}
           {!readOnly && <DescriptionImport fashion={fashion} />}
           <div className={'row'}>

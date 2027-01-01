@@ -444,3 +444,9 @@ button[aria-busy="true"], .file[aria-busy="true"] { cursor: progress; opacity: .
 .shortcutSetup input{width:100%;font-size:16px}
 .shortcutSetup .row{gap:8px}
 .shortcutSetup small{display:block;line-height:1.5}
+
+.productLookup .row label{display:grid;gap:5px;min-width:0}
+.productLookup input{min-width:0;width:100%;box-sizing:border-box}
+.productLookup button{min-height:44px;margin-block:6px;overflow-wrap:anywhere}
+.productLookup{overflow-wrap:anywhere}
+.lookupMatch{margin:8px 0;padding:12px;background:var(--nacre);border:1px solid var(--line);border-radius:12px}

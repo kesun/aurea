@@ -316,6 +316,15 @@ export function balanceCanvas(input: HTMLCanvasElement, output: HTMLCanvasElemen
 export function colourPoints(source: Pixels, card?: { contains(x: number, y: number): boolean } | null) {
   const { width, height } = source.canvas
   const pixels = source.getImageData(0, 0, width, height).data
+  return colourGroups(pixels, width, height, card)
+}
+
+export function colourGroups(
+  pixels: Uint8Array | Uint8ClampedArray,
+  width: number,
+  height: number,
+  card?: { contains(x: number, y: number): boolean } | null,
+) {
   const groups: { tone: number[]; count: number; edge: number; x: number; y: number; centre: number }[] = []
   const steps = 25
   for (let j = 0; j < steps; j++)

@@ -18,3 +18,12 @@ test('orients, resizes and removes metadata before storing photos', async () => 
   expect(meta.width).toBe(70)
   expect(meta.exif).toBeUndefined()
 })
+test('samples the garment and excludes the surrounding white border', async () => {
+  const bytes = await sharp({ create: { width: 200, height: 200, channels: 3, background: '#ffffff' } })
+    .composite([{ input: await photo(100).toBuffer() }])
+    .jpeg()
+    .toBuffer()
+  const result = await preparePhoto(bytes.toString('base64'), true)
+  expect(result?.colours).toHaveLength(1)
+  expect(result?.colours?.[0]).toMatch(/^#c[abcde]3[0-4]6[3-7]$/)
+})

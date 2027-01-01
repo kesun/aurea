@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { formatMaterials } from '../domain/materials.ts'
 import { clearFormat, falseLashes } from '../domain/products.ts'
-import { occasions, fashionTypes, validHairPrefs, validStyleData } from '../domain/style.ts'
+import { wearSeasons, occasions, fashionTypes, validHairPrefs, validStyleData } from '../domain/style.ts'
 
 const uid = z.string().regex(/^[a-f0-9]{32}$/)
 const finish = z.enum([
@@ -143,9 +143,7 @@ const wardrobe = base.extend({
     .max(80)
     .refine((s) => !!s.trim())
     .optional(),
-  seasons: z
-    .array(z.enum(['Spring', 'Summer', 'Autumn', 'Winter']))
-    .refine((v) => new Set(v).size === v.length),
+  seasons: z.array(z.enum(wearSeasons)).refine((v) => new Set(v).size === v.length),
 })
 const fields = z.union([makeup, fragrance, wardrobe])
 function validItem(p: z.infer<typeof fields>, draft: boolean) {

@@ -1,3 +1,4 @@
+import { colourGroups } from '../engines/photography.ts'
 import sharp from 'sharp'
 import { createHash } from 'node:crypto'
 import { photoMaxEdge } from '../shared/inventory.ts'
@@ -11,7 +12,7 @@ function plainJpeg(bytes: Buffer) {
   }
   return false
 }
-export async function preparePhoto(photo: string) {
+export async function preparePhoto(photo: string, sampleCover = false) {
   const encoded = photo.replace(/\s/g, '')
   if (!/^\/9j\/[a-z0-9+/]*={0,2}$/i.test(encoded)) return
   const bytes = Buffer.from(encoded, 'base64')
@@ -37,7 +38,22 @@ export async function preparePhoto(photo: string) {
       .toBuffer()
   }
   return {
+    colours: sampleCover ? await coverColours(clean) : undefined,
     digest: createHash('sha256').update(bytes).digest('hex'),
     src: 'data:image/jpeg;base64,' + (clean === bytes ? encoded : clean.toString('base64')),
   }
+}
+
+async function coverColours(bytes: Buffer) {
+  const { data, info } = await sharp(bytes)
+    .resize(250, 250, { fit: 'inside', withoutEnlargement: false })
+    .toColourspace('srgb')
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+  const groups = colourGroups(data, info.width, info.height)
+  return groups.map(({ x, y }) => {
+    const start = 4 * (y * info.width + x)
+    return '#' + data.toString('hex', start, start + 3)
+  })
 }

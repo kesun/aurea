@@ -1,3 +1,4 @@
+import { productLookup } from './productLookup.ts'
 import { shortcuts } from './shortcut.ts'
 import { staticAssets } from '../shared/assets.ts'
 import Fastify from 'fastify'
@@ -65,6 +66,7 @@ app.setErrorHandler((error, _, reply) => {
   reply.code(status).send()
 })
 shortcuts(app)
+productLookup(app)
 app.get('/', (_, reply) => {
   const { html, version } = page()
   return reply.header('X-Aurea-Build', version).type('text/html; charset=utf-8').send(html)
